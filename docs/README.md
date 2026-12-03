@@ -35,7 +35,7 @@ A pasta `especificacao/` contém os documentos oficiais de especificação, arqu
 ### Registros e matrizes institucionais de governança
 
 - **REG-F0-001 — Registro Institucional de Decisões e Pendências — F0**, versão 1.0: registra decisões confirmadas, autoridade documental, responsabilidades, pendências e controles para a Fase F0.
-- **M-GOV-001 — Matriz Consolidada de Governança, Classificação e Controle G0–G4**, versão 1.0: matriz institucional aprovada para consolidar a classificação, a autoridade, a proteção e os controles das zonas G0–G4. Sua publicação não declara, por si só, congelamento técnico dos elementos protegidos nem encerra o controle F0-CTL-004.
+- **M-GOV-001 — Matriz Consolidada de Governança, Classificação e Controle G0–G4**, versão 1.0 ([PDF oficial](" + "M-GOV-001%20%E2%80%94%20MATRIZ%20CONSOLIDADA%20DE%20GOVERNAN%C3%87A,%20CLASSIFICA%C3%87%C3%83O%20E%20CONTROLE%20G0%E2%80%93G4.pdf" + ")): matriz institucional aprovada para consolidar a classificação, a autoridade, a proteção e os controles das zonas G0–G4. Sua publicação não declara, por si só, congelamento técnico dos elementos protegidos nem encerra o controle F0-CTL-004.
 
 ### Espelho operacional e correspondência dos controles F0
 

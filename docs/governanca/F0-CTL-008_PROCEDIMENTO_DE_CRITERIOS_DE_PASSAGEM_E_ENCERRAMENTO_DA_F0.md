@@ -4,7 +4,7 @@
 **Fase:** F0 — Governança e Preparação  
 **Controle:** F0-CTL-008 — Critérios de Passagem  
 **Versão documental:** 1.0  
-**Status:** Aprovado pelo proprietário e publicado  
+**Status:** Aprovado pelo proprietário e publicado — documento canônico do F0-CTL-008  
 **Natureza:** Procedimento institucional de avaliação, evidências e autorização de passagem de fase
 
 ---

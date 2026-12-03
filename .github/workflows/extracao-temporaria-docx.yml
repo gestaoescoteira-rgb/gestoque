@@ -1,0 +1,33 @@
+name: Extracao temporaria dos DOCX mestres
+
+on:
+  push:
+    branches:
+      - "temp/extracao-docx-mestres-*"
+    paths:
+      - "docs/mestre/*.docx"
+      - "tools/extracao_temporaria_docx.py"
+      - ".github/workflows/extracao-temporaria-docx.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  extrair:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter o repositorio
+        uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Extrair texto sem alterar os documentos
+        run: python tools/extracao_temporaria_docx.py
+      - name: Publicar textos como artefato temporario
+        uses: actions/upload-artifact@v4
+        with:
+          name: extracao-docx-mestres
+          path: /tmp/gestoque-docx-texto/*.txt
+          if-no-files-found: error
+          retention-days: 7

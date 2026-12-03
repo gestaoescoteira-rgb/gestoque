@@ -16,11 +16,13 @@ Os quatro documentos mestres estão publicados em formato PDF na pasta `mestre/`
 3. **Matriz Operacional de Implementação** — `000_3 - MATRIZ OPERACIONAL DE IMPLEMENTAÇÃO.pdf`
 4. **Matriz de Perfis** — `000_4 - MATRIZ DE PERFIS.pdf`
 
-Esses quatro PDFs constituem o conjunto de documentos mestres publicado nesta pasta e devem ser consultados como fontes oficiais. As extrações em Markdown (`.md`) dos documentos mestres são desconsideradas: não são requisito de publicação, não integram a baseline documental e não substituem os PDFs.
+Esses quatro PDFs constituem os documentos mestres oficiais e são as fontes de autoridade documental. Os quatro arquivos DOCX correspondentes existentes em `mestre/` são cópias de trabalho dos respectivos PDFs, sem autoridade documental independente. Em caso de divergência, prevalece o PDF correspondente.
+
+As extrações em Markdown (`.md`) dos documentos mestres são desconsideradas: não são requisito de publicação, não integram a baseline documental e não substituem os PDFs.
 
 ## Especificações e regras
 
-A pasta `especificacao/` contém 44 documentos PDF:
+A pasta `especificacao/` contém os documentos oficiais de especificação, arquitetura, decisões e regras. O conjunto PDF de especificações arquiteturais previamente publicado compreende 44 documentos:
 
 - DOC-001 a DOC-036;
 - DOC-038 a DOC-042;
@@ -30,10 +32,14 @@ A pasta `especificacao/` contém 44 documentos PDF:
 
 **Nota de rastreabilidade:** não há arquivo DOC-037 no conjunto documental publicado; sua ausência foi preservada, sem renumeração ou criação de documento substituto.
 
-As extrações em texto (`.txt`) dos PDFs de especificação são desconsideradas: não são requisito de publicação, não integram a baseline documental e não substituem os PDFs.
+### Registro institucional de governança
+
+- **REG-F0-001 — Registro Institucional de Decisões e Pendências — F0**, versão 1.0: registra decisões confirmadas, autoridade documental, responsabilidades, pendências e controles para a Fase F0.
+
+As extrações em texto (`.txt`) dos PDFs de especificação são desconsideradas: não são requisito de publicação, não integram a baseline documental e não substituem os PDFs. Outros documentos institucionais em Markdown, quando expressamente aprovados e listados neste índice, são documentos oficiais conforme seu escopo e status.
 
 ## Governança documental
 
-Os PDFs listados neste índice são os arquivos documentais oficiais publicados no repositório. Devem ser lidos antes de qualquer implementação ou alteração relacionada ao seu escopo. Em caso de divergência, prevalecem as regras de autoridade documental estabelecidas nos documentos mestres aprovados e nas regras de governança do projeto.
+Os documentos listados neste índice são os arquivos documentais oficiais publicados no repositório. Devem ser lidos antes de qualquer implementação ou alteração relacionada ao seu escopo. Em caso de divergência, prevalecem as regras de autoridade documental estabelecidas nos documentos mestres aprovados e nas regras de governança do projeto.
 
 Este índice registra a localização e o formato dos documentos; não altera seu conteúdo, validade, aprovação ou status de implementação.

@@ -1,0 +1,1428 @@
+PRODUTO DIGITAL MULTITENANT PARA GRUPOS ESCOTEIROS
+
+DOC-007 — ESPECIFICAÇÃO FUNCIONAL
+
+Versão: 0.2
+Status: Em elaboração / conceitual
+Natureza: Documento oficial de especificação funcional
+Dependências: DOC-001 a DOC-006
+Implementação: Não iniciada
+
+
+
+1. FINALIDADE
+
+Este documento transforma os requisitos, regras de negócio e processos definidos nos
+documentos anteriores em funcionalidades verificáveis do produto.
+
+A especificação funcional define:
+
+   •   o que o sistema deverá permitir;
+
+   •   quem poderá executar cada ação;
+
+   •   quais informações deverão ser apresentadas;
+
+   •   quais validações deverão existir;
+
+   •   quais resultados deverão ser produzidos;
+
+   •   quais estados deverão ser controlados;
+
+   •   quais funcionalidades permanecem pendentes.
+
+Este documento não define ainda a implementação técnica.
+
+Também não constitui, por si só, um desenho definitivo de telas.
+
+
+
+2. PRINCÍPIO DE ESPECIFICAÇÃO
+
+Cada funcionalidade deverá possuir, sempre que aplicável:
+
+   1. identificador;
+
+   2. objetivo;
+
+   3. ator;
+
+   4. pré-condições;
+
+   5. dados de entrada;
+
+   6. processamento esperado;
+
+   7. validações;
+
+   8. resultado;
+
+   9. estado produzido;
+   10. permissões;
+
+   11. auditoria;
+
+   12. exceções;
+
+   13. critérios de aceite.
+
+
+
+3. ARQUITETURA FUNCIONAL
+
+A solução será organizada conceitualmente nos seguintes domínios:
+
+   1. Governança da Plataforma;
+
+   2. Gestão de Tenants;
+
+   3. Identidade e Acesso;
+
+   4. Associados;
+
+   5. Catálogo;
+
+   6. Loja;
+
+   7. Pedidos;
+
+   8. Estoque;
+
+   9. Pagamentos;
+
+   10. Entregas;
+
+   11. Vendas;
+
+   12. Receitas;
+
+   13. Relatórios;
+
+   14. Configurações;
+
+   15. Auditoria;
+
+   16. Integrações futuras.
+
+Esses domínios não representam necessariamente menus ou telas.
+
+A estrutura de navegação será definida posteriormente no DOC-008 — UX/UI.
+
+
+
+4. PERFIS FUNCIONAIS
+
+Os perfis conceituais inicialmente considerados são:
+
+4.1 Root
+
+Responsável pela governança global da plataforma.
+
+Pode, conforme regras do DOC-003:
+   •   administrar Tenants;
+
+   •   administrar licenças;
+
+   •   administrar configurações globais;
+
+   •   visualizar informações autorizadas;
+
+   •   administrar usuários conforme autoridade;
+
+   •   acessar auditoria;
+
+   •   controlar governança;
+
+   •   acessar contexto de Tenant;
+
+   •   executar ações excepcionais conforme controles.
+
+4.2 Administrador do Tenant
+
+Responsável pela administração operacional do respectivo Tenant, dentro das
+permissões atribuídas.
+
+4.3 Usuário Operacional
+
+Executa operações autorizadas, como:
+
+   •   pedidos;
+
+   •   estoque;
+
+   •   produtos;
+
+   •   vendas;
+
+   •   relatórios.
+
+4.4 Usuário Solicitante
+
+Pode criar pedidos conforme autorização.
+
+4.5 Associado
+
+É a pessoa vinculada à operação escoteira e que poderá ser beneficiária do pedido.
+
+O Associado não é necessariamente um usuário de acesso ao sistema.
+
+
+
+5. MÓDULO G0 — GOVERNANÇA DA PLATAFORMA
+
+Este módulo pertence à camada protegida de governança.
+
+F-G0-001 — Administração de Tenants
+
+Objetivo
+
+Permitir ao Root administrar Tenants.
+
+Permitir
+    •    visualizar Tenants;
+
+    •    criar Tenant;
+
+    •    ativar;
+
+    •    desativar;
+
+    •    consultar situação;
+
+    •    consultar licença;
+
+    •    acessar informações administrativas autorizadas.
+
+Regras
+
+A operação deverá identificar inequivocamente o Tenant.
+
+Auditoria
+
+Toda alteração deverá ser auditável.
+
+
+
+F-G0-002 — Administração de Licenças
+
+Permitir:
+
+    •    visualizar licença;
+
+    •    consultar situação;
+
+    •    controlar ativação;
+
+    •    controlar suspensão;
+
+    •    consultar informações relacionadas.
+
+As regras comerciais detalhadas de licenciamento permanecem pendentes.
+
+
+
+F-G0-003 — Administração de Usuários
+
+Permitir ao Root, conforme autoridade:
+
+    •    visualizar usuários;
+
+    •    administrar usuários;
+
+    •    alterar situação;
+
+    •    reenviar e-mail de alteração de senha;
+
+    •    consultar vínculos;
+
+    •    acessar informações necessárias à governança.
+
+A alteração de administrador do Tenant deverá observar dupla autorização.
+F-G0-004 — Acesso ao Contexto do Tenant
+
+O Root poderá acessar temporariamente o contexto de determinado Tenant.
+
+O sistema deverá preservar simultaneamente:
+
+Identidade real: Root
+
+e
+
+Contexto assumido: Tenant X.
+
+A auditoria não poderá registrar apenas o usuário do Tenant como se fosse o autor real da
+ação.
+
+
+
+F-G0-005 — Auditoria de Governança
+
+Permitir consulta aos eventos de governança autorizados.
+
+A consulta deverá permitir identificar:
+
+    •   autor real;
+
+    •   contexto;
+
+    •   ação;
+
+    •   data/hora;
+
+    •   objeto afetado;
+
+    •   resultado.
+
+
+
+6. MÓDULO M1 — IDENTIDADE E ACESSO
+
+F-M1-001 — Login
+
+Permitir autenticação de usuário.
+
+Validações
+
+    •   identificação válida;
+
+    •   credencial válida;
+
+    •   usuário ativo;
+
+    •   Tenant válido;
+
+    •   condições de acesso satisfeitas.
+
+
+
+F-M1-002 — Recuperação de Acesso
+
+Permitir recuperação ou alteração de credenciais conforme mecanismo definido.
+O mecanismo técnico permanece pendente.
+
+
+
+F-M1-003 — Controle de Permissões
+
+O sistema deverá validar autorização antes de operações protegidas.
+
+A interface não deve ser considerada mecanismo suficiente de segurança.
+
+A autorização deverá ser efetivamente aplicada à operação.
+
+
+
+F-M1-004 — Isolamento por Tenant
+
+Cada usuário deverá operar dentro do Tenant autorizado.
+
+O sistema não deverá permitir acesso indevido a dados de outro Tenant.
+
+
+
+7. MÓDULO M2 — ASSOCIADOS
+
+F-M2-001 — Cadastro de Associado
+
+Permitir cadastrar pessoa associada ao Tenant.
+
+Informações definitivas permanecem pendentes de especificação.
+
+
+
+F-M2-002 — Alteração de Associado
+
+Permitir alteração de informações autorizadas.
+
+Alterações não deverão destruir vínculos históricos.
+
+
+
+F-M2-003 — Consulta de Associado
+
+Permitir consulta de associados autorizados.
+
+
+
+F-M2-004 — Classificação/Seção
+
+O Associado poderá estar relacionado a uma classificação ou seção, como:
+
+   •   Lobinho;
+
+   •   Escoteiro;
+
+   •   Sênior;
+
+   •   Pioneiro;
+
+   •   Chefia;
+
+   •   outros.
+A lista definitiva deverá ser configurável conforme o Tenant.
+
+Não deverá ser assumida como enumeração global fixa.
+
+
+
+8. MÓDULO M3 — CATÁLOGO
+
+F-M3-001 — Cadastro de Produto
+
+Permitir:
+
+    •   criar produto;
+
+    •   consultar;
+
+    •   editar;
+
+    •   ativar;
+
+    •   desativar;
+
+    •   classificar;
+
+    •   associar imagem;
+
+    •   definir informações comerciais.
+
+
+
+F-M3-002 — Consulta de Produto
+
+Exibir informações autorizadas do produto.
+
+Poderá incluir:
+
+    •   nome;
+
+    •   descrição;
+
+    •   imagem;
+
+    •   categoria;
+
+    •   público/seção;
+
+    •   disponibilidade;
+
+    •   preço vigente.
+
+
+
+F-M3-003 — Situação do Produto
+
+O produto poderá possuir situação como:
+
+    •   ativo;
+
+    •   inativo;
+
+    •   descontinuado.
+A máquina definitiva de estados permanece pendente.
+
+Um produto desativado ou descontinuado não deverá ser automaticamente eliminado do
+histórico de pedidos ou vendas anteriores.
+
+
+
+9. MÓDULO M4 — PREÇOS
+
+F-M4-001 — Definir Preço Vigente
+
+Permitir estabelecer o preço atualmente aplicável ao produto.
+
+
+
+F-M4-002 — Alterar Preço
+
+Permitir alteração autorizada.
+
+A alteração deverá preservar o histórico necessário.
+
+
+
+F-M4-003 — Consultar Histórico de Preços
+
+Permitir consultar preços vigentes ou praticados historicamente.
+
+
+
+F-M4-004 — Preservar Preço do Pedido
+
+Quando o pedido utilizar determinado preço, o valor aplicado deverá ser preservado no
+item correspondente.
+
+
+
+F-M4-005 — Preservar Preço da Venda
+
+A venda deverá preservar o preço efetivamente praticado.
+
+
+
+F-M4-006 — Preços Diferentes
+
+O sistema deverá possuir estrutura compatível com preços diferentes para o mesmo
+produto, inclusive no mesmo período, quando permitido pelas regras comerciais.
+
+A forma de autorização ainda está pendente.
+
+
+
+10. MÓDULO M5 — ESTOQUE
+
+F-M5-001 — Consultar Saldo
+
+Permitir consultar saldo atual por produto.
+
+
+
+F-M5-002 — Registrar Entrada
+Permitir registrar entrada de produtos.
+
+Deverá registrar, quando aplicável:
+
+    •   produto;
+
+    •   quantidade;
+
+    •   data;
+
+    •   origem;
+
+    •   custo;
+
+    •   responsável;
+
+    •   referência.
+
+
+
+F-M5-003 — Registrar Saída
+
+Permitir registrar saída vinculada a evento válido.
+
+
+
+F-M5-004 — Registrar Ajuste
+
+Permitir ajuste autorizado.
+
+O ajuste deverá possuir justificativa e rastreabilidade.
+
+
+
+F-M5-005 — Consultar Movimentações
+
+Permitir consultar histórico de movimentações.
+
+Filtros futuros poderão incluir:
+
+    •   período;
+
+    •   produto;
+
+    •   tipo;
+
+    •   responsável;
+
+    •   origem.
+
+
+
+F-M5-006 — Alertar Indisponibilidade
+
+Permitir identificar produtos sem saldo suficiente para determinada operação.
+
+
+
+11. MÓDULO M6 — LOJA
+
+F-M6-001 — Visualizar Catálogo
+Permitir ao usuário autorizado consultar produtos disponíveis.
+
+
+
+F-M6-002 — Visualizar Produto
+
+Permitir consultar:
+
+   •   imagem;
+
+   •   descrição;
+
+   •   preço;
+
+   •   disponibilidade;
+
+   •   informações aplicáveis.
+
+
+
+F-M6-003 — Selecionar Produto
+
+Permitir selecionar produto e quantidade.
+
+
+
+F-M6-004 — Identificar Associado
+
+Durante a compra/pedido, o sistema deverá permitir identificar o Associado relacionado.
+
+O solicitante e o associado devem permanecer conceitualmente separados.
+
+
+
+F-M6-005 — Montar Pedido
+
+Permitir composição do pedido com um ou mais itens.
+
+
+
+12. MÓDULO M7 — PEDIDOS
+
+F-M7-001 — Criar Pedido
+
+Permitir criação de pedido.
+
+O pedido deverá possuir:
+
+   •   solicitante;
+
+   •   associado;
+
+   •   itens;
+
+   •   quantidades;
+
+   •   preços;
+
+   •   valor;
+
+   •   situação;
+    •   datas relevantes.
+
+
+
+F-M7-002 — Consultar Pedido
+
+Permitir consulta dos pedidos autorizados.
+
+
+
+F-M7-003 — Consultar Detalhes
+
+Permitir visualizar:
+
+    •   itens;
+
+    •   quantidades;
+
+    •   preço unitário;
+
+    •   valor;
+
+    •   associado;
+
+    •   solicitante;
+
+    •   situação;
+
+    •   histórico.
+
+
+
+F-M7-004 — Analisar Pedido
+
+Usuário autorizado poderá analisar pedido.
+
+A análise poderá incluir:
+
+    •   disponibilidade;
+
+    •   quantidade;
+
+    •   situação do produto;
+
+    •   necessidade de reposição;
+
+    •   possibilidade de atendimento por item.
+
+
+
+F-M7-005 — Aprovar Pedido Parcial ou Integralmente
+
+Objetivo
+
+Permitir que o responsável pela análise tome decisão por item do pedido, evitando que a
+indisponibilidade de um produto inviabilize necessariamente os demais itens que podem
+ser atendidos.
+
+Regra principal
+A aprovação deverá ocorrer no nível do item do pedido, permitindo que um mesmo
+pedido contenha simultaneamente itens em situações diferentes.
+
+Exemplo conceitual:
+
+Item        Situação
+
+Distintivo A Aprovado
+
+Camiseta B Aprovado
+
+Lenço C     Aguardando reposição
+
+Distintivo D Cancelado
+
+Nesse cenário, o pedido continua existindo e possui composição mista.
+
+Situações possíveis por item
+
+Um item poderá, conforme as regras definitivas, estar:
+
+   •   aguardando análise;
+
+   •   aprovado;
+
+   •   aguardando reposição;
+
+   •   indisponível;
+
+   •   cancelado;
+
+   •   pronto para pagamento;
+
+   •   pago;
+
+   •   em separação;
+
+   •   entregue;
+
+   •   concluído.
+
+A lista definitiva de estados será consolidada posteriormente.
+
+Aprovação parcial
+
+O responsável poderá:
+
+   •   aprovar todos os itens aptos;
+
+   •   aprovar somente parte dos itens;
+
+   •   colocar determinado item em espera;
+
+   •   cancelar determinado item;
+
+   •   manter outros itens aguardando análise.
+
+Produto desativado ou sem possibilidade de reposição
+Quando um produto estiver indisponível e não houver possibilidade de reposição, o item
+poderá ser cancelado conforme autoridade e regra aplicável.
+
+Isso não implica automaticamente o cancelamento dos demais itens do pedido.
+
+Pedido integralmente cancelado
+
+O pedido poderá ser integralmente cancelado quando, conforme as regras definitivas:
+
+   •   todos os seus itens forem cancelados; ou
+
+   •   não existir nenhum item apto a prosseguir; ou
+
+   •   outra condição formal de cancelamento for satisfeita.
+
+Pedido parcialmente aprovado
+
+Quando existirem itens aprovados e outros em espera/cancelados, o pedido deverá
+permanecer identificável como operação parcialmente atendida ou em processamento,
+conforme a máquina de estados definitiva.
+
+Critério fundamental
+
+A situação do pedido deverá refletir o conjunto de situações dos seus itens.
+
+Não deverá existir uma lógica em que a situação de um único item indisponível force
+automaticamente todos os demais itens para cancelamento.
+
+
+
+F-M7-006 — Colocar Item em Espera
+
+Permitir colocar individualmente um item em espera quando:
+
+   •   estiver aguardando reposição;
+
+   •   estiver temporariamente indisponível;
+
+   •   depender de decisão posterior;
+
+   •   outra condição autorizada ocorrer.
+
+O item em espera deverá preservar:
+
+   •   motivo;
+
+   •   data;
+
+   •   responsável;
+
+   •   situação;
+
+   •   histórico.
+
+
+
+F-M7-007 — Cancelar Item
+
+Permitir cancelamento individual de item.
+O cancelamento de um item não deverá cancelar automaticamente os demais itens do
+pedido.
+
+Deverá ser preservado:
+
+      •   motivo;
+
+      •   responsável;
+
+      •   data/hora;
+
+      •   situação anterior;
+
+      •   situação posterior.
+
+
+
+F-M7-008 — Cancelar Pedido Integralmente
+
+Permitir cancelamento do pedido completo quando aplicável.
+
+O cancelamento integral deverá considerar a situação de todos os itens.
+
+Itens que já tenham produzido efeitos operacionais ou financeiros poderão exigir
+tratamento específico.
+
+
+
+F-M7-009 — Reavaliar Item em Espera
+
+Permitir nova análise de item anteriormente colocado em espera.
+
+Exemplo conceitual:
+
+Aguardando reposição → Disponível → Aprovado
+
+ou:
+
+Aguardando reposição → Sem reposição → Cancelado
+
+
+
+F-M7-010 — Prosseguir com Itens Aprovados
+
+Permitir que os itens aprovados prossigam no fluxo sem exigir que itens em espera ou
+cancelados sejam tratados como aprovados.
+
+A regra de pagamento, separação e entrega deverá considerar a composição efetivamente
+aprovada.
+
+
+
+13. MÓDULO M8 — PAGAMENTOS
+
+F-M8-001 — Registrar Informação de Pagamento
+
+Permitir registrar informação de pagamento associada ao pedido ou à composição
+aprovada do pedido, conforme regra comercial que será definida.
+F-M8-002 — Identificar Método
+
+Permitir identificar método, incluindo inicialmente:
+
+   •   PIX;
+
+   •   transferência;
+
+   •   depósito.
+
+
+
+F-M8-003 — Confirmar Pagamento
+
+Permitir confirmação por usuário ou mecanismo autorizado.
+
+O método de confirmação ainda está pendente.
+
+
+
+F-M8-004 — Consultar Situação do Pagamento
+
+Permitir visualizar situação do pagamento.
+
+
+
+F-M8-005 — Pagamento de Pedido Parcial
+
+A funcionalidade deverá ser compatível com pedidos em que somente parte dos itens
+tenha sido aprovada.
+
+A regra sobre:
+
+   •   pagamento apenas dos itens aprovados;
+
+   •   pagamento do pedido completo;
+
+   •   pagamento separado por item;
+
+   •   ajuste do valor após cancelamento;
+
+permanece PENDENTE e deverá ser definida antes da implementação definitiva.
+
+
+
+14. MÓDULO M9 — SEPARAÇÃO
+
+F-M9-001 — Liberar para Separação
+
+Pedido ou conjunto de itens elegíveis poderá ser encaminhado para separação.
+
+
+
+F-M9-002 — Registrar Separação
+
+Permitir registrar a preparação dos itens.
+
+
+
+F-M9-003 — Identificar Divergência
+Permitir registrar divergência entre pedido e separação.
+
+As consequências deverão ser definidas posteriormente.
+
+
+
+F-M9-004 — Separação Parcial
+
+O módulo deverá ser compatível com pedido que possua:
+
+   •   itens aprovados;
+
+   •   itens em espera;
+
+   •   itens cancelados.
+
+A separação deverá considerar somente os itens efetivamente liberados.
+
+
+
+15. MÓDULO M10 — ENTREGA
+
+F-M10-001 — Registrar Entrega
+
+Permitir registrar que determinado item ou conjunto de itens foi entregue.
+
+
+
+F-M10-002 — Identificar Destinatário
+
+Quando aplicável, permitir registrar quem recebeu.
+
+
+
+F-M10-003 — Registrar Data
+
+Preservar data/hora da entrega.
+
+
+
+F-M10-004 — Comprovante
+
+A existência de comprovante formal permanece pendente.
+
+
+
+F-M10-005 — Entrega Parcial
+
+O módulo deverá permitir representar entrega parcial quando o pedido possuir itens em
+situações diferentes.
+
+O pedido não deverá ser considerado integralmente entregue enquanto existirem itens
+ainda pendentes, salvo regra específica posteriormente definida.
+
+
+
+16. MÓDULO M11 — VENDAS
+
+F-M11-001 — Registrar Venda
+
+Permitir registrar venda decorrente de operação comercial concluída.
+F-M11-002 — Preservar Preço Efetivo
+
+A venda deverá armazenar o preço efetivamente praticado.
+
+
+
+F-M11-003 — Preservar Quantidade
+
+A venda deverá registrar a quantidade efetivamente comercializada.
+
+
+
+F-M11-004 — Relacionar Pedido
+
+Quando houver pedido de origem, a venda deverá manter o relacionamento
+correspondente.
+
+
+
+F-M11-005 — Venda Parcial
+
+A funcionalidade deverá permitir que uma operação resulte em venda correspondente
+somente aos itens efetivamente comercializados.
+
+Os itens cancelados ou ainda em espera não deverão ser tratados como vendidos.
+
+
+
+17. MÓDULO M12 — RECEITAS
+
+F-M12-001 — Apurar Receita
+
+Permitir apuração conforme regras formalmente definidas.
+
+
+
+F-M12-002 — Consultar Receita
+
+Permitir consultas por:
+
+   •   período;
+
+   •   produto;
+
+   •   categoria;
+
+   •   outras dimensões futuramente aprovadas.
+
+O acesso deverá respeitar a autorização do usuário.
+
+
+
+18. MÓDULO M13 — CUSTOS
+
+F-M13-001 — Registrar Custo de Aquisição
+
+Permitir registrar custo associado à aquisição.
+F-M13-002 — Preservar Histórico de Custos
+
+Novos custos não deverão substituir historicamente custos anteriores.
+
+
+
+F-M13-003 — Associar Custo à Operação
+
+Permitir futuramente determinar o custo relacionado a uma venda.
+
+O método ainda é pendente.
+
+
+
+19. MÓDULO M14 — RESULTADO
+
+F-M14-001 — Calcular Margem
+
+Permitir cálculo conforme regra de custo definida.
+
+
+
+F-M14-002 — Calcular Resultado
+
+Permitir cálculo quando o conceito financeiro estiver formalmente especificado.
+
+Nenhum cálculo definitivo de resultado deve ser implementado antes dessa definição.
+
+
+
+20. MÓDULO M15 — RELATÓRIOS
+
+20.1 Princípio de acesso
+
+Relatórios não constituem informação de acesso universal.
+
+Cada relatório deverá respeitar:
+
+    1. Tenant;
+
+    2. perfil do usuário;
+
+    3. permissões específicas;
+
+    4. nível de autorização;
+
+    5. sensibilidade da informação;
+
+    6. escopo operacional do usuário.
+
+O fato de um usuário possuir acesso ao sistema não significa que ele tenha acesso a
+todos os relatórios.
+
+
+
+F-M15-001 — Relatório de Estoque
+
+Permitir visualizar:
+
+    •   saldo;
+   •   entradas;
+
+   •   saídas;
+
+   •   movimentações;
+
+   •   produtos indisponíveis;
+
+   •   histórico.
+
+O acesso deverá respeitar o nível de autorização.
+
+
+
+F-M15-002 — Relatório de Produtos
+
+Permitir consultar informações do catálogo.
+
+O nível de detalhamento deverá respeitar as permissões do usuário.
+
+
+
+F-M15-003 — Relatório de Pedidos
+
+Permitir consultar pedidos autorizados.
+
+Poderá incluir:
+
+   •   número;
+
+   •   período;
+
+   •   solicitante;
+
+   •   associado;
+
+   •   itens;
+
+   •   situação;
+
+   •   valores.
+
+Usuários com escopo restrito deverão visualizar somente os pedidos permitidos por sua
+autoridade.
+
+
+
+F-M15-004 — Relatório de Vendas
+
+Permitir consultar vendas autorizadas.
+
+O acesso deverá considerar o nível de autorização.
+
+Informações econômicas poderão ser restringidas a perfis autorizados.
+
+
+
+F-M15-005 — Relatório de Receita
+
+Permitir consultar receitas autorizadas.
+O acesso deverá ser restrito conforme matriz de autoridade.
+
+
+
+F-M15-006 — Relatório de Custos
+
+Permitir consultar custos somente aos perfis autorizados.
+
+O custo de aquisição pode representar informação econômica sensível do Tenant.
+
+
+
+F-M15-007 — Relatório de Margem
+
+Permitir consulta conforme autorização.
+
+A margem não deverá ser disponibilizada automaticamente a qualquer usuário que possa
+consultar produtos ou pedidos.
+
+
+
+F-M15-008 — Relatório de Resultado
+
+Quando implementado, deverá possuir controle de acesso específico.
+
+O resultado econômico do Tenant deverá ser acessível somente aos níveis autorizados.
+
+
+
+F-M15-009 — Relatório de Auditoria
+
+O relatório de auditoria deverá possuir controle de acesso próprio.
+
+Nem todo usuário operacional deverá visualizar eventos de auditoria.
+
+
+
+F-M15-010 — Relatórios por Nível de Autorização
+
+O sistema deverá permitir que a matriz de autoridade determine, para cada relatório:
+
+   •   se o usuário pode acessar;
+
+   •   quais dados pode visualizar;
+
+   •   qual nível de detalhamento pode consultar;
+
+   •   qual período pode consultar, quando aplicável;
+
+   •   quais Tenants pode consultar, conforme autoridade;
+
+   •   quais ações adicionais são permitidas.
+
+
+
+F-M15-011 — Restrição de Dados no Relatório
+
+A autorização deverá ser aplicada também aos dados retornados.
+
+Não será suficiente ocultar um botão de acesso.
+O sistema deverá impedir que um usuário autorizado a consultar apenas determinada
+parcela dos dados obtenha dados fora de seu escopo por meio de:
+
+   •   filtros;
+
+   •   parâmetros;
+
+   •   URLs;
+
+   •   exportações;
+
+   •   consultas alternativas;
+
+   •   outros mecanismos de acesso.
+
+
+
+F-M15-012 — Exportação de Relatórios
+
+A possibilidade de exportar dados deverá possuir autorização própria quando o conteúdo
+possuir relevância operacional, financeira ou administrativa.
+
+A regra definitiva de exportação permanece pendente.
+
+
+
+21. MÓDULO M16 — CONFIGURAÇÕES
+
+F-M16-001 — Configurações do Tenant
+
+Permitir administrar configurações autorizadas do Tenant.
+
+
+
+F-M16-002 — Parâmetros Operacionais
+
+Permitir parâmetros que futuramente possam controlar:
+
+   •   categorias;
+
+   •   seções;
+
+   •   regras de operação;
+
+   •   condições comerciais;
+
+   •   outras configurações.
+
+Nenhum parâmetro específico será criado sem definição funcional.
+
+
+
+22. MÓDULO M17 — AUDITORIA
+
+F-M17-001 — Registrar Evento
+
+Eventos definidos como auditáveis deverão gerar registro.
+
+
+
+F-M17-002 — Consultar Auditoria
+Usuários autorizados poderão consultar eventos.
+
+
+
+F-M17-003 — Identificar Autor Real
+
+A auditoria deverá distinguir:
+
+    •   usuário real;
+
+    •   contexto;
+
+    •   Tenant;
+
+    •   ação.
+
+Isso é especialmente importante nas operações realizadas por Root em contexto de
+Tenant.
+
+
+
+F-M17-004 — Auditar Aprovação Parcial
+
+A aprovação por item deverá ser auditável.
+
+O registro deverá permitir identificar:
+
+    •   pedido;
+
+    •   item;
+
+    •   decisão;
+
+    •   situação anterior;
+
+    •   situação posterior;
+
+    •   usuário;
+
+    •   data/hora;
+
+    •   motivo, quando exigido.
+
+
+
+23. MODELO FUNCIONAL DO PEDIDO POR ITEM
+
+A partir da V0.2, o pedido deverá ser tratado funcionalmente como uma estrutura
+composta por itens com ciclo de vida próprio.
+
+Exemplo:
+
+Pedido #1001
+
+Item       Qtd. Situação
+
+Produto A 2        Aprovado
+
+Produto B 1        Aguardando reposição
+Item       Qtd. Situação
+
+Produto C 1     Cancelado
+
+Produto D 3     Aprovado
+
+O pedido não possui uma única situação operacional capaz de substituir as situações dos
+itens.
+
+A situação geral do pedido deverá ser derivada ou determinada considerando a
+situação de seus itens, conforme máquina de estados que será definida posteriormente.
+
+
+
+24. ESTADOS FUNCIONAIS DO ITEM
+
+Como base para a futura máquina de estados, os itens poderão possuir situações como:
+
+Pendente de análise
+
+→ Aprovado
+
+→ Aguardando pagamento
+
+→ Pagamento confirmado
+
+→ Em separação
+
+→ Entregue
+
+→ Concluído
+
+Ou, alternativamente:
+
+Pendente de análise
+
+→ Aguardando reposição
+
+→ Reavaliado
+
+→ Aprovado
+
+Também poderá ocorrer:
+
+Pendente de análise → Cancelado
+
+ou:
+
+Aguardando reposição → Cancelado
+
+A máquina definitiva será especificada em etapa posterior.
+
+
+
+25. SITUAÇÃO GERAL DO PEDIDO
+
+A situação geral do pedido não deverá ser simplesmente copiada de um item.
+
+Deverá considerar a composição dos itens.
+Situações conceituais possíveis:
+
+    •   novo;
+
+    •   em análise;
+
+    •   parcialmente aprovado;
+
+    •   aguardando reposição;
+
+    •   aguardando pagamento;
+
+    •   parcialmente em processamento;
+
+    •   em separação;
+
+    •   parcialmente entregue;
+
+    •   concluído;
+
+    •   cancelado.
+
+A nomenclatura definitiva e as transições serão estabelecidas posteriormente.
+
+
+
+26. REGRA PARA PRODUTOS DESATIVADOS
+
+A desativação de um produto deverá impedir ou restringir novas operações conforme
+regra definida.
+
+Entretanto, não deverá apagar ou invalidar automaticamente:
+
+    •   pedidos históricos;
+
+    •   itens de pedidos;
+
+    •   vendas;
+
+    •   preços históricos;
+
+    •   movimentações de estoque;
+
+    •   informações de auditoria.
+
+Um produto desativado poderá continuar existindo como referência histórica.
+
+
+
+27. MATRIZ FUNCIONAL RESUMIDA
+
+| Domínio | Criar | Consultar | Alterar | Aprovar | Cancelar | Histórico | A
+

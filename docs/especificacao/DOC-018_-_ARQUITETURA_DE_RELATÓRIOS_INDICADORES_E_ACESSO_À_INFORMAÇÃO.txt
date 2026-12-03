@@ -1,0 +1,1483 @@
+DOC-018 — ARQUITETURA DE RELATÓRIOS, INDICADORES E ACESSO À
+INFORMAÇÃO
+
+Versão: V0.1
+Status: Em validação conceitual
+Natureza: Documento oficial de arquitetura conceitual
+Classificação: Arquitetura de informação gerencial
+Dependências: DOC-005, DOC-006, DOC-007, DOC-011, DOC-012, DOC-014, DOC-
+015, DOC-016 e DOC-017
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual de relatórios, indicadores, consultas
+gerenciais, consolidações e acesso à informação da plataforma.
+
+O objetivo é garantir que os relatórios:
+
+    •   utilizem as fontes de verdade corretas;
+
+    •   respeitem o Tenant;
+
+    •   respeitem o escopo do usuário;
+
+    •   respeitem os níveis de autorização;
+
+    •   diferenciem informação operacional de informação econômica;
+
+    •   preservem o vínculo com os dados de origem;
+
+    •   não criem fontes paralelas de verdade;
+
+    •   permitam análise por Associado;
+
+    •   permitam análise por pedido;
+
+    •   permitam análise por produto;
+
+    •   permitam análise por período;
+
+    •   permitam consolidação gerencial;
+
+    •   mantenham rastreabilidade;
+
+    •   respeitem as restrições de exportação.
+
+
+
+2. PRINCÍPIO FUNDAMENTAL
+
+O relatório deverá ser entendido como:
+
+uma visão derivada dos dados oficiais da plataforma, e não como uma nova fonte de
+verdade.
+
+Consequentemente:
+
+Dados operacionais → Informação → Indicador → Análise
+e não:
+
+Dados operacionais → Relatório → Novo dado oficial.
+
+Um relatório não deverá alterar silenciosamente a fonte de origem.
+
+
+
+3. FONTES DE VERDADE
+
+Cada domínio deverá permanecer responsável pelos dados que originam seus
+indicadores.
+
+Exemplos:
+
+Informação                     Fonte conceitual
+
+Produto                        Catálogo
+
+Preço vigente                  Domínio de Preços
+
+Preço efetivamente praticado Item do Pedido/Venda
+
+Estoque                        Domínio de Estoque
+
+Movimento de estoque           Movimentações de Estoque
+
+Pedido                         Domínio de Pedidos
+
+Item do pedido                 Item do Pedido
+
+Pagamento                      Domínio Financeiro
+
+Obrigação                      Domínio Financeiro
+
+Receita                        Domínio de Receita
+
+Custo                          Domínio de Custos
+
+Resultado                      Domínio Econômico
+
+Auditoria                      Domínio de Auditoria
+
+O relatório apenas consolida e apresenta essas informações.
+
+
+
+4. PRINCÍPIO DA NÃO DUPLICAÇÃO
+
+Não deverá existir uma segunda base lógica de valores simplesmente para alimentar
+relatórios.
+
+Por exemplo:
+
+O relatório de estoque deverá consultar o estoque oficial.
+
+O relatório financeiro deverá consultar as obrigações e pagamentos oficiais.
+O relatório de vendas deverá utilizar os registros oficiais de venda.
+
+Isso evita divergência entre:
+
+sistema operacional
+
+e
+
+sistema de relatórios.
+
+
+
+5. DIMENSÕES DE ANÁLISE
+
+A arquitetura deverá permitir, conforme autorização e disponibilidade dos dados, análise
+por:
+
+    •   Tenant;
+
+    •   período;
+
+    •   Associado;
+
+    •   responsável financeiro;
+
+    •   solicitante;
+
+    •   seção/ramo;
+
+    •   produto;
+
+    •   categoria;
+
+    •   pedido;
+
+    •   item;
+
+    •   situação;
+
+    •   pagamento;
+
+    •   estoque;
+
+    •   venda;
+
+    •   receita;
+
+    •   custo;
+
+    •   resultado.
+
+Nem toda dimensão estará disponível para todos os usuários.
+
+
+
+6. PRINCÍPIO DE ACESSO À INFORMAÇÃO
+
+O acesso a um relatório deverá considerar pelo menos:
+
+    1. identidade;
+   2. Tenant;
+
+   3. função/perfil;
+
+   4. permissão;
+
+   5. escopo;
+
+   6. sensibilidade da informação;
+
+   7. nível de detalhe;
+
+   8. capacidade de exportação.
+
+Portanto:
+
+A existência de um relatório não significa que todos os usuários possam visualizá-lo
+integralmente.
+
+
+
+7. NÍVEIS CONCEITUAIS DE INFORMAÇÃO
+
+Os relatórios poderão ser classificados em níveis.
+
+Nível R1 — Operacional
+
+Informações necessárias para execução cotidiana.
+
+Exemplos:
+
+   •   pedidos;
+
+   •   itens;
+
+   •   estoque;
+
+   •   separação;
+
+   •   entrega;
+
+   •   produtos.
+
+Nível R2 — Gerencial
+
+Informações destinadas à gestão operacional.
+
+Exemplos:
+
+   •   volume de pedidos;
+
+   •   estoque por produto;
+
+   •   itens aguardando reposição;
+
+   •   vendas por período;
+
+   •   atendimento de pedidos.
+
+Nível R3 — Financeiro
+Informações relacionadas a:
+
+   •   valores devidos;
+
+   •   pagamentos;
+
+   •   saldos;
+
+   •   obrigações;
+
+   •   recebimentos.
+
+Nível R4 — Econômico
+
+Informações relacionadas a:
+
+   •   custo;
+
+   •   receita;
+
+   •   margem;
+
+   •   resultado.
+
+Nível R5 — Governança
+
+Informações relacionadas a:
+
+   •   usuários;
+
+   •   permissões;
+
+   •   auditoria;
+
+   •   alterações;
+
+   •   Tenants;
+
+   •   licenças;
+
+   •   segurança;
+
+   •   governança.
+
+Essa classificação é conceitual e não substitui a matriz definitiva de autorização.
+
+
+
+8. RELATÓRIOS OPERACIONAIS
+
+A arquitetura deverá contemplar, conceitualmente, relatórios como:
+
+8.1 Pedidos
+
+   •   pedidos por período;
+
+   •   pedidos por situação;
+
+   •   pedidos pendentes;
+
+   •   pedidos parcialmente processados;
+   •   pedidos concluídos;
+
+   •   pedidos cancelados.
+
+8.2 Itens
+
+   •   itens por situação;
+
+   •   itens aguardando reposição;
+
+   •   itens cancelados;
+
+   •   itens em separação;
+
+   •   itens em entrega;
+
+   •   itens pendentes financeiramente.
+
+8.3 Estoque
+
+   •   saldo atual;
+
+   •   entradas;
+
+   •   saídas;
+
+   •   produtos sem estoque;
+
+   •   produtos bloqueados;
+
+   •   produtos aguardando reposição;
+
+   •   movimentações.
+
+8.4 Entregas
+
+   •   itens aguardando entrega;
+
+   •   itens entregues;
+
+   •   entregas parciais;
+
+   •   itens pendentes.
+
+A lista definitiva será estabelecida posteriormente.
+
+
+
+9. RELATÓRIOS POR ASSOCIADO
+
+O Associado deverá constituir uma dimensão relevante de análise.
+
+Quando autorizado, poderá ser possível visualizar:
+
+   •   itens solicitados;
+
+   •   pedidos relacionados;
+
+   •   valores;
+
+   •   pagamentos;
+    •   saldo;
+
+    •   histórico;
+
+    •   produtos adquiridos;
+
+    •   situação das obrigações.
+
+Entretanto, o acesso deverá respeitar o escopo do usuário.
+
+Um responsável por um Associado não deverá visualizar automaticamente informações
+de outro Associado.
+
+
+
+10. RELATÓRIO DE PEDIDO MULTIASSOCIADO
+
+Um pedido poderá conter vários Associados.
+
+Consequentemente, o relatório deverá permitir, conforme autorização:
+
+Visão consolidada
+
+e
+
+Visão individualizada por Associado.
+
+Exemplo:
+
+Associado Itens Valor devido Pago          Saldo
+
+A           2        R$ 100,00   R$ 100,00 R$ 0,00
+
+B           1        R$ 80,00    R$ 50,00 R$ 30,00
+
+C           3        R$ 150,00   R$ 0,00   R$ 150,00
+
+Total       6        R$ 330,00   R$ 150,00 R$ 180,00
+
+O exemplo é exclusivamente conceitual.
+
+
+
+11. CONSOLIDAÇÃO POR ASSOCIADO
+
+Quando houver autorização adequada, os dados financeiros deverão permitir
+consolidação por Associado.
+
+Essa consolidação poderá considerar:
+
+    •   múltiplos pedidos;
+
+    •   múltiplos itens;
+
+    •   diferentes períodos;
+
+    •   pagamentos parciais;
+
+    •   diferentes produtos.
+Isso reforça o princípio definido no DOC-014:
+
+O Associado constitui uma unidade relevante de consolidação financeira.
+
+
+
+12. RELATÓRIOS FINANCEIROS
+
+Os relatórios financeiros deverão distinguir:
+
+   •      valor devido;
+
+   •      valor informado;
+
+   •      valor confirmado;
+
+   •      valor pago;
+
+   •      saldo;
+
+   •      obrigação;
+
+   •      situação financeira.
+
+Não deverá ser presumido que:
+
+pedido aprovado = pagamento
+
+ou que:
+
+pedido = receita
+
+ou que:
+
+pagamento = receita.
+
+Essas relações deverão respeitar as regras dos respectivos domínios.
+
+
+
+13. RELATÓRIOS ECONÔMICOS
+
+Relatórios econômicos poderão apresentar, conforme definição futura:
+
+   •      receita;
+
+   •      custo;
+
+   •      margem;
+
+   •      resultado;
+
+   •      desempenho por produto;
+
+   •      desempenho por período;
+
+   •      desempenho por categoria.
+
+O acesso deverá ser mais restrito quando envolver informações estratégicas ou sensíveis.
+14. CUSTO E PREÇO
+
+Relatórios deverão distinguir:
+
+Custo de aquisição
+
+de
+
+Preço praticado
+
+e de
+
+Receita.
+
+Não deverá ser utilizada uma única informação denominada genericamente “valor”
+quando isso puder produzir interpretação equivocada.
+
+
+
+15. PREÇO EFETIVAMENTE PRATICADO
+
+O relatório histórico deverá considerar o preço efetivamente aplicado à operação.
+
+Isso é importante porque um mesmo produto poderá:
+
+     •   possuir preço atual diferente do preço histórico;
+
+     •   ter sido vendido por preços diferentes em períodos distintos;
+
+     •   ter sido vendido por preços diferentes no mesmo período, quando regras futuras
+         permitirem;
+
+     •   possuir desconto;
+
+     •   possuir condição especial.
+
+Portanto:
+
+O preço vigente do produto não deverá substituir o preço efetivamente praticado em
+uma operação histórica.
+
+
+
+16. RELATÓRIOS DE ESTOQUE
+
+Os relatórios de estoque deverão distinguir, conforme regras futuras:
+
+     •   quantidade física;
+
+     •   quantidade comprometida;
+
+     •   quantidade disponível;
+
+     •   quantidade em separação;
+
+     •   quantidade separada;
+
+     •   quantidade bloqueada;
+
+     •   quantidade devolvida.
+Não deverá ser assumido que toda quantidade fisicamente existente está disponível para
+nova venda.
+
+
+
+17. ESTOQUE E VALOR
+
+A quantidade de estoque e seu valor econômico são informações distintas.
+
+O relatório poderá eventualmente apresentar:
+
+   •   quantidade;
+
+   •   custo;
+
+   •   valor de venda potencial;
+
+   •   valor econômico.
+
+Entretanto, o método de avaliação de estoque ainda está pendente de definição.
+
+Portanto, nenhum método contábil ou gerencial específico deverá ser presumido.
+
+
+
+18. RELATÓRIOS DE VENDAS
+
+Relatórios de vendas deverão utilizar os registros oficiais de venda.
+
+Poderão apresentar, conforme autorização:
+
+   •   quantidade vendida;
+
+   •   produto;
+
+   •   preço efetivo;
+
+   •   período;
+
+   •   Associado;
+
+   •   pedido;
+
+   •   valor da venda.
+
+A venda deverá permanecer distinta do pagamento.
+
+
+
+19. RECEITA
+
+A receita deverá possuir fonte própria.
+
+Não deverá ser criada simplesmente pela soma de pagamentos sem que a regra de
+reconhecimento da receita assim determine.
+
+O critério definitivo de reconhecimento de receita permanece PENDENTE.
+
+
+
+20. RESULTADO
+O resultado poderá ser conceitualmente representado por:
+
+Resultado = Receita − Custos
+
+Entretanto, a definição completa depende de decisões futuras sobre:
+
+   •   reconhecimento de receita;
+
+   •   método de custo;
+
+   •   devoluções;
+
+   •   descontos;
+
+   •   estornos;
+
+   •   ajustes.
+
+Portanto, essa fórmula permanece conceitual.
+
+
+
+21. INDICADORES
+
+Indicadores deverão possuir definição formal.
+
+Cada indicador deverá estabelecer, no mínimo:
+
+   •   nome;
+
+   •   objetivo;
+
+   •   fonte;
+
+   •   fórmula;
+
+   •   período;
+
+   •   dimensões;
+
+   •   filtros;
+
+   •   unidade;
+
+   •   atualização;
+
+   •   nível de acesso;
+
+   •   limitações.
+
+Não deverá existir indicador crítico cuja fórmula seja conhecida apenas pela
+implementação.
+
+
+
+22. EXEMPLOS DE INDICADORES
+
+Podem ser considerados, conceitualmente:
+
+Operacionais
+   •   pedidos recebidos;
+
+   •   pedidos concluídos;
+
+   •   pedidos pendentes;
+
+   •   tempo de atendimento;
+
+   •   itens aguardando reposição;
+
+   •   taxa de atendimento.
+
+Estoque
+
+   •   quantidade disponível;
+
+   •   produtos sem estoque;
+
+   •   itens aguardando reposição;
+
+   •   giro de produtos, se posteriormente definido.
+
+Comerciais
+
+   •   quantidade vendida;
+
+   •   faturamento;
+
+   •   vendas por produto;
+
+   •   vendas por período.
+
+Financeiros
+
+   •   valores a receber;
+
+   •   valores recebidos;
+
+   •   saldo pendente;
+
+   •   pagamentos parciais.
+
+Econômicos
+
+   •   receita;
+
+   •   custo;
+
+   •   margem;
+
+   •   resultado.
+
+Esses indicadores são exemplos conceituais, não uma lista definitiva de requisitos.
+
+
+
+23. FICHA DE DEFINIÇÃO DO INDICADOR
+
+Antes de um indicador ser considerado oficial, deverá existir uma definição formal.
+
+Modelo conceitual:
+Campo            Conteúdo
+
+Código           Identificador
+
+Nome             Nome oficial
+
+Objetivo         Finalidade
+
+Fonte            Fonte de verdade
+
+Fórmula          Cálculo
+
+Unidade          %, R$, quantidade etc.
+
+Dimensões        Produto, Associado, período etc.
+
+Filtros          Condições aplicáveis
+
+Periodicidade Atualização
+
+Escopo           Quem pode visualizar
+
+Limitações       Restrições
+
+Versão           Controle da definição
+
+
+
+24. INDICADORES E VERSIONAMENTO
+
+A alteração de uma fórmula de indicador não deverá modificar silenciosamente a
+interpretação histórica.
+
+Quando uma fórmula for alterada de maneira relevante, deverá existir controle de versão.
+
+Exemplo conceitual:
+
+Indicador X — V1
+
+Fórmula A.
+
+Posteriormente:
+
+Indicador X — V2
+
+Fórmula B.
+
+A diferença deverá ser identificável.
+
+
+
+25. PERÍODOS
+
+Os relatórios deverão permitir definição clara do período analisado.
+
+Exemplos:
+
+   •      dia;
+   •   semana;
+
+   •   mês;
+
+   •   trimestre;
+
+   •   ano;
+
+   •   período personalizado.
+
+Quando uma informação histórica depender de data de ocorrência, o sistema deverá
+utilizar a data correspondente ao fato analisado, e não uma data arbitrária.
+
+
+
+26. DATAS DISTINTAS
+
+Uma operação poderá possuir várias datas:
+
+   •   solicitação;
+
+   •   aprovação;
+
+   •   pagamento;
+
+   •   confirmação;
+
+   •   separação;
+
+   •   entrega;
+
+   •   venda;
+
+   •   receita;
+
+   •   movimentação de estoque.
+
+Os relatórios deverão utilizar a data adequada ao objetivo do relatório.
+
+Não deverá existir uma única “data da operação” para substituir todas as demais.
+
+
+
+27. FILTROS
+
+Filtros deverão respeitar:
+
+   •   autorização;
+
+   •   escopo;
+
+   •   Tenant;
+
+   •   período;
+
+   •   entidade;
+
+   •   situação.
+
+Um filtro não deverá permitir acesso a dados que o usuário não poderia acessar sem o
+filtro.
+28. EXPORTAÇÃO
+
+A exportação deverá ser considerada uma operação de acesso.
+
+Portanto, deverá respeitar:
+
+   •   permissão;
+
+   •   escopo;
+
+   •   Tenant;
+
+   •   nível de detalhe;
+
+   •   tipo de informação;
+
+   •   restrições econômicas;
+
+   •   restrições financeiras.
+
+A autorização para visualizar não implica necessariamente autorização para exportar.
+
+
+
+29. FORMATO DA EXPORTAÇÃO
+
+Os formatos de exportação serão definidos posteriormente.
+
+A definição deverá considerar:
+
+   •   finalidade;
+
+   •   segurança;
+
+   •   volume;
+
+   •   integridade;
+
+   •   rastreabilidade;
+
+   •   possibilidade de reprocessamento;
+
+   •   exposição de dados.
+
+
+
+30. RELATÓRIO E AUDITORIA
+
+Relatórios críticos deverão permitir identificar sua origem.
+
+Quando necessário, deverá ser possível saber:
+
+   •   período consultado;
+
+   •   filtros;
+
+   •   usuário;
+
+   •   Tenant;
+    •   data da consulta;
+
+    •   versão do indicador;
+
+    •   fonte dos dados.
+
+A necessidade de registrar todas as consultas ou somente consultas críticas permanece
+pendente.
+
+
+
+31. RELATÓRIOS E ROOT
+
+O Root poderá possuir acesso global para fins de governança, conforme sua autoridade.
+
+Entretanto, consultas do Root deverão permanecer auditáveis quando envolverem dados
+de Tenant.
+
+A existência de acesso global não elimina a necessidade de rastreabilidade.
+
+
+
+32. RELATÓRIOS E ADMINISTRADOR DE TENANT
+
+O administrador do Tenant poderá possuir acesso amplo dentro do respectivo Tenant,
+conforme sua matriz de autorização.
+
+Esse acesso não deverá automaticamente:
+
+    •   ultrapassar o Tenant;
+
+    •   acessar dados de outros Tenants;
+
+    •   acessar informações globais de plataforma;
+
+    •   alterar regras de governança G0.
+
+
+
+33. VISÃO AGREGADA VERSUS VISÃO DETALHADA
+
+A arquitetura deverá permitir distinguir:
+
+Visão agregada
+
+Exemplo:
+
+Total de vendas no mês: R$ X.
+
+Visão detalhada
+
+Exemplo:
+
+Produto A — Associado B — Pedido X — R$ Y.
+
+Um usuário poderá ter autorização para uma visão sem necessariamente ter autorização
+para a outra.
+34. RISCO DE REIDENTIFICAÇÃO
+
+Mesmo uma informação agregada poderá revelar dados protegidos quando houver
+poucos registros.
+
+Esse risco deverá ser considerado na definição futura de relatórios.
+
+A regra definitiva de anonimização/agregação permanece pendente.
+
+
+
+35. RELATÓRIOS POR ASSOCIADO E PRIVACIDADE
+
+O relatório por Associado deverá respeitar:
+
+   •   vínculo;
+
+   •   escopo;
+
+   •   função;
+
+   •   finalidade;
+
+   •   autorização.
+
+O fato de um usuário conhecer o nome de determinado Associado não lhe concede
+automaticamente acesso aos dados financeiros ou operacionais desse Associado.
+
+
+
+36. RELATÓRIOS GERENCIAIS
+
+Relatórios gerenciais deverão permitir transformar dados operacionais em informação
+para decisão.
+
+Exemplos conceituais:
+
+   •   evolução das vendas;
+
+   •   produtos com maior demanda;
+
+   •   produtos sem movimentação;
+
+   •   itens frequentemente aguardando reposição;
+
+   •   valores pendentes;
+
+   •   volume por seção;
+
+   •   comportamento por período.
+
+Essas análises deverão ser baseadas nos dados oficiais.
+
+
+
+37. RELATÓRIOS COMO INSTRUMENTO DE GESTÃO
+
+O relatório deverá apoiar a gestão sem substituir os processos.
+
+Por exemplo:
+Um relatório pode identificar:
+
+“15 itens aguardam reposição.”
+
+Mas a decisão de reposição deverá continuar pertencendo ao processo operacional
+autorizado.
+
+
+
+38. ALERTAS E INDICADORES
+
+Indicadores poderão futuramente alimentar alertas.
+
+Exemplos conceituais:
+
+   •   estoque abaixo de limite;
+
+   •   obrigação vencida;
+
+   •   pedido parado;
+
+   •   produto sem disponibilidade;
+
+   •   pagamento pendente;
+
+   •   autorização próxima do vencimento.
+
+Os mecanismos de alerta permanecem pendentes de definição.
+
+
+
+39. HISTÓRICO
+
+Relatórios históricos deverão utilizar os valores históricos corretos.
+
+Exemplos:
+
+   •   preço efetivamente praticado;
+
+   •   custo de aquisição correspondente;
+
+   •   situação financeira na data;
+
+   •   estoque no período;
+
+   •   estado do pedido.
+
+Não deverão ser utilizados valores atuais para reconstruir artificialmente fatos históricos.
+
+
+
+40. CONSISTÊNCIA TEMPORAL
+
+Uma consulta histórica deverá respeitar a dimensão temporal dos dados.
+
+Exemplo:
+
+Se um produto custava R$ 20,00 em determinado período e posteriormente passou a
+custar R$ 25,00, o relatório histórico correspondente ao primeiro período não deverá
+substituir o custo de R$ 20,00 pelo valor atual.
+41. RELATÓRIOS E DEVOLUÇÕES/ESTORNOS
+
+Quando futuramente existirem regras de:
+
+   •      devolução;
+
+   •      estorno;
+
+   •      cancelamento financeiro;
+
+   •      ajuste;
+
+os relatórios deverão refletir essas ocorrências de forma rastreável.
+
+Não deverá ser apagada a venda original simplesmente porque houve uma ocorrência
+posterior.
+
+
+
+42. RELATÓRIOS E PAGAMENTO POSTERIOR
+
+Quando uma operação avançar mediante autorização de pagamento posterior, os
+relatórios deverão distinguir:
+
+   •      operação realizada;
+
+   •      valor devido;
+
+   •      valor pago;
+
+   •      saldo;
+
+   •      autorização utilizada.
+
+O relatório não deverá apresentar a operação como integralmente quitada apenas porque
+houve autorização para execução.
+
+
+
+43. RELATÓRIOS E PEDIDOS PARCIAIS
+
+Como itens de um mesmo pedido poderão possuir estados diferentes, relatórios deverão
+evitar interpretar o pedido apenas pelo seu estado global.
+
+Exemplo:
+
+Pedido:
+
+   •      Item A → entregue;
+
+   •      Item B → aguardando reposição;
+
+   •      Item C → cancelado.
+
+Um relatório de itens deverá mostrar essas situações individualmente.
+44. RELATÓRIOS E ESTADO GLOBAL
+
+O estado global do pedido poderá ser utilizado para visão gerencial.
+
+Entretanto, quando necessário, o usuário deverá poder detalhar o pedido até seus itens,
+desde que tenha autorização.
+
+
+
+45. REQUISITOS FUNCIONAIS CONCEITUAIS
+
+REL-001
+
+Disponibilizar consultas conforme autorização.
+
+REL-002
+
+Respeitar o Tenant em todas as consultas.
+
+REL-003
+
+Respeitar escopo de Associado.
+
+REL-004
+
+Permitir consultas por período.
+
+REL-005
+
+Permitir filtros autorizados.
+
+REL-006
+
+Permitir consolidação por Associado quando autorizada.
+
+REL-007
+
+Permitir detalhamento por pedido quando autorizado.
+
+REL-008
+
+Permitir detalhamento por item quando autorizado.
+
+REL-009
+
+Distinguir custo, preço, receita e resultado.
+
+REL-010
+
+Distinguir pagamento de receita.
+
+REL-011
+
+Distinguir obrigação de pagamento.
+
+REL-012
+
+Preservar valores históricos.
+
+REL-013
+Utilizar fontes oficiais dos domínios.
+
+REL-014
+
+Respeitar autorização de exportação.
+
+REL-015
+
+Permitir indicadores formalmente definidos.
+
+REL-016
+
+Controlar versão de indicadores quando necessário.
+
+REL-017
+
+Permitir rastreabilidade dos dados apresentados.
+
+REL-018
+
+Respeitar os estados dos pedidos e itens.
+
+REL-019
+
+Respeitar os estados financeiros.
+
+REL-020
+
+Respeitar os estados de estoque.
+
+
+
+46. REQUISITOS DE SEGURANÇA DOS RELATÓRIOS
+
+RSEG-001
+
+Nenhum relatório poderá ultrapassar o escopo do usuário.
+
+RSEG-002
+
+Nenhum relatório poderá ultrapassar o Tenant.
+
+RSEG-003
+
+Relatórios financeiros deverão possuir autorização própria.
+
+RSEG-004
+
+Relatórios econômicos deverão possuir autorização própria.
+
+RSEG-005
+
+Exportações deverão ser controladas.
+
+RSEG-006
+
+Relatórios não poderão criar canal alternativo de acesso.
+
+RSEG-007
+
+Visões agregadas deverão ser avaliadas quanto à exposição indireta.
+RSEG-008
+
+Consultas Root deverão preservar contexto.
+
+
+
+47. REQUISITOS DE QUALIDADE DA INFORMAÇÃO
+
+QI-001
+
+Os indicadores deverão possuir definição formal.
+
+QI-002
+
+As fontes dos indicadores deverão ser identificáveis.
+
+QI-003
+
+As fórmulas relevantes deverão ser documentadas.
+
+QI-004
+
+Mudanças relevantes deverão possuir controle de versão.
+
+QI-005
+
+Dados históricos deverão permanecer coerentes.
+
+QI-006
+
+Relatórios não deverão alterar a fonte de verdade.
+
+QI-007
+
+Informações agregadas deverão preservar coerência com os dados detalhados.
+
+QI-008
+
+Divergências deverão ser investigáveis.
+
+
+
+48. PONTOS PENDENTES
+
+Permanecem deliberadamente pendentes:
+
+   1. lista definitiva de relatórios;
+
+   2. lista definitiva de indicadores;
+
+   3. matriz de autorização;
+
+   4. níveis de acesso;
+
+   5. política de exportação;
+
+   6. formatos;
+
+   7. periodicidade;
+
+   8. atualização em tempo real ou não;
+   9. política de agregação;
+
+   10. tratamento de pequenos conjuntos;
+
+   11. indicadores econômicos definitivos;
+
+   12. método de custo;
+
+   13. reconhecimento de receita;
+
+   14. regras de devolução;
+
+   15. regras de estorno;
+
+   16. indicadores de estoque;
+
+   17. alertas;
+
+   18. dashboards;
+
+   19. retenção de relatórios;
+
+   20. auditoria das consultas;
+
+   21. versionamento de indicadores;
+
+   22. integração futura com sistemas financeiros;
+
+   23. requisitos legais específicos de relatórios.
+
+
+
+49. DECISÕES REGISTRADAS
+
+D018-001
+
+Relatórios não são fonte de verdade.
+
+D018-002
+
+Cada relatório deverá utilizar as fontes oficiais dos respectivos domínios.
+
+D018-003
+
+O acesso aos relatórios deverá respeitar Tenant, permissão e escopo.
+
+D018-004
+
+O Associado será uma dimensão relevante de análise.
+
+D018-005
+
+Pedidos multiassociado deverão permitir consolidação e individualização quando
+autorizadas.
+
+D018-006
+
+Informações financeiras deverão ser protegidas de forma específica.
+
+D018-007
+Informações econômicas deverão ser protegidas de forma específica.
+
+D018-008
+
+Preço praticado historicamente não deverá ser substituído pelo preço atual.
+
+D018-009
+
+Custo, preço, pagamento, receita e resultado permanecerão conceitos distintos.
+
+D018-010
+
+Exportação constitui operação de acesso e deverá ser autorizada.
+
+D018-011
+
+Indicadores oficiais deverão possuir definição formal.
+
+D018-012
+
+Mudanças relevantes em indicadores deverão possuir controle de versão.
+
+D018-013
+
+Relatórios deverão respeitar os estados dos domínios que representam.
+
+D018-014
+
+O Root deverá manter rastreabilidade quando consultar dados de Tenant.
+
+D018-015
+
+Informações agregadas também deverão ser avaliadas quanto à possibilidade de
+exposição indireta.
+
+
+
+50. IMPACTO NOS DOCUMENTOS EXISTENTES
+
+O DOC-018 complementa diretamente:
+
+   •   DOC-005 — Modelo de Dados Conceitual;
+
+   •   DOC-006 — Regras de Negócio;
+
+   •   DOC-007 — Especificação Funcional;
+
+   •   DOC-011 — Arquitetura de Dados Operacionais e Econômicos;
+
+   •   DOC-012 — Arquitetura de Integração;
+
+   •   DOC-014 — Máquina de Estados Financeiros;
+
+   •   DOC-015 — Máquina de Estados de Estoque;
+
+   •   DOC-016 — Arquitetura de Autorizações;
+
+   •   DOC-017 — Arquitetura de Segurança, Auditoria e Rastreabilidade.
+51. STATUS
+
+STATUS: EM VALIDAÇÃO CONCEITUAL.
+
+Este documento não define ainda a lista definitiva de telas, dashboards, relatórios,
+indicadores ou componentes de interface.
+
+Também não define tecnologias específicas para geração, armazenamento ou exportação
+de relatórios.
+
+
+
+52. PRÓXIMO DOCUMENTO
+
+O próximo documento recomendado é:
+
+DOC-019 — Arquitetura de Configuração, Parametrização e Personalização por
+Tenant
+
+Esse documento deverá tratar da distinção entre:
+
+   •   regras globais da plataforma;
+
+   •   regras configuráveis pelo Tenant;
+
+   •   parâmetros operacionais;
+
+   •   parâmetros comerciais;
+
+   •   parâmetros financeiros;
+
+   •   parâmetros de estoque;
+
+   •   perfis e escopos configuráveis;
+
+   •   configurações de catálogo;
+
+   •   configurações de pedidos;
+
+   •   limites e alçadas;
+
+   •   valores padrão;
+
+   •   herança de configurações;
+
+   •   governança das alterações;
+
+   •   elementos que não podem ser personalizados pelo Tenant;
+
+   •   relação entre configuração e zonas de congelamento.
+
+O objetivo será evitar que a futura plataforma se torne rígida demais, mas também
+impedir que a personalização por Tenant permita alterar estruturas que pertencem à
+governança central.
+

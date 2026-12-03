@@ -1,0 +1,1332 @@
+DOC-016 — ARQUITETURA DE AUTORIZAÇÕES, ESCOPOS E RESPONSABILIDADES
+
+Versão: V0.1
+Status: Em validação conceitual
+Natureza: Documento oficial de arquitetura conceitual
+Dependências: DOC-003, DOC-004, DOC-005, DOC-006, DOC-007, DOC-010, DOC-
+013, DOC-014 e DOC-015
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual de autorizações, permissões,
+escopos de acesso e responsabilidades do sistema.
+
+Seu objetivo é impedir que conceitos distintos sejam tratados como uma única permissão
+genérica.
+
+A arquitetura deverá distinguir, no mínimo:
+
+    •   identidade do usuário;
+
+    •   perfil/função;
+
+    •   permissão;
+
+    •   escopo organizacional;
+
+    •   escopo sobre Associados;
+
+    •   escopo sobre pedidos;
+
+    •   escopo financeiro;
+
+    •   responsabilidade pela aprovação;
+
+    •   responsabilidade pelo pagamento;
+
+    •   responsabilidade pela operação;
+
+    •   responsabilidade pela administração;
+
+    •   autorização excepcional;
+
+    •   autorização de liberação para pagamento posterior;
+
+    •   contexto de Tenant;
+
+    •   contexto de Root.
+
+O princípio central é:
+
+Ter permissão para executar uma determinada ação não significa possuir acesso
+irrestrito a todos os dados ou entidades sobre os quais essa ação poderia ser
+executada.
+
+
+
+2. PRINCÍPIOS FUNDAMENTAIS
+2.1 Identidade não é permissão
+
+O fato de o usuário estar autenticado não significa que ele possa executar qualquer
+operação.
+
+A autenticação estabelece quem é o usuário.
+
+A autorização determina o que esse usuário pode fazer.
+
+O escopo determina sobre quais dados, entidades ou contextos ele pode fazer.
+
+Portanto:
+
+Identidade ≠ Permissão ≠ Escopo.
+
+
+
+2.2 Perfil não deve ser confundido com autorização absoluta
+
+Um perfil ou função representa uma classificação de responsabilidade.
+
+Entretanto, o perfil não deve ser tratado automaticamente como autorização irrestrita.
+
+Um usuário poderá possuir determinada função e, ainda assim, estar limitado:
+
+   •   a determinado Tenant;
+
+   •   a determinada seção;
+
+   •   a determinados Associados;
+
+   •   a determinados pedidos;
+
+   •   a determinados tipos de informação;
+
+   •   a determinados valores;
+
+   •   a determinadas operações.
+
+
+
+2.3 Solicitar não significa aprovar
+
+O usuário que cria um pedido não necessariamente poderá:
+
+   •   aprová-lo;
+
+   •   alterar sua aprovação;
+
+   •   confirmar pagamento;
+
+   •   liberar operação excepcional;
+
+   •   autorizar pagamento posterior;
+
+   •   realizar baixa de estoque;
+
+   •   concluir venda;
+
+   •   acessar informações econômicas.
+A arquitetura deverá preservar a separação entre essas responsabilidades.
+
+
+
+3. DIMENSÕES DA AUTORIZAÇÃO
+
+A autorização deverá ser analisada em múltiplas dimensões.
+
+3.1 Autorização funcional
+
+Determina qual operação o usuário pode executar.
+
+Exemplos conceituais:
+
+   •   visualizar produto;
+
+   •   criar pedido;
+
+   •   alterar pedido;
+
+   •   aprovar item;
+
+   •   cancelar item;
+
+   •   confirmar pagamento;
+
+   •   separar pedido;
+
+   •   registrar entrega;
+
+   •   movimentar estoque;
+
+   •   consultar relatório;
+
+   •   exportar dados.
+
+
+
+3.2 Autorização de escopo
+
+Determina sobre quais registros a operação pode ser executada.
+
+Exemplos:
+
+   •   apenas seus próprios pedidos;
+
+   •   pedidos de determinados Associados;
+
+   •   Associados de determinada seção;
+
+   •   todos os Associados do Tenant;
+
+   •   todos os dados do Tenant;
+
+   •   dados de múltiplos contextos, quando legitimamente autorizado.
+
+
+
+3.3 Autorização econômica
+
+Determina o acesso a informações relacionadas a:
+   •   custo;
+
+   •   preço;
+
+   •   margem;
+
+   •   receita;
+
+   •   resultado;
+
+   •   valores pagos;
+
+   •   valores pendentes;
+
+   •   obrigações financeiras;
+
+   •   créditos;
+
+   •   autorizações excepcionais.
+
+A existência de acesso operacional não implica acesso automático às informações
+econômicas.
+
+
+
+3.4 Autorização administrativa
+
+Abrange operações de administração do Tenant, tais como:
+
+   •   usuários;
+
+   •   perfis;
+
+   •   permissões;
+
+   •   configurações;
+
+   •   parâmetros;
+
+   •   catálogo;
+
+   •   regras operacionais;
+
+   •   relatórios;
+
+   •   controles internos.
+
+
+
+3.5 Autorização de governança
+
+Abrange funções de maior nível, especialmente relacionadas ao Root.
+
+Inclui conceitualmente:
+
+   •   administração dos Tenants;
+
+   •   licenciamento;
+
+   •   governança global;
+   •   parâmetros globais;
+
+   •   auditoria;
+
+   •   controles de segurança;
+
+   •   congelamento/descongelamento controlado;
+
+   •   gestão de mudanças;
+
+   •   acesso excepcional.
+
+
+
+4. ESCOPOS DE ACESSO
+
+A arquitetura deverá trabalhar com escopos, evitando que o sistema dependa
+exclusivamente de perfis fixos.
+
+Os escopos poderão ser conceitualmente classificados como:
+
+E0 — Próprio registro
+
+O usuário acessa somente informações diretamente relacionadas a ele.
+
+E1 — Associados vinculados
+
+O usuário acessa os Associados aos quais possui vínculo autorizado.
+
+E2 — Grupo/seção organizacional
+
+O usuário acessa os Associados pertencentes a uma seção, ramo ou unidade sob sua
+responsabilidade.
+
+E3 — Tenant
+
+O usuário acessa informações abrangidas pela autoridade concedida dentro do Tenant.
+
+E4 — Plataforma/Global
+
+Escopo reservado às funções de governança global, especialmente Root, respeitando as
+regras de auditoria e autorização.
+
+Esses níveis são conceituais e não constituem ainda uma matriz definitiva de
+permissões.
+
+
+
+5. REGRA DE ESCOPO SOBRE ASSOCIADOS
+
+5.1 Princípio
+
+O Associado constitui uma entidade central para:
+
+   •   identificação do destinatário;
+
+   •   relacionamento do pedido;
+
+   •   rastreabilidade;
+   •   consolidação financeira;
+
+   •   controle de acesso.
+
+Entretanto:
+
+O usuário que solicita não possui automaticamente acesso a todos os Associados.
+
+
+
+5.2 Solicitante vinculado a um único Associado
+
+Um responsável familiar poderá ter acesso apenas ao Associado para o qual possui
+vínculo autorizado.
+
+Nesse contexto, o sistema deverá impedir que o usuário:
+
+   •   selecione outro Associado;
+
+   •   visualize obrigações de outro Associado;
+
+   •   altere pedidos de outro Associado;
+
+   •   efetue pagamento de obrigação fora de seu escopo;
+
+   •   obtenha acesso indireto por meio de consultas, filtros ou exportações.
+
+
+
+5.3 Solicitante com responsabilidade sobre múltiplos Associados
+
+Um usuário com função organizacional mais ampla poderá possuir autorização para
+solicitar para múltiplos Associados.
+
+Exemplo conceitual:
+
+Um responsável por uma seção poderá criar um único pedido contendo:
+
+   •   Item 1 → Associado A;
+
+   •   Item 2 → Associado B;
+
+   •   Item 3 → Associado C.
+
+Isso não transforma o usuário em responsável financeiro pelos três Associados.
+
+A capacidade operacional de criar o pedido permanece distinta da responsabilidade
+financeira.
+
+
+
+6. PEDIDO MULTIASSOCIADO
+
+O sistema deverá suportar pedidos contendo itens destinados a diferentes Associados.
+
+Exemplo:
+Item Produto Associado Solicitante
+
+1       Distintivo Associado A Chefe da Seção
+
+2       Camiseta Associado B Chefe da Seção
+
+3       Lenço     Associado C Chefe da Seção
+
+O pedido é único do ponto de vista operacional.
+
+Entretanto, suas informações deverão permanecer individualizáveis por Associado.
+
+Isso é necessário para preservar:
+
+    •    responsabilidade;
+
+    •    cobrança;
+
+    •    pagamento;
+
+    •    rastreabilidade;
+
+    •    histórico;
+
+    •    relatórios;
+
+    •    conciliação;
+
+    •    eventual integração financeira.
+
+
+
+7. RESPONSABILIDADE FINANCEIRA
+
+7.1 Conceitos distintos
+
+A arquitetura deverá distinguir:
+
+Solicitante
+
+Pessoa que registra ou encaminha a solicitação.
+
+Associado
+
+Pessoa à qual o item está relacionado.
+
+Responsável Financeiro
+
+Pessoa autorizada a consultar e/ou liquidar obrigações financeiras relacionadas ao
+Associado.
+
+Aprovador
+
+Pessoa autorizada a aprovar determinada operação.
+
+Responsável Operacional
+
+Pessoa autorizada a executar etapas como separação, entrega ou movimentação de
+estoque.
+Essas pessoas poderão eventualmente ser a mesma pessoa, mas isso não deverá ser
+presumido pelo sistema.
+
+
+
+8. OBRIGAÇÃO FINANCEIRA POR ASSOCIADO
+
+Quando um pedido contiver itens de vários Associados, o sistema deverá permitir a
+individualização financeira.
+
+Exemplo:
+
+Pedido 1001
+
+     •   Associado A → R$ 80,00
+
+     •   Associado B → R$ 120,00
+
+     •   Associado C → R$ 50,00
+
+Total do pedido: R$ 250,00.
+
+O total do pedido não substitui a individualização.
+
+Deverá ser possível determinar:
+
+     •   quanto corresponde ao Associado A;
+
+     •   quanto corresponde ao Associado B;
+
+     •   quanto corresponde ao Associado C;
+
+     •   quanto foi pago por cada Associado;
+
+     •   quanto permanece pendente por Associado.
+
+
+
+9. REGRA DE PAGAMENTO POR ESCOPO
+
+O responsável financeiro deverá visualizar somente as obrigações financeiras que
+estejam dentro de seu escopo autorizado.
+
+Assim:
+
+Quem pode solicitar não é necessariamente quem pode pagar.
+
+E:
+
+Quem pode pagar uma obrigação não recebe automaticamente acesso às obrigações
+de outros Associados.
+
+
+
+10. IMPOSSIBILIDADE DE QUITAÇÃO CRUZADA AUTOMÁTICA
+
+O pagamento correspondente a uma obrigação de determinado Associado não deverá,
+por padrão, quitar automaticamente obrigação pertencente a outro Associado.
+
+Exemplo:
+Pedido:
+
+   •      Associado A → R$ 100,00
+
+   •      Associado B → R$ 150,00
+
+Pagamento:
+
+   •      Responsável financeiro do Associado A paga R$ 100,00.
+
+Resultado:
+
+   •      Associado A → obrigação quitada;
+
+   •      Associado B → R$ 150,00 permanecem pendentes.
+
+Qualquer tratamento diferente deverá depender de regra financeira formalmente definida.
+
+
+
+11. PAGAMENTO PARCIAL
+
+A arquitetura deverá suportar pagamento parcial.
+
+Exemplo:
+
+Obrigação:
+
+R$ 200,00
+
+Pagamento confirmado:
+
+R$ 120,00
+
+Saldo:
+
+R$ 80,00
+
+O sistema deverá preservar:
+
+   •      valor original;
+
+   •      valor pago;
+
+   •      data do pagamento;
+
+   •      responsável;
+
+   •      identificação da obrigação;
+
+   •      eventual comprovante;
+
+   •      saldo;
+
+   •      situação financeira.
+
+
+
+12. ACESSO FINANCEIRO NÃO É ACESSO AO PEDIDO INTEGRAL
+O acesso a uma obrigação financeira não deverá significar automaticamente acesso a
+todas as informações operacionais do pedido.
+
+Da mesma forma:
+
+O acesso operacional ao pedido não significa acesso automático a:
+
+   •   custo de aquisição;
+
+   •   margem;
+
+   •   resultado;
+
+   •   outras obrigações financeiras;
+
+   •   dados financeiros de outros Associados.
+
+A arquitetura deverá permitir diferentes escopos para diferentes domínios.
+
+
+
+13. AUTORIZAÇÃO DE LIBERAÇÃO PARA PAGAMENTO POSTERIOR
+
+A autorização anteriormente definida no DOC-010 permanece como mecanismo
+separado.
+
+Ela deverá ser tratada como:
+
+Autorização operacional excepcional para permitir o avanço de determinada
+operação antes da finalização financeira exigida pela regra normal.
+
+Não deverá ser confundida com:
+
+   •   pagamento;
+
+   •   confirmação de pagamento;
+
+   •   desconto;
+
+   •   perdão de dívida;
+
+   •   baixa financeira;
+
+   •   quitação;
+
+   •   alteração automática do valor devido.
+
+
+
+14. ESCOPO DA AUTORIZAÇÃO EXCEPCIONAL
+
+Uma autorização de liberação deverá possuir, conceitualmente:
+
+   •   identificação;
+
+   •   responsável pela solicitação;
+
+   •   responsável pela autorização;
+
+   •   data;
+   •   Tenant;
+
+   •   pedido;
+
+   •   item ou conjunto de itens abrangidos;
+
+   •   valor abrangido;
+
+   •   condição;
+
+   •   validade;
+
+   •   situação;
+
+   •   histórico;
+
+   •   justificativa;
+
+   •   utilização;
+
+   •   encerramento.
+
+A autorização deverá ser vinculada ao menor escopo necessário para a operação.
+
+Sempre que possível:
+
+Uma autorização não deverá conceder mais poder do que o necessário para a
+finalidade para a qual foi criada.
+
+
+
+15. SEPARAÇÃO ENTRE AUTORIZAÇÃO E UTILIZAÇÃO
+
+A existência de uma autorização não significa necessariamente que ela tenha sido
+utilizada.
+
+Deverá existir distinção conceitual entre:
+
+   1. autorização solicitada;
+
+   2. autorização analisada;
+
+   3. autorização concedida;
+
+   4. autorização disponível;
+
+   5. autorização utilizada;
+
+   6. autorização expirada;
+
+   7. autorização cancelada;
+
+   8. autorização encerrada.
+
+Isso permite auditoria posterior.
+
+
+
+16. SEGREGAÇÃO DE FUNÇÕES
+
+Sempre que aplicável, deverá existir separação entre:
+   •   quem solicita;
+
+   •   quem analisa;
+
+   •   quem aprova;
+
+   •   quem autoriza exceção;
+
+   •   quem recebe pagamento;
+
+   •   quem separa;
+
+   •   quem entrega;
+
+   •   quem registra a operação;
+
+   •   quem audita.
+
+A arquitetura não deverá assumir que todos esses papéis são exercidos por pessoas
+diferentes.
+
+Entretanto, deverá permitir que regras futuras estabeleçam segregação obrigatória para
+determinadas operações.
+
+
+
+17. DUPLA AUTORIZAÇÃO
+
+Operações de maior risco poderão exigir dupla autorização.
+
+Essa necessidade já está estabelecida para determinadas operações de governança,
+especialmente alteração de administrador de Tenant.
+
+A mesma arquitetura deverá permitir, futuramente, que outras operações críticas sejam
+classificadas como:
+
+   •   autorização simples;
+
+   •   autorização dupla;
+
+   •   autorização condicionada;
+
+   •   autorização excepcional.
+
+A definição de quais operações exigirão cada modalidade permanece pendente.
+
+
+
+18. ROOT E ESCOPO GLOBAL
+
+O Root possui autoridade de governança da plataforma, mas o acesso deverá continuar
+sendo auditável.
+
+Quando o Root acessar determinado Tenant em contexto operacional, deverão ser
+preservados conceitualmente:
+
+   •   identidade real do Root;
+
+   •   Tenant acessado;
+   •   momento do acesso;
+
+   •   finalidade/contexto;
+
+   •   operações realizadas;
+
+   •   alterações efetuadas, quando houver;
+
+   •   encerramento do contexto.
+
+O mecanismo não deverá transformar o Root em um usuário comum do Tenant.
+
+Deverá preservar a distinção:
+
+Identidade real: Root
+
+Contexto assumido: Tenant X
+
+
+
+19. BREAK-GLASS
+
+A conta de emergência permanece separada da identidade Root ordinária.
+
+Seu uso deverá ser:
+
+   •   excepcional;
+
+   •   justificado;
+
+   •   auditado;
+
+   •   controlado;
+
+   •   limitado ao objetivo emergencial.
+
+O mecanismo de custódia, ativação, duração e revisão permanece PENDENTE DE
+DEFINIÇÃO.
+
+
+
+20. AUTORIZAÇÃO E AUDITORIA
+
+Toda operação considerada crítica deverá produzir rastreabilidade suficiente para
+responder:
+
+   •   quem executou;
+
+   •   em qual Tenant;
+
+   •   sobre qual entidade;
+
+   •   qual era o escopo;
+
+   •   qual ação foi executada;
+
+   •   quando ocorreu;
+
+   •   qual era o estado anterior;
+
+   •   qual passou a ser o estado posterior;
+   •   qual autorização fundamentou a ação;
+
+   •   qual justificativa foi registrada, quando exigida.
+
+A auditoria deverá preservar a sequência histórica.
+
+Não deverá existir exclusão silenciosa de eventos críticos.
+
+
+
+21. AUTORIZAÇÃO NO BACKEND E NÃO APENAS NA INTERFACE
+
+Uma restrição de acesso não poderá depender somente da interface visual.
+
+Não é suficiente:
+
+   •   esconder botão;
+
+   •   esconder menu;
+
+   •   ocultar campo;
+
+   •   filtrar visualmente uma lista.
+
+A autorização deverá ser validada no processamento efetivo da operação.
+
+Isso é especialmente importante para:
+
+   •   Associados;
+
+   •   pedidos;
+
+   •   obrigações financeiras;
+
+   •   pagamentos;
+
+   •   relatórios;
+
+   •   exportações;
+
+   •   dados econômicos;
+
+   •   operações administrativas.
+
+
+
+22. ACESSO INDIRETO
+
+A arquitetura deverá considerar acesso indireto.
+
+Um usuário não deverá conseguir obter informação fora de seu escopo por meio de:
+
+   •   filtros;
+
+   •   pesquisas;
+
+   •   exportações;
+
+   •   relatórios;
+
+   •   totais agregados;
+   •   URLs ou identificadores;
+
+   •   consultas indiretas;
+
+   •   relacionamentos entre entidades;
+
+   •   APIs ou integrações futuras.
+
+Portanto:
+
+O escopo de autorização deverá ser aplicado ao dado retornado, e não somente à
+tela que o apresenta.
+
+
+
+23. RELATÓRIOS E AUTORIZAÇÃO
+
+Os relatórios deverão respeitar pelo menos quatro dimensões:
+
+   1. quem está consultando;
+
+   2. o que pode consultar;
+
+   3. sobre quais registros;
+
+   4. qual nível de detalhe pode visualizar.
+
+Além disso, quando houver exportação:
+
+   5. o que pode ser exportado.
+
+Assim, um usuário poderá eventualmente ter autorização para consultar um relatório
+agregado, mas não seus detalhes individuais.
+
+A matriz definitiva de autorização dos relatórios permanece pendente.
+
+
+
+24. RELAÇÃO ENTRE AUTORIZAÇÃO E ESTADOS
+
+A autorização não deverá substituir a máquina de estados.
+
+Exemplo:
+
+Um item estar:
+
+Aguardando pagamento
+
+não significa que ele esteja automaticamente autorizado para separação.
+
+Caso exista autorização excepcional válida:
+
+Aguardando pagamento → Liberado excepcionalmente → Em separação
+
+A autorização fundamenta a transição, mas continua sendo um objeto próprio e auditável.
+
+
+
+25. RELAÇÃO ENTRE AUTORIZAÇÃO E ESTOQUE
+
+Uma autorização excepcional também não deverá produzir automaticamente:
+   •   baixa de estoque;
+
+   •   venda;
+
+   •   receita;
+
+   •   quitação financeira.
+
+Ela somente permite que as etapas expressamente autorizadas avancem.
+
+Cada domínio deverá executar sua própria regra.
+
+
+
+26. MATRIZ CONCEITUAL DE RESPONSABILIDADES
+
+                                                                               Consulta
+Ator/Conte                                                                     r
+           Solicitar Aprovar      Pagar           Separar       Entregar
+xto                                                                            financeir
+                                                                               o
+
+                                                  Não          Não
+Usuário       Conform Conform Conforme                                      Conform
+                                                  necessariame necessariame
+comum         e escopo e regra vínculo                                      e escopo
+                                                  nte          nte
+
+                                                  Não          Não          Sim,
+Responsáve Conform Conform Sim, dentro
+                                                  necessariame necessariame dentro do
+l financeiro e escopo e regra do escopo
+                                                  nte          nte          escopo
+
+Responsáve                  Não
+            Conform Conform              Conforme               Conforme       Conform
+l                           necessariame
+            e regra e regra              autorização            autorização    e escopo
+operacional                 nte
+
+            Conform Conform                                                    Conform
+Administrad e         e         Conforme          Conforme      Conforme       e
+or Tenant   autoridad autoridad regra             autoridade    autoridade     autoridad
+            e         e                                                        e
+
+              Conform Conform                                                  Conform
+              e        e        Não               Não           Não            e
+Root
+              governan governan presumido         presumido     presumido      governan
+              ça       ça                                                      ça
+
+              Excepcio Excepcio Não               Não           Não            Excepcio
+Break-glass
+              nal      nal      presumido         presumido     presumido      nal
+
+Esta matriz é conceitual e não representa ainda a matriz definitiva de permissões.
+
+
+
+27. REGRAS DE NEGÓCIO
+
+RA-001 — Identidade
+
+Autenticação não concede autorização automática.
+RA-002 — Permissão
+
+Toda operação deverá depender de autorização compatível.
+
+RA-003 — Escopo
+
+Toda autorização deverá considerar o escopo aplicável.
+
+RA-004 — Solicitante
+
+O solicitante não é necessariamente o Associado.
+
+RA-005 — Escopo do Solicitante
+
+O solicitante somente poderá relacionar itens a Associados dentro de seu escopo
+autorizado.
+
+RA-006 — Pedido Multiassociado
+
+Um pedido poderá conter itens vinculados a múltiplos Associados.
+
+RA-007 — Individualização
+
+Os itens deverão preservar a identificação do Associado correspondente.
+
+RA-008 — Responsabilidade Financeira
+
+A obrigação financeira deverá permitir consolidação por Associado.
+
+RA-009 — Pagamento
+
+O pagamento deverá estar vinculado à obrigação correspondente.
+
+RA-010 — Quitação Cruzada
+
+Pagamento de uma obrigação não quitará automaticamente obrigação de outro
+Associado.
+
+RA-011 — Pagamento Parcial
+
+O sistema deverá preservar saldo financeiro quando o pagamento for parcial.
+
+RA-012 — Acesso Financeiro
+
+Acesso financeiro deverá respeitar o escopo do responsável.
+
+RA-013 — Operação ≠ Financeiro
+
+Permissão operacional não implica permissão financeira.
+
+RA-014 — Autorização Excepcional
+
+Autorização de liberação não equivale a pagamento.
+
+RA-015 — Autorização ≠ Quitação
+
+Autorização excepcional não extingue obrigação financeira.
+
+RA-016 — Auditoria
+
+Operações críticas deverão ser auditáveis.
+RA-017 — Backend
+
+A autorização deverá ser efetivamente aplicada ao processamento dos dados.
+
+RA-018 — Acesso Indireto
+
+O usuário não poderá obter dados fora de seu escopo por mecanismos indiretos.
+
+RA-019 — Root
+
+O acesso do Root a Tenant deverá preservar sua identidade real e o contexto assumido.
+
+RA-020 — Break-glass
+
+A utilização do mecanismo de emergência deverá ser excepcional e auditada.
+
+RA-021 — Menor Privilégio
+
+A autorização deverá conceder somente o nível necessário para a finalidade autorizada.
+
+RA-022 — Segregação
+
+A arquitetura deverá permitir segregação de funções quando determinada pela regra
+aplicável.
+
+RA-023 — Histórico
+
+Alterações de autorização relevantes deverão preservar histórico.
+
+RA-024 — Relatórios
+
+Relatórios deverão respeitar autorização de acesso, escopo, detalhe e exportação.
+
+RA-025 — Não Retroatividade
+
+Alterações futuras de permissão não deverão alterar retroativamente o histórico já
+registrado.
+
+
+
+28. REQUISITOS CONCEITUAIS
+
+RAQ-001
+
+O sistema deverá separar autenticação, autorização e escopo.
+
+RAQ-002
+
+O sistema deverá permitir autorização por operação.
+
+RAQ-003
+
+O sistema deverá permitir restrição por entidade.
+
+RAQ-004
+
+O sistema deverá permitir restrição por Associado.
+
+RAQ-005
+
+O sistema deverá permitir pedidos multiassociado.
+RAQ-006
+
+O sistema deverá permitir consolidação financeira por Associado.
+
+RAQ-007
+
+O sistema deverá impedir acesso financeiro fora do escopo autorizado.
+
+RAQ-008
+
+O sistema deverá suportar pagamentos parciais.
+
+RAQ-009
+
+O sistema deverá suportar autorização excepcional de liberação.
+
+RAQ-010
+
+O sistema deverá registrar o vínculo entre autorização e operação autorizada.
+
+RAQ-011
+
+O sistema deverá manter auditoria das operações críticas.
+
+RAQ-012
+
+O sistema deverá suportar diferentes níveis de autoridade.
+
+RAQ-013
+
+O sistema deverá suportar segregação de funções.
+
+RAQ-014
+
+O sistema deverá aplicar autorização também às consultas e exportações.
+
+RAQ-015
+
+O sistema deverá preservar a identidade real do Root durante contexto assumido.
+
+
+
+29. PONTOS AINDA PENDENTES
+
+Permanecem deliberadamente sem definição:
+
+   1. matriz definitiva de perfis;
+
+   2. matriz definitiva de permissões;
+
+   3. mecanismo técnico de escopo;
+
+   4. forma de vínculo entre responsável financeiro e Associado;
+
+   5. possibilidade de múltiplos responsáveis financeiros;
+
+   6. regra para substituição temporária de responsável;
+
+   7. regra para autorização de pagamento por terceiros;
+
+   8. limites financeiros;
+   9. alçadas;
+
+   10. dupla autorização;
+
+   11. mecanismo de aprovação;
+
+   12. validade das autorizações;
+
+   13. revogação;
+
+   14. expiração;
+
+   15. tratamento de inadimplência;
+
+   16. regras de pagamento parcial;
+
+   17. regras de consolidação financeira;
+
+   18. acesso a dados históricos após alteração de vínculo;
+
+   19. matriz definitiva de relatórios;
+
+   20. regras de exportação;
+
+   21. tratamento de procuração ou representação;
+
+   22. regras específicas para menores;
+
+   23. integração futura com sistema financeiro;
+
+   24. requisitos legais/contábeis eventualmente aplicáveis;
+
+   25. modelo físico de implementação.
+
+Nenhum desses pontos deverá ser presumido como definido sem decisão formal.
+
+
+
+30. DECISÕES REGISTRADAS
+
+D016-001
+
+Solicitante e Associado são entidades distintas.
+
+D016-002
+
+Um solicitante poderá possuir acesso a múltiplos Associados quando seu escopo
+funcional assim permitir.
+
+D016-003
+
+Um pedido poderá conter itens vinculados a múltiplos Associados.
+
+D016-004
+
+As obrigações financeiras deverão permitir individualização por Associado.
+
+D016-005
+
+O responsável financeiro poderá ser diferente do solicitante.
+D016-006
+
+O acesso financeiro deverá respeitar o escopo do Associado.
+
+D016-007
+
+Pagamento de uma obrigação não quitará automaticamente obrigação de outro
+Associado.
+
+D016-008
+
+A autorização operacional excepcional permanece separada do pagamento.
+
+D016-009
+
+Autorização excepcional não representa, por si só, quitação ou perdão de obrigação.
+
+D016-010
+
+As autorizações deverão possuir rastreabilidade.
+
+D016-011
+
+O acesso deverá ser protegido também no processamento dos dados, e não apenas na
+interface.
+
+D016-012
+
+Relatórios e exportações deverão respeitar autorização e escopo.
+
+D016-013
+
+O Root poderá assumir contexto de Tenant sem perder sua identidade real.
+
+D016-014
+
+A conta break-glass permanece separada do Root ordinário.
+
+D016-015
+
+A matriz definitiva de autorização permanece em validação.
+
+
+
+31. IMPACTO NOS DOCUMENTOS ANTERIORES
+
+Este documento consolida e complementa principalmente:
+
+   •   DOC-003 — Requisitos, Regras e Matriz de Autoridade;
+
+   •   DOC-005 — Modelo de Dados Conceitual;
+
+   •   DOC-006 — Regras de Negócio;
+
+   •   DOC-010 — Máquina de Estados;
+
+   •   DOC-013 — Máquina de Estados de Pedido e Item;
+
+   •   DOC-014 — Máquina de Estados Financeiros.
+
+Também deverá ser considerado na elaboração futura de:
+   •   matriz definitiva de permissões;
+
+   •   modelo físico de dados;
+
+   •   especificação funcional detalhada;
+
+   •   arquitetura de relatórios;
+
+   •   arquitetura de segurança;
+
+   •   testes de autorização;
+
+   •   UAT;
+
+   •   integrações financeiras.
+
+
+
+32. STATUS
+
+Status: EM VALIDAÇÃO CONCEITUAL.
+
+Este documento não autoriza implementação.
+
+Não deverão ser criados perfis, permissões, regras financeiras ou mecanismos técnicos
+definitivos com base exclusivamente neste documento enquanto os pontos pendentes
+não forem formalmente definidos.
+
+
+
+33. PRÓXIMO DOCUMENTO
+
+O próximo documento recomendado é:
+
+DOC-017 — Arquitetura de Segurança, Auditoria e Rastreabilidade
+
+Esse documento deverá consolidar:
+
+   •   segurança;
+
+   •   isolamento entre Tenants;
+
+   •   identidade;
+
+   •   autorização;
+
+   •   auditoria;
+
+   •   histórico;
+
+   •   integridade;
+
+   •   operações críticas;
+
+   •   acesso excepcional;
+
+   •   proteção contra acesso indireto;
+
+   •   rastreabilidade financeira;
+
+   •   rastreabilidade de estoque;
+   •   trilha de alterações;
+
+   •   governança de evidências.
+
+A partir dele será possível fechar a arquitetura transversal de segurança antes de avançar
+para especificações mais detalhadas.
+

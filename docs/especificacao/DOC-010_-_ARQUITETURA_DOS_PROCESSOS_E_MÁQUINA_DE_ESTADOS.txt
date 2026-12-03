@@ -1,0 +1,1857 @@
+DOC-010 — ARQUITETURA DOS PROCESSOS E MÁQUINA DE ESTADOS
+
+Projeto: Plataforma Comercial para Grupos Escoteiros
+Documento: DOC-010
+Versão: V0.2
+Status: CONCEITUAL — EM VALIDAÇÃO
+Classificação: Documento Oficial de Arquitetura de Processos
+Dependências: DOC-001 a DOC-009
+
+
+
+1. OBJETIVO
+
+Este documento formaliza a arquitetura conceitual dos processos e dos estados
+operacionais da plataforma.
+
+O objetivo é estabelecer:
+
+   •   entidades que possuem ciclo de vida;
+
+   •   estados possíveis;
+
+   •   transições permitidas;
+
+   •   condições das transições;
+
+   •   responsáveis conceituais;
+
+   •   efeitos das transições;
+
+   •   transições proibidas;
+
+   •   necessidade de autorização;
+
+   •   necessidade de auditoria;
+
+   •   relação entre os ciclos.
+
+A plataforma não deverá tratar o Pedido como uma única unidade de processamento.
+
+A unidade operacional principal do fluxo comercial será:
+
+Pedido → Item do Pedido → Estado do Item
+
+
+
+2. PRINCÍPIO FUNDAMENTAL
+
+Um estado representa uma situação formal da entidade.
+
+Não deverá ser utilizado texto livre para representar estados que possuam
+significado operacional.
+
+Exemplo:
+
+Não utilizar simplesmente:
+
+"Pendente"
+
+sem definir:
+   •   pendente de quê;
+
+   •   quem deve agir;
+
+   •   qual ação é possível;
+
+   •   qual condição permite avançar;
+
+   •   qual condição permite cancelar;
+
+   •   se existe impacto financeiro;
+
+   •   se existe impacto sobre estoque;
+
+   •   se existe autorização excepcional.
+
+
+
+3. ENTIDADES COM CICLO DE VIDA
+
+As principais entidades com ciclo de vida são:
+
+   1. Tenant;
+
+   2. Usuário;
+
+   3. Produto;
+
+   4. Estoque;
+
+   5. Pedido;
+
+   6. Item do Pedido;
+
+   7. Pagamento;
+
+   8. Autorização de Liberação;
+
+   9. Separação;
+
+   10. Entrega;
+
+   11. Venda;
+
+   12. Receita;
+
+   13. Controle de mudança;
+
+   14. Freeze/Governança.
+
+A Autorização de Liberação passa a ser uma entidade/processo conceitual relevante
+para situações em que a operação possa prosseguir antes da quitação financeira
+integral.
+
+
+
+4. HIERARQUIA DOS PROCESSOS
+
+A arquitetura conceitual será:
+Catálogo
+↓
+Pedido
+↓
+Itens do Pedido
+↓
+Análise/Aprovação
+↓
+Pagamento ou Autorização de Liberação
+↓
+Separação
+↓
+Entrega
+↓
+Venda
+↓
+Receita/Resultado
+
+O estoque atua transversalmente sobre as operações físicas que efetivamente
+movimentam bens.
+
+
+
+5. PRINCÍPIO DE SEPARAÇÃO ENTRE APROVAÇÃO E PAGAMENTO
+
+Aprovar um item não significa que ele foi pago.
+
+Da mesma forma:
+
+Pagamento confirmado ≠ autorização excepcional de crédito
+
+e:
+
+Autorização de liberação ≠ quitação financeira
+
+A plataforma deverá manter esses conceitos separados.
+
+
+
+6. NOVO CONCEITO — AUTORIZAÇÃO DE LIBERAÇÃO
+
+A plataforma deverá prever conceitualmente uma Autorização de Liberação para
+Pagamento Posterior.
+
+Essa autorização permite que determinado item ou conjunto de itens prossiga para
+etapas operacionais mesmo quando o pagamento correspondente ainda não estiver
+integralmente finalizado.
+
+A autorização deverá possuir:
+
+     •   responsável pela autorização;
+
+     •   data;
+
+     •   itens abrangidos;
+   •   valor autorizado;
+
+   •   condição de pagamento posterior;
+
+   •   situação;
+
+   •   eventual limite;
+
+   •   prazo, quando aplicável;
+
+   •   histórico;
+
+   •   auditoria.
+
+
+
+7. NATUREZA DA AUTORIZAÇÃO
+
+A expressão "como se fosse uma operação de crédito" representa, neste momento,
+uma analogia operacional, e não uma definição jurídica ou contábil de operação de
+crédito.
+
+Portanto, neste documento:
+
+Autorização de Liberação para Pagamento Posterior
+
+será o conceito funcional adotado.
+
+A eventual caracterização jurídica, financeira, contábil ou tributária como operação
+de crédito dependerá de definição posterior.
+
+
+
+8. FINALIDADE DA AUTORIZAÇÃO
+
+A autorização poderá permitir que a operação avance para etapas adicionais antes da
+finalização do pagamento.
+
+Exemplo conceitual:
+
+Pedido aprovado
+→ pagamento ainda não totalmente finalizado
+→ responsável autorizado concede liberação
+→ item liberado para separação
+→ item poderá avançar operacionalmente
+→ obrigação financeira permanece pendente
+→ pagamento finalizado
+→ item/pedido poderá ser concluído.
+
+
+
+9. PRINCÍPIO DE NÃO CONFUNDIR LIBERAÇÃO COM PAGAMENTO
+
+A autorização não deverá alterar artificialmente o estado financeiro para "Pago".
+
+Exemplo:
+Pagamento: Pendente
+Liberação: Autorizada
+Operação: Liberada
+
+Essas três informações podem coexistir.
+
+
+
+10. ESTADOS DA AUTORIZAÇÃO DE LIBERAÇÃO
+
+Estados conceituais:
+
+   •   Solicitada;
+
+   •   Em análise;
+
+   •   Autorizada;
+
+   •   Negada;
+
+   •   Utilizada;
+
+   •   Expirada;
+
+   •   Cancelada;
+
+   •   Encerrada.
+
+A nomenclatura definitiva será validada posteriormente.
+
+
+
+11. SOLICITAÇÃO DE LIBERAÇÃO
+
+Quando uma operação necessitar prosseguir sem pagamento integral, poderá ser
+registrada uma solicitação de liberação.
+
+A solicitação deverá indicar:
+
+   •   pedido;
+
+   •   item ou itens;
+
+   •   valor;
+
+   •   situação financeira;
+
+   •   motivo;
+
+   •   responsável pela solicitação;
+
+   •   data.
+
+
+
+12. ANÁLISE DA LIBERAÇÃO
+
+A autorização não deverá ser automática.
+
+O responsável autorizado deverá analisar:
+   •   valor;
+
+   •   situação do pedido;
+
+   •   situação do pagamento;
+
+   •   justificativa;
+
+   •   histórico;
+
+   •   eventual limite;
+
+   •   risco operacional;
+
+   •   condições estabelecidas.
+
+Os critérios definitivos ainda serão definidos.
+
+
+
+13. AUTORIZAÇÃO CONCEDIDA
+
+Quando aprovada:
+
+Solicitação de Liberação → Autorizada
+
+A autorização deverá ser vinculada ao item ou conjunto de itens abrangidos.
+
+Não deverá permitir que uma autorização genérica seja utilizada
+indiscriminadamente em outros pedidos.
+
+
+
+14. AUTORIZAÇÃO NEGADA
+
+Quando negada:
+
+Solicitação de Liberação → Negada
+
+O item deverá permanecer sujeito às condições normais de pagamento e
+processamento.
+
+O motivo da negativa deverá ser preservado quando aplicável.
+
+
+
+15. LIBERAÇÃO PARCIAL
+
+A autorização poderá, conforme regra futura, abranger:
+
+   •   um único item;
+
+   •   determinados itens;
+
+   •   determinada quantidade;
+
+   •   determinado valor.
+
+Não deverá ser presumido que a autorização para um pedido inteiro autoriza
+automaticamente qualquer item futuro.
+16. LIMITE DA AUTORIZAÇÃO
+
+A autorização deverá possuir escopo definido.
+
+Exemplo:
+
+Pedido: R$ 500,00
+Valor pago: R$ 300,00
+Valor autorizado para liberação posterior: R$ 200,00
+
+A operação não deverá permitir utilização superior ao limite autorizado.
+
+A regra matemática definitiva ainda será consolidada.
+
+
+
+17. PRAZO DA AUTORIZAÇÃO
+
+A autorização poderá possuir prazo de validade.
+
+Exemplo conceitual:
+
+Autorizada em: 10/09
+Válida até: 20/09
+
+Após o vencimento, não deverá ser utilizada automaticamente.
+
+A adoção obrigatória de prazo ainda é uma decisão pendente.
+
+
+
+18. AUDITORIA DA AUTORIZAÇÃO
+
+A autorização deverá ser auditável.
+
+Deverá ser possível identificar:
+
+   •   quem solicitou;
+
+   •   quem autorizou;
+
+   •   quando;
+
+   •   qual pedido;
+
+   •   quais itens;
+
+   •   qual valor;
+
+   •   qual condição;
+
+   •   qual situação financeira;
+
+   •   quando foi utilizada;
+
+   •   quando foi encerrada.
+19. CICLO DO PRODUTO
+
+O Produto representa o item comercial cadastrado.
+
+Estados conceituais mínimos:
+
+   •   Ativo;
+
+   •   Inativo.
+
+O produto poderá deixar de ser comercializado sem que seu histórico seja apagado.
+
+
+
+20. TRANSIÇÃO DO PRODUTO
+
+Ativo → Inativo
+
+Pode ocorrer quando:
+
+   •   produto deixa de ser comercializado;
+
+   •   produto deixa de ser adquirido;
+
+   •   produto é substituído;
+
+   •   organização decide suspender sua comercialização.
+
+Inativo → Ativo
+
+Pode ocorrer quando o produto voltar a ser disponibilizado.
+
+A reativação não deverá alterar o histórico anterior.
+
+
+
+21. CICLO DO ESTOQUE
+
+O estoque não deverá ser entendido apenas como um número.
+
+A posição atual decorrerá das movimentações registradas.
+
+Conceitualmente:
+
+Saldo anterior + Entradas − Saídas ± Ajustes = Saldo atual
+
+O modelo definitivo de cálculo será consolidado posteriormente.
+
+
+
+22. MOVIMENTAÇÃO DE ESTOQUE
+
+Cada movimentação deverá possuir:
+
+   •   origem;
+
+   •   tipo;
+
+   •   quantidade;
+
+   •   produto;
+   •   data;
+
+   •   responsável;
+
+   •   referência relacionada, quando aplicável;
+
+   •   histórico/auditoria.
+
+
+
+23. NÃO ALTERAÇÃO SILENCIOSA DO HISTÓRICO
+
+Uma correção de estoque não deverá simplesmente sobrescrever o passado.
+
+Quando uma correção for necessária, deverá ser possível identificar:
+
+   •   situação anterior;
+
+   •   correção;
+
+   •   responsável;
+
+   •   motivo;
+
+   •   data.
+
+
+
+24. CICLO DO PEDIDO
+
+O Pedido representa o agrupamento comercial realizado pelo solicitante.
+
+O pedido não deverá possuir um fluxo rígido independente dos seus itens.
+
+Seu estado deverá refletir:
+
+   •   situação dos itens;
+
+   •   pagamento;
+
+   •   autorizações de liberação;
+
+   •   separação;
+
+   •   entrega;
+
+   •   demais eventos relevantes.
+
+
+
+25. ESTADOS CONCEITUAIS DO PEDIDO
+
+Os estados mínimos conceituais são:
+
+   •   Rascunho;
+
+   •   Enviado;
+
+   •   Em análise;
+
+   •   Parcialmente processado;
+   •    Aguardando;
+
+   •    Aguardando pagamento;
+
+   •    Liberado excepcionalmente;
+
+   •    Em processamento;
+
+   •    Parcialmente concluído;
+
+   •    Pendência financeira;
+
+   •    Concluído;
+
+   •    Cancelado.
+
+Esses estados são conceituais.
+
+A nomenclatura definitiva será validada antes da implementação.
+
+
+
+26. PEDIDO — RASCUNHO
+
+O pedido ainda não foi formalmente enviado.
+
+Pode:
+
+   •    adicionar itens;
+
+   •    remover itens;
+
+   •    alterar quantidades;
+
+   •    revisar dados.
+
+
+
+27. PEDIDO — ENVIADO
+
+O solicitante formalizou o pedido.
+
+A partir deste ponto, o pedido passa a integrar o fluxo operacional.
+
+
+
+28. PEDIDO — EM ANÁLISE
+
+O pedido possui itens aguardando análise operacional.
+
+A análise deverá ocorrer por item.
+
+
+
+29. PEDIDO — PARCIALMENTE PROCESSADO
+
+Aplica-se quando os itens possuem situações diferentes.
+
+Exemplo:
+
+   •    Item A aprovado;
+   •    Item B aguardando;
+
+   •    Item C cancelado.
+
+
+
+30. PEDIDO — AGUARDANDO
+
+Representa situação em que um ou mais itens dependem de condição futura.
+
+Exemplo:
+
+   •    reposição;
+
+   •    disponibilidade;
+
+   •    confirmação operacional.
+
+
+
+31. PEDIDO — AGUARDANDO PAGAMENTO
+
+Representa situação em que existem itens aprovados, mas ainda não há confirmação
+financeira suficiente para prosseguimento normal.
+
+
+
+32. PEDIDO — LIBERADO EXCEPCIONALMENTE
+
+Representa situação em que houve autorização formal para que determinada
+operação avance mesmo sem a finalização financeira integral.
+
+Essa situação deverá ser claramente distinguida de:
+
+Pago
+
+e de:
+
+Aprovado sem pagamento.
+
+
+
+33. PEDIDO — EM PROCESSAMENTO
+
+Representa pedido que possui itens efetivamente avançando pelas etapas
+operacionais.
+
+Pode coexistir com itens:
+
+   •    aguardando;
+
+   •    cancelados;
+
+   •    pagos;
+
+   •    liberados excepcionalmente;
+
+   •    concluídos.
+34. PEDIDO — PARCIALMENTE CONCLUÍDO
+
+Representa situação em que parte dos itens foi concluída e parte ainda permanece:
+
+   •   aguardando;
+
+   •   em processamento;
+
+   •   com pendência financeira;
+
+   •   ou em outra situação formalmente prevista.
+
+
+
+35. PEDIDO — PENDÊNCIA FINANCEIRA
+
+Este estado deverá ser utilizado quando a operação operacional tiver avançado por
+autorização de pagamento posterior, mas existir obrigação financeira ainda não
+finalizada.
+
+Exemplo:
+
+Item separado/entregue
+→ pagamento final ainda pendente
+→ Pendência financeira
+
+O pedido não deverá ser considerado totalmente concluído enquanto existir
+condição financeira necessária ainda pendente, conforme regra definitiva.
+
+
+
+36. PEDIDO — CONCLUÍDO
+
+O pedido poderá ser considerado concluído quando:
+
+   •   todos os itens aplicáveis tiverem encerrado seus ciclos;
+
+   •   não existir pendência financeira impeditiva;
+
+   •   todas as condições formais de conclusão tiverem sido atendidas.
+
+
+
+37. PEDIDO — CANCELADO
+
+O pedido integralmente cancelado deverá possuir registro da decisão.
+
+O cancelamento integral não deverá apagar seus itens ou histórico.
+
+
+
+38. PRINCÍPIO CENTRAL DO ITEM DO PEDIDO
+
+Cada Item do Pedido possuirá ciclo próprio.
+
+O estado geral do pedido será consequência da situação dos itens e dos eventos
+financeiros/operacionais relacionados.
+39. CICLO DO ITEM DO PEDIDO
+
+Estados conceituais:
+
+   1. Selecionado;
+
+   2. Enviado;
+
+   3. Em análise;
+
+   4. Aprovado;
+
+   5. Aguardando;
+
+   6. Liberado para pagamento;
+
+   7. Pago;
+
+   8. Liberado excepcionalmente;
+
+   9. Em separação;
+
+   10. Separado;
+
+   11. Em entrega;
+
+   12. Entregue;
+
+   13. Pendente de pagamento;
+
+   14. Concluído;
+
+   15. Cancelado.
+
+
+
+40. ITEM — SELECIONADO
+
+O produto foi incluído na composição do pedido.
+
+Ainda não significa aprovação.
+
+
+
+41. ITEM — ENVIADO
+
+O pedido foi formalizado e o item passou a fazer parte do processamento.
+
+
+
+42. ITEM — EM ANÁLISE
+
+O item aguarda decisão operacional.
+
+Possíveis resultados:
+
+   •   aprovação;
+
+   •   espera;
+
+   •   cancelamento.
+43. ITEM — APROVADO
+
+O item foi autorizado a prosseguir.
+
+Não significa necessariamente:
+
+   •   pago;
+
+   •   separado;
+
+   •   entregue;
+
+   •   vendido.
+
+
+
+44. ITEM — AGUARDANDO
+
+O item não pode prosseguir naquele momento.
+
+Exemplos:
+
+   •   falta de estoque;
+
+   •   necessidade de reposição;
+
+   •   condição operacional pendente.
+
+
+
+45. ITEM — LIBERADO PARA PAGAMENTO
+
+O item aprovado atingiu a condição necessária para entrar no fluxo financeiro
+normal.
+
+
+
+46. ITEM — PAGO
+
+O pagamento correspondente foi confirmado conforme a regra financeira aplicável.
+
+
+
+47. ITEM — LIBERADO EXCEPCIONALMENTE
+
+O item foi formalmente autorizado a prosseguir sem que o pagamento
+correspondente esteja integralmente finalizado.
+
+Essa autorização deverá estar vinculada a uma Autorização de Liberação para
+Pagamento Posterior.
+
+
+
+48. ITEM — EM SEPARAÇÃO
+
+O item poderá entrar em separação quando:
+
+   •   estiver pago; ou
+   •   possuir autorização válida para prosseguimento com pagamento posterior.
+
+Portanto, o estado Em Separação não deverá exigir necessariamente pagamento
+integral quando houver autorização excepcional válida.
+
+
+
+49. LIBERAÇÃO DE MAIS ETAPAS APÓS PAGAMENTO
+
+Um pedido ou item que já possua pagamento confirmado poderá receber autorização
+para avançar para etapas adicionais mesmo quando houver:
+
+   •   saldo financeiro ainda não quitado;
+
+   •   complemento de pagamento;
+
+   •   novas etapas operacionais;
+
+   •   itens adicionais liberados posteriormente.
+
+Nesse caso, a autorização deverá indicar exatamente qual parcela da operação está
+sendo liberada e qual obrigação financeira permanece pendente.
+
+
+
+50. ITEM — PENDENTE DE PAGAMENTO
+
+O item poderá atingir uma situação de pendência financeira quando tiver avançado
+operacionalmente por autorização excepcional, mas ainda existir valor a quitar.
+
+Exemplo:
+
+Aprovado
+→ Autorização de Liberação
+→ Em separação
+→ Separado
+→ Entregue
+→ Pendente de pagamento
+→ Pagamento finalizado
+→ Concluído
+
+O estado operacional e o estado financeiro deverão permanecer distinguíveis.
+
+
+
+51. ITEM — CONCLUÍDO
+
+O item somente deverá ser considerado definitivamente concluído quando:
+
+   •   as etapas operacionais aplicáveis tiverem sido concluídas; e
+
+   •   as condições financeiras necessárias tiverem sido finalizadas.
+
+Assim, uma operação liberada excepcionalmente poderá chegar a:
+
+Entregue
+
+sem necessariamente chegar imediatamente a:
+Concluído.
+
+
+
+52. ITEM — CANCELADO
+
+O item cancelado:
+
+   •   não deverá ser tratado como vendido;
+
+   •   não deverá ser entregue;
+
+   •   não deverá gerar baixa como venda;
+
+   •   deverá preservar seu histórico.
+
+Caso já tenha ocorrido alguma operação anterior, deverão existir regras específicas
+de reversão/estorno.
+
+
+
+53. FLUXO NORMAL DO ITEM
+
+Fluxo conceitual:
+
+Selecionado
+→ Enviado
+→ Em análise
+→ Aprovado
+→ Liberado para pagamento
+→ Pago
+→ Em separação
+→ Separado
+→ Em entrega
+→ Entregue
+→ Concluído
+
+
+
+54. FLUXO COM LIBERAÇÃO EXCEPCIONAL
+
+Fluxo conceitual:
+
+Aprovado
+→ Liberado para pagamento
+→ Autorização de Liberação
+→ Liberado excepcionalmente
+→ Em separação
+→ Separado
+→ Em entrega
+→ Entregue
+→ Pendente de pagamento
+→ Pagamento finalizado
+→ Concluído
+A sequência exata entre entrega e pendência financeira ainda deverá ser validada
+conforme o processo real.
+
+
+
+55. FLUXO DE ESPERA
+
+Em análise
+→ Aguardando
+→ Em análise
+→ Aprovado
+
+ou:
+
+Em análise
+→ Aguardando
+→ Cancelado
+
+A saída da espera deverá ser registrada.
+
+
+
+56. FLUXO DE CANCELAMENTO
+
+Fluxo conceitual:
+
+Em análise
+→ Cancelado
+
+Outros pontos de cancelamento poderão ser definidos posteriormente.
+
+Após pagamento, separação ou entrega, qualquer cancelamento deverá considerar
+os efeitos já produzidos.
+
+
+
+57. REANÁLISE
+
+Um item aguardando poderá retornar à análise quando a condição pendente for
+resolvida.
+
+Exemplo:
+
+Aguardando reposição
+→ estoque reposto
+→ Em análise
+→ Aprovado
+
+
+
+58. PEDIDO COM ITENS HETEROGÊNEOS
+
+Exemplo:
+
+Pedido 000125
+Item       Situação
+
+Camiseta Pago
+
+Distintivo Em separação
+
+Lenço      Aguardando
+
+Insígnia   Cancelado
+
+Agasalho Pendente de pagamento
+
+O pedido deverá representar essa composição.
+
+
+
+59. PROIBIÇÃO DE CANCELAMENTO AUTOMÁTICO DOS DEMAIS ITENS
+
+Quando um item for cancelado:
+
+Item B → Cancelado
+
+não deverá resultar automaticamente em:
+
+Item A → Cancelado
+Item C → Cancelado
+
+
+
+60. CANCELAMENTO INTEGRAL
+
+O Pedido poderá ser cancelado integralmente quando:
+
+   •    todos os itens forem cancelados;
+
+   •    nenhum item puder prosseguir;
+
+   •    condição formal de cancelamento for atendida;
+
+   •    outra regra futura determinar formalmente o cancelamento.
+
+
+
+61. PAGAMENTO
+
+O ciclo do pagamento permanecerá separado do ciclo do pedido.
+
+Estados conceituais:
+
+   •    Não iniciado;
+
+   •    Aguardando;
+
+   •    Comprovante recebido, se adotado;
+
+   •    Em análise;
+
+   •    Confirmado;
+
+   •    Parcialmente confirmado;
+   •   Rejeitado;
+
+   •   Estornado, se aplicável;
+
+   •   Finalizado.
+
+A nomenclatura definitiva permanece pendente.
+
+
+
+62. PAGAMENTO PARCIAL
+
+A plataforma deverá suportar conceitualmente pagamento parcial.
+
+Isso é especialmente importante quando:
+
+   •   um pedido possui itens diferentes;
+
+   •   alguns itens são liberados;
+
+   •   outros aguardam;
+
+   •   existe autorização de pagamento posterior;
+
+   •   existe saldo financeiro pendente.
+
+A regra definitiva deverá determinar se o pagamento parcial será controlado:
+
+   •   por pedido;
+
+   •   por item;
+
+   •   por parcela;
+
+   •   por combinação dessas dimensões.
+
+
+
+63. PRINCÍPIO DE SALDO FINANCEIRO
+
+Quando houver pagamento parcial ou liberação excepcional, o sistema deverá
+conseguir identificar conceitualmente:
+
+Valor devido
+− Valor pago
+= Saldo financeiro pendente
+
+Esse saldo deverá permanecer vinculado à operação correspondente.
+
+
+
+64. AUTORIZAÇÃO NÃO QUITA SALDO
+
+A concessão de uma autorização de liberação não deverá reduzir automaticamente o
+saldo financeiro devido.
+
+Exemplo:
+Valor devido: R$ 500
+Valor pago: R$ 300
+Autorização de liberação: R$ 200
+
+Resultado:
+
+Saldo devido permanece R$ 200
+
+A autorização apenas permite que a operação avance conforme suas condições.
+
+
+
+65. LIBERAÇÃO E LIMITE FINANCEIRO
+
+Caso seja adotado limite de autorização, o sistema deverá controlar:
+
+      •   valor autorizado;
+
+      •   valor utilizado;
+
+      •   valor quitado;
+
+      •   saldo autorizado;
+
+      •   saldo financeiro.
+
+Não deverá ser possível utilizar uma autorização acima de seu limite.
+
+
+
+66. CICLO DA SEPARAÇÃO
+
+Estados conceituais:
+
+      •   Não iniciada;
+
+      •   Em separação;
+
+      •   Parcialmente separada;
+
+      •   Separada;
+
+      •   Cancelada, quando aplicável.
+
+
+
+67. CONDIÇÃO PARA SEPARAÇÃO
+
+A separação poderá ocorrer quando houver:
+
+Caminho normal
+
+Pagamento confirmado
+
+ou:
+
+Caminho excepcional
+
+Autorização de Liberação válida
+
+A segunda situação deverá ser identificável de forma explícita.
+68. SEPARAÇÃO PARCIAL
+
+A separação poderá ocorrer parcialmente.
+
+Exemplo:
+
+   •   Item A — separado;
+
+   •   Item B — aguardando;
+
+   •   Item C — cancelado;
+
+   •   Item D — pendente de pagamento, mas liberado excepcionalmente.
+
+
+
+69. CICLO DA ENTREGA
+
+Estados conceituais:
+
+   •   Não entregue;
+
+   •   Em entrega;
+
+   •   Parcialmente entregue;
+
+   •   Entregue;
+
+   •   Não entregue/cancelada, quando aplicável.
+
+
+
+70. ENTREGA COM PENDÊNCIA FINANCEIRA
+
+A entrega poderá ocorrer mediante autorização de liberação quando formalmente
+permitida.
+
+Nesse caso:
+
+Entregue ≠ Financeiramente quitado
+
+O sistema deverá manter a pendência financeira até sua finalização.
+
+
+
+71. CICLO DA VENDA
+
+A venda deverá representar a operação efetivamente realizada.
+
+A venda não deverá ser criada simplesmente porque:
+
+   •   pedido foi criado;
+
+   •   item foi aprovado;
+
+   •   autorização foi concedida.
+
+A regra definitiva de reconhecimento da venda ainda será consolidada.
+72. CICLO DA RECEITA
+
+A receita deverá ser tratada como conceito econômico.
+
+A existência de uma autorização de pagamento posterior não deverá
+automaticamente definir o momento de reconhecimento contábil da receita.
+
+Essa definição deverá ser formalizada separadamente.
+
+
+
+73. CUSTO
+
+O custo de aquisição deverá permanecer associado à realidade da aquisição.
+
+O custo poderá variar ao longo do tempo.
+
+
+
+74. RESULTADO
+
+Conceitualmente:
+
+Receita − Custo = Resultado
+
+A fórmula operacional definitiva dependerá de:
+
+   •   custo;
+
+   •   descontos;
+
+   •   devoluções;
+
+   •   estornos;
+
+   •   perdas;
+
+   •   outras despesas, se aplicáveis.
+
+
+
+75. PREÇO PRATICADO
+
+Cada item comercial deverá preservar o preço efetivamente praticado.
+
+Alterações futuras de preço não poderão modificar operações históricas.
+
+
+
+76. MÚLTIPLOS PREÇOS
+
+A arquitetura deverá permitir diferentes preços em diferentes operações.
+
+Possíveis origens futuras:
+
+   •   preço vigente;
+
+   •   tabela;
+   •   promoção;
+
+   •   desconto;
+
+   •   condição especial;
+
+   •   preço autorizado.
+
+
+
+77. TRANSIÇÕES PROIBIDAS
+
+Não deverão ocorrer automaticamente:
+
+Cancelado → Entregue
+
+Cancelado → Vendido
+
+Cancelado → Pago
+
+Concluído → Em análise
+
+Concluído → Em separação
+
+Aguardando → Entregue
+
+Pendente de pagamento → Concluído
+
+quando ainda existir obrigação financeira impeditiva.
+
+
+
+78. REVERSÕES
+
+Uma reversão deverá preservar:
+
+   •   estado anterior;
+
+   •   operação de correção;
+
+   •   responsável;
+
+   •   motivo;
+
+   •   data;
+
+   •   novo estado.
+
+
+
+79. AUDITORIA DAS TRANSIÇÕES
+
+Toda transição relevante deverá ser auditável.
+
+Registro conceitual:
+
+Entidade
+→ Estado anterior
+→ Ação
+→ Estado novo
+→ Usuário
+→ Contexto/Tenant
+→ Data/hora
+→ Motivo
+→ Autorização relacionada, quando aplicável.
+
+
+
+80. RESPONSABILIDADE PELA TRANSIÇÃO
+
+Cada transição deverá possuir autoridade compatível.
+
+Especialmente:
+
+Conceder Autorização de Liberação
+
+deverá ser uma permissão própria e controlada.
+
+
+
+81. AUTORIZAÇÃO DE LIBERAÇÃO COMO PERMISSÃO CRÍTICA
+
+A capacidade de liberar operação para pagamento posterior deverá possuir nível de
+autorização superior à simples aprovação de pedido.
+
+Conceitualmente:
+
+Aprovar Pedido/Item
+
+não significa:
+
+Autorizar Pagamento Posterior
+
+Essa distinção deverá permanecer explícita.
+
+
+
+82. SEPARAÇÃO DE RESPONSABILIDADES
+
+Quando aplicável, deverão ser separadas:
+
+Solicitar liberação
+→ Analisar
+→ Autorizar
+→ Utilizar liberação
+→ Finalizar pagamento
+
+A configuração definitiva dependerá da matriz de autoridade.
+
+
+
+83. TRANSIÇÕES AUTOMÁTICAS
+
+Transições automáticas poderão existir quando decorrerem de regra formal.
+
+Uma automação não poderá criar regra de negócio não documentada.
+84. ESTADOS DERIVADOS
+
+O estado do Pedido poderá ser derivado dos estados dos seus itens e das pendências
+financeiras.
+
+Exemplo:
+
+Se existirem:
+
+   •   itens entregues;
+
+   •   itens cancelados;
+
+   •   saldo financeiro pendente;
+
+o pedido poderá ser classificado como:
+
+Parcialmente concluído / Pendência financeira
+
+conforme a regra definitiva.
+
+
+
+85. PRINCÍPIO DE CONSISTÊNCIA
+
+Não poderá existir:
+
+Pedido = Concluído
+
+enquanto houver:
+
+Item = Pendente de pagamento
+
+quando a pendência for impeditiva da conclusão.
+
+
+
+86. RELAÇÃO COM O ESTOQUE
+
+O estoque não deverá ser reduzido apenas porque:
+
+   •   produto foi selecionado;
+
+   •   pedido foi criado;
+
+   •   item foi aprovado.
+
+A baixa deverá corresponder à operação física/econômica definida.
+
+
+
+87. RESERVA DE ESTOQUE
+
+Permanece pendente definir se a reserva ocorrerá:
+
+   •   na aprovação;
+
+   •   no pagamento;
+
+   •   na autorização de liberação;
+   •   na separação;
+
+   •   em outro momento.
+
+
+
+88. REPOSIÇÃO
+
+A reposição poderá alterar a condição de um item aguardando.
+
+Exemplo:
+
+Produto indisponível
+→ reposição
+→ estoque disponível
+→ reanálise.
+
+
+
+89. PRODUTO DESCONTINUADO
+
+Quando não houver reposição:
+
+   •   novos pedidos deverão respeitar a situação do produto;
+
+   •   itens já existentes deverão seguir suas próprias regras;
+
+   •   histórico deverá ser preservado.
+
+
+
+90. RELAÇÃO ENTRE PEDIDO E VENDA
+
+Pedido não implica automaticamente Venda.
+
+Itens cancelados não deverão gerar venda.
+
+Itens aguardando não deverão ser tratados como vendidos.
+
+A liberação excepcional também não deverá, isoladamente, determinar a criação da
+venda.
+
+
+
+91. RELAÇÃO ENTRE VENDA E RECEITA
+
+Venda e Receita são conceitos relacionados, mas não necessariamente idênticos.
+
+A definição econômica será consolidada posteriormente.
+
+
+
+92. RELAÇÃO ENTRE CUSTO E RESULTADO
+
+O custo utilizado para resultado deverá seguir método formal.
+
+Não deverá ser assumido automaticamente que o último custo cadastrado
+representa o custo histórico de todas as vendas.
+93. CONTROLE DE MUDANÇA
+
+A máquina de estados e a Autorização de Liberação constituem componentes
+centrais da lógica de negócio.
+
+Alterações em:
+
+   •   estados;
+
+   •   transições;
+
+   •   autorizações;
+
+   •   limites;
+
+   •   condições;
+
+   •   efeitos;
+
+   •   permissões;
+
+deverão ser controladas.
+
+
+
+94. ZONA DE PROTEÇÃO
+
+A máquina de estados de:
+
+   •   pedidos;
+
+   •   itens;
+
+   •   pagamentos;
+
+   •   autorizações de liberação;
+
+   •   estoque;
+
+   •   vendas;
+
+deverá ser considerada componente de alta relevância funcional.
+
+
+
+95. TESTES FUTUROS
+
+A implementação deverá testar, no mínimo:
+
+Caminho normal
+
+Selecionado → Enviado → Análise → Aprovado → Pago → Separado → Entregue →
+Concluído.
+
+Caminho de espera
+
+Análise → Aguardando → Análise → Aprovado.
+
+Caminho de cancelamento
+
+Análise → Cancelado.
+Caminho parcial
+
+Item A → Aprovado
+Item B → Aguardando
+Item C → Cancelado.
+
+Caminho excepcional
+
+Aprovado → Autorização de Liberação → Separação → Entrega → Pendência financeira →
+Pagamento final → Conclusão.
+
+Controle de limite
+
+Autorização de R$ X não permite liberação superior a R$ X.
+
+Controle de autorização
+
+Usuário sem permissão não concede liberação.
+
+Controle de Tenant
+
+Usuário de Tenant A não acessa autorização de Tenant B.
+
+
+
+96. NÃO REGRESSÃO
+
+Alterações no fluxo não deverão quebrar transições previamente válidas sem que
+isso seja uma mudança formalmente aprovada.
+
+Testes de regressão deverão considerar o impacto.
+
+
+
+97. PONTOS PENDENTES
+
+Permanecem pendentes:
+
+   1. nomenclatura definitiva dos estados;
+
+   2. estados definitivos do Pedido;
+
+   3. estados definitivos do Item;
+
+   4. regra de pagamento parcial;
+
+   5. comprovante de pagamento;
+
+   6. rejeição de pagamento;
+
+   7. estorno;
+
+   8. reserva de estoque;
+
+   9. momento da baixa;
+
+   10. devolução;
+
+   11. reembolso;
+   12. regras de entrega;
+
+   13. prova de entrega;
+
+   14. criação definitiva da Venda;
+
+   15. reconhecimento da Receita;
+
+   16. método de custo;
+
+   17. descontos;
+
+   18. promoções;
+
+   19. preços especiais;
+
+   20. reversões;
+
+   21. cancelamento após pagamento;
+
+   22. cancelamento após separação;
+
+   23. cancelamento após entrega;
+
+   24. condições definitivas de conclusão;
+
+   25. transições automáticas;
+
+   26. notificações;
+
+   27. mecanismo da Autorização de Liberação;
+
+   28. quem pode solicitar;
+
+   29. quem pode aprovar;
+
+   30. necessidade de dupla autorização;
+
+   31. limite da autorização;
+
+   32. prazo da autorização;
+
+   33. possibilidade de revogação;
+
+   34. tratamento de inadimplência;
+
+   35. consequências da não quitação;
+
+   36. natureza jurídica/contábil da operação, caso aplicável.
+
+
+
+98. DECISÕES CONSOLIDADAS
+
+D010-001
+
+O Item do Pedido possui ciclo de vida próprio.
+
+D010-002
+
+Um Pedido poderá conter itens em estados diferentes.
+D010-003
+
+A aprovação poderá ocorrer por item.
+
+D010-004
+
+Um item poderá permanecer aguardando enquanto outros prosseguem.
+
+D010-005
+
+O cancelamento de um item não cancela automaticamente os demais.
+
+D010-006
+
+Aprovação, pagamento, separação e entrega são eventos distintos.
+
+D010-007
+
+Pedido não implica automaticamente Venda.
+
+D010-008
+
+Item cancelado não deverá ser tratado como vendido.
+
+D010-009
+
+Item aguardando não deverá ser tratado como concluído.
+
+D010-010
+
+Preço efetivamente praticado deverá ser preservado.
+
+D010-011
+
+Custo histórico deverá ser preservado.
+
+D010-012
+
+Transições relevantes deverão ser auditáveis.
+
+D010-013
+
+Reversões deverão preservar histórico.
+
+D010-014
+
+A máquina de estados não poderá ser alterada informalmente.
+
+D010-015
+
+Reserva e baixa de estoque ainda não estão definidas.
+
+D010-016
+
+Pagamento parcial ainda não está completamente definido.
+
+D010-017
+
+Reconhecimento definitivo de receita ainda não está definido.
+
+D010-018
+Método definitivo de custo ainda não está definido.
+
+D010-019
+
+Deverá existir conceitualmente uma Autorização de Liberação para Pagamento
+Posterior.
+
+D010-020
+
+A Autorização de Liberação não equivale a pagamento.
+
+D010-021
+
+A Autorização de Liberação deverá possuir escopo, responsável e histórico próprios.
+
+D010-022
+
+Um item poderá avançar para separação mediante pagamento confirmado ou
+Autorização de Liberação válida.
+
+D010-023
+
+Uma operação poderá avançar operacionalmente mesmo permanecendo pendência
+financeira, quando houver autorização formal.
+
+D010-024
+
+A pendência financeira deverá permanecer registrada até a finalização do
+pagamento.
+
+D010-025
+
+Uma operação liberada excepcionalmente não deverá ser considerada
+automaticamente quitada.
+
+D010-026
+
+A capacidade de conceder Autorização de Liberação deverá ser distinta da simples
+aprovação do pedido/item.
+
+D010-027
+
+O item poderá chegar a Entregue sem estar definitivamente Concluído quando
+houver pendência financeira impeditiva.
+
+D010-028
+
+A conclusão definitiva dependerá do atendimento das condições operacionais e
+financeiras aplicáveis.
+
+D010-029
+
+A natureza jurídica/contábil da Autorização de Liberação ainda não está definida.
+
+
+
+99. STATUS
+
+Status: CONCEITUAL — EM VALIDAÇÃO.
+A versão V0.2 incorpora o novo requisito de liberação operacional com pagamento
+posterior, mas não fecha ainda:
+
+   •   política de crédito;
+
+   •   critérios de autorização;
+
+   •   limites;
+
+   •   prazos;
+
+   •   inadimplência;
+
+   •   contabilização;
+
+   •   cobrança;
+
+   •   consequências do não pagamento.
+
+Esses elementos deverão ser definidos antes da implementação dessa
+funcionalidade.
+
+
+
+100. PRÓXIMA ETAPA
+
+O próximo documento permanece:
+
+DOC-011 — Arquitetura de Dados Operacionais e Econômicos
+
+Porém, o DOC-011 deverá agora incorporar também a estrutura conceitual de:
+
+Pedido → Item → Pagamento → Saldo → Autorização de Liberação → Operação realizada
+→ Pendência financeira → Quitação → Conclusão
+
+Essa estrutura será necessária para evitar que a implementação confunda
+pagamento, crédito/liberação, venda, receita e conclusão operacional.
+

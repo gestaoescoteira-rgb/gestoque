@@ -1,0 +1,1194 @@
+DOC-025 — ARQUITETURA DE INVENTÁRIO, AJUSTES E CONCILIAÇÃO DE ESTOQUE
+
+Versão: 0.1
+Status: Conceitual / Em validação
+Classificação: Arquitetura Operacional e Patrimonial
+Documento: DOC-025
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual para controle físico, conferência,
+inventário, divergências, ajustes e conciliação do estoque.
+
+O objetivo é garantir que o sistema consiga distinguir:
+
+    •   quantidade registrada;
+
+    •   quantidade física;
+
+    •   quantidade disponível;
+
+    •   quantidade comprometida;
+
+    •   quantidade em separação;
+
+    •   quantidade entregue;
+
+    •   quantidade bloqueada;
+
+    •   quantidade perdida;
+
+    •   quantidade avariada;
+
+    •   quantidade ajustada.
+
+A arquitetura deverá permitir reconstruir a origem das diferenças entre o estoque
+registrado no sistema e o estoque efetivamente encontrado.
+
+
+
+2. PRINCÍPIO CENTRAL
+
+O estoque não deverá ser tratado apenas como um número armazenado.
+
+O saldo deverá ser consequência das movimentações registradas.
+
+Conceitualmente:
+
+Saldo = Entradas − Saídas ± Ajustes e demais movimentos que alterem a quantidade
+
+O valor exato deverá ser reconstruível a partir do histórico.
+
+
+
+3. ESTOQUE REGISTRADO × ESTOQUE FÍSICO
+
+Deverão ser distinguidos:
+
+3.1. Estoque registrado
+Quantidade que resulta das movimentações reconhecidas pelo sistema.
+
+3.2. Estoque físico
+
+Quantidade efetivamente encontrada na conferência.
+
+3.3. Divergência
+
+Diferença entre estoque físico e estoque registrado.
+
+Exemplo:
+
+Sistema: 50 unidades
+Contagem física: 47 unidades
+Divergência: -3 unidades
+
+A divergência não deverá ser simplesmente corrigida sem histórico.
+
+
+
+4. INVENTÁRIO
+
+4.1. Conceito
+
+Inventário é o processo formal de conferência da quantidade física de produtos.
+
+Poderá ocorrer:
+
+   •   inventário geral;
+
+   •   inventário parcial;
+
+   •   inventário por categoria;
+
+   •   inventário por localização;
+
+   •   inventário por produto;
+
+   •   inventário extraordinário.
+
+A modalidade definitiva poderá ser parametrizada dentro das regras da plataforma.
+
+
+
+5. ABERTURA DO INVENTÁRIO
+
+A abertura de um inventário deverá registrar conceitualmente:
+
+   •   Tenant;
+
+   •   inventário;
+
+   •   data/hora de abertura;
+
+   •   responsável;
+
+   •   escopo;
+
+   •   produtos abrangidos;
+
+   •   localização, quando existir;
+   •   situação;
+
+   •   regras aplicáveis.
+
+O inventário deverá possuir ciclo próprio.
+
+
+
+6. ESCOPOS DE INVENTÁRIO
+
+Um inventário poderá abranger:
+
+Inventário total
+
+Todos os produtos do estoque selecionado.
+
+Inventário parcial
+
+Somente determinados produtos.
+
+Inventário por categoria
+
+Produtos de determinada categoria.
+
+Inventário por localização
+
+Quando houver estrutura física de localização.
+
+Inventário extraordinário
+
+Realizado em decorrência de divergência, perda, suspeita ou necessidade administrativa.
+
+
+
+7. CONTAGEM
+
+A contagem física deverá permitir registrar:
+
+   •   produto;
+
+   •   quantidade encontrada;
+
+   •   unidade de medida, quando aplicável;
+
+   •   responsável pela contagem;
+
+   •   data/hora;
+
+   •   observação;
+
+   •   eventual segunda contagem.
+
+A quantidade registrada pelo sistema deverá permanecer preservada para comparação.
+
+
+
+8. DUPLA CONTAGEM
+
+Para produtos ou situações de maior risco, poderá existir segunda contagem.
+
+Conceitualmente:
+Contagem 1
+
+→ divergência
+
+→ Contagem 2
+
+→ validação
+
+→ ajuste, se necessário.
+
+A necessidade de segunda contagem poderá depender de regras de alçada e
+materialidade.
+
+
+
+9. DIVERGÊNCIA
+
+A divergência deverá ser explicitamente identificada.
+
+Exemplo:
+
+Informação          Quantidade
+
+Estoque registrado 100
+
+Contagem física     96
+
+Diferença           -4
+
+O sistema não deverá considerar automaticamente que os quatro itens são perda.
+
+Primeiro deverá existir análise.
+
+
+
+10. CLASSIFICAÇÃO DA DIVERGÊNCIA
+
+Uma divergência poderá decorrer de:
+
+   •   erro de contagem;
+
+   •   movimentação não registrada;
+
+   •   movimentação duplicada;
+
+   •   baixa incorreta;
+
+   •   entrada não registrada;
+
+   •   perda;
+
+   •   extravio;
+
+   •   avaria;
+
+   •   devolução não registrada;
+
+   •   erro de cadastro;
+
+   •   erro operacional;
+     •    outra causa autorizada.
+
+A causa deverá ser identificável quando conhecida.
+
+
+
+11. CONCILIAÇÃO
+
+A conciliação representa o processo de explicar e resolver a diferença encontrada.
+
+Fluxo conceitual:
+
+Estoque registrado
+
+→ Contagem física
+
+→ Identificação da divergência
+
+→ Análise
+
+→ Classificação
+
+→ Aprovação, quando necessária
+
+→ Ajuste
+
+→ Novo saldo
+
+→ Conciliação encerrada
+
+
+
+12. AJUSTE DE ESTOQUE
+
+O ajuste deverá ser utilizado somente quando houver fundamento para alterar o saldo
+registrado.
+
+Exemplo:
+
+Estoque registrado:
+
+50
+
+Estoque físico confirmado:
+
+47
+
+Ajuste:
+
+-3
+
+Novo saldo:
+
+47
+
+O sistema deverá manter o histórico:
+
+50 → ajuste -3 → 47
+13. AJUSTE NÃO É EXCLUSÃO
+
+Ajustar estoque não significa apagar movimentações anteriores.
+
+As movimentações que produziram o saldo de 50 deverão continuar existindo.
+
+O ajuste deverá ser um novo movimento.
+
+
+
+14. TIPOS CONCEITUAIS DE AJUSTE
+
+Poderão existir, entre outros:
+
+     •    ajuste positivo;
+
+     •    ajuste negativo;
+
+     •    correção de entrada;
+
+     •    correção de saída;
+
+     •    perda;
+
+     •    avaria;
+
+     •    extravio;
+
+     •    devolução;
+
+     •    regularização de inventário.
+
+A classificação definitiva deverá ser estabelecida na especificação funcional.
+
+
+
+15. AJUSTE POSITIVO
+
+Quando:
+
+Físico > Sistema
+
+poderá ocorrer ajuste positivo.
+
+Exemplo:
+
+Sistema:
+
+20
+
+Físico:
+
+23
+
+Ajuste:
+
++3
+
+Novo saldo:
+
+23
+A justificativa deverá ser registrada.
+
+
+
+16. AJUSTE NEGATIVO
+
+Quando:
+
+Físico < Sistema
+
+poderá ocorrer ajuste negativo.
+
+Exemplo:
+
+Sistema:
+
+20
+
+Físico:
+
+17
+
+Ajuste:
+
+-3
+
+Novo saldo:
+
+17
+
+A causa deverá ser classificada quando possível.
+
+
+
+17. PERDA
+
+Quando a diferença representar perda física confirmada, deverá ser registrada como
+perda, e não simplesmente como “diferença”.
+
+Isso permite distinguir:
+
+Erro de inventário
+
+de
+
+Perda efetiva.
+
+Essa distinção será importante para relatórios e análise econômica.
+
+
+
+18. AVARIA
+
+Produto danificado deverá possuir tratamento específico.
+
+Exemplo:
+
+100 unidades registradas
+
+5 avariadas
+Essas 5 unidades não deverão necessariamente ser tratadas imediatamente como perda
+definitiva.
+
+Poderão passar por:
+
+Disponível → Bloqueado → Avaliação → Recuperado ou Baixado
+
+
+
+19. EXTRAVIO
+
+Quando houver evidência de desaparecimento físico sem identificação de outra causa,
+poderá ser registrada ocorrência de extravio.
+
+O registro deverá permitir:
+
+   •   produto;
+
+   •   quantidade;
+
+   •   data estimada;
+
+   •   responsável pela identificação;
+
+   •   localização;
+
+   •   circunstâncias;
+
+   •   autorização;
+
+   •   impacto no estoque.
+
+
+
+20. MOVIMENTAÇÕES NÃO REGISTRADAS
+
+Antes de efetuar um ajuste, deverá ser considerada a possibilidade de existir uma
+movimentação legítima que ainda não tenha sido registrada.
+
+Exemplo:
+
+Foi encontrada quantidade menor no estoque.
+
+Antes de classificar como perda:
+
+   1. verificar pedidos;
+
+   2. verificar entregas;
+
+   3. verificar devoluções;
+
+   4. verificar ajustes pendentes;
+
+   5. verificar transferências, se existirem;
+
+   6. verificar entradas/saídas recentes;
+
+   7. verificar movimentações ainda não finalizadas.
+
+Somente depois deverá ser definida a causa.
+21. MOVIMENTAÇÃO DUPLICADA
+
+Também deverá ser verificada a possibilidade de uma operação ter sido registrada duas
+vezes.
+
+Exemplo:
+
+Entrada física:
+
+50
+
+Sistema:
+
+100
+
+A investigação deverá verificar se existem duas entradas registradas para o mesmo
+recebimento.
+
+A correção deverá preservar os registros originais e registrar o tratamento aplicado.
+
+
+
+22. ESTOQUE COMPROMETIDO
+
+A arquitetura deverá distinguir:
+
+Estoque físico
+
+de
+
+Estoque disponível.
+
+Conceitualmente:
+
+Disponível = Estoque utilizável − Quantidade comprometida
+
+O mecanismo definitivo de comprometimento/reserva ainda está pendente.
+
+
+
+23. RESERVA DE ESTOQUE
+
+A reserva representa uma quantidade que não deverá ser disponibilizada para outra
+operação enquanto estiver validamente comprometida.
+
+A arquitetura deverá permitir futura definição de:
+
+      •   quando reservar;
+
+      •   quem pode reservar;
+
+      •   por quanto tempo;
+
+      •   quando liberar;
+
+      •   como tratar cancelamento;
+
+      •   como tratar falta de pagamento;
+   •   como tratar autorização excepcional.
+
+
+
+24. INVENTÁRIO E RESERVAS
+
+Durante inventário, produtos comprometidos não deverão ser automaticamente tratados
+como disponíveis.
+
+A contagem física deverá considerar a situação operacional da quantidade encontrada.
+
+Deverá existir distinção entre:
+
+   •   quantidade física;
+
+   •   quantidade utilizável;
+
+   •   quantidade comprometida;
+
+   •   quantidade bloqueada.
+
+
+
+25. INVENTÁRIO DURANTE OPERAÇÃO
+
+Quando houver operações em andamento durante um inventário, será necessário definir
+uma política de corte.
+
+Exemplo:
+
+Inventário iniciado às 18h00
+
+Uma saída às 18h15 deverá ser:
+
+   •   incluída na contagem;
+
+   •   excluída mediante corte;
+
+   •   ou conciliada posteriormente.
+
+A regra definitiva de corte ainda está pendente.
+
+
+
+26. DATA DE CORTE
+
+O inventário deverá possuir, quando aplicável:
+
+   •   data/hora de início;
+
+   •   data/hora de corte;
+
+   •   data/hora de encerramento.
+
+Isso permitirá reconstruir o contexto da contagem.
+
+
+
+27. CONCILIAÇÃO DE MOVIMENTAÇÕES
+
+A conciliação deverá verificar:
+Saldo inicial
+
+    •
+
+Entradas
+
+−
+
+Saídas
+
+    •
+
+Ajustes positivos
+
+−
+
+Ajustes negativos
+
+=
+
+Saldo esperado
+
+Esse saldo deverá ser comparável com a contagem física.
+
+
+
+28. CUSTO MÉDIO E AJUSTES
+
+Como a metodologia definida é Custo Médio, ajustes que alterem quantidade poderão
+afetar a valorização do estoque.
+
+Entretanto, o tratamento econômico de cada tipo de ajuste deverá ser diferenciado.
+
+Exemplo:
+
+Perda
+
+Pode gerar redução patrimonial/econômica.
+
+Correção de erro de entrada
+
+Pode exigir recomposição do custo.
+
+Avaria
+
+Pode exigir tratamento intermediário antes da baixa definitiva.
+
+Ajuste de inventário
+
+Pode exigir reconhecimento conforme sua causa.
+
+As regras econômicas detalhadas permanecem pendentes.
+
+
+
+29. PRESERVAÇÃO DO CUSTO
+
+O sistema deverá preservar:
+
+    •    custo de aquisição original;
+   •   movimentação de entrada;
+
+   •   Custo Médio;
+
+   •   custo atribuído à saída;
+
+   •   ajustes que afetem o valor do estoque.
+
+Não deverá ser possível perder a rastreabilidade da formação do custo.
+
+
+
+30. AJUSTES QUE ALTERAM SOMENTE QUANTIDADE
+
+Poderão existir ajustes que alterem quantidade sem alterar diretamente o valor unitário.
+
+Exemplo:
+
++2 unidades
+
+O impacto econômico deverá ser calculado conforme a regra correspondente ao motivo
+do ajuste.
+
+
+
+31. AJUSTES QUE ALTERAM QUANTIDADE E VALOR
+
+Alguns ajustes poderão exigir alteração tanto de:
+
+   •   quantidade;
+
+   •   valor.
+
+Esses ajustes deverão possuir tratamento mais controlado.
+
+Exemplo:
+
+regularização de entrada com custo incorreto.
+
+
+
+32. CONCILIAÇÃO POR PRODUTO
+
+O sistema deverá permitir identificar:
+
+   •   estoque atual;
+
+   •   estoque físico;
+
+   •   comprometido;
+
+   •   disponível;
+
+   •   divergência;
+
+   •   ajustes;
+
+   •   perdas;
+
+   •   avarias;
+   •   histórico de movimentações.
+
+
+
+33. CONCILIAÇÃO POR CATEGORIA
+
+Os dados poderão ser consolidados por:
+
+   •   categoria;
+
+   •   grupo;
+
+   •   seção;
+
+   •   produto;
+
+   •   período.
+
+O acesso deverá respeitar a autorização do usuário.
+
+
+
+34. CONCILIAÇÃO POR TENANT
+
+Cada Tenant deverá possuir seus próprios:
+
+   •   estoques;
+
+   •   inventários;
+
+   •   movimentações;
+
+   •   ajustes;
+
+   •   divergências;
+
+   •   perdas;
+
+   •   relatórios.
+
+Nenhum Tenant deverá visualizar estoque de outro Tenant por meio de operação normal.
+
+
+
+35. ROOT E ESTOQUE
+
+O Root poderá possuir capacidade de consulta global conforme o modelo de governança.
+
+Quando acessar um Tenant:
+
+   •   a identidade real do Root deverá permanecer;
+
+   •   o contexto do Tenant deverá ser registrado;
+
+   •   a consulta deverá ser auditável.
+
+O Root não deverá tornar-se indistinguível de um usuário do Tenant.
+
+
+
+36. AJUSTES REALIZADOS PELO ROOT
+A capacidade de Root não deverá significar liberdade para alterar estoque sem controle.
+
+Ajustes realizados pelo Root deverão obedecer às regras de governança e auditoria.
+
+Quando houver necessidade de intervenção extraordinária, deverão ser preservados:
+
+    •   identidade Root;
+
+    •   Tenant;
+
+    •   motivo;
+
+    •   operação;
+
+    •   autorização;
+
+    •   data/hora;
+
+    •   resultado.
+
+
+
+37. INVENTÁRIO E AUDITORIA
+
+O inventário deverá permitir reconstruir:
+
+Quem contou
+
+→ O que contou
+
+→ Quando contou
+
+→ Qual quantidade encontrou
+
+→ Qual era o saldo registrado
+
+→ Qual divergência foi identificada
+
+→ Quem analisou
+
+→ Qual decisão foi tomada
+
+→ Qual ajuste foi realizado
+
+→ Qual ficou sendo o saldo.
+
+
+
+38. CONCILIAÇÃO NÃO É APENAS CORREÇÃO DO SALDO
+
+A finalidade da conciliação não é somente fazer:
+
+Sistema = Físico
+
+A finalidade é explicar:
+
+por que eram diferentes e qual evento justifica a diferença.
+
+Portanto, um estoque poderá terminar conciliado e ainda assim possuir registros de:
+
+    •   perda;
+   •   avaria;
+
+   •   extravio;
+
+   •   erro de entrada;
+
+   •   erro de saída.
+
+
+
+39. HISTÓRICO DE INVENTÁRIOS
+
+Inventários encerrados deverão permanecer historicamente disponíveis conforme política
+de retenção.
+
+Não deverão ser substituídos pelo inventário seguinte.
+
+Isso permitirá comparar:
+
+   •   evolução das divergências;
+
+   •   perdas;
+
+   •   ajustes;
+
+   •   qualidade operacional;
+
+   •   comportamento do estoque.
+
+
+
+40. INVENTÁRIO E INDICADORES
+
+Poderão futuramente ser produzidos indicadores como:
+
+   •   percentual de divergência;
+
+   •   quantidade de ajustes;
+
+   •   valor dos ajustes;
+
+   •   perdas por período;
+
+   •   avarias por período;
+
+   •   produtos com maior divergência;
+
+   •   frequência de inventários;
+
+   •   índice de conciliação.
+
+A definição dos indicadores pertence ao domínio de relatórios e deverá seguir o DOC-018.
+
+
+
+41. REGRAS DE NEGÓCIO
+
+RN-025-001
+
+Estoque registrado e estoque físico são conceitos distintos.
+RN-025-002
+
+Inventário deverá preservar a quantidade registrada antes da contagem.
+
+RN-025-003
+
+Divergência não deverá ser automaticamente classificada como perda.
+
+RN-025-004
+
+Ajuste deverá ser registrado como novo evento.
+
+RN-025-005
+
+Ajuste não deverá apagar movimentações anteriores.
+
+RN-025-006
+
+Perda deverá possuir classificação própria.
+
+RN-025-007
+
+Avaria deverá possuir classificação própria.
+
+RN-025-008
+
+Movimentações não registradas deverão ser investigadas antes da classificação da
+divergência, quando aplicável.
+
+RN-025-009
+
+Movimentações duplicadas deverão ser consideradas na análise da divergência.
+
+RN-025-010
+
+Inventários deverão possuir responsável identificável.
+
+RN-025-011
+
+Inventários deverão preservar histórico.
+
+RN-025-012
+
+Ajustes relevantes deverão possuir justificativa.
+
+RN-025-013
+
+Ajustes deverão respeitar alçadas e autorizações.
+
+RN-025-014
+
+Estoque comprometido não deverá ser tratado automaticamente como disponível.
+
+RN-025-015
+
+Quantidade física não é necessariamente igual à quantidade disponível.
+
+RN-025-016
+
+A conciliação deverá permitir identificar a origem da divergência.
+RN-025-017
+
+Ajustes com impacto econômico deverão ser rastreáveis.
+
+RN-025-018
+
+Inventário não deverá apagar histórico de movimentações.
+
+RN-025-019
+
+Os estoques permanecerão isolados por Tenant.
+
+RN-025-020
+
+Intervenções de Root deverão permanecer auditáveis.
+
+
+
+42. REQUISITOS ARQUITETURAIS
+
+ARQ-025-001
+
+O sistema deverá permitir inventários totais e parciais.
+
+ARQ-025-002
+
+Deverá existir registro da quantidade física contada.
+
+ARQ-025-003
+
+Deverá existir comparação entre quantidade registrada e quantidade contada.
+
+ARQ-025-004
+
+Deverá existir registro de divergência.
+
+ARQ-025-005
+
+Deverá existir mecanismo de ajuste controlado.
+
+ARQ-025-006
+
+Ajustes deverão preservar histórico.
+
+ARQ-025-007
+
+O sistema deverá suportar classificação de perdas e avarias.
+
+ARQ-025-008
+
+O sistema deverá permitir conciliação das movimentações.
+
+ARQ-025-009
+
+O sistema deverá manter rastreabilidade do impacto dos ajustes sobre o estoque.
+
+ARQ-025-010
+
+O sistema deverá preservar informações necessárias à aplicação do Custo Médio.
+
+ARQ-025-011
+O sistema deverá impedir acesso indevido ao estoque de outro Tenant.
+
+ARQ-025-012
+
+Operações críticas de inventário e ajuste deverão ser auditáveis.
+
+
+
+43. DECISÕES
+
+D025-001
+
+Inventário será tratado como processo formal de conferência.
+
+D025-002
+
+Estoque registrado não será confundido com estoque físico.
+
+D025-003
+
+Divergência não será automaticamente tratada como perda.
+
+D025-004
+
+Ajuste será registrado como novo movimento.
+
+D025-005
+
+Movimentações anteriores não serão apagadas para corrigir saldo.
+
+D025-006
+
+Perdas terão classificação própria.
+
+D025-007
+
+Avarias terão classificação própria.
+
+D025-008
+
+Recebimentos e saídas deverão ser conciliáveis.
+
+D025-009
+
+O estoque comprometido será conceitualmente separado do estoque disponível.
+
+D025-010
+
+Inventários encerrados deverão permanecer historicamente preservados.
+
+D025-011
+
+O impacto econômico dos ajustes deverá ser rastreável.
+
+D025-012
+
+Custo Médio permanece como metodologia de valorização do estoque.
+
+D025-013
+
+Acesso ao estoque será condicionado ao Tenant e às autorizações aplicáveis.
+44. PONTOS PENDENTES
+
+Permanecem em validação:
+
+   1. periodicidade dos inventários;
+
+   2. inventário obrigatório ou opcional;
+
+   3. segunda contagem;
+
+   4. responsáveis pela contagem;
+
+   5. alçadas para ajustes;
+
+   6. materialidade dos ajustes;
+
+   7. necessidade de dupla autorização;
+
+   8. corte do inventário;
+
+   9. inventário durante operações;
+
+   10. estoque negativo;
+
+   11. mecanismo de reserva;
+
+   12. quantidade comprometida;
+
+   13. localização física;
+
+   14. transferências entre locais;
+
+   15. unidades de medida;
+
+   16. produtos com variações;
+
+   17. lotes;
+
+   18. tratamento econômico das perdas;
+
+   19. tratamento econômico das avarias;
+
+   20. tratamento econômico dos ajustes positivos;
+
+   21. tratamento econômico dos ajustes negativos;
+
+   22. impacto dos ajustes no Custo Médio;
+
+   23. política de descarte;
+
+   24. tratamento de produtos recuperados;
+
+   25. política de retenção dos inventários;
+
+   26. indicadores de inventário;
+
+   27. regras de auditoria extraordinária.
+45. STATUS
+
+O DOC-025 permanece:
+
+CONCEITUAL / EM VALIDAÇÃO
+
+Ficam consolidados para continuidade da arquitetura:
+
+   •   distinção entre estoque registrado e físico;
+
+   •   inventário como processo formal;
+
+   •   divergência como evento analisável;
+
+   •   ajuste como novo movimento;
+
+   •   preservação histórica;
+
+   •   classificação de perdas;
+
+   •   classificação de avarias;
+
+   •   conciliação;
+
+   •   distinção entre físico, comprometido e disponível;
+
+   •   preservação do Custo Médio;
+
+   •   isolamento por Tenant;
+
+   •   auditoria das intervenções.
+
+As regras de periodicidade, alçadas, localização, reserva e tratamento econômico dos
+ajustes permanecem pendentes.
+
+
+
+46. PRÓXIMA ETAPA DOCUMENTAL
+
+A próxima etapa lógica será:
+
+DOC-026 — Arquitetura de Integração Financeira, Obrigações, Pagamentos, Créditos,
+Estornos e Conciliação
+
+O documento deverá consolidar, em uma arquitetura única:
+
+Associado → Obrigação → Item → Pedido → Pagamento → Saldo → Autorização para
+pagamento posterior → Quitação → Estorno → Crédito → Conciliação
+
+mantendo separadas as dimensões:
+
+Operacional × Financeira × Comercial × Patrimonial × Econômica.
+

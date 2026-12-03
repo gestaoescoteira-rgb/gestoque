@@ -1,0 +1,1565 @@
+DOC-023 — ARQUITETURA DE VENDA, ENTREGA, BAIXA DE ESTOQUE E
+RECONHECIMENTO COMERCIAL
+
+Versão: 0.1
+Status: Conceitual / Em validação
+Classificação: Arquitetura Funcional e de Domínio
+Documento: DOC-023
+Dependências principais: DOC-005, DOC-006, DOC-010, DOC-013, DOC-014, DOC-
+015, DOC-018, DOC-020, DOC-021 e DOC-022
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual para o relacionamento entre:
+
+   •   Pedido;
+
+   •   Item do Pedido;
+
+   •   Pagamento;
+
+   •   Autorização de Liberação para Pagamento Posterior;
+
+   •   Separação;
+
+   •   Entrega;
+
+   •   Baixa de Estoque;
+
+   •   Venda;
+
+   •   Receita;
+
+   •   Custo;
+
+   •   Resultado;
+
+   •   Devoluções, cancelamentos e estornos.
+
+O objetivo é impedir que eventos operacionais, financeiros, patrimoniais e comerciais
+sejam tratados como um único evento.
+
+A arquitetura deverá preservar a distinção entre:
+
+o que foi solicitado → o que foi aprovado → o que foi pago → o que foi autorizado
+excepcionalmente → o que foi separado → o que foi entregue → o que saiu fisicamente
+do estoque → o que foi efetivamente vendido → qual receita foi reconhecida → qual
+custo foi atribuído → qual resultado foi apurado.
+
+
+
+2. PRINCÍPIOS ESTRUTURAIS
+
+2.1. Pedido não é Venda
+
+O Pedido representa uma solicitação comercial/operacional.
+
+A existência de um Pedido não significa, por si só, que houve venda.
+2.2. Item do Pedido é a unidade operacional de execução
+
+Como estabelecido nos documentos anteriores, o Pedido é um agregador.
+
+Cada Item do Pedido pode possuir:
+
+   •   associado próprio;
+
+   •   quantidade própria;
+
+   •   preço aplicado próprio;
+
+   •   situação operacional própria;
+
+   •   situação financeira própria;
+
+   •   atendimento próprio;
+
+   •   entrega própria;
+
+   •   cancelamento próprio.
+
+Portanto, a venda também deverá admitir processamento por Item.
+
+
+
+2.3. Pagamento não é Venda
+
+O pagamento representa a liquidação, total ou parcial, de uma obrigação financeira.
+
+Não deverá ser utilizado como substituto do registro comercial da venda.
+
+
+
+2.4. Entrega não é automaticamente Conclusão
+
+A entrega representa a disponibilização física do item ao destinatário.
+
+Um item poderá estar:
+
+Entregue + financeiramente pendente, quando existir autorização válida para
+pagamento posterior.
+
+Nesse caso:
+
+Entregue ≠ Pago ≠ Concluído.
+
+
+
+2.5. Baixa de estoque é evento patrimonial/operacional
+
+A baixa representa a redução da quantidade disponível no estoque.
+
+A baixa deverá possuir:
+
+   •   origem;
+
+   •   quantidade;
+   •     produto;
+
+   •     data/hora;
+
+   •     responsável;
+
+   •     referência operacional;
+
+   •     saldo anterior;
+
+   •     saldo posterior;
+
+   •     justificativa quando aplicável.
+
+A baixa não deverá ser simplesmente inferida a partir de uma tela de entrega.
+
+
+
+3. DOMÍNIOS ENVOLVIDOS
+
+A arquitetura considera os seguintes domínios:
+
+Domínio          Responsabilidade
+
+Pedido           Registrar a solicitação
+
+Item do Pedido Controlar a execução individual
+
+Financeiro       Controlar obrigação, pagamento e saldo
+
+Autorização      Permitir excepcionalmente avanço operacional
+
+Separação        Controlar preparação física
+
+Entrega          Registrar disponibilização ao destinatário
+
+Estoque          Controlar quantidade física e movimentações
+
+Venda            Registrar operação comercial efetivamente realizada
+
+Receita          Representar reconhecimento econômico conforme regra definida
+
+Custo            Representar custo atribuído à operação
+
+Resultado        Relacionar receita e custo
+
+Auditoria        Registrar a rastreabilidade dos eventos
+
+Nenhum desses domínios deverá substituir outro.
+
+
+
+4. FLUXO CONCEITUAL PRINCIPAL
+
+O fluxo normal poderá ser representado conceitualmente como:
+
+Pedido → Análise → Aprovação do Item → Obrigação Financeira → Pagamento →
+Separação → Entrega → Baixa de Estoque → Venda → Receita/Custo → Resultado
+Entretanto, a sequência não deve ser interpretada como uma única máquina de estados.
+
+Existem ciclos independentes que podem avançar em momentos diferentes.
+
+
+
+5. FLUXO COM PAGAMENTO POSTERIOR AUTORIZADO
+
+Quando houver autorização válida para pagamento posterior:
+
+Pedido → Aprovação → Obrigação Financeira → Pagamento parcial ou pendente →
+Autorização → Liberação excepcional → Separação → Entrega → Baixa → Venda →
+Pendência financeira → Pagamento final → Quitação/Conclusão
+
+A autorização:
+
+   •   não representa pagamento;
+
+   •   não reduz automaticamente o saldo;
+
+   •   não elimina a obrigação;
+
+   •   não transforma a obrigação em quitada;
+
+   •   não representa, neste momento, definição jurídica de operação de crédito.
+
+Ela representa uma autorização operacional excepcional de avanço.
+
+
+
+6. VENDA
+
+6.1. Conceito
+
+A Venda deverá representar a ocorrência efetiva da operação comercial segundo as regras
+que forem posteriormente formalizadas.
+
+Ela não deverá ser criada simplesmente porque:
+
+   •   existe um Pedido;
+
+   •   o Pedido foi aprovado;
+
+   •   existe pagamento;
+
+   •   houve separação;
+
+   •   houve autorização excepcional.
+
+O momento exato de reconhecimento da venda deverá ser definido pela regra comercial
+definitiva.
+
+
+
+6.2. Venda por Item
+
+A arquitetura deverá permitir que uma única solicitação origine:
+
+   •   venda de alguns itens;
+   •   espera de outros;
+
+   •   cancelamento de outros;
+
+   •   entrega parcial;
+
+   •   pagamento parcial;
+
+   •   obrigações financeiras distintas.
+
+Consequentemente, a Venda deverá possuir rastreabilidade até o Item do Pedido.
+
+
+
+6.3. Dados conceituais da Venda
+
+A Venda deverá permitir identificar, no mínimo conceitualmente:
+
+   •   Tenant;
+
+   •   identificação da venda;
+
+   •   Item do Pedido de origem;
+
+   •   Produto;
+
+   •   Associado;
+
+   •   quantidade;
+
+   •   preço unitário efetivamente praticado;
+
+   •   valor total;
+
+   •   descontos, se houver;
+
+   •   data do evento comercial;
+
+   •   responsável;
+
+   •   situação da venda;
+
+   •   referência à movimentação de estoque;
+
+   •   custo aplicável;
+
+   •   demais informações necessárias ao histórico.
+
+Os campos definitivos ainda deverão ser especificados.
+
+
+
+7. PREÇO EFETIVAMENTE PRATICADO
+
+O preço utilizado na venda deverá ser preservado historicamente.
+
+Deve-se distinguir:
+
+7.1. Preço atual
+
+Preço vigente no catálogo.
+7.2. Histórico de preços
+
+Registro das alterações de preços praticados pelo produto.
+
+7.3. Preço aplicado no Item
+
+Preço efetivamente atribuído ao Item do Pedido.
+
+7.4. Preço efetivamente vendido
+
+Preço que efetivamente fundamentou a Venda.
+
+Esses valores não deverão ser confundidos.
+
+Uma alteração posterior no preço do produto não poderá modificar retroativamente:
+
+   •   Pedido já registrado;
+
+   •   Item já vendido;
+
+   •   Venda já registrada;
+
+   •   histórico financeiro;
+
+   •   resultado histórico.
+
+
+
+8. DESCONTOS E PREÇOS EXCEPCIONAIS
+
+A arquitetura deverá permitir, quando posteriormente autorizado:
+
+   •   preço padrão;
+
+   •   preço diferenciado;
+
+   •   desconto;
+
+   •   promoção;
+
+   •   preço negociado;
+
+   •   preço manual autorizado.
+
+Quando houver alteração entre preço original e preço efetivamente praticado, deverá ser
+possível preservar ambos conceitualmente:
+
+Preço original → Regra aplicada → Preço efetivo
+
+O mecanismo exato de autorização ainda está pendente.
+
+
+
+9. SEPARAÇÃO
+
+A separação representa a preparação física dos produtos para atendimento.
+
+Ela não representa automaticamente:
+
+   •   venda;
+    •     pagamento;
+
+    •     receita;
+
+    •     entrega;
+
+    •     baixa definitiva.
+
+Deverá ser possível separar parcialmente um Pedido.
+
+Exemplo:
+
+Item Situação
+
+A       Separado
+
+B       Aguardando reposição
+
+C       Cancelado
+
+D       Em separação
+
+
+
+10. ENTREGA
+
+10.1. Conceito
+
+A entrega representa a disponibilização física do item ao destinatário definido no
+processo.
+
+Deverá preservar:
+
+    •     Item;
+
+    •     Associado;
+
+    •     quantidade entregue;
+
+    •     data;
+
+    •     responsável;
+
+    •     destinatário ou responsável pela retirada;
+
+    •     eventual comprovante;
+
+    •     situação financeira correspondente;
+
+    •     autorização excepcional, quando aplicável.
+
+
+
+10.2. Entrega parcial
+
+A arquitetura deverá permitir entrega parcial.
+
+Exemplo:
+
+Pedido:
+    •   3 camisetas;
+
+    •   2 distintivos;
+
+    •   1 lenço.
+
+Pode ocorrer:
+
+    •   2 camisetas entregues;
+
+    •   1 camiseta pendente;
+
+    •   2 distintivos entregues;
+
+    •   lenço aguardando reposição.
+
+A entrega não deverá obrigar o encerramento integral do Pedido.
+
+
+
+11. BAIXA DE ESTOQUE
+
+11.1. Conceito
+
+A baixa representa uma movimentação de saída de estoque.
+
+Ela deverá ser individualizável e auditável.
+
+
+
+11.2. Relação com a entrega
+
+A arquitetura deverá distinguir:
+
+Separação → Entrega → Baixa
+
+da possibilidade de existir outra sequência operacional autorizada.
+
+O momento exato em que a baixa deverá ocorrer ainda está em definição.
+
+Essa decisão é relevante porque afeta:
+
+    •   disponibilidade;
+
+    •   saldo;
+
+    •   custo;
+
+    •   inventário;
+
+    •   vendas;
+
+    •   perdas;
+
+    •   devoluções.
+
+Portanto, não deverá ser definida prematuramente na implementação.
+
+
+
+12. CUSTO DA VENDA
+Conforme definido no DOC-021, o método de valorização adotado é:
+
+CUSTO MÉDIO
+
+O custo atribuído à saída deverá utilizar o Custo Médio aplicável ao momento definido
+pelas regras operacionais.
+
+Exemplo conceitual:
+
+Estoque:
+
+    •    20 unidades × R$ 30,00 = R$ 600,00
+
+    •    30 unidades × R$ 35,00 = R$ 1.050,00
+
+Total:
+
+    •    50 unidades;
+
+    •    R$ 1.650,00;
+
+    •    Custo Médio = R$ 33,00.
+
+Uma saída de 10 unidades deverá considerar o custo médio aplicável segundo a regra
+vigente.
+
+
+
+13. PRESERVAÇÃO DO CUSTO HISTÓRICO
+
+A adoção do Custo Médio não elimina a necessidade de preservar o custo de aquisição
+original.
+
+Devem coexistir:
+
+Custo de aquisição histórico
+
+e
+
+Custo Médio utilizado na valorização do estoque/saída.
+
+Isso permite:
+
+    •    auditoria;
+
+    •    reconstrução histórica;
+
+    •    análise de compras;
+
+    •    conferência;
+
+    •    integração futura;
+
+    •    identificação da formação do custo.
+
+
+
+14. RECEITA
+
+14.1. Distinção fundamental
+Deverão permanecer separados:
+
+Venda → Receita → Pagamento
+
+Esses eventos podem ocorrer em momentos diferentes.
+
+O pagamento não deverá automaticamente ser tratado como receita apenas por ter sido
+confirmado.
+
+
+
+14.2. Reconhecimento da receita
+
+A regra definitiva de reconhecimento da receita ainda deverá ser formalizada.
+
+Deverão ser avaliados, entre outros:
+
+   •   momento da venda;
+
+   •   momento da entrega;
+
+   •   momento da baixa;
+
+   •   situação financeira;
+
+   •   cancelamentos;
+
+   •   devoluções;
+
+   •   estornos;
+
+   •   vendas com pagamento posterior.
+
+Enquanto essa regra não estiver formalizada, o sistema não deverá assumir
+automaticamente que:
+
+pagamento = receita
+
+nem que:
+
+entrega = receita.
+
+
+
+15. RESULTADO
+
+O conceito econômico básico permanece:
+
+Resultado = Receita reconhecida − Custo reconhecido
+
+Entretanto, o cálculo definitivo dependerá das regras de:
+
+   •   reconhecimento de receita;
+
+   •   apropriação de custo;
+
+   •   devoluções;
+
+   •   descontos;
+
+   •   cancelamentos;
+   •    perdas;
+
+   •    estornos;
+
+   •    ajustes.
+
+Portanto, a fórmula conceitual está definida, mas as regras completas de
+reconhecimento permanecem em validação.
+
+
+
+16. PEDIDO COM MÚLTIPLOS ASSOCIADOS
+
+Uma única pessoa poderá criar um Pedido contendo itens destinados a diferentes
+Associados, desde que possua escopo de acesso autorizado.
+
+Exemplo:
+
+Solicitante: Chefe de Seção
+
+Pedido único:
+
+Item       Associado Valor
+
+Camiseta Associado A R$ 80,00
+
+Distintivo Associado B R$ 20,00
+
+Lenço      Associado C R$ 35,00
+
+O Pedido é único.
+
+Entretanto, as obrigações financeiras deverão permanecer individualizáveis por
+Associado.
+
+
+
+17. CONSOLIDAÇÃO FINANCEIRA POR ASSOCIADO
+
+O sistema deverá permitir a consolidação financeira por Associado.
+
+Exemplo:
+
+Associado A
+
+   •    Pedido 001 — R$ 80,00
+
+   •    Pedido 007 — R$ 35,00
+
+   •    Pedido 012 — R$ 50,00
+
+Total devido: R$ 165,00.
+
+Esse total não deverá depender de quem realizou os pedidos.
+
+O solicitante é uma dimensão de rastreabilidade.
+
+O Associado é uma dimensão de consolidação financeira definida pela arquitetura.
+18. RESPONSÁVEL FINANCEIRO
+
+O responsável financeiro pelo Associado poderá ser diferente de:
+
+   •     solicitante;
+
+   •     chefe de seção;
+
+   •     responsável pela aprovação;
+
+   •     responsável pela separação;
+
+   •     responsável pela entrega.
+
+A arquitetura deverá permitir essa separação.
+
+O responsável financeiro deverá acessar somente as obrigações que estejam dentro de
+seu escopo autorizado.
+
+
+
+19. PAGAMENTO POR ASSOCIADO
+
+Quando um Pedido contiver itens para vários Associados:
+
+Associado A paga sua obrigação.
+
+Isso não deverá automaticamente:
+
+   •     quitar Associado B;
+
+   •     quitar Associado C;
+
+   •     alterar o saldo dos demais Associados.
+
+Cada obrigação deverá possuir identificação própria.
+
+
+
+20. PAGAMENTO PARCIAL
+
+Deverá ser possível registrar pagamento parcial.
+
+Exemplo:
+
+Obrigação:
+
+R$ 180,00
+
+Pagamento confirmado:
+
+R$ 100,00
+
+Saldo:
+
+R$ 80,00
+
+O sistema deverá preservar:
+
+   •     valor original;
+    •   pagamentos realizados;
+
+    •   datas;
+
+    •   método;
+
+    •   confirmação;
+
+    •   saldo;
+
+    •   eventual estorno.
+
+
+
+21. AUTORIZAÇÃO PARA PAGAMENTO POSTERIOR
+
+Quando existir autorização válida para avanço operacional:
+
+Saldo devido permanece existente.
+
+A autorização não altera:
+
+Valor devido
+
+nem:
+
+Valor pago
+
+nem:
+
+Saldo financeiro.
+
+Ela altera somente a capacidade operacional de determinados eventos avançarem.
+
+
+
+22. BAIXA, VENDA E PAGAMENTO POSTERIOR
+
+Um fluxo excepcional poderá ser:
+
+Aprovado
+
+↓
+
+Aguardando pagamento
+
+↓
+
+Pagamento parcial
+
+↓
+
+Autorização de liberação para pagamento posterior
+
+↓
+
+Liberado excepcionalmente
+
+↓
+
+Separação
+↓
+
+Entrega
+
+↓
+
+Baixa
+
+↓
+
+Venda
+
+↓
+
+Saldo financeiro pendente
+
+↓
+
+Pagamento final
+
+↓
+
+Quitação
+
+↓
+
+Conclusão
+
+Esse fluxo deverá ser auditável integralmente.
+
+
+
+23. CANCELAMENTO
+
+O cancelamento deverá preservar o histórico do que ocorreu antes dele.
+
+Não deverá ocorrer exclusão silenciosa.
+
+Exemplo:
+
+Aprovado → Cancelado
+
+deverá preservar:
+
+    •   quando foi aprovado;
+
+    •   quem aprovou;
+
+    •   quando foi cancelado;
+
+    •   quem cancelou;
+
+    •   motivo;
+
+    •   quantidade;
+
+    •   valores envolvidos;
+
+    •   eventuais impactos em estoque;
+
+    •   impactos financeiros;
+   •   eventual autorização relacionada.
+
+
+
+24. DEVOLUÇÃO
+
+A devolução deverá ser tratada como evento próprio.
+
+Não deverá simplesmente alterar retroativamente a venda original.
+
+Conceitualmente:
+
+Venda → Entrega → Devolução
+
+deverá preservar a existência da venda original.
+
+A devolução poderá gerar:
+
+   •   retorno ao estoque;
+
+   •   estoque bloqueado para inspeção;
+
+   •   ajuste financeiro;
+
+   •   estorno;
+
+   •   crédito;
+
+   •   substituição.
+
+As regras definitivas ainda estão pendentes.
+
+
+
+25. ESTORNO
+
+O estorno deverá preservar a operação original e registrar um novo evento de reversão.
+
+Não deverá apagar o histórico.
+
+A arquitetura deverá permitir rastrear:
+
+Evento original → motivo → autorização → estorno → novo saldo
+
+quando aplicável.
+
+
+
+26. PRODUTO CANCELADO OU DESCONTINUADO
+
+Produto inativo ou descontinuado não deverá ser automaticamente excluído.
+
+Deverá ser possível preservar:
+
+   •   pedidos históricos;
+
+   •   vendas;
+
+   •   custos;
+
+   •   movimentações;
+    •    imagens históricas quando aplicável;
+
+    •    preços;
+
+    •    resultados.
+
+Produto descontinuado e produto sem estoque são situações diferentes.
+
+
+
+27. RELAÇÃO COM ESTOQUE
+
+A arquitetura deverá manter a seguinte separação:
+
+Produto
+→ o que existe no catálogo.
+
+Estoque
+→ quantidade física/controlada.
+
+Pedido
+→ o que foi solicitado.
+
+Separação
+→ o que está sendo preparado.
+
+Entrega
+→ o que foi disponibilizado.
+
+Baixa
+→ o que saiu do estoque.
+
+Venda
+→ o que foi comercialmente realizado.
+
+Custo
+→ valor econômico atribuído à saída.
+
+
+
+28. RASTREABILIDADE MÍNIMA DA OPERAÇÃO
+
+Deverá ser possível reconstruir:
+
+Produto
+
+→ Pedido
+
+→ Item
+
+→ Associado
+
+→ Preço aplicado
+
+→ Obrigação financeira
+
+→ Pagamento
+
+→ Autorização excepcional, se houver
+→ Separação
+
+→ Entrega
+
+→ Movimentação de estoque
+
+→ Venda
+
+→ Custo Médio aplicado
+
+→ Receita reconhecida
+
+→ Resultado
+
+Essa cadeia constitui requisito arquitetural de rastreabilidade.
+
+
+
+29. AUDITORIA
+
+Os seguintes eventos deverão ser considerados críticos para auditoria:
+
+   •   criação de Pedido;
+
+   •   alteração de Item;
+
+   •   aprovação;
+
+   •   cancelamento;
+
+   •   alteração de preço;
+
+   •   pagamento informado;
+
+   •   pagamento confirmado;
+
+   •   pagamento recusado;
+
+   •   autorização excepcional;
+
+   •   revogação da autorização;
+
+   •   separação;
+
+   •   entrega;
+
+   •   baixa;
+
+   •   venda;
+
+   •   devolução;
+
+   •   estorno;
+
+   •   ajuste de estoque;
+
+   •   alteração de custo;
+
+   •   alterações que afetem resultado;
+
+   •   alterações de responsabilidade financeira.
+30. CONTROLES CONTRA DUPLICIDADE
+
+A arquitetura deverá considerar proteção contra duplicidade de operações críticas.
+
+Exemplos:
+
+    •   registrar duas vezes o mesmo pagamento;
+
+    •   gerar duas baixas para a mesma entrega;
+
+    •   gerar duas vendas para o mesmo Item;
+
+    •   processar duas vezes uma autorização;
+
+    •   duplicar uma movimentação de estoque;
+
+    •   registrar duas vezes um estorno.
+
+O mecanismo técnico específico ainda não está definido, mas a necessidade de
+idempotência e controle de duplicidade está estabelecida como requisito arquitetural.
+
+
+
+31. SEPARAÇÃO DE FUNÇÕES
+
+Sempre que o nível de risco justificar, as funções deverão poder ser separadas.
+
+Exemplo:
+
+Solicitar
+
+≠
+
+Aprovar
+
+≠
+
+Autorizar avanço excepcional
+
+≠
+
+Confirmar pagamento
+
+≠
+
+Separar
+
+≠
+
+Entregar
+
+≠
+
+Ajustar estoque
+
+≠
+
+Administrar dados econômicos
+A definição das alçadas e exceções será estabelecida posteriormente.
+
+
+
+32. RELATÓRIOS
+
+Os relatórios deverão utilizar os domínios como fontes de verdade.
+
+Não deverão criar uma segunda versão dos fatos operacionais.
+
+Relatórios deverão conseguir distinguir, quando aplicável:
+
+   •   solicitado;
+
+   •   aprovado;
+
+   •   cancelado;
+
+   •   aguardando reposição;
+
+   •   pago;
+
+   •   parcialmente pago;
+
+   •   liberado excepcionalmente;
+
+   •   separado;
+
+   •   entregue;
+
+   •   pendente financeiramente;
+
+   •   concluído;
+
+   •   vendido;
+
+   •   receita reconhecida;
+
+   •   custo;
+
+   •   resultado.
+
+
+
+33. RELATÓRIOS POR ASSOCIADO
+
+Deverão ser possíveis, conforme autorização:
+
+Operacionais
+
+   •   pedidos;
+
+   •   itens;
+
+   •   entregas;
+
+   •   pendências.
+
+Financeiros
+
+   •   valores devidos;
+   •   pagos;
+
+   •   parcialmente pagos;
+
+   •   saldo.
+
+Comerciais
+
+   •   itens vendidos;
+
+   •   quantidade;
+
+   •   preços.
+
+Econômicos
+
+   •   receita;
+
+   •   custo;
+
+   •   margem;
+
+   •   resultado.
+
+O acesso dependerá do escopo do usuário e da classificação do relatório.
+
+
+
+34. INTEGRAÇÃO FUTURA COM SISTEMA FINANCEIRO
+
+A arquitetura deverá preservar pontos de integração futuros.
+
+A integração poderá futuramente consumir ou fornecer informações relacionadas a:
+
+   •   clientes/Associados;
+
+   •   obrigações;
+
+   •   pagamentos;
+
+   •   vendas;
+
+   •   receitas;
+
+   •   custos;
+
+   •   resultados;
+
+   •   estornos.
+
+Nenhuma integração futura deverá substituir as regras de governança, autorização,
+Tenant e auditoria da plataforma.
+
+
+
+35. REGRAS DE NEGÓCIO
+
+RN-023-001
+
+Pedido não representa automaticamente Venda.
+RN-023-002
+
+Item do Pedido deve possuir rastreabilidade individual.
+
+RN-023-003
+
+Venda deve ser rastreável ao Item de origem.
+
+RN-023-004
+
+Preço praticado em uma operação deve ser preservado historicamente.
+
+RN-023-005
+
+Alteração futura de preço não altera operações históricas.
+
+RN-023-006
+
+Separação não representa automaticamente pagamento.
+
+RN-023-007
+
+Separação não representa automaticamente venda.
+
+RN-023-008
+
+Entrega não representa automaticamente quitação financeira.
+
+RN-023-009
+
+Baixa de estoque deve gerar movimentação rastreável.
+
+RN-023-010
+
+Custo da saída deverá utilizar o Custo Médio aplicável segundo a regra operacional
+definitiva.
+
+RN-023-011
+
+Custo de aquisição histórico deve ser preservado.
+
+RN-023-012
+
+Pagamento parcial não representa quitação integral.
+
+RN-023-013
+
+Autorização de pagamento posterior não reduz o saldo financeiro.
+
+RN-023-014
+
+Um Pedido poderá conter itens destinados a múltiplos Associados.
+
+RN-023-015
+
+Obrigações financeiras deverão permanecer individualizáveis por Associado.
+
+RN-023-016
+
+Pagamento de uma obrigação de Associado não deverá liquidar automaticamente
+obrigação de outro Associado.
+RN-023-017
+
+Cancelamento não deverá apagar o histórico da operação.
+
+RN-023-018
+
+Devolução deverá preservar a venda original.
+
+RN-023-019
+
+Estorno deverá preservar o evento original.
+
+RN-023-020
+
+Produto descontinuado não deverá ser excluído se possuir histórico operacional.
+
+RN-023-021
+
+Relatórios não deverão substituir as fontes de verdade dos domínios.
+
+RN-023-022
+
+Operações críticas deverão ser auditáveis.
+
+RN-023-023
+
+Operações críticas deverão possuir mecanismos contra processamento duplicado.
+
+RN-023-024
+
+O acesso a informações financeiras deverá respeitar o escopo do Associado.
+
+RN-023-025
+
+Acesso operacional não implica automaticamente acesso econômico.
+
+RN-023-026
+
+A autorização excepcional não substitui o pagamento.
+
+RN-023-027
+
+A autorização excepcional não constitui, por si só, definição jurídica de operação de
+crédito.
+
+RN-023-028
+
+A conclusão do Item dependerá do atendimento das condições operacionais e
+financeiras aplicáveis.
+
+
+
+36. REQUISITOS ARQUITETURAIS
+
+ARQ-023-001
+
+O sistema deverá manter separação conceitual entre Pedido, Item, Pagamento, Venda e
+Estoque.
+
+ARQ-023-002
+Deverá existir rastreabilidade entre Venda e Item de origem.
+
+ARQ-023-003
+
+Deverá existir rastreabilidade entre baixa de estoque e operação que a originou.
+
+ARQ-023-004
+
+Deverá ser preservado o preço efetivamente praticado.
+
+ARQ-023-005
+
+Deverá ser preservado o custo de aquisição histórico.
+
+ARQ-023-006
+
+Deverá ser aplicado Custo Médio conforme regra estabelecida.
+
+ARQ-023-007
+
+Deverá existir suporte a múltiplos Associados dentro de um único Pedido.
+
+ARQ-023-008
+
+Deverá existir individualização financeira por Associado.
+
+ARQ-023-009
+
+Deverá existir suporte a pagamento parcial.
+
+ARQ-023-010
+
+Deverá existir suporte a avanço operacional mediante autorização válida de pagamento
+posterior.
+
+ARQ-023-011
+
+A autorização deverá ser auditável.
+
+ARQ-023-012
+
+A baixa de estoque deverá ser auditável.
+
+ARQ-023-013
+
+A Venda deverá ser auditável.
+
+ARQ-023-014
+
+Devoluções e estornos deverão preservar o histórico.
+
+ARQ-023-015
+
+Relatórios deverão respeitar escopo e autorização.
+
+ARQ-023-016
+
+Operações críticas deverão possuir proteção contra duplicidade.
+37. PONTOS AINDA NÃO DEFINIDOS
+
+Permanecem deliberadamente em validação:
+
+   1. momento exato de reconhecimento da Venda;
+
+   2. momento exato da baixa de estoque;
+
+   3. relação obrigatória ou não entre entrega e baixa;
+
+   4. momento de reconhecimento da Receita;
+
+   5. regra de reconhecimento de Receita com pagamento posterior;
+
+   6. tratamento contábil/econômico de devoluções;
+
+   7. tratamento de estornos;
+
+   8. tratamento de descontos;
+
+   9. tratamento de perdas;
+
+   10. tratamento de doações;
+
+   11. tratamento de produtos recebidos gratuitamente;
+
+   12. precisão decimal do Custo Médio;
+
+   13. regra de arredondamento;
+
+   14. tratamento de estoque negativo;
+
+   15. reserva/comprometimento de estoque;
+
+   16. reversão de reserva;
+
+   17. venda parcial;
+
+   18. entrega parcial;
+
+   19. devolução parcial;
+
+   20. critérios para conclusão financeira;
+
+   21. regras de inadimplência;
+
+   22. vencimento;
+
+   23. juros/multa, se houver;
+
+   24. limites de autorização para pagamento posterior;
+
+   25. validade da autorização excepcional;
+
+   26. revogação da autorização;
+
+   27. responsável pela autorização;
+
+   28. eventual dupla autorização;
+
+   29. reconhecimento econômico de vendas entregues e não pagas;
+   30. integração futura com sistema financeiro.
+
+Esses pontos não deverão ser inventados durante a implementação.
+
+
+
+38. DECISÕES DESTE DOCUMENTO
+
+D023-001
+
+Pedido e Venda são conceitos distintos.
+
+D023-002
+
+Venda deverá possuir rastreabilidade até o Item do Pedido.
+
+D023-003
+
+O preço efetivamente praticado deverá ser preservado por operação.
+
+D023-004
+
+Alterações futuras de preço não deverão alterar fatos históricos.
+
+D023-005
+
+Entrega e baixa de estoque são conceitos distintos.
+
+D023-006
+
+Pagamento e Venda são conceitos distintos.
+
+D023-007
+
+Pagamento e Receita são conceitos distintos.
+
+D023-008
+
+Custo Médio permanece como metodologia de valorização definida no DOC-021.
+
+D023-009
+
+Custos históricos de aquisição serão preservados.
+
+D023-010
+
+Um Pedido poderá conter itens de múltiplos Associados.
+
+D023-011
+
+A consolidação financeira ocorrerá por Associado.
+
+D023-012
+
+O responsável financeiro poderá ser diferente do solicitante.
+
+D023-013
+
+Pagamento de um Associado não deverá liquidar automaticamente obrigações de outro.
+
+D023-014
+Pagamento posterior autorizado permite avanço operacional sem alterar o saldo devido.
+
+D023-015
+
+Devoluções e estornos não deverão apagar fatos históricos.
+
+D023-016
+
+Operações críticas deverão ser auditáveis.
+
+D023-017
+
+Relatórios são consumidores das fontes de verdade, e não fontes paralelas.
+
+D023-018
+
+As regras ainda pendentes deverão permanecer explicitamente em validação.
+
+
+
+39. STATUS
+
+DOC-023 permanece em estado CONCEITUAL / EM VALIDAÇÃO.
+
+As definições abaixo são consideradas consolidadas para continuidade da arquitetura:
+
+   •   distinção Pedido × Item × Venda;
+
+   •   distinção Pagamento × Venda;
+
+   •   distinção Entrega × Baixa;
+
+   •   Custo Médio;
+
+   •   preservação de custo histórico;
+
+   •   preservação do preço efetivamente praticado;
+
+   •   múltiplos Associados no mesmo Pedido;
+
+   •   individualização financeira por Associado;
+
+   •   pagamento parcial;
+
+   •   autorização para avanço com pagamento posterior;
+
+   •   preservação de histórico;
+
+   •   auditoria;
+
+   •   proteção contra duplicidade.
+
+As demais definições que dependem de regras financeiras, comerciais, patrimoniais ou
+operacionais ainda não deverão ser consideradas definitivas.
+
+
+
+40. PRÓXIMA ETAPA DOCUMENTAL
+
+A continuidade lógica da arquitetura é consolidar o relacionamento entre os documentos
+já produzidos e definir:
+DOC-024 — Arquitetura de Devoluções, Cancelamentos, Estornos, Ajustes e
+Exceções
+
+Esse documento deverá fechar os ciclos de reversão e exceção sem destruir o histórico,
+antes de avançar para uma eventual consolidação da arquitetura geral.
+

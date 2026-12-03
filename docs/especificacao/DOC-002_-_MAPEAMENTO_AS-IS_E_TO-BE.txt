@@ -1,0 +1,1420 @@
+DOC-002 — MAPEAMENTO AS-IS E TO-BE
+
+Versão: 0.1
+Status: Em elaboração / validação
+Fase: Descoberta e concepção preliminar
+Dependência: DOC-001 — Descoberta e Requisitos — V0.1
+Produto: Plataforma de Gestão de Produtos, Loja, Pedidos e Estoque
+Nome comercial: A definir
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a comparação entre:
+
+    •   AS-IS — como os processos são realizados atualmente;
+
+    •   TO-BE — como os processos deverão funcionar na futura plataforma.
+
+O objetivo não é simplesmente converter planilhas em telas e bancos de dados.
+
+O objetivo é identificar:
+
+    •   processos atuais;
+
+    •   informações utilizadas;
+
+    •   responsabilidades;
+
+    •   problemas;
+
+    •   controles existentes;
+
+    •   regras implícitas;
+
+    •   oportunidades de melhoria;
+
+    •   processos futuros;
+
+    •   pontos que exigem decisão;
+
+    •   limites de autoridade;
+
+    •   mecanismos de governança.
+
+O TO-BE deverá servir posteriormente como base para:
+
+Requisitos → Arquitetura → Modelo de Dados → Especificação Funcional → UX/UI →
+Implementação.
+
+
+
+2. PRINCÍPIO DE GOVERNANÇA
+
+Todo o mapeamento deverá respeitar o princípio:
+
+O processo futuro deve ser controlado por regras de negócio e governança
+documentadas, e não pela interpretação automática da ferramenta de
+desenvolvimento.
+O Lovable será considerado ferramenta de implementação.
+
+Não será considerado autoridade para:
+
+     •   redefinir processos;
+
+     •   modificar regras;
+
+     •   alterar contratos;
+
+     •   remover controles;
+
+     •   modificar a estrutura multitenant;
+
+     •   alterar mecanismos de segurança;
+
+     •   modificar zonas congeladas;
+
+     •   introduzir novas regras sem autorização.
+
+
+
+3. MODELO GERAL AS-IS
+
+O processo atual pode ser representado conceitualmente como:
+
+PLANILHAS
+
+ │
+
+ ├── Cadastro de produtos
+
+ │
+
+ ├── Controle de estoque
+
+ │
+
+ ├── Lançamentos mensais
+
+ │
+
+ ├── Solicitações
+
+ │
+
+ ├── Associados
+
+ │
+
+ ├── Valores
+
+ │
+
+ └── Entregas
+
+     │
+
+     ▼
+  CONTROLES MANUAIS
+As planilhas desempenham simultaneamente funções de:
+
+   •    cadastro;
+
+   •    armazenamento;
+
+   •    cálculo;
+
+   •    acompanhamento;
+
+   •    histórico;
+
+   •    controle operacional;
+
+   •    relatório.
+
+Essa concentração de funções é uma das razões para a necessidade de separar os
+conceitos no futuro sistema.
+
+
+
+4. AS-IS — CADASTRO DE PRODUTOS
+
+Situação atual
+
+Existe uma estrutura de cadastro de produtos contendo informações como:
+
+   •    nome;
+
+   •    grupo/ramo;
+
+   •    custo;
+
+   •    preço de venda;
+
+   •    referência/link;
+
+   •    informações de estoque.
+
+Problemas identificados
+
+   •    dependência de planilhas;
+
+   •    possibilidade de duplicidade;
+
+   •    variação de nomenclatura;
+
+   •    alteração de dados sem histórico estruturado;
+
+   •    mistura de dados cadastrais e movimentações.
+
+TO-BE
+
+O produto deverá possuir cadastro estruturado.
+
+Conceitualmente:
+
+PRODUTO
+
+├── Identificação
+├── Descrição
+
+├── Categoria
+
+├── Imagem
+
+├── Situação
+
+├── Regras comerciais
+
+└── Informações de venda
+
+O estoque deverá ser controlado separadamente.
+
+
+
+5. AS-IS — ESTOQUE
+
+Atualmente o estoque é controlado por entradas, saídas e saldo.
+
+O saldo é utilizado para verificar a disponibilidade dos produtos.
+
+TO-BE
+
+O estoque deverá possuir histórico formal de movimentações.
+
+Conceitualmente:
+
+ENTRADA
+
+ ↓
+
+ESTOQUE
+
+ ↓
+
+SAÍDA
+
+ ↓
+
+SALDO
+
+Cada movimentação deverá, posteriormente, possuir origem e rastreabilidade
+adequadas.
+
+
+
+6. AS-IS — SOLICITAÇÃO
+
+As planilhas demonstram que são registradas informações relativas a:
+
+     •   solicitante;
+
+     •   associado/jovem;
+
+     •   ramo;
+
+     •   produto;
+
+     •   quantidade;
+   •    valor;
+
+   •    datas;
+
+   •    entrega;
+
+   •    situação.
+
+Descoberta importante
+
+O solicitante e o associado não representam necessariamente a mesma pessoa.
+
+TO-BE
+
+O sistema deverá separar:
+
+SOLICITANTE
+
+  │
+
+  │ realiza
+
+  ▼
+ PEDIDO
+
+  │
+
+  │ destinado a
+
+  ▼
+ASSOCIADO
+
+Essa relação deverá ser preservada em todo o ciclo do pedido.
+
+
+
+7. AS-IS — PEDIDOS
+
+O processo atual utiliza registros em planilhas e situações como PENDENTE.
+
+O status é atualmente uma informação operacional.
+
+Problema
+
+O termo "PENDENTE" não define sozinho:
+
+   •    motivo;
+
+   •    responsável;
+
+   •    próxima ação;
+
+   •    prazo;
+
+   •    condição de saída.
+
+TO-BE
+
+O pedido deverá possuir ciclo de vida estruturado.
+Modelo preliminar:
+
+RASCUNHO
+
+ ↓
+
+ENVIADO
+
+ ↓
+
+EM ANÁLISE
+
+ ↓
+
+APROVADO
+
+ ↓
+
+AGUARDANDO PAGAMENTO
+
+ ↓
+
+PAGAMENTO CONFIRMADO
+
+ ↓
+
+EM SEPARAÇÃO
+
+ ↓
+
+ENTREGUE
+
+ ↓
+
+CONCLUÍDO
+
+Estados alternativos poderão existir:
+
+AGUARDANDO REPOSIÇÃO
+
+CANCELADO
+
+A lista definitiva será estabelecida no DOC de requisitos funcionais.
+
+
+
+8. AS-IS — DISPONIBILIDADE
+
+Atualmente a disponibilidade é verificada por meio do controle de estoque.
+
+TO-BE
+
+A análise do pedido deverá considerar a disponibilidade do produto.
+
+Conceitualmente:
+
+PEDIDO
+
+ ↓
+
+VERIFICAR DISPONIBILIDADE
+ │
+
+ ├── DISPONÍVEL
+
+ │       ↓
+
+ │ CONTINUAR
+
+ │
+
+ └── INDISPONÍVEL
+
+         ↓
+
+     ANALISAR
+
+         │
+
+     ┌──┴───┐
+
+     ▼       ▼
+ REPOR CANCELAR
+
+A regra para pedidos parcialmente disponíveis permanece pendente.
+
+
+
+9. AS-IS — PAGAMENTO
+
+O processo previsto utiliza:
+
+     •       PIX;
+
+     •       transferência;
+
+     •       depósito bancário.
+
+A confirmação é uma etapa operacional separada.
+
+TO-BE
+
+O sistema deverá representar:
+
+PEDIDO APROVADO
+
+     ↓
+
+PAGAMENTO
+
+     ↓
+
+CONFIRMAÇÃO
+
+A implementação inicial não deverá presumir integração bancária.
+
+O mecanismo exato de comprovação e confirmação será definido posteriormente.
+
+
+
+10. AS-IS — SEPARAÇÃO
+A separação atualmente faz parte do processo operacional de atendimento do pedido.
+
+TO-BE
+
+A separação deverá ser uma etapa identificável do pedido.
+
+PAGAMENTO CONFIRMADO
+
+     ↓
+
+    SEPARAÇÃO
+
+     ↓
+
+    ENTREGA
+
+A separação não deverá ser confundida automaticamente com baixa definitiva.
+
+
+
+11. AS-IS — ENTREGA
+
+A entrega é registrada no processo atual.
+
+TO-BE
+
+A entrega deverá possuir registro formal.
+
+O sistema deverá posteriormente permitir identificar:
+
+     •   pedido;
+
+     •   data;
+
+     •   responsável;
+
+     •   situação;
+
+     •   itens entregues.
+
+O mecanismo de comprovante de entrega ainda está pendente.
+
+
+
+12. AS-IS — BAIXA DE ESTOQUE
+
+No modelo definido para o produto:
+
+Entrega → baixa do estoque.
+
+TO-BE
+
+A baixa deverá estar vinculada à operação que originou a saída.
+
+Conceitualmente:
+
+PEDIDO
+
+↓
+
+ITEM
+↓
+
+ENTREGA
+
+↓
+
+MOVIMENTAÇÃO DE ESTOQUE
+
+↓
+
+SALDO ATUALIZADO
+
+Isso permitirá rastrear posteriormente:
+
+"Por que este produto saiu do estoque?"
+
+
+
+13. AS-IS — CUSTO
+
+As planilhas apresentam custos de aquisição.
+
+Também foi identificada possibilidade de diferentes custos para o mesmo produto ao
+longo do tempo.
+
+TO-BE
+
+O sistema deverá separar:
+
+PRODUTO
+
+    │
+
+    ├── CADASTRO
+
+    │
+
+    └── AQUISIÇÕES
+
+        │
+
+        ├── Data
+
+        ├── Quantidade
+
+        └── Custo
+
+O custo histórico deverá ser preservado.
+
+A metodologia definitiva de valorização ainda não está definida.
+
+
+
+14. AS-IS — VENDA
+
+O processo atual registra valores de comercialização.
+
+TO-BE
+
+A venda deverá representar uma operação própria.
+PEDIDO
+
+↓
+
+VENDA
+
+↓
+
+RECEITA
+
+O preço praticado deverá ser preservado no contexto da operação.
+
+Não deverá depender exclusivamente do preço atualmente cadastrado no produto.
+
+
+
+15. AS-IS — RESULTADO
+
+Atualmente existem informações suficientes para identificar pelo menos:
+
+     •   custo;
+
+     •   preço de venda;
+
+     •   receita.
+
+TO-BE
+
+A estrutura deverá permitir futuramente:
+
+RECEITA
+
+ -
+
+CUSTO
+
+ =
+
+RESULTADO
+
+A metodologia de cálculo deverá ser especificada posteriormente.
+
+
+
+16. AS-IS — RELATÓRIOS
+
+Atualmente parte das informações é obtida diretamente das planilhas.
+
+TO-BE
+
+Os relatórios deverão ser produzidos diretamente a partir dos dados estruturados do
+sistema.
+
+Categorias preliminares:
+
+Estoque
+
+     •   posição;
+
+     •   entradas;
+   •    saídas;
+
+   •    movimentações;
+
+   •    produtos.
+
+Pedidos
+
+   •    pedidos por período;
+
+   •    pedidos pendentes;
+
+   •    pedidos por associado;
+
+   •    pedidos por solicitante;
+
+   •    pedidos por situação.
+
+Comercial
+
+   •    vendas;
+
+   •    receitas;
+
+   •    produtos vendidos.
+
+Econômico
+
+   •    custos;
+
+   •    receitas;
+
+   •    margem/resultado.
+
+
+
+17. AS-IS — DADOS
+
+As planilhas possuem informações distribuídas em diferentes estruturas.
+
+Foram observadas inconsistências como:
+
+   •    variações de grafia;
+
+   •    diferentes formas de identificação dos ramos;
+
+   •    produtos com nomenclaturas variantes;
+
+   •    datas aparentemente utilizadas como valores substitutos;
+
+   •    informações incompletas.
+
+TO-BE
+
+O sistema deverá trabalhar com dados estruturados e normalizados.
+
+A eventual migração deverá passar por:
+
+DADOS ORIGINAIS
+
+  ↓
+ANÁLISE
+
+  ↓
+
+NORMALIZAÇÃO
+
+  ↓
+
+VALIDAÇÃO
+
+  ↓
+
+MAPEAMENTO
+
+  ↓
+
+IMPORTAÇÃO
+
+  ↓
+
+CONFERÊNCIA
+
+Nenhum dado deverá ser simplesmente descartado por incompatibilidade sem registro
+da decisão.
+
+
+
+18. AS-IS → TO-BE — VISÃO CONSOLIDADA
+
+Processo      AS-IS                          TO-BE
+
+Produto       Planilha                       Cadastro estruturado
+
+Estoque       Planilha                       Movimentações estruturadas
+
+Saldo         Cálculos/controle              Saldo sistêmico rastreável
+
+Solicitação   Lançamento                     Pedido
+
+Solicitante   Campo                          Usuário relacionado ao pedido
+
+Associado     Campo                          Entidade própria
+
+Ramo          Texto/controle                 Cadastro parametrizável
+
+Status        Informações como PENDENTE      Workflow formal
+
+Loja          Não estruturada                Loja digital
+
+Pagamento     Controle operacional           Etapa formal
+
+Separação     Processo operacional           Etapa do pedido
+
+Entrega       Registro operacional           Evento formal
+
+Baixa         Controle de estoque            Movimentação rastreável
+Processo               AS-IS                   TO-BE
+
+Custo                  Planilha                Histórico estruturado
+
+Venda                  Registro                Operação comercial
+
+Receita                Controle                Informação econômica estruturada
+
+Relatórios             Planilhas               Relatórios sistêmicos
+
+Integração             Inexistente             Preparada para futuro
+
+Multiempresa Não aplicável às planilhas atuais Estrutura nativa
+
+Governança Controle manual/documental          Camada transversal
+
+
+
+19. TO-BE — MODELO OPERACIONAL PRINCIPAL
+
+O processo futuro preliminar será:
+
+            USUÁRIO
+
+             │
+
+             ▼
+            LOJA
+
+             │
+
+             ▼
+            PEDIDO
+
+             │
+
+    ┌─────────┴─────────┐
+
+    │                  │
+
+  SOLICITANTE               ASSOCIADO
+
+    │                  │
+
+    └─────────┬─────────┘
+
+             ▼
+            ANÁLISE
+
+             │
+
+        ┌──────┴──────┐
+
+        │          │
+
+   DISPONÍVEL              INDISPONÍVEL
+     │        │
+
+     │    ┌────┴────┐
+
+     │    ▼       ▼
+
+     │   REPOR CANCELAR
+
+     │
+
+     ▼
+     APROVAR
+
+     │
+
+     ▼
+    PAGAMENTO
+
+     │
+
+     ▼
+   PAGAMENTO CONFIRMADO
+
+     │
+
+     ▼
+    SEPARAÇÃO
+
+     │
+
+     ▼
+     ENTREGA
+
+     │
+
+     ▼
+   BAIXA DE ESTOQUE
+
+     │
+
+     ▼
+   SALDO ATUALIZADO
+
+     │
+
+     ▼
+    CONCLUSÃO
+
+
+
+20. TO-BE — FLUXO ECONÔMICO
+
+Paralelamente ao fluxo operacional:
+AQUISIÇÃO
+
+ ↓
+
+CUSTO
+
+ ↓
+
+ESTOQUE
+
+ ↓
+
+VENDA
+
+ ↓
+
+RECEITA
+
+ ↓
+
+CUSTO ASSOCIADO
+
+ ↓
+
+RESULTADO
+
+Os dois fluxos deverão permanecer relacionados, mas não confundidos.
+
+
+
+21. TO-BE — GOVERNANÇA DA PLATAFORMA
+
+A governança será transversal ao sistema.
+
+        ROOT
+
+         │
+
+      GOVERNANÇA DA PLATAFORMA
+
+         │
+
+  ┌───────────┼───────────┐
+
+  │       │      │
+
+ Tenants      Segurança Auditoria
+
+  │
+
+┌────┼────┐
+
+▼ ▼ ▼
+T1 T2 T3
+
+O Root possuirá visão global da plataforma.
+
+Cada tenant possuirá seu próprio contexto administrativo.
+22. TO-BE — HIERARQUIA DE AUTORIDADE
+
+A estrutura preliminar será:
+
+Nível 1 — Plataforma
+
+Root
+
+Responsável pela administração global e governança da plataforma.
+
+Nível 2 — Organização
+
+Administrador do Tenant
+
+Responsável pela administração de sua própria organização.
+
+Nível 3 — Operacional
+
+Usuários com permissões específicas.
+
+Nível 4 — Usuário final
+
+Usuário que acessa funcionalidades autorizadas, especialmente loja e pedidos.
+
+
+
+23. TO-BE — ZONAS DE GOVERNANÇA
+
+A plataforma deverá utilizar zonas com diferentes níveis de proteção.
+
+G0 — CRÍTICA
+
+Proteção máxima.
+
+Exemplos:
+
+   •   multitenancy;
+
+   •   isolamento de dados;
+
+   •   Root;
+
+   •   segurança;
+
+   •   autenticação;
+
+   •   autorização;
+
+   •   auditoria;
+
+   •   arquitetura-base.
+
+Estado padrão: CONGELADO.
+
+
+
+G1 — ESTRUTURAL
+
+Exemplos:
+
+   •   contratos;
+   •     modelo de dados;
+
+   •     APIs;
+
+   •     relacionamentos;
+
+   •     eventos;
+
+   •     integrações.
+
+Alterações exigem análise de impacto.
+
+
+
+G2 — NEGÓCIO
+
+Exemplos:
+
+   •     pedidos;
+
+   •     estoque;
+
+   •     vendas;
+
+   •     pagamentos;
+
+   •     regras comerciais.
+
+Alterações dependem de validação de negócio.
+
+
+
+G3 — UX/UI
+
+Exemplos:
+
+   •     telas;
+
+   •     navegação;
+
+   •     componentes;
+
+   •     apresentação.
+
+Possui maior liberdade, desde que não viole G0, G1 ou G2.
+
+
+
+G4 — EXPERIMENTAL
+
+Área destinada a experimentações controladas.
+
+Alterações nessa zona não podem alterar automaticamente zonas superiores.
+
+
+
+24. TO-BE — CICLO DE ALTERAÇÃO
+
+Nenhum artefato congelado deverá ser alterado diretamente.
+
+Fluxo:
+NECESSIDADE
+
+ ↓
+
+SOLICITAÇÃO DE MUDANÇA
+
+ ↓
+
+ANÁLISE DE IMPACTO
+
+ ↓
+
+AUTORIZAÇÃO
+
+ ↓
+
+IMPLEMENTAÇÃO
+
+ ↓
+
+TESTES
+
+ ↓
+
+UAT / HOMOLOGAÇÃO
+
+ ↓
+
+NOVA VERSÃO
+
+ ↓
+
+CONGELAMENTO
+
+
+
+25. PROTEÇÃO CONTRA ALTERAÇÕES NÃO AUTORIZADAS
+
+A governança deverá contemplar tanto controle documental quanto controle técnico.
+
+Documental
+
+     •   versão;
+
+     •   status;
+
+     •   responsável;
+
+     •   aprovação;
+
+     •   data;
+
+     •   escopo;
+
+     •   histórico.
+
+Técnico
+
+     •   permissões;
+
+     •   isolamento;
+   •   controle de acesso;
+
+   •   auditoria;
+
+   •   integridade;
+
+   •   mecanismos de proteção.
+
+Implementação
+
+O Lovable deverá receber instruções explícitas sobre:
+
+   •   o que pode alterar;
+
+   •   o que não pode alterar;
+
+   •   quais arquivos/componentes estão protegidos;
+
+   •   quais contratos devem ser preservados;
+
+   •   quais testes devem permanecer passando;
+
+   •   quais alterações exigem autorização.
+
+
+
+26. PRINCÍPIO DE NÃO REGRESSÃO
+
+Toda alteração deverá considerar:
+
+NOVA FUNCIONALIDADE
+
+   ↓
+
+IMPACTO
+
+   ↓
+
+TESTES EXISTENTES
+
+   ↓
+
+NOVOS TESTES
+
+   ↓
+
+UAT
+
+Uma implementação não será considerada concluída apenas porque a nova
+funcionalidade funciona isoladamente.
+
+Deverá também preservar as funcionalidades e contratos previamente homologados.
+
+
+
+27. REGRA PARA O LOVABLE
+
+Será estabelecida posteriormente uma instrução permanente de governança para o
+ambiente de implementação:
+Não alterar, remover, substituir, reinterpretar ou refatorar componentes, regras,
+contratos, estruturas ou zonas congeladas sem autorização explícita registrada no
+controle de mudanças do projeto.
+
+Antes de uma alteração estrutural, o agente deverá identificar:
+
+   1. o elemento afetado;
+
+   2. sua zona de governança;
+
+   3. sua versão atual;
+
+   4. o impacto esperado;
+
+   5. os componentes dependentes;
+
+   6. os testes afetados;
+
+   7. a autorização necessária.
+
+
+
+28. ROOT — ESCOPO PRELIMINAR
+
+O Root deverá possuir capacidade de:
+
+   •   visualizar tenants;
+
+   •   criar tenants;
+
+   •   ativar/inativar tenants;
+
+   •   administrar configurações globais;
+
+   •   visualizar usuários;
+
+   •   administrar usuários conforme autorização;
+
+   •   acompanhar utilização;
+
+   •   acessar auditoria;
+
+   •   administrar parâmetros globais;
+
+   •   administrar mecanismos de governança;
+
+   •   acompanhar alterações;
+
+   •   administrar estados de congelamento.
+
+A definição detalhada das permissões Root será feita no modelo de autorização.
+
+
+
+29. ROOT — PRINCÍPIO DE AUDITORIA
+
+Quanto maior o privilégio, maior deverá ser a rastreabilidade.
+
+Portanto, operações críticas do Root deverão possuir registro suficiente para identificar:
+
+   •   quem realizou;
+     •   quando realizou;
+
+     •   o que foi alterado;
+
+     •   estado anterior;
+
+     •   estado posterior, quando aplicável;
+
+     •   motivo;
+
+     •   contexto;
+
+     •   resultado da operação.
+
+
+
+30. TENANT — ISOLAMENTO
+
+O administrador de um tenant deverá operar dentro de seu próprio contexto.
+
+Exemplo:
+
+TENANT A
+
+ │
+
+ ├── Usuário A
+
+ ├── Produto A
+
+ ├── Pedido A
+
+ └── Estoque A
+
+
+
+TENANT B
+
+ │
+
+ ├── Usuário B
+
+ ├── Produto B
+
+ ├── Pedido B
+
+ └── Estoque B
+
+Um administrador de A não deverá consultar ou modificar dados de B.
+
+A capacidade global pertence ao contexto Root.
+
+
+
+31. PRINCÍPIO DE SEPARAÇÃO DE CONTEXTOS
+
+O sistema deverá distinguir pelo menos:
+
+Contexto da Plataforma
+
+de
+Contexto do Tenant
+
+Isso deverá ser refletido posteriormente:
+
+   •   na autenticação;
+
+   •   na autorização;
+
+   •   no banco de dados;
+
+   •   nas consultas;
+
+   •   nas APIs;
+
+   •   nos serviços;
+
+   •   nos relatórios;
+
+   •   na auditoria.
+
+
+
+32. O QUE AINDA NÃO ESTÁ DEFINIDO
+
+O presente documento não congela:
+
+   •   estrutura final do banco;
+
+   •   tecnologia de banco;
+
+   •   framework;
+
+   •   APIs;
+
+   •   modelo definitivo de permissões;
+
+   •   metodologia de custo;
+
+   •   workflow definitivo;
+
+   •   telas;
+
+   •   layout;
+
+   •   estratégia de hospedagem;
+
+   •   integração financeira específica;
+
+   •   mecanismo definitivo de pagamento;
+
+   •   mecanismo definitivo de entrega.
+
+Esses elementos serão definidos nas fases apropriadas.
+
+
+
+33. DECISÕES CONSOLIDADAS NESTA VERSÃO
+ID      Decisão                                                    Estado
+
+D-001 Sistema será multitenant                                     DEFINIDO
+
+D-002 Existirá usuário Root de plataforma                          DEFINIDO
+
+D-003 Root terá visão e gerenciamento global dos tenants           DEFINIDO
+
+D-004 Administradores de tenant ficarão restritos ao próprio tenant DEFINIDO
+
+D-005 Governança será camada transversal                           DEFINIDO
+
+D-006 Existirão zonas de governança                                DEFINIDO
+
+D-007 Zonas críticas poderão ser congeladas                        DEFINIDO
+
+D-008 Alterações congeladas exigirão autorização                   DEFINIDO
+
+D-009 Mudanças deverão possuir rastreabilidade                     DEFINIDO
+
+D-010 Lovable será executor, não autoridade de governança          DEFINIDO
+
+D-011 Custo e venda permanecerão separados                         DEFINIDO
+
+D-012 Solicitante e associado serão conceitos distintos            DEFINIDO
+
+D-013 Baixa ocorrerá após entrega no fluxo definido                DEFINIDO
+
+D-014 Integração financeira futura deverá ser possível             DEFINIDO
+
+
+
+34. PONTOS PARA VALIDAÇÃO
+
+Antes de avançar para arquitetura, deverão ser decididos:
+
+     1. Quais operações exatamente o Root poderá executar?
+
+     2. O Root poderá visualizar dados operacionais sensíveis de todos os tenants?
+
+     3. Haverá mais de um Root?
+
+     4. Haverá uma conta de emergência/break-glass?
+
+     5. O Root poderá assumir temporariamente a sessão/contexto de um tenant?
+
+     6. Quais ações exigirão dupla autorização?
+
+     7. Quais elementos serão permanentemente congelados?
+
+     8. Como será solicitada uma alteração em zona congelada?
+
+     9. Quem aprovará mudanças?
+
+     10. Haverá ambiente de desenvolvimento, homologação e produção separados?
+
+     11. Toda alteração do Lovable deverá passar por UAT?
+   12. Quais testes serão obrigatórios antes de descongelar/congelar novamente?
+
+
+
+35. PRÓXIMA ETAPA
+
+Após a validação do AS-IS/TO-BE, a próxima etapa será:
+
+DOC-003 — Requisitos Funcionais, Regras de Negócio e Matriz de Autoridade
+
+Esse documento deverá consolidar:
+
+   •   requisitos funcionais;
+
+   •   requisitos não funcionais;
+
+   •   regras de negócio;
+
+   •   papéis;
+
+   •   permissões;
+
+   •   Root;
+
+   •   tenants;
+
+   •   matriz de acesso;
+
+   •   workflow;
+
+   •   estados;
+
+   •   eventos;
+
+   •   auditoria;
+
+   •   governança;
+
+   •   critérios de mudança.
+
+Somente depois dessa consolidação deverá ser iniciada a definição da arquitetura
+técnica.
+
+
+
+36. STATUS
+
+DOC-002 — V0.1
+
+STATUS: EM VALIDAÇÃO
+
+Este documento representa o primeiro modelo TO-BE e não deve ser considerado
+arquitetura definitiva.
+
+Qualquer decisão futura que altere um elemento já definido deverá ser registrada como
+mudança controlada, com identificação do impacto e atualização da versão
+correspondente.
+

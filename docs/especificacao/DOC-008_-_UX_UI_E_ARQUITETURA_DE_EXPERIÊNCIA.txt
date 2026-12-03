@@ -1,0 +1,1484 @@
+DOC-008 — UX/UI E ARQUITETURA DE EXPERIÊNCIA
+
+Projeto: Plataforma Comercial para Grupos Escoteiros
+Documento: DOC-008
+Versão: V0.1
+Status: CONCEITUAL — EM VALIDAÇÃO
+Classificação: Documento Oficial de Concepção
+Dependências: DOC-001, DOC-002, DOC-003, DOC-004, DOC-005, DOC-006 e DOC-
+007
+
+
+
+1. OBJETIVO
+
+Este documento define os princípios de experiência do usuário, organização funcional e
+diretrizes conceituais de UX/UI da plataforma.
+
+O objetivo não é definir ainda telas em nível de implementação, componentes técnicos ou
+código.
+
+O objetivo é estabelecer como o sistema deve organizar a experiência dos diferentes
+usuários, preservando:
+
+   •   clareza;
+
+   •   simplicidade;
+
+   •   rastreabilidade;
+
+   •   segurança;
+
+   •   segregação de responsabilidades;
+
+   •   visão adequada por perfil;
+
+   •   compreensão do ciclo dos pedidos;
+
+   •   compreensão do estoque;
+
+   •   proteção das informações econômicas;
+
+   •   compatibilidade com a arquitetura multi-tenant;
+
+   •   capacidade de evolução futura.
+
+A UX/UI deverá refletir as regras de negócio já estabelecidas nos documentos anteriores,
+e não criar regras paralelas.
+
+
+
+2. PRINCÍPIOS DE EXPERIÊNCIA
+
+2.1 Simplicidade operacional
+
+A plataforma deverá reduzir a complexidade atualmente existente nas planilhas.
+
+O usuário não deverá precisar compreender a estrutura interna do sistema para executar
+uma operação cotidiana.
+A experiência deverá priorizar:
+
+   1. identificar;
+
+   2. escolher;
+
+   3. confirmar;
+
+   4. acompanhar;
+
+   5. concluir.
+
+
+
+2.2 Cada usuário deve enxergar o que é relevante para sua função
+
+A interface não deverá apresentar indiscriminadamente todas as informações existentes.
+
+A experiência deverá respeitar:
+
+   •   perfil;
+
+   •   papel;
+
+   •   permissões;
+
+   •   contexto organizacional;
+
+   •   escopo de dados;
+
+   •   natureza da informação.
+
+A ocultação visual de uma função, entretanto, não será considerada mecanismo
+suficiente de segurança.
+
+A autorização deverá existir também no nível funcional e de dados.
+
+
+
+2.3 O sistema deve explicar o estado do processo
+
+Especialmente no ciclo de pedidos, o usuário deverá conseguir compreender:
+
+   •   o que foi solicitado;
+
+   •   para quem foi solicitado;
+
+   •   quais itens foram aprovados;
+
+   •   quais itens estão aguardando;
+
+   •   quais itens foram cancelados;
+
+   •   quais itens estão disponíveis para pagamento;
+
+   •   quais itens estão em separação;
+
+   •   quais itens foram entregues;
+
+   •   quais itens ainda estão pendentes.
+A experiência não deverá representar o pedido apenas por um único status quando
+houver situações diferentes entre seus itens.
+
+
+
+3. PRINCÍPIO FUNDAMENTAL: PEDIDO NÃO É IGUAL A ITEM
+
+O Pedido funciona como agrupador comercial.
+
+Cada Item do Pedido possui seu próprio ciclo.
+
+Portanto, a interface deverá permitir visualizar simultaneamente diferentes situações
+dentro do mesmo pedido.
+
+Exemplo conceitual
+
+Item         Situação
+
+Distintivo A Aprovado
+
+Camiseta B Aguardando reposição
+
+Lenço C      Cancelado
+
+Insígnia D   Em separação
+
+Produto E    Entregue
+
+O usuário não deverá interpretar o pedido como simplesmente "aprovado" ou
+"cancelado" quando seus itens estiverem em situações diferentes.
+
+
+
+4. ARQUITETURA CONCEITUAL DA EXPERIÊNCIA
+
+A experiência deverá ser organizada em grandes áreas funcionais.
+
+4.1 Área institucional / contexto
+
+Responsável por estabelecer:
+
+   •   empresa/tenant;
+
+   •   usuário;
+
+   •   perfil;
+
+   •   contexto de acesso;
+
+   •   informações gerais;
+
+   •   encerramento da sessão.
+
+
+
+4.2 Catálogo / Loja
+
+Área destinada à consulta e seleção de produtos.
+Deverá contemplar conceitualmente:
+
+   •   imagem;
+
+   •   nome;
+
+   •   categoria;
+
+   •   grupo/ramo, quando aplicável;
+
+   •   disponibilidade;
+
+   •   preço vigente;
+
+   •   informações relevantes do produto;
+
+   •   seleção para pedido.
+
+O preço apresentado no catálogo representa o preço vigente aplicável à operação
+naquele momento.
+
+Ele não deverá ser confundido com o preço histórico efetivamente praticado em pedidos
+ou vendas anteriores.
+
+
+
+5. EXPERIÊNCIA DE SELEÇÃO DE PRODUTOS
+
+O fluxo de seleção deverá permitir que o usuário:
+
+   1. visualize produtos;
+
+   2. consulte informações relevantes;
+
+   3. selecione quantidade;
+
+   4. revise sua seleção;
+
+   5. identifique o associado escotista relacionado;
+
+   6. confirme o pedido.
+
+A experiência deverá evitar que o usuário confunda:
+
+quem solicita
+
+com
+
+quem receberá/estará associado ao item.
+
+
+
+6. ASSOCIADO ESCOTISTA
+
+O Pedido deverá identificar o associado escotista relacionado.
+
+O sistema deverá permitir que o solicitante selecione ou informe o associado de acordo
+com as regras de autorização da organização.
+O associado poderá pertencer a diferentes grupos ou seções, conforme configuração da
+organização.
+
+Exemplos conceituais:
+
+   •   Lobinho;
+
+   •   Escoteiro;
+
+   •   Sênior;
+
+   •   Pioneiro;
+
+   •   Chefia;
+
+   •   outros grupos configurados pela organização.
+
+Essas classificações não deverão ser necessariamente tratadas como valores fixos
+universais do sistema.
+
+
+
+7. EXPERIÊNCIA DO PEDIDO
+
+A área de pedidos deverá apresentar uma visão resumida e uma visão detalhada.
+
+7.1 Visão resumida
+
+Deverá permitir identificar rapidamente:
+
+   •   número/identificação do pedido;
+
+   •   data;
+
+   •   solicitante;
+
+   •   associado;
+
+   •   quantidade de itens;
+
+   •   valor aplicável;
+
+   •   situação geral;
+
+   •   pendências relevantes.
+
+
+
+7.2 Visão detalhada
+
+A abertura do pedido deverá apresentar os itens individualmente.
+
+Para cada item, deverá ser possível identificar, conforme autorização:
+
+   •   produto;
+
+   •   quantidade;
+
+   •   preço aplicável;
+
+   •   situação;
+   •    justificativa de espera, quando houver;
+
+   •    justificativa de cancelamento, quando houver;
+
+   •    evolução do item;
+
+   •    informações de pagamento;
+
+   •    separação;
+
+   •    entrega;
+
+   •    informações históricas relevantes.
+
+
+
+8. APROVAÇÃO POR ITEM
+
+A interface administrativa deverá permitir que cada item seja analisado individualmente.
+
+A operação deverá suportar:
+
+   •    aprovar item;
+
+   •    colocar item em espera;
+
+   •    cancelar item;
+
+   •    reavaliar item;
+
+   •    encaminhar item para as etapas seguintes.
+
+Não deverá ser obrigatório aprovar ou cancelar todos os itens simultaneamente.
+
+
+
+9. PEDIDO PARCIALMENTE APROVADO
+
+Quando um pedido possuir situações diferentes, a interface deverá tornar isso explícito.
+
+Exemplo
+
+Pedido #000125
+
+Produto Situação
+
+Camiseta Aprovado
+
+Distintivo Aprovado
+
+Lenço      Aguardando reposição
+
+Insígnia   Cancelado
+
+O usuário deverá compreender imediatamente que:
+
+   •    existem itens aprovados;
+
+   •    existe item aguardando;
+     •   existe item cancelado;
+
+     •   o pedido ainda possui processamento pendente.
+
+
+
+10. ITENS EM ESPERA
+
+Um item poderá permanecer aguardando reposição ou outra condição necessária para
+prosseguimento.
+
+A interface deverá apresentar:
+
+     •   situação de espera;
+
+     •   motivo;
+
+     •   data da decisão, quando aplicável;
+
+     •   possibilidade de reavaliação, conforme autorização;
+
+     •   impacto sobre o pedido.
+
+O item em espera não deverá ser apresentado como:
+
+     •   concluído;
+
+     •   entregue;
+
+     •   vendido.
+
+
+
+11. CANCELAMENTO DE ITEM
+
+O cancelamento poderá ocorrer individualmente.
+
+Quando um item for cancelado:
+
+     •   o item deverá permanecer registrado;
+
+     •   sua situação deverá ser preservada;
+
+     •   o histórico da decisão deverá ser mantido;
+
+     •   os demais itens do pedido não deverão ser automaticamente cancelados.
+
+A experiência deverá permitir distinguir claramente:
+
+cancelado
+
+de
+
+indisponível temporariamente / aguardando.
+
+
+
+12. CANCELAMENTO DO PEDIDO
+
+O cancelamento integral do pedido deverá ser uma operação distinta do cancelamento
+de um item.
+A interface deverá evitar que uma ação destinada a um item resulte inadvertidamente no
+cancelamento de todo o pedido.
+
+A situação integral do pedido deverá considerar o estado de seus itens.
+
+
+
+13. PAGAMENTO
+
+A experiência de pagamento deverá estar vinculada aos itens efetivamente aprovados
+para prosseguimento, conforme regra definitiva ainda pendente.
+
+No estado atual da concepção, permanece pendente definir:
+
+    •   se o pagamento ocorrerá somente sobre itens aprovados;
+
+    •   se poderá ocorrer pagamento integral;
+
+    •   se haverá pagamentos em etapas;
+
+    •   como será tratado pagamento de pedido parcialmente aprovado;
+
+    •   como será apresentado comprovante;
+
+    •   quem confirma o pagamento.
+
+Portanto, a UX definitiva desta etapa não deverá ser congelada antes dessas decisões.
+
+
+
+14. SEPARAÇÃO
+
+A experiência de separação deverá permitir identificar os itens efetivamente liberados
+para preparação.
+
+A visão deverá facilitar:
+
+    •   localização do produto;
+
+    •   quantidade;
+
+    •   identificação do pedido;
+
+    •   identificação do associado;
+
+    •   identificação da situação do item.
+
+Itens cancelados ou ainda aguardando não deverão ser tratados como itens disponíveis
+para separação.
+
+
+
+15. ENTREGA
+
+A experiência de entrega deverá permitir identificar o que efetivamente foi entregue.
+
+Como pedidos podem ser parcialmente processados, a interface deverá suportar entrega
+parcial.
+
+Exemplo:
+   •   Item A entregue;
+
+   •   Item B aguardando;
+
+   •   Item C cancelado;
+
+   •   Item D ainda em separação.
+
+O sistema não deverá obrigar que todos os itens tenham a mesma situação.
+
+
+
+16. BAIXA DE ESTOQUE
+
+A experiência operacional deverá deixar clara a relação entre:
+
+pedido → item → separação → entrega → baixa de estoque.
+
+A interface não deverá induzir o usuário a concluir que simplesmente aprovar um pedido
+significa automaticamente realizar a baixa física do estoque.
+
+O momento exato da baixa permanece como decisão de negócio pendente.
+
+
+
+17. EXPERIÊNCIA DO ESTOQUE
+
+A área de estoque deverá permitir, conforme autorização:
+
+   •   visualizar produtos;
+
+   •   consultar saldo;
+
+   •   consultar entradas;
+
+   •   consultar saídas;
+
+   •   consultar movimentações;
+
+   •   identificar produtos sem disponibilidade;
+
+   •   identificar necessidade de reposição;
+
+   •   acompanhar histórico.
+
+Produto e estoque deverão continuar conceitualmente separados.
+
+O cadastro de um produto não significa necessariamente existência de saldo em estoque.
+
+
+
+18. EXPERIÊNCIA DE PRODUTO
+
+O cadastro de produto deverá permitir administrar, conforme autorização:
+
+   •   identificação;
+
+   •   nome;
+
+   •   categoria;
+   •   grupo/ramo aplicável;
+
+   •   imagem;
+
+   •   situação;
+
+   •   preço vigente;
+
+   •   informações comerciais;
+
+   •   informações necessárias ao controle de estoque.
+
+A alteração de informações não deverá apagar o histórico operacional.
+
+
+
+19. EXPERIÊNCIA DE PREÇOS
+
+A UX deverá distinguir:
+
+Preço vigente
+
+Preço atualmente aplicável ao catálogo/operação.
+
+Preço praticado
+
+Preço efetivamente utilizado em determinado pedido ou venda.
+
+Histórico de preços
+
+Registro das alterações de preços ao longo do tempo.
+
+Esses conceitos não deverão ser apresentados como se fossem a mesma informação.
+
+
+
+20. EXPERIÊNCIA DE VENDAS E RESULTADO
+
+As áreas econômicas deverão possuir tratamento diferenciado em relação às
+informações puramente operacionais.
+
+Conceitualmente:
+
+Produto → Custo → Estoque → Venda → Receita → Resultado
+
+A interface deverá evitar misturar:
+
+   •   custo de aquisição;
+
+   •   preço de venda;
+
+   •   receita;
+
+   •   margem;
+
+   •   resultado.
+
+O acesso a essas informações deverá estar sujeito à autorização correspondente.
+21. RELATÓRIOS
+
+A plataforma deverá trabalhar com diferentes níveis conceituais de relatório.
+
+21.1 Relatórios operacionais
+
+Exemplos:
+
+   •   estoque;
+
+   •   movimentações;
+
+   •   pedidos;
+
+   •   itens pendentes;
+
+   •   entregas.
+
+21.2 Relatórios comerciais
+
+Exemplos:
+
+   •   vendas;
+
+   •   pedidos;
+
+   •   produtos vendidos;
+
+   •   faturamento/receita conforme conceito definitivo.
+
+21.3 Relatórios econômicos
+
+Exemplos:
+
+   •   custos;
+
+   •   margens;
+
+   •   resultados.
+
+21.4 Relatórios de governança
+
+Exemplos:
+
+   •   usuários;
+
+   •   permissões;
+
+   •   auditoria;
+
+   •   alterações;
+
+   •   configurações;
+
+   •   licenças;
+
+   •   informações de tenant.
+
+A disponibilidade de cada relatório dependerá da matriz de autoridade que será
+consolidada posteriormente.
+22. AUTORIZAÇÃO EM RELATÓRIOS
+
+A autorização deverá controlar não apenas a existência do menu.
+
+Deverá controlar, quando aplicável:
+
+   •   acesso;
+
+   •   tenant;
+
+   •   escopo;
+
+   •   registros;
+
+   •   campos;
+
+   •   nível de detalhe;
+
+   •   informações econômicas;
+
+   •   exportação.
+
+Portanto, não será suficiente esconder um relatório de um usuário.
+
+O backend deverá respeitar a mesma regra de autorização.
+
+
+
+23. EXPERIÊNCIA DO ROOT
+
+A experiência Root será distinta da experiência normal do Tenant.
+
+O Root deverá possuir visão de governança da plataforma, incluindo conceitualmente:
+
+   •   tenants;
+
+   •   licenças;
+
+   •   usuários;
+
+   •   configurações globais;
+
+   •   auditoria;
+
+   •   governança;
+
+   •   estados de congelamento;
+
+   •   utilização;
+
+   •   controles autorizados;
+
+   •   acesso contextual temporário a Tenant.
+
+O Root não deverá perder sua identidade ao acessar temporariamente o contexto de um
+Tenant.
+
+A interface deverá deixar claro:
+Identidade real: Root
+Contexto operacional: Tenant X
+
+Essa distinção deverá também permanecer registrada na auditoria.
+
+
+
+24. ACESSO CONTEXTUAL DO ROOT
+
+O acesso contextual deverá ser tratado como operação de governança.
+
+A experiência deverá evitar qualquer representação que faça parecer que o Root se
+transformou permanentemente em usuário do Tenant.
+
+Deverá existir indicação clara do contexto atualmente assumido.
+
+A saída desse contexto deverá retornar ao ambiente Root.
+
+
+
+25. CONTA DE EMERGÊNCIA
+
+A conta de emergência (break-glass) deverá possuir experiência e fluxo separados do uso
+operacional comum.
+
+Sua utilização deverá ser:
+
+   •   excepcional;
+
+   •   rastreável;
+
+   •   auditável;
+
+   •   vinculada ao motivo;
+
+   •   sujeita às regras de governança definidas no DOC-003.
+
+Detalhes técnicos e mecanismo definitivo permanecem pendentes.
+
+
+
+26. EXPERIÊNCIA MULTI-TENANT
+
+Nenhuma tela operacional deverá permitir ambiguidade sobre qual Tenant está sendo
+manipulado.
+
+No contexto normal, o usuário deverá operar exclusivamente dentro de seu Tenant
+autorizado.
+
+A experiência deverá evitar mistura visual ou operacional entre organizações.
+
+
+
+27. IDENTIFICAÇÃO DO CONTEXTO
+
+O sistema deverá apresentar, conforme a área:
+
+   •   organização atual;
+
+   •   usuário atual;
+   •   perfil/contexto;
+
+   •   eventualmente seção/ramo, quando relevante.
+
+Essa identificação é especialmente importante em:
+
+   •   pedidos;
+
+   •   estoque;
+
+   •   relatórios;
+
+   •   configurações;
+
+   •   governança.
+
+
+
+28. AUDITORIA NA EXPERIÊNCIA
+
+A auditoria não precisa aparecer em todas as telas.
+
+Entretanto, operações relevantes deverão permitir consulta do histórico quando
+autorizada.
+
+Exemplos:
+
+   •   aprovação;
+
+   •   cancelamento;
+
+   •   alteração de preço;
+
+   •   alteração de estoque;
+
+   •   confirmação de pagamento;
+
+   •   entrega;
+
+   •   alteração de permissão;
+
+   •   alteração de administrador;
+
+   •   acesso contextual Root;
+
+   •   alterações de governança.
+
+A interface de auditoria deverá preservar a distinção entre:
+
+   •   quem executou;
+
+   •   em qual contexto;
+
+   •   quando;
+
+   •   qual operação;
+
+   •   qual entidade foi afetada;
+
+   •   qual era a situação anterior, quando aplicável;
+   •   qual foi a nova situação, quando aplicável.
+
+
+
+29. NOTIFICAÇÕES E ALERTAS
+
+A experiência poderá utilizar notificações para situações relevantes.
+
+Exemplos conceituais:
+
+   •   novo pedido;
+
+   •   item aguardando reposição;
+
+   •   item cancelado;
+
+   •   pagamento pendente;
+
+   •   pagamento confirmado;
+
+   •   pedido pronto para separação;
+
+   •   entrega pendente;
+
+   •   estoque baixo.
+
+A definição dos mecanismos de notificação permanece pendente.
+
+
+
+30. RESPONSIVIDADE
+
+A plataforma deverá ser concebida para utilização em diferentes dimensões de tela.
+
+A experiência deverá preservar:
+
+   •   legibilidade;
+
+   •   operação dos fluxos;
+
+   •   identificação dos estados;
+
+   •   acesso às ações autorizadas;
+
+   •   compreensão das informações.
+
+A solução visual não deverá simplesmente comprimir uma interface desktop para telas
+menores.
+
+
+
+31. PRINCÍPIOS DE ACESSIBILIDADE
+
+A UX deverá considerar, conceitualmente:
+
+   •   legibilidade;
+
+   •   contraste adequado;
+
+   •   identificação textual dos estados;
+   •   não depender exclusivamente de cor;
+
+   •   áreas de interação adequadas;
+
+   •   mensagens compreensíveis;
+
+   •   consistência de navegação.
+
+A especificação detalhada de acessibilidade será definida posteriormente.
+
+
+
+32. ESTADOS VISUAIS
+
+Os estados deverão possuir representação consistente.
+
+Exemplos conceituais:
+
+   •   ativo;
+
+   •   inativo;
+
+   •   pendente;
+
+   •   aguardando;
+
+   •   aprovado;
+
+   •   cancelado;
+
+   •   pago;
+
+   •   em separação;
+
+   •   entregue;
+
+   •   concluído.
+
+A representação visual deverá ser acompanhada de texto ou elemento equivalente
+sempre que necessário para evitar ambiguidade.
+
+
+
+33. MENSAGENS E CONFIRMAÇÕES
+
+Operações de impacto relevante deverão possuir confirmação adequada.
+
+Especialmente:
+
+   •   cancelar item;
+
+   •   cancelar pedido;
+
+   •   alterar preço;
+
+   •   alterar estoque;
+
+   •   alterar permissões;
+
+   •   alterar administrador;
+   •   operações de governança;
+
+   •   operações irreversíveis ou potencialmente irreversíveis.
+
+A mensagem deverá explicar o que será afetado.
+
+
+
+34. PREVENÇÃO DE ERROS
+
+A experiência deverá buscar impedir operações inválidas antes de sua execução.
+
+Exemplos:
+
+   •   quantidade incompatível;
+
+   •   produto indisponível;
+
+   •   usuário sem autorização;
+
+   •   item já cancelado;
+
+   •   item já entregue;
+
+   •   tentativa de alterar informação histórica;
+
+   •   acesso fora do Tenant autorizado.
+
+A interface não deverá depender exclusivamente de mensagens posteriores de erro.
+
+
+
+35. HISTÓRICO E RASTREABILIDADE
+
+A experiência deverá permitir reconstruir a evolução de operações importantes.
+
+Para um item de pedido, por exemplo, deverá ser possível conceitualmente reconstruir:
+
+solicitado → analisado → aprovado/aguardando/cancelado → pago → separado →
+entregue/concluído
+
+quando essas etapas forem aplicáveis.
+
+O histórico não deverá ser substituído pelo estado atual.
+
+
+
+36. DASHBOARD
+
+O dashboard deverá ser definido posteriormente a partir dos papéis e necessidades reais.
+
+Não será criada uma tela genérica carregada de indicadores apenas para aparentar
+completude.
+
+O dashboard deverá responder a perguntas operacionais reais.
+
+Exemplos conceituais:
+
+Para operação
+
+   •   O que precisa ser processado?
+   •   Quais pedidos estão pendentes?
+
+   •   O que aguarda reposição?
+
+   •   O que precisa ser entregue?
+
+Para gestão
+
+   •   Como está o estoque?
+
+   •   O que foi vendido?
+
+   •   Qual receita foi gerada?
+
+   •   Quais produtos possuem maior movimentação?
+
+Para Root
+
+   •   Quantos Tenants estão ativos?
+
+   •   Situação das licenças?
+
+   •   Ocorrências relevantes?
+
+   •   Eventos de governança?
+
+   •   Situação da plataforma?
+
+Esses indicadores ainda não constituem especificação definitiva.
+
+
+
+37. NAVEGAÇÃO CONCEITUAL
+
+A navegação deverá ser organizada por responsabilidade funcional e não apenas por
+estrutura técnica.
+
+Uma organização conceitual inicial poderá conter:
+
+   1. Início;
+
+   2. Loja/Catálogo;
+
+   3. Pedidos;
+
+   4. Estoque;
+
+   5. Produtos;
+
+   6. Vendas;
+
+   7. Relatórios;
+
+   8. Configurações;
+
+   9. Auditoria, quando autorizada.
+
+A estrutura definitiva dependerá da validação dos fluxos e perfis.
+38. DIFERENCIAÇÃO ENTRE USUÁRIO FINAL E OPERADOR
+
+A experiência deverá distinguir pelo menos dois grandes contextos:
+
+Usuário solicitante
+
+Prioriza:
+
+    •   catálogo;
+
+    •   seleção;
+
+    •   associado;
+
+    •   pedido;
+
+    •   acompanhamento;
+
+    •   pagamento;
+
+    •   entrega.
+
+Usuário operacional/gestor
+
+Prioriza:
+
+    •   pedidos;
+
+    •   análise;
+
+    •   aprovação por item;
+
+    •   estoque;
+
+    •   reposição;
+
+    •   separação;
+
+    •   entrega;
+
+    •   vendas;
+
+    •   relatórios.
+
+Essa diferenciação não substitui a matriz de permissões.
+
+
+
+39. EXPERIÊNCIA DE PEDIDOS COM MÚLTIPLOS ESTADOS
+
+Este é um requisito crítico de UX.
+
+O sistema deverá evitar uma experiência em que o usuário veja:
+
+Pedido: Pendente
+
+sem entender o motivo.
+
+Quando houver estados distintos entre os itens, o sistema deverá apresentar a
+composição.
+Exemplo:
+
+Pedido parcialmente processado
+
+   •   2 itens aprovados;
+
+   •   1 item aguardando reposição;
+
+   •   1 item cancelado;
+
+   •   1 item entregue.
+
+Essa representação será fundamental para evitar interpretações equivocadas.
+
+
+
+40. EXPERIÊNCIA DE REPOSIÇÃO
+
+A área de estoque deverá permitir identificar produtos que demandam reposição.
+
+O processo de reposição deverá posteriormente definir:
+
+   •   quem identifica;
+
+   •   quem solicita;
+
+   •   quem aprova;
+
+   •   quem registra aquisição;
+
+   •   quando o estoque é atualizado;
+
+   •   como itens aguardando são reavaliados.
+
+Essas regras ainda não estão integralmente definidas.
+
+Portanto, a UX deverá reservar espaço conceitual para esse fluxo sem inventar sua
+operação.
+
+
+
+41. MIGRAÇÃO DOS DADOS EXISTENTES
+
+A experiência futura não deverá reproduzir as limitações das planilhas.
+
+Os dados existentes deverão ser tratados como histórico e fonte de migração.
+
+Antes da disponibilização da plataforma, deverão ser definidos:
+
+   •   saneamento;
+
+   •   normalização;
+
+   •   validação;
+
+   •   identificação de produtos;
+
+   •   tratamento de nomes divergentes;
+
+   •   tratamento de datas inválidas ou placeholders;
+     •   tratamento de custos;
+
+     •   tratamento de saldos;
+
+     •   validação de associados;
+
+     •   tratamento de registros pendentes.
+
+
+
+42. PRINCÍPIO DE NÃO REGRESSÃO DA EXPERIÊNCIA
+
+Uma alteração posterior de UX/UI não poderá:
+
+     •   quebrar fluxo existente;
+
+     •   retirar autorização sem decisão formal;
+
+     •   alterar significado de estado;
+
+     •   ocultar informação necessária;
+
+     •   misturar contextos de Tenant;
+
+     •   alterar regra de negócio;
+
+     •   modificar histórico;
+
+     •   criar comportamento divergente da documentação.
+
+Mudanças deverão respeitar o processo de controle de mudanças.
+
+
+
+43. ZONAS DE PROTEÇÃO
+
+A UX deverá respeitar as zonas de governança estabelecidas.
+
+G0
+
+Elementos críticos de governança e segurança.
+
+Não deverão ser alterados por evolução funcional comum.
+
+G1
+
+Identidade, autorização e estruturas diretamente dependentes de G0.
+
+G2
+
+Regras centrais de negócio e dados críticos.
+
+G3
+
+Funcionalidades operacionais.
+
+G4
+
+Apresentação, componentes e melhorias de experiência.
+Uma alteração visual em G4 não poderá produzir alteração silenciosa de comportamento
+G0, G1 ou G2.
+
+
+
+44. RELAÇÃO ENTRE UX E GOVERNANÇA
+
+A UX não poderá funcionar como mecanismo alternativo de governança.
+
+Por exemplo:
+
+   •   esconder um botão não revoga uma permissão;
+
+   •   retirar uma opção visual não altera uma regra;
+
+   •   alterar uma tela não altera a autoridade;
+
+   •   mudar o dashboard não altera o escopo de dados.
+
+A regra deverá existir estruturalmente no sistema.
+
+
+
+45. PRINCÍPIOS PARA FUTURA IMPLEMENTAÇÃO NO LOVABLE
+
+Quando a documentação chegar à fase de implementação, os prompts deverão instruir o
+Lovable a:
+
+   •   respeitar a documentação canônica;
+
+   •   não criar regras de negócio por conta própria;
+
+   •   não alterar zonas protegidas;
+
+   •   não duplicar entidades ou regras;
+
+   •   não substituir contratos existentes sem autorização;
+
+   •   preservar multi-tenancy;
+
+   •   respeitar autorização de dados;
+
+   •   preservar auditoria;
+
+   •   preservar histórico;
+
+   •   implementar somente o escopo autorizado.
+
+O prompt de implementação não será fonte superior à documentação oficial.
+
+
+
+46. ITENS AINDA NÃO DEFINIDOS
+
+Permanecem pendentes:
+
+   1. estrutura definitiva de navegação;
+
+   2. perfis detalhados;
+
+   3. matriz definitiva de permissões;
+   4. mecanismo de pagamento;
+
+   5. pagamento parcial;
+
+   6. comprovante de pagamento;
+
+   7. reserva de estoque;
+
+   8. momento definitivo da baixa;
+
+   9. fluxo definitivo de reposição;
+
+   10. fluxo de entrega;
+
+   11. devolução;
+
+   12. estorno/reembolso;
+
+   13. método de cálculo de custo;
+
+   14. política definitiva de preços;
+
+   15. descontos;
+
+   16. promoções;
+
+   17. múltiplos preços simultâneos;
+
+   18. notificações;
+
+   19. dashboards definitivos;
+
+   20. matriz definitiva de relatórios;
+
+   21. exportações;
+
+   22. acessibilidade detalhada;
+
+   23. política de imagens;
+
+   24. comportamento offline, caso aplicável;
+
+   25. integração financeira;
+
+   26. mecanismos técnicos de autenticação e autorização.
+
+Nenhum desses pontos deverá ser considerado implicitamente decidido apenas pela
+existência desta documentação.
+
+
+
+47. DECISÕES CONSOLIDADAS NESTE DOCUMENTO
+
+D008-001
+
+A UX deverá representar o ciclo do item, não apenas o estado agregado do pedido.
+
+D008-002
+
+Um pedido poderá apresentar simultaneamente itens em estados diferentes.
+D008-003
+
+A aprovação poderá ocorrer por item.
+
+D008-004
+
+Um item poderá permanecer aguardando enquanto outros prosseguem.
+
+D008-005
+
+O cancelamento de um item não deverá cancelar automaticamente os demais.
+
+D008-006
+
+Pedido e item deverão possuir representações distintas.
+
+D008-007
+
+Relatórios deverão respeitar autorização de acesso e escopo de dados.
+
+D008-008
+
+Informações econômicas poderão possuir restrição superior às informações
+operacionais.
+
+D008-009
+
+O Root deverá ser visualmente distinguido do contexto Tenant assumido.
+
+D008-010
+
+A identidade real do Root deverá permanecer preservada durante acesso contextual.
+
+D008-011
+
+A UX não substitui mecanismos estruturais de segurança e autorização.
+
+D008-012
+
+A experiência não deverá reproduzir as limitações estruturais das planilhas existentes.
+
+D008-013
+
+Nenhuma decisão técnica de implementação será criada neste documento sem
+definição prévia.
+
+
+
+48. STATUS
+
+Status: CONCEITUAL — EM VALIDAÇÃO.
+
+O documento estabelece princípios e estrutura de experiência, mas não constitui ainda
+especificação definitiva de telas.
+
+Antes da elaboração de wireframes ou implementação visual, deverão ser consolidados:
+
+   •   processos;
+
+   •   estados;
+   •   perfis;
+
+   •   permissões;
+
+   •   pagamentos;
+
+   •   estoque;
+
+   •   entrega;
+
+   •   relatórios;
+
+   •   regras econômicas.
+
+
+
+49. PRÓXIMO DOCUMENTO
+
+O próximo documento recomendado é:
+
+DOC-009 — Arquitetura Funcional e Matriz de Módulos/Permissões
+
+Esse documento deverá consolidar a relação entre:
+
+Perfil → Permissão → Módulo → Ação → Dados acessíveis → Restrições
+
+antes da definição detalhada das telas.
+
+Essa etapa é particularmente importante porque a plataforma já possui:
+
+   •   múltiplos perfis;
+
+   •   múltiplos Tenants;
+
+   •   Root;
+
+   •   administrador de Tenant;
+
+   •   usuários operacionais;
+
+   •   usuários solicitantes;
+
+   •   informações econômicas;
+
+   •   dados de estoque;
+
+   •   pedidos com processamento parcial;
+
+   •   auditoria;
+
+   •   zonas protegidas.
+
+A definição dessa matriz deverá preceder a especificação visual definitiva.
+

@@ -1,0 +1,1306 @@
+DOC-022 — ARQUITETURA DE AQUISIÇÃO, RECEBIMENTO E MOVIMENTAÇÃO DE
+ESTOQUE
+
+Versão: V0.1
+Status: CONCEITUAL / EM VALIDAÇÃO
+Classificação: Documento Oficial de Arquitetura
+Domínio: Aquisição, Recebimento, Estoque e Movimentações
+Dependências: DOC-005, DOC-006, DOC-011, DOC-015, DOC-020 e DOC-021
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual para o ciclo de:
+
+Aquisição → Recebimento → Entrada de Estoque → Movimentação → Disponibilidade →
+Saída
+
+com especial atenção à utilização do Custo Médio, definido no DOC-021.
+
+O documento busca estabelecer uma separação clara entre:
+
+   •   aquisição;
+
+   •   recebimento;
+
+   •   entrada física;
+
+   •   estoque;
+
+   •   disponibilidade;
+
+   •   comprometimento;
+
+   •   separação;
+
+   •   saída;
+
+   •   custo;
+
+   •   Custo Médio;
+
+   •   venda.
+
+
+
+2. PRINCÍPIOS FUNDAMENTAIS
+
+2.1 Produto não é estoque
+
+O Produto representa o item cadastrado.
+
+O Estoque representa a quantidade física e econômica desse Produto dentro do Tenant.
+
+
+
+2.2 Aquisição não é entrada automática
+
+Uma aquisição registrada não significa necessariamente que o Produto já esteja
+fisicamente disponível.
+É necessário distinguir:
+
+Aquisição registrada → Recebimento → Entrada efetiva
+
+
+
+2.3 Recebimento não é venda
+
+O recebimento representa a entrada do Produto.
+
+A venda representa sua saída comercial.
+
+São eventos distintos.
+
+
+
+2.4 Estoque não é disponibilidade
+
+Quantidade física existente não significa necessariamente quantidade disponível para
+novas solicitações.
+
+Parte do estoque pode estar:
+
+    •   comprometida;
+
+    •   reservada;
+
+    •   em separação;
+
+    •   bloqueada;
+
+    •   aguardando inspeção;
+
+    •   destinada a outro processo.
+
+
+
+2.5 Custo Médio
+
+A valorização do estoque será realizada pelo Custo Médio, conforme D021-004.
+
+O custo individual de cada aquisição permanecerá preservado para fins históricos e de
+auditoria.
+
+
+
+3. CICLO CONCEITUAL DE AQUISIÇÃO
+
+O fluxo principal é:
+
+Necessidade → Aquisição → Recebimento → Conferência → Entrada → Estoque
+Disponível
+
+Nem todos os casos necessariamente passarão por todas as etapas da mesma forma.
+
+As exceções deverão ser formalizadas.
+
+
+
+4. AQUISIÇÃO
+A aquisição representa a decisão ou operação de obter determinado Produto.
+
+Poderá envolver:
+
+   •   Produto;
+
+   •   quantidade;
+
+   •   fornecedor;
+
+   •   custo;
+
+   •   data;
+
+   •   responsável;
+
+   •   documento;
+
+   •   condição;
+
+   •   situação.
+
+O modelo definitivo de aquisição permanece em validação.
+
+
+
+5. RECEBIMENTO
+
+O recebimento representa a chegada física do Produto ao Tenant.
+
+O recebimento deve permitir verificar:
+
+   •   Produto;
+
+   •   quantidade esperada;
+
+   •   quantidade recebida;
+
+   •   integridade;
+
+   •   divergências;
+
+   •   responsável;
+
+   •   data;
+
+   •   documento de referência.
+
+
+
+6. RECEBIMENTO TOTAL
+
+Quando a quantidade recebida corresponder à quantidade esperada, a aquisição poderá
+ser considerada integralmente recebida, conforme as regras definitivas.
+
+Exemplo:
+
+Aquisição:
+
+50 unidades
+Recebimento:
+
+50 unidades
+
+Quantidade pendente:
+
+0
+
+
+
+7. RECEBIMENTO PARCIAL
+
+A arquitetura deverá suportar recebimento parcial.
+
+Exemplo:
+
+Aquisição:
+
+100 unidades
+
+Recebimento:
+
+60 unidades
+
+Pendente:
+
+40 unidades
+
+As 60 unidades efetivamente recebidas poderão ser encaminhadas para entrada de
+estoque, enquanto as 40 permanecem pendentes, conforme validação da operação.
+
+
+
+8. DIVERGÊNCIA NO RECEBIMENTO
+
+O recebimento poderá apresentar divergência entre:
+
+    •   quantidade adquirida;
+
+    •   quantidade recebida;
+
+    •   quantidade documentada;
+
+    •   quantidade conferida.
+
+A divergência deverá ser registrada e não corrigida silenciosamente.
+
+Exemplo:
+
+Pedido de aquisição:
+
+100 unidades.
+
+Recebimento físico:
+
+95 unidades.
+
+A diferença de 5 unidades deverá permanecer identificável.
+9. CONFERÊNCIA
+
+A conferência deverá permitir validar, conforme a política do Tenant:
+
+   •   Produto correto;
+
+   •   quantidade;
+
+   •   integridade;
+
+   •   características;
+
+   •   documentação;
+
+   •   custo informado;
+
+   •   demais condições relevantes.
+
+O processo definitivo de conferência ainda será detalhado.
+
+
+
+10. ENTRADA DE ESTOQUE
+
+A entrada de estoque representa o registro da quantidade efetivamente incorporada ao
+estoque do Tenant.
+
+Somente a quantidade validada para entrada deverá incrementar o estoque.
+
+A entrada deverá gerar uma Movimentação de Estoque.
+
+
+
+11. MOVIMENTAÇÃO DE ESTOQUE
+
+Toda alteração relevante da quantidade ou valor do estoque deverá ser representada por
+uma movimentação identificável.
+
+Conceitualmente, poderão existir:
+
+   •   Entrada por aquisição;
+
+   •   Entrada por devolução;
+
+   •   Entrada por ajuste;
+
+   •   Entrada por doação;
+
+   •   Saída por venda;
+
+   •   Saída por perda;
+
+   •   Saída por dano;
+
+   •   Saída por ajuste;
+
+   •   Outras movimentações autorizadas.
+
+A lista definitiva permanece em validação.
+12. RASTREABILIDADE DA MOVIMENTAÇÃO
+
+Cada movimentação deverá permitir identificar, conforme sua natureza:
+
+   •   Produto;
+
+   •   Tenant;
+
+   •   data/hora;
+
+   •   quantidade;
+
+   •   tipo;
+
+   •   origem;
+
+   •   destino, quando aplicável;
+
+   •   responsável;
+
+   •   documento relacionado;
+
+   •   custo aplicável;
+
+   •   saldo resultante.
+
+
+
+13. CUSTO DA ENTRADA
+
+A entrada decorrente de aquisição deverá utilizar o custo correspondente à aquisição
+recebida.
+
+Exemplo:
+
+Entrada:
+
+   •   20 unidades;
+
+   •   custo unitário: R$ 30,00.
+
+Valor da entrada:
+
+R$ 600,00.
+
+Esse valor participará da formação do Custo Médio.
+
+
+
+14. FORMAÇÃO DO CUSTO MÉDIO
+
+O Custo Médio será atualizado quando uma entrada alterar a quantidade e o valor
+econômico do estoque.
+
+Conceitualmente:
+
+Novo Custo Médio = (Valor do Estoque Anterior + Valor da Entrada) ÷ (Quantidade
+Anterior + Quantidade da Entrada)
+
+Exemplo:
+Estoque anterior:
+
+   •   50 unidades;
+
+   •   R$ 1.650,00.
+
+Nova entrada:
+
+   •   10 unidades;
+
+   •   R$ 400,00.
+
+Novo estoque:
+
+   •   60 unidades;
+
+   •   R$ 2.050,00.
+
+Novo Custo Médio:
+
+R$ 34,1667 por unidade.
+
+
+
+15. PRESERVAÇÃO DO CUSTO ORIGINAL
+
+O cálculo do Custo Médio não deve substituir o custo original da aquisição.
+
+Devem permanecer disponíveis:
+
+   •   custo da aquisição;
+
+   •   quantidade adquirida;
+
+   •   valor da entrada;
+
+   •   Custo Médio resultante.
+
+Isso permite auditar a formação do valor médio.
+
+
+
+16. SAÍDA DE ESTOQUE
+
+A saída representa redução da quantidade física/operacional disponível.
+
+Uma saída poderá ocorrer por:
+
+   •   venda;
+
+   •   perda;
+
+   •   dano;
+
+   •   ajuste;
+
+   •   devolução ao fornecedor;
+
+   •   outra operação autorizada.
+
+Cada tipo deverá possuir regra própria.
+17. CUSTO DA SAÍDA
+
+Quando uma saída for valorizada pelo Custo Médio, o custo atribuído será:
+
+Quantidade da saída × Custo Médio aplicável
+
+Exemplo:
+
+   •     saída: 5 unidades;
+
+   •     custo médio: R$ 34,00.
+
+Custo da saída:
+
+R$ 170,00.
+
+
+
+18. CUSTO MÉDIO APÓS A SAÍDA
+
+Em uma saída normal valorizada pelo Custo Médio, o custo unitário médio do estoque
+remanescente permanece conceitualmente o mesmo, salvo eventos posteriores que
+alterem a composição econômica.
+
+Exemplo:
+
+Antes da saída:
+
+   •     60 unidades;
+
+   •     custo médio: R$ 34,00;
+
+   •     valor: R$ 2.040,00.
+
+Saída:
+
+   •     10 unidades;
+
+   •     custo: R$ 340,00.
+
+Saldo:
+
+   •     50 unidades;
+
+   •     valor: R$ 1.700,00;
+
+   •     custo médio: R$ 34,00.
+
+
+
+19. NOVA ENTRADA APÓS SAÍDA
+
+Uma nova entrada poderá alterar novamente o Custo Médio.
+
+Exemplo:
+
+Saldo:
+
+   •     50 unidades;
+   •   R$ 1.700,00;
+
+   •   custo médio: R$ 34,00.
+
+Nova entrada:
+
+   •   20 unidades;
+
+   •   R$ 40,00;
+
+   •   valor: R$ 800,00.
+
+Novo saldo:
+
+   •   70 unidades;
+
+   •   R$ 2.500,00.
+
+Novo Custo Médio:
+
+R$ 35,7143 por unidade.
+
+
+
+20. DISPONIBILIDADE
+
+A disponibilidade operacional não deve ser confundida com a quantidade física.
+
+Conceitualmente:
+
+Disponível = Estoque utilizável − Quantidade comprometida
+
+A existência ou não de reserva formal será definida posteriormente.
+
+
+
+21. COMPROMETIMENTO DO ESTOQUE
+
+O sistema deverá distinguir, quando aplicável:
+
+   •   estoque físico;
+
+   •   estoque comprometido;
+
+   •   estoque disponível.
+
+Um Pedido aprovado poderá eventualmente comprometer quantidade.
+
+Entretanto, o momento exato do comprometimento permanece pendente.
+
+
+
+22. SEPARAÇÃO
+
+A separação representa a preparação física dos Produtos para entrega.
+
+Ela não deve ser confundida com:
+
+   •   entrada;
+
+   •   venda;
+   •   pagamento;
+
+   •   baixa definitiva.
+
+Conforme DOC-013, itens diferentes do mesmo Pedido podem estar em situações
+distintas.
+
+
+
+23. BAIXA DO ESTOQUE
+
+A baixa física deverá ocorrer no momento formalmente definido pela política operacional.
+
+O momento exato ainda permanece pendente.
+
+As possibilidades incluem, conceitualmente:
+
+   •   separação;
+
+   •   entrega;
+
+   •   confirmação de venda;
+
+   •   outro evento formal.
+
+A decisão deverá considerar os efeitos:
+
+   •   físicos;
+
+   •   comerciais;
+
+   •   financeiros;
+
+   •   econômicos;
+
+   •   de auditoria.
+
+
+
+24. PEDIDO AGUARDANDO REPOSIÇÃO
+
+Quando um Item do Pedido não possuir disponibilidade suficiente, ele poderá
+permanecer em:
+
+Aguardando Reposição
+
+conforme DOC-013.
+
+Isso não implica cancelamento automático do Pedido inteiro.
+
+
+
+25. REPOSIÇÃO
+
+Quando novo estoque entrar, os itens aguardando reposição poderão ser reavaliados.
+
+O sistema deverá preservar:
+
+   •   situação anterior;
+
+   •   entrada que alterou a disponibilidade;
+      •   nova análise;
+
+      •   decisão;
+
+      •   responsável;
+
+      •   data.
+
+A prioridade entre diferentes itens aguardando reposição permanece pendente.
+
+
+
+26. CANCELAMENTO DE ITEM
+
+O cancelamento de um Item deverá:
+
+      •   preservar seu histórico;
+
+      •   impedir processamento posterior incompatível;
+
+      •   liberar eventual quantidade comprometida;
+
+      •   registrar motivo;
+
+      •   registrar responsável;
+
+      •   manter auditoria.
+
+O cancelamento de um Item não implica automaticamente cancelamento dos demais.
+
+
+
+27. PRODUTO DESCONTINUADO
+
+Produto descontinuado não deve ser automaticamente excluído.
+
+Deve ser possível distinguir:
+
+Produto sem estoque
+
+de:
+
+Produto sem possibilidade de reposição/descontinuado
+
+Essa distinção é relevante para o tratamento de Pedidos aguardando reposição.
+
+
+
+28. ESTOQUE BLOQUEADO
+
+Estoque bloqueado não deverá ser considerado disponível para venda normal.
+
+Exemplos conceituais:
+
+      •   produto danificado;
+
+      •   produto em conferência;
+
+      •   produto separado para finalidade específica;
+
+      •   produto sob investigação;
+   •   outra situação autorizada.
+
+
+
+29. DEVOLUÇÃO AO FORNECEDOR
+
+Uma devolução ao fornecedor representa uma saída de estoque diferente de uma venda.
+
+Deverá possuir:
+
+   •   motivo;
+
+   •   quantidade;
+
+   •   referência da aquisição;
+
+   •   responsável;
+
+   •   data;
+
+   •   movimentação;
+
+   •   tratamento do custo correspondente.
+
+O efeito definitivo sobre o Custo Médio deverá ser especificado na regra de devolução.
+
+
+
+30. DEVOLUÇÃO DE CLIENTE
+
+A devolução de Produto vendido representa uma entrada potencial no estoque.
+
+Entretanto, o Produto devolvido poderá:
+
+   •   voltar imediatamente ao estoque disponível;
+
+   •   permanecer bloqueado;
+
+   •   passar por inspeção;
+
+   •   ser considerado inutilizável.
+
+A regra definitiva ainda será detalhada.
+
+
+
+31. PERDA, DANO E EXTRAVIO
+
+Perda, dano ou extravio deverão possuir movimentação própria.
+
+Não devem ser registrados como venda.
+
+Devem possuir, conforme relevância:
+
+   •   quantidade;
+
+   •   motivo;
+
+   •   responsável;
+
+   •   data;
+   •   autorização;
+
+   •   impacto econômico;
+
+   •   auditoria.
+
+
+
+32. AJUSTE DE ESTOQUE
+
+Ajustes deverão ser controlados.
+
+Um ajuste não deve simplesmente substituir o saldo anterior.
+
+Deve registrar:
+
+   •   saldo anterior;
+
+   •   quantidade ajustada;
+
+   •   saldo posterior;
+
+   •   motivo;
+
+   •   responsável;
+
+   •   autorização, quando necessária;
+
+   •   data;
+
+   •   efeito econômico.
+
+
+
+33. CUSTO MÉDIO E AJUSTES
+
+O tratamento do Custo Médio em ajustes dependerá da natureza do ajuste.
+
+Não se deve presumir que todo ajuste positivo ou negativo tenha exatamente o mesmo
+efeito.
+
+As regras específicas deverão ser definidas antes da implementação definitiva.
+
+
+
+34. ESTOQUE NEGATIVO
+
+O sistema deverá preferencialmente impedir estoque negativo em operações normais.
+
+Caso seja necessária alguma exceção, ela deverá ser:
+
+   •   formalmente definida;
+
+   •   autorizada;
+
+   •   auditada;
+
+   •   tratada no cálculo do Custo Médio.
+
+A regra definitiva permanece pendente.
+35. PRECISÃO DO CUSTO MÉDIO
+
+O sistema deverá manter precisão interna adequada.
+
+O valor exibido ao usuário poderá possuir menos casas decimais que o valor utilizado
+internamente.
+
+A regra de arredondamento deverá ser uniforme e formalmente definida.
+
+
+
+36. ARREDONDAMENTO
+
+Não se deverá arredondar o Custo Médio prematuramente quando isso puder provocar
+diferenças acumuladas.
+
+A política definitiva deverá estabelecer:
+
+   •   precisão interna;
+
+   •   casas apresentadas;
+
+   •   momento de arredondamento;
+
+   •   regras para valor unitário;
+
+   •   regras para valor total.
+
+
+
+37. AUDITORIA DO ESTOQUE
+
+Deverão ser rastreáveis:
+
+   •   entradas;
+
+   •   saídas;
+
+   •   ajustes;
+
+   •   bloqueios;
+
+   •   desbloqueios;
+
+   •   reservas/comprometimentos;
+
+   •   separações;
+
+   •   baixas;
+
+   •   devoluções;
+
+   •   perdas;
+
+   •   alterações relevantes;
+
+   •   Custo Médio resultante.
+38. INVENTÁRIO
+
+O sistema deverá futuramente suportar processo formal de inventário.
+
+O inventário deverá permitir comparar:
+
+Estoque registrado × Estoque físico
+
+Eventuais diferenças deverão gerar processo de ajuste controlado.
+
+A frequência e metodologia de inventário permanecem pendentes.
+
+
+
+39. MULTI-TENANT
+
+O estoque pertence ao Tenant.
+
+Não deverá existir compartilhamento implícito de:
+
+   •   quantidade;
+
+   •   custo;
+
+   •   disponibilidade;
+
+   •   movimentações;
+
+   •   produtos;
+
+   •   saldos;
+
+entre Tenants.
+
+Qualquer estrutura global deverá ser explicitamente definida pela governança.
+
+
+
+40. RELAÇÃO COM O ASSOCIADO
+
+O estoque não pertence ao Associado.
+
+O Associado representa o destinatário/relacionamento operacional e financeiro da
+operação.
+
+A quantidade física pertence ao estoque do Tenant.
+
+Essa separação é fundamental para evitar que o saldo físico seja indevidamente
+fragmentado por Associado.
+
+
+
+41. RELAÇÃO COM O PEDIDO
+
+O Pedido poderá gerar:
+
+   •   comprometimento;
+
+   •   separação;
+
+   •   saída;
+    •   entrega;
+
+mas cada evento deverá ser registrado separadamente.
+
+Um Pedido não deve substituir o controle físico do estoque.
+
+
+
+42. RELAÇÃO COM PAGAMENTO
+
+Pagamento não deve, por si só, ser tratado como movimentação física.
+
+Da mesma forma, uma movimentação de estoque não significa automaticamente que o
+pagamento tenha ocorrido.
+
+A autorização para pagamento posterior poderá permitir avanço operacional, mas não
+modifica o saldo financeiro.
+
+
+
+43. RELAÇÃO COM A VENDA
+
+A Venda poderá estar vinculada à saída de estoque.
+
+A relação definitiva entre:
+
+Venda → Saída → Baixa
+
+será definida na especificação operacional.
+
+O custo da venda, quando aplicável, será calculado pelo Custo Médio correspondente à
+saída.
+
+
+
+44. REGRAS DE NEGÓCIO
+
+RE-001 — Aquisição
+
+Aquisição e entrada física são eventos distintos.
+
+RE-002 — Recebimento
+
+Somente quantidade efetivamente recebida e validada deverá ser incorporada ao
+estoque.
+
+RE-003 — Recebimento parcial
+
+O sistema deve suportar recebimento parcial.
+
+RE-004 — Divergência
+
+Divergências de recebimento devem ser registradas.
+
+RE-005 — Movimentação
+
+Alterações relevantes de estoque devem gerar movimentação rastreável.
+
+RE-006 — Custo Médio
+A valorização do estoque utilizará Custo Médio.
+
+RE-007 — Histórico
+
+O custo individual das aquisições deverá ser preservado.
+
+RE-008 — Saída
+
+Saídas deverão ser valorizadas pelo Custo Médio aplicável, quando a natureza da
+operação exigir valorização econômica.
+
+RE-009 — Disponibilidade
+
+Disponibilidade não deve ser confundida com quantidade física.
+
+RE-010 — Comprometimento
+
+Quantidade comprometida não deve ser considerada livre para nova operação quando a
+regra de reserva estiver ativa.
+
+RE-011 — Reposição
+
+Item aguardando reposição não implica cancelamento automático do Pedido.
+
+RE-012 — Cancelamento
+
+Cancelamento deve preservar histórico.
+
+RE-013 — Produto inativo
+
+Produto inativo não deve ser apagado quando possuir histórico.
+
+RE-014 — Bloqueio
+
+Estoque bloqueado não deve ser tratado como disponível.
+
+RE-015 — Perda
+
+Perda não é venda.
+
+RE-016 — Dano
+
+Dano não é venda.
+
+RE-017 — Ajuste
+
+Ajuste deve ser auditável.
+
+RE-018 — Inventário
+
+Diferenças de inventário devem ser tratadas por processo controlado.
+
+RE-019 — Tenant
+
+Estoque deve permanecer isolado por Tenant.
+
+RE-020 — Associado
+
+Estoque pertence ao Tenant, não ao Associado.
+
+RE-021 — Pagamento
+Pagamento não constitui movimentação física de estoque.
+
+RE-022 — Venda
+
+Venda e movimentação de estoque são eventos relacionados, mas distintos.
+
+RE-023 — Histórico
+
+Movimentações anteriores não devem ser apagadas silenciosamente.
+
+
+
+45. REQUISITOS ARQUITETURAIS
+
+EST-001
+
+O sistema deve manter Produto separado de Estoque.
+
+EST-002
+
+O sistema deve manter Aquisição separada de Recebimento.
+
+EST-003
+
+O sistema deve registrar entradas de estoque de forma rastreável.
+
+EST-004
+
+O sistema deve suportar recebimentos parciais.
+
+EST-005
+
+O sistema deve preservar custos de aquisição.
+
+EST-006
+
+O sistema deve calcular o Custo Médio conforme as regras definidas.
+
+EST-007
+
+O sistema deve preservar os valores utilizados na formação do Custo Médio.
+
+EST-008
+
+O sistema deve permitir identificar o Custo Médio aplicável a uma saída.
+
+EST-009
+
+O sistema deve controlar disponibilidade separadamente da quantidade física quando
+houver comprometimento.
+
+EST-010
+
+O sistema deve suportar itens aguardando reposição.
+
+EST-011
+
+O sistema deve suportar processamento parcial.
+
+EST-012
+O sistema deve controlar bloqueios de estoque.
+
+EST-013
+
+O sistema deve registrar perdas e danos.
+
+EST-014
+
+O sistema deve registrar ajustes.
+
+EST-015
+
+O sistema deve preservar histórico de movimentações.
+
+EST-016
+
+O sistema deve suportar inventário.
+
+EST-017
+
+O sistema deve impedir acesso indevido entre Tenants.
+
+EST-018
+
+O sistema deve preservar relação entre estoque, Pedido, Item e Venda.
+
+EST-019
+
+O sistema deve permitir futura integração financeira.
+
+EST-020
+
+O sistema deve manter precisão suficiente para os cálculos do Custo Médio.
+
+
+
+46. PONTOS AINDA PENDENTES
+
+Permanecem em validação:
+
+   1. modelo definitivo de aquisição;
+
+   2. cadastro e tratamento de fornecedor;
+
+   3. estados definitivos de aquisição;
+
+   4. estados definitivos de recebimento;
+
+   5. regra de conferência;
+
+   6. momento de incorporação ao estoque;
+
+   7. momento de comprometimento/reserva;
+
+   8. momento da baixa;
+
+   9. tratamento de estoque negativo;
+
+   10. precisão interna;
+
+   11. regra de arredondamento;
+   12. tratamento de devolução ao fornecedor;
+
+   13. tratamento de devolução de cliente;
+
+   14. efeito das devoluções sobre o Custo Médio;
+
+   15. tratamento de perdas;
+
+   16. tratamento de danos;
+
+   17. tratamento de ajustes;
+
+   18. tratamento de doações;
+
+   19. inventário;
+
+   20. transferências internas;
+
+   21. múltiplos locais de estoque;
+
+   22. lotes;
+
+   23. variações de Produto;
+
+   24. tratamento de produtos descontinuados;
+
+   25. prioridade de reposição;
+
+   26. reserva para pedidos não pagos;
+
+   27. relação definitiva entre baixa, venda e entrega.
+
+
+
+47. DECISÕES ARQUITETURAIS
+
+D022-001
+
+Aquisição e recebimento são eventos distintos.
+
+D022-002
+
+Recebimento e entrada de estoque são conceitos relacionados, mas devem permanecer
+rastreáveis.
+
+D022-003
+
+O estoque será valorizado pelo método de Custo Médio.
+
+D022-004
+
+Custos individuais de aquisição serão preservados mesmo após a formação de novos
+custos médios.
+
+D022-005
+
+Saídas economicamente valorizáveis utilizarão o Custo Médio aplicável.
+
+D022-006
+
+Disponibilidade física e disponibilidade operacional podem ser diferentes.
+D022-007
+
+O modelo deverá suportar recebimento parcial.
+
+D022-008
+
+O modelo deverá suportar Pedido aguardando reposição.
+
+D022-009
+
+Cancelamento de Item não implica automaticamente cancelamento do Pedido inteiro.
+
+D022-010
+
+Produto descontinuado não deve ser excluído quando possuir histórico.
+
+D022-011
+
+Perdas, danos e ajustes não são vendas.
+
+D022-012
+
+Movimentações de estoque devem ser auditáveis.
+
+D022-013
+
+Estoque pertence ao Tenant e não ao Associado.
+
+D022-014
+
+Pagamento não constitui movimentação física.
+
+D022-015
+
+Venda e saída de estoque permanecem conceitualmente distintas.
+
+D022-016
+
+A formação do Custo Médio deve ser rastreável.
+
+
+
+48. RELAÇÃO COM OS DOCUMENTOS ANTERIORES
+
+Este documento complementa especialmente:
+
+   •   DOC-005 — Modelo de Dados Conceitual e Entidades;
+
+   •   DOC-006 — Regras de Negócio e Processos Operacionais;
+
+   •   DOC-010 — Arquitetura dos Processos e Máquina de Estados;
+
+   •   DOC-011 — Arquitetura de Dados Operacionais e Econômicos;
+
+   •   DOC-013 — Máquina de Estados de Pedido e Item;
+
+   •   DOC-014 — Máquina de Estados Financeiros;
+
+   •   DOC-015 — Máquina de Estados de Estoque;
+
+   •   DOC-020 — Arquitetura de Catálogo, Produtos, Preços e Histórico Comercial;
+   •   DOC-021 — Arquitetura de Aquisição, Custos e Formação do Resultado.
+
+Este documento detalha o ciclo físico e operacional do estoque sem substituir a Máquina
+de Estados definitiva do DOC-015.
+
+
+
+49. IMPACTOS DOCUMENTAIS
+
+A definição do Custo Médio deverá ser refletida nos documentos relacionados.
+
+Em especial, deverão ser posteriormente revisados, conforme necessário:
+
+   •   DOC-015 — Máquina de Estados de Estoque;
+
+   •   DOC-018 — Arquitetura de Relatórios;
+
+   •   eventual documento específico de cálculo econômico;
+
+   •   especificação funcional de Estoque;
+
+   •   especificação funcional de Vendas;
+
+   •   testes relacionados a custo e estoque.
+
+Essas revisões deverão seguir análise de impacto e controle de versão.
+
+
+
+50. STATUS
+
+CONCEITUAL / EM VALIDAÇÃO — V0.1
+
+Este documento consolida a arquitetura de Aquisição, Recebimento e Movimentação de
+Estoque e incorpora como regra já definida a utilização do Custo Médio para valorização
+do estoque.
+
+Ainda não está autorizada a implementação definitiva das regras classificadas como
+pendentes.
+
+A próxima etapa deverá tratar da Arquitetura de Vendas, Entrega, Baixa de Estoque e
+Reconhecimento Comercial, conectando os ciclos de Pedido, Estoque, Venda,
+Pagamento e Resultado sem fundir esses conceitos.
+

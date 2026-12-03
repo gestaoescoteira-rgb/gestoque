@@ -1,0 +1,2242 @@
+DOC-042 — ARQUITETURA DE BACKUP, RECUPERAÇÃO, CONTINUIDADE E
+RESILIÊNCIA
+
+Projeto: Plataforma Comercial Multi-Tenant para Grupos Escoteiros
+Documento: DOC-042
+Título: Arquitetura de Backup, Recuperação, Continuidade e Resiliência
+Versão: V0.1
+Status: CONCEITUAL / EM VALIDAÇÃO
+Natureza: Documento oficial de arquitetura
+Dependências principais: DOC-003, DOC-017, DOC-025, DOC-028, DOC-029, DOC-040
+e DOC-041
+Posição: Último documento da sequência arquitetural inicial
+
+
+
+1. OBJETIVO
+
+Este documento estabelece os princípios arquiteturais para:
+
+   •   preservação dos dados;
+
+   •   backup;
+
+   •   restauração;
+
+   •   recuperação;
+
+   •   continuidade operacional;
+
+   •   contingência;
+
+   •   resiliência;
+
+   •   recuperação após falhas;
+
+   •   recuperação após incidentes;
+
+   •   validação da capacidade de recuperação;
+
+   •   proteção da integridade histórica;
+
+   •   preservação do isolamento entre Tenants.
+
+O documento define requisitos e princípios, e não uma solução técnica específica.
+
+Não são definidos neste momento:
+
+   •   fornecedor;
+
+   •   infraestrutura;
+
+   •   tecnologia de armazenamento;
+
+   •   banco de dados;
+
+   •   mecanismo específico de backup;
+
+   •   provedor de nuvem;
+   •   topologia;
+
+   •   frequência definitiva;
+
+   •   ferramenta de recuperação.
+
+Essas definições somente deverão ocorrer após a arquitetura consolidada e mediante
+decisão formal.
+
+
+
+2. ESCOPO
+
+A arquitetura contempla:
+
+   1. backup;
+
+   2. cópias de segurança;
+
+   3. recuperação;
+
+   4. restauração;
+
+   5. continuidade;
+
+   6. contingência;
+
+   7. indisponibilidade;
+
+   8. corrupção de dados;
+
+   9. perda de dados;
+
+   10. recuperação de operações;
+
+   11. integridade histórica;
+
+   12. recuperação por Tenant;
+
+   13. recuperação da plataforma;
+
+   14. recuperação de configurações;
+
+   15. recuperação de auditoria;
+
+   16. recuperação de dados migrados;
+
+   17. recuperação de integrações;
+
+   18. testes de restauração;
+
+   19. responsabilidades;
+
+   20. governança da recuperação.
+
+
+
+3. PRINCÍPIO CENTRAL
+
+O sistema deverá ser projetado considerando que:
+backup somente é efetivamente útil se os dados puderem ser recuperados de forma
+controlada, íntegra, rastreável e compatível com a arquitetura do sistema.
+
+Portanto:
+
+Backup ≠ Recuperação
+
+e:
+
+Recuperação ≠ simplesmente copiar novamente os dados.
+
+A recuperação deverá considerar:
+
+     •   integridade;
+
+     •   consistência;
+
+     •   identidade;
+
+     •   Tenant;
+
+     •   histórico;
+
+     •   auditoria;
+
+     •   estados;
+
+     •   referências;
+
+     •   integrações;
+
+     •   configurações;
+
+     •   segurança;
+
+     •   impacto operacional.
+
+
+
+4. PRINCÍPIOS DE RECUPERABILIDADE
+
+A plataforma deverá buscar garantir:
+
+4.1 Preservação
+
+Os dados relevantes deverão possuir mecanismo de preservação compatível com sua
+criticidade.
+
+4.2 Recuperabilidade
+
+Não basta possuir uma cópia. Deve existir possibilidade real de utilizá-la para
+recuperação.
+
+4.3 Integridade
+
+Uma recuperação não deverá produzir dados estruturalmente inconsistentes.
+
+4.4 Rastreabilidade
+
+A recuperação deverá ser identificável e auditável.
+4.5 Isolamento
+
+A recuperação de um Tenant não deverá provocar exposição ou alteração indevida em
+outro Tenant.
+
+4.6 Governança
+
+Operações de recuperação deverão respeitar as zonas de governança.
+
+4.7 Não regressão
+
+Uma recuperação não deverá simplesmente substituir o estado atual sem análise do
+impacto.
+
+
+
+5. TIPOS CONCEITUAIS DE RECUPERAÇÃO
+
+A plataforma poderá necessitar, conceitualmente, de diferentes tipos de recuperação.
+
+5.1 Recuperação de dados
+
+Recuperação de informações armazenadas.
+
+5.2 Recuperação de configuração
+
+Recuperação de parâmetros e configurações necessárias ao funcionamento.
+
+5.3 Recuperação de histórico
+
+Preservação e recuperação de:
+
+   •   alterações;
+
+   •   estados anteriores;
+
+   •   auditoria;
+
+   •   eventos;
+
+   •   movimentações;
+
+   •   decisões.
+
+5.4 Recuperação operacional
+
+Retomada das operações do sistema após indisponibilidade.
+
+5.5 Recuperação de Tenant
+
+Recuperação limitada ao contexto de um Tenant, quando tecnicamente possível e seguro.
+
+5.6 Recuperação global
+
+Recuperação da plataforma como um todo.
+
+O mecanismo definitivo para distinguir recuperação granular e global permanece
+pendente.
+6. BACKUP
+
+6.1 Conceito
+
+Backup é uma cópia controlada de dados ou componentes necessários à recuperação.
+
+O backup deverá ser tratado como parte da arquitetura de continuidade, e não como
+simples rotina administrativa.
+
+
+
+6.2 Conteúdo potencial de backup
+
+Dependendo da arquitetura definitiva, poderão ser considerados:
+
+   •   dados operacionais;
+
+   •   dados cadastrais;
+
+   •   configurações;
+
+   •   históricos;
+
+   •   auditoria;
+
+   •   documentos;
+
+   •   anexos;
+
+   •   imagens;
+
+   •   registros de integração;
+
+   •   referências;
+
+   •   informações necessárias à reconstrução do ambiente.
+
+A composição definitiva ainda não está estabelecida.
+
+
+
+7. BACKUP NÃO É FONTE DE VERDADE OPERACIONAL
+
+A cópia de backup não substitui os registros oficiais do sistema.
+
+O backup deverá preservar o estado necessário para recuperação.
+
+Não deverá ser utilizado para criar uma segunda fonte de verdade operacional.
+
+
+
+8. HISTÓRICO E AUDITORIA
+
+Deverá ser dada atenção especial à preservação de:
+
+   •   auditoria;
+
+   •   histórico de estados;
+
+   •   movimentações de estoque;
+   •   pagamentos;
+
+   •   estornos;
+
+   •   autorizações;
+
+   •   alterações de usuários;
+
+   •   alterações de configuração;
+
+   •   eventos de integração;
+
+   •   mudanças de governança.
+
+A perda de dados históricos poderá ser mais grave que a perda de dados operacionais
+correntes.
+
+
+
+9. INTEGRIDADE DO BACKUP
+
+O sistema deverá possuir mecanismos que permitam verificar, conforme solução técnica
+futura, se a cópia:
+
+   •   foi concluída;
+
+   •   está disponível;
+
+   •   não está evidentemente corrompida;
+
+   •   corresponde ao conteúdo esperado;
+
+   •   pode ser utilizada para recuperação.
+
+O método específico de validação permanece pendente.
+
+
+
+10. MÚLTIPLAS CÓPIAS
+
+A arquitetura deverá considerar que uma única cópia não constitui estratégia suficiente
+de resiliência.
+
+Deverão ser avaliadas, na especificação técnica futura:
+
+   •   quantidade de cópias;
+
+   •   independência entre cópias;
+
+   •   localização;
+
+   •   proteção contra perda simultânea;
+
+   •   retenção;
+
+   •   periodicidade;
+
+   •   proteção contra exclusão acidental;
+
+   •   proteção contra comprometimento do ambiente principal.
+Nenhum número definitivo será estabelecido neste documento sem análise técnica
+posterior.
+
+
+
+11. RETENÇÃO
+
+A política de retenção deverá considerar diferentes categorias de informação.
+
+Poderão existir políticas diferentes para:
+
+   •   dados operacionais;
+
+   •   auditoria;
+
+   •   documentos;
+
+   •   pagamentos;
+
+   •   históricos;
+
+   •   configurações;
+
+   •   backups.
+
+Os períodos definitivos permanecem pendentes.
+
+A retenção deverá observar:
+
+   •   necessidade operacional;
+
+   •   requisitos de governança;
+
+   •   obrigações aplicáveis;
+
+   •   custo;
+
+   •   risco;
+
+   •   necessidade de auditoria;
+
+   •   histórico necessário.
+
+
+
+12. RECUPERAÇÃO
+
+A recuperação deverá ser entendida como processo controlado.
+
+Fluxo conceitual:
+
+Identificação do incidente
+↓
+Classificação do impacto
+↓
+Proteção do estado existente
+↓
+Definição do ponto de recuperação
+↓
+Seleção da fonte de recuperação
+↓
+Restauração controlada
+↓
+Validação de integridade
+↓
+Validação funcional
+↓
+Reconciliação
+↓
+Retomada operacional
+↓
+Registro do processo
+
+
+
+13. RECUPERAÇÃO NÃO DEVE APAGAR EVIDÊNCIAS
+
+Antes de uma recuperação que possa modificar ou substituir dados atuais, deverá ser
+considerada a preservação do estado encontrado.
+
+Isso é especialmente importante em incidentes envolvendo:
+
+   •   fraude;
+
+   •   corrupção;
+
+   •   alteração indevida;
+
+   •   falha de integração;
+
+   •   erro operacional;
+
+   •   problema de migração;
+
+   •   falha de processamento.
+
+O estado anterior ao incidente poderá ser necessário para investigação e auditoria.
+
+
+
+14. PONTO DE RECUPERAÇÃO
+
+A recuperação deverá considerar o momento ao qual os dados serão restaurados.
+
+Conceitualmente:
+
+Ponto de recuperação = estado conhecido que será utilizado como referência para
+reconstrução.
+
+A definição técnica de:
+
+   •   frequência;
+
+   •   janela;
+
+   •   granularidade;
+   •   retenção;
+
+permanece pendente.
+
+
+
+15. PERDA DE DADOS ENTRE BACKUPS
+
+Quando ocorrer uma falha entre dois pontos de backup, poderá existir perda de
+informações posteriores ao último ponto disponível.
+
+A arquitetura deverá reconhecer esse risco.
+
+A solução técnica deverá posteriormente definir os mecanismos para reduzir:
+
+   •   quantidade de dados potencialmente perdidos;
+
+   •   tempo de indisponibilidade;
+
+   •   necessidade de reconstrução manual.
+
+
+
+16. RECUPERAÇÃO E DOC-041
+
+O DOC-041 estabeleceu:
+
+   •   idempotência;
+
+   •   retentativas;
+
+   •   falhas;
+
+   •   reconciliação;
+
+   •   processamento parcial;
+
+   •   eventos fora de ordem.
+
+O DOC-042 complementa isso estabelecendo que uma recuperação deverá preservar
+esses princípios.
+
+Após uma recuperação, não deverá ocorrer automaticamente:
+
+   •   duplicação de pagamentos;
+
+   •   duplicação de estoque;
+
+   •   duplicação de vendas;
+
+   •   duplicação de eventos;
+
+   •   duplicação de notificações;
+
+   •   perda de correlação.
+
+
+
+17. RECUPERAÇÃO E IDENTIFICADORES
+
+Conforme DOC-028, identificadores relevantes deverão permanecer estáveis.
+A recuperação não deverá produzir reutilização indevida de identificadores.
+
+Especialmente:
+
+   •   Tenant;
+
+   •   User;
+
+   •   Associated;
+
+   •   Product;
+
+   •   Order;
+
+   •   Order Item;
+
+   •   Payment;
+
+   •   Stock Movement;
+
+   •   Sale;
+
+   •   Audit Event;
+
+   •   Integration Event.
+
+Identificadores históricos não deverão ser reutilizados de forma que provoquem
+ambiguidade.
+
+
+
+18. RECUPERAÇÃO E TENANT
+
+A arquitetura multi-tenant exige cuidado específico.
+
+Uma recuperação deverá preservar:
+
+   •   identificação do Tenant;
+
+   •   relacionamentos;
+
+   •   isolamento;
+
+   •   escopos;
+
+   •   configurações;
+
+   •   usuários;
+
+   •   dados;
+
+   •   histórico;
+
+   •   auditoria.
+
+Uma recuperação de um Tenant não poderá provocar exposição de dados de outro.
+
+
+
+19. RECUPERAÇÃO GLOBAL
+Uma recuperação global deverá considerar a interdependência entre:
+
+   •   plataforma;
+
+   •   Tenants;
+
+   •   identidade;
+
+   •   configurações;
+
+   •   catálogo;
+
+   •   estoque;
+
+   •   pedidos;
+
+   •   financeiro;
+
+   •   integrações;
+
+   •   auditoria.
+
+Não deverá ser presumido que todos os componentes possam ser restaurados
+independentemente.
+
+
+
+20. RECUPERAÇÃO GRANULAR
+
+Quando tecnicamente possível e seguro, deverá ser avaliada a possibilidade de
+recuperação granular.
+
+Exemplos:
+
+   •   um Tenant;
+
+   •   um conjunto de dados;
+
+   •   um documento;
+
+   •   uma configuração;
+
+   •   determinado período;
+
+   •   determinado domínio.
+
+A granularidade definitiva dependerá da arquitetura técnica posteriormente escolhida.
+
+
+
+21. RISCO DE RECUPERAÇÃO GRANULAR
+
+A recuperação granular não deverá ser utilizada de forma a criar inconsistências.
+
+Exemplo conceitual:
+
+Restaurar um pedido antigo sem restaurar as movimentações financeiras ou de estoque
+relacionadas poderá produzir inconsistência.
+Portanto, a unidade de recuperação deverá considerar as dependências entre os
+domínios.
+
+
+
+22. CONSISTÊNCIA ENTRE DOMÍNIOS
+
+Os domínios definidos na arquitetura deverão ser considerados durante uma
+recuperação.
+
+Exemplo:
+
+Pedido → Item → Obrigação → Pagamento → Separação → Entrega → Baixa → Venda
+
+Uma recuperação parcial deverá verificar as relações necessárias.
+
+Não deverá ser assumido que cada tabela, registro ou módulo possa ser restaurado
+isoladamente.
+
+
+
+23. RECUPERAÇÃO DO ESTOQUE
+
+A recuperação deverá preservar a cadeia:
+
+Produto → Movimentações → Saldo → Comprometimentos → Separações → Saídas →
+Ajustes → Inventários
+
+Não deverá ser suficiente recuperar somente o número final do saldo se a arquitetura
+depender do histórico de movimentações para sua rastreabilidade.
+
+
+
+24. RECUPERAÇÃO FINANCEIRA
+
+Deverão ser preservados, quando existentes:
+
+   •   obrigação;
+
+   •   pagamento informado;
+
+   •   pagamento confirmado;
+
+   •   pagamentos parciais;
+
+   •   saldo;
+
+   •   quitação;
+
+   •   estorno;
+
+   •   créditos;
+
+   •   autorizações;
+
+   •   histórico.
+
+A recuperação não deverá transformar:
+
+   •   pagamento pendente em pago;
+   •   pagamento recusado em confirmado;
+
+   •   saldo existente em zero;
+
+sem base correspondente.
+
+
+
+25. RECUPERAÇÃO DE CONFIGURAÇÕES
+
+Configurações relevantes deverão possuir mecanismo compatível de preservação.
+
+Isso inclui, conforme aplicável:
+
+   •   configurações do Tenant;
+
+   •   parâmetros operacionais;
+
+   •   configurações comerciais;
+
+   •   configurações de estoque;
+
+   •   parâmetros de comunicação;
+
+   •   configurações de usuários;
+
+   •   configurações de relatórios.
+
+Configurações G0 não poderão ser alteradas ou restauradas de maneira a quebrar a
+governança.
+
+
+
+26. RECUPERAÇÃO DA AUDITORIA
+
+A auditoria deverá ser tratada como elemento crítico.
+
+Uma recuperação não deverá apagar silenciosamente:
+
+   •   quem realizou uma operação;
+
+   •   quando;
+
+   •   qual Tenant;
+
+   •   qual objeto;
+
+   •   qual alteração;
+
+   •   qual autorização;
+
+   •   qual justificativa.
+
+Quando houver divergência entre registros recuperados e registros atuais, deverá existir
+processo de reconciliação.
+
+
+
+27. RECUPERAÇÃO DE DOCUMENTOS E ANEXOS
+
+Conforme DOC-039, documentos e anexos são evidências vinculadas a fatos.
+A recuperação deverá preservar, quando aplicável:
+
+   •   vínculo com entidade;
+
+   •   vínculo com operação;
+
+   •   vínculo com item;
+
+   •   origem;
+
+   •   versão;
+
+   •   integridade;
+
+   •   classificação;
+
+   •   histórico.
+
+Um arquivo recuperado sem seu vínculo contextual poderá não possuir utilidade
+operacional suficiente.
+
+
+
+28. RECUPERAÇÃO DE INTEGRAÇÕES
+
+Deverão ser preservados, conforme aplicável:
+
+   •   eventos;
+
+   •   identificadores externos;
+
+   •   referências internas;
+
+   •   correlação;
+
+   •   estado da integração;
+
+   •   tentativas;
+
+   •   erros;
+
+   •   resultados.
+
+Após recuperação, uma integração não deverá reenviar automaticamente operações que
+já tenham sido processadas sem mecanismo de prevenção de duplicidade.
+
+
+
+29. RECUPERAÇÃO E EVENTOS
+
+Os eventos deverão ser tratados como elementos rastreáveis.
+
+A recuperação deverá permitir determinar, quando possível:
+
+   •   quais eventos existiam;
+
+   •   quais foram processados;
+
+   •   quais estavam pendentes;
+
+   •   quais falharam;
+   •   quais foram reprocessados.
+
+
+
+30. RECUPERAÇÃO E NOTIFICAÇÕES
+
+Notificações são derivadas dos eventos.
+
+Uma recuperação não deverá simplesmente reenviar todas as notificações históricas.
+
+Deverá ser possível distinguir:
+
+   •   evento ocorrido;
+
+   •   notificação enviada;
+
+   •   notificação não enviada;
+
+   •   notificação falha;
+
+   •   notificação pendente.
+
+A política definitiva de reenvio permanece pendente.
+
+
+
+31. RECUPERAÇÃO APÓS INCIDENTE
+
+Nem todo incidente deverá ser tratado simplesmente com restauração de backup.
+
+Antes da recuperação deverá ser avaliado se o problema envolve:
+
+   •   corrupção;
+
+   •   exclusão;
+
+   •   alteração indevida;
+
+   •   falha de software;
+
+   •   falha de integração;
+
+   •   credencial comprometida;
+
+   •   erro humano;
+
+   •   operação duplicada;
+
+   •   configuração incorreta;
+
+   •   problema de migração.
+
+Restaurar dados sem compreender a causa poderá reintroduzir o problema.
+
+
+
+32. PRINCÍPIO DE CAUSA ANTES DA RESTAURAÇÃO
+
+Quando houver evidência de que o problema ainda está ativo, a recuperação deverá
+considerar a eliminação ou contenção da causa antes da retomada.
+Exemplo:
+
+Se uma integração estiver duplicando operações, simplesmente restaurar os dados sem
+interromper ou corrigir a causa poderá provocar nova duplicidade.
+
+Esse princípio é complementar ao DOC-041:
+
+primeiro conter a causa; depois recuperar o estado necessário.
+
+
+
+33. CONTINUIDADE OPERACIONAL
+
+Continuidade significa capacidade de manter ou retomar as operações essenciais após
+interrupção.
+
+A plataforma deverá identificar, em etapa posterior:
+
+   •   processos críticos;
+
+   •   processos que podem aguardar;
+
+   •   processos que podem ser temporariamente indisponíveis;
+
+   •   dependências externas;
+
+   •   dependências internas;
+
+   •   prioridades de recuperação.
+
+A priorização definitiva permanece pendente.
+
+
+
+34. PROCESSOS CRÍTICOS
+
+Conceitualmente, deverão ser avaliados como críticos:
+
+   •   autenticação;
+
+   •   isolamento de Tenant;
+
+   •   acesso administrativo;
+
+   •   pedidos;
+
+   •   estoque;
+
+   •   pagamentos;
+
+   •   registros financeiros;
+
+   •   auditoria;
+
+   •   integrações essenciais.
+
+A criticidade definitiva de cada domínio deverá ser estabelecida posteriormente.
+
+
+
+35. OPERAÇÃO DURANTE INDISPONIBILIDADE
+Não deverá ser presumido que todas as operações continuarão normalmente quando o
+sistema estiver indisponível.
+
+Qualquer operação contingencial deverá ser formalmente definida.
+
+Caso exista procedimento manual temporário, deverá ser estabelecido posteriormente:
+
+   •   quem pode executá-lo;
+
+   •   quais dados devem ser registrados;
+
+   •   como evitar duplicidade;
+
+   •   como será feita a posterior inclusão;
+
+   •   como será realizada a reconciliação;
+
+   •   quais operações não poderão ser realizadas manualmente.
+
+
+
+36. PROCESSO MANUAL DE CONTINGÊNCIA
+
+Se for autorizado processo manual, deverá existir:
+
+Operação manual → Registro controlado → Identificação → Retomada do sistema →
+Importação/lançamento → Reconciliação → Validação → Encerramento
+
+Não deverá existir “operação manual informal” sem rastreabilidade.
+
+
+
+37. RISCO DE DUPLICIDADE NA CONTINGÊNCIA
+
+Após a retomada, operações executadas manualmente durante a indisponibilidade não
+deverão ser novamente lançadas como novas operações sem verificar sua existência.
+
+Esse ponto é especialmente importante para:
+
+   •   pedidos;
+
+   •   pagamentos;
+
+   •   entregas;
+
+   •   vendas;
+
+   •   movimentações de estoque.
+
+
+
+38. RESILIÊNCIA
+
+Resiliência é a capacidade da plataforma de:
+
+   1. resistir a falhas;
+
+   2. detectar falhas;
+
+   3. conter impactos;
+   4. continuar operações essenciais quando possível;
+
+   5. recuperar-se;
+
+   6. validar a recuperação;
+
+   7. retomar normalmente.
+
+Resiliência não significa ausência de falhas.
+
+
+
+39. ISOLAMENTO DE FALHAS
+
+A arquitetura deverá buscar evitar que uma falha em determinado componente provoque
+impacto desnecessário em toda a plataforma.
+
+Exemplo conceitual:
+
+Uma falha em notificações não deveria impedir o registro de um pedido.
+
+Uma falha em relatório não deveria alterar estoque.
+
+Uma falha em uma integração externa não deveria apagar um pedido.
+
+A arquitetura técnica deverá posteriormente avaliar mecanismos para esse isolamento.
+
+
+
+40. RECUPERAÇÃO E GOVERNANÇA
+
+Operações de recuperação deverão estar sujeitas à governança.
+
+Especialmente quando envolverem:
+
+   •   G0;
+
+   •   dados de múltiplos Tenants;
+
+   •   auditoria;
+
+   •   usuários privilegiados;
+
+   •   configurações críticas;
+
+   •   dados financeiros;
+
+   •   históricos;
+
+   •   recuperação global.
+
+Nenhum mecanismo automático de recuperação poderá modificar as zonas protegidas
+sem o controle correspondente.
+
+
+
+41. ROOT E RECUPERAÇÃO
+
+O Root poderá possuir autoridade operacional para processos de recuperação conforme
+a matriz de autoridade que será consolidada posteriormente.
+Entretanto:
+
+autoridade para recuperar não significa autorização automática para alterar qualquer
+dado.
+
+A operação deverá preservar:
+
+   •   identidade Root;
+
+   •   contexto;
+
+   •   Tenant;
+
+   •   operação;
+
+   •   motivo;
+
+   •   data/hora;
+
+   •   resultado.
+
+
+
+42. BREAK-GLASS E RECUPERAÇÃO
+
+O break-glass poderá ser utilizado em situações excepcionais previamente definidas.
+
+Sua utilização deverá ser:
+
+   •   excepcional;
+
+   •   justificada;
+
+   •   identificável;
+
+   •   auditável;
+
+   •   limitada ao necessário;
+
+   •   posteriormente revisável.
+
+O break-glass não deverá ser utilizado como substituto de procedimento normal.
+
+
+
+43. TESTES DE RECUPERAÇÃO
+
+Uma das premissas fundamentais deste documento é:
+
+backup que nunca foi testado não deve ser considerado comprovadamente
+recuperável.
+
+Deverão existir testes periódicos de restauração conforme criticidade.
+
+Os testes deverão verificar, conforme aplicável:
+
+   •   integridade;
+
+   •   completude;
+
+   •   relacionamentos;
+   •   Tenant;
+
+   •   usuários;
+
+   •   histórico;
+
+   •   auditoria;
+
+   •   estoque;
+
+   •   financeiro;
+
+   •   integrações;
+
+   •   documentos;
+
+   •   configurações.
+
+A periodicidade permanece pendente.
+
+
+
+44. TESTE DE RESTAURAÇÃO NÃO É NECESSARIAMENTE PRODUÇÃO
+
+Sempre que tecnicamente possível, os testes de recuperação deverão ser realizados em
+ambiente controlado.
+
+O teste não deverá colocar dados produtivos em risco.
+
+A definição dos ambientes é dependente da arquitetura técnica futura.
+
+
+
+45. EVIDÊNCIA DOS TESTES
+
+Cada teste de recuperação deverá produzir evidência suficiente para registrar:
+
+   •   data;
+
+   •   responsável;
+
+   •   fonte utilizada;
+
+   •   escopo;
+
+   •   resultado;
+
+   •   divergências;
+
+   •   falhas;
+
+   •   correções;
+
+   •   conclusão.
+
+Isso permite verificar se a estratégia de recuperação continua funcionando.
+
+
+
+46. CRITÉRIOS DE SUCESSO
+Um teste de recuperação deverá avaliar, conforme escopo:
+
+   •   dados recuperados;
+
+   •   integridade;
+
+   •   consistência;
+
+   •   histórico;
+
+   •   auditoria;
+
+   •   relacionamentos;
+
+   •   isolamento;
+
+   •   funcionamento operacional;
+
+   •   possibilidade de retomada;
+
+   •   ausência de duplicidade.
+
+Os critérios quantitativos definitivos permanecem pendentes.
+
+
+
+47. RECUPERAÇÃO E MIGRAÇÃO
+
+A recuperação de dados migrados deverá preservar:
+
+   •   referência de origem;
+
+   •   transformação;
+
+   •   normalização;
+
+   •   rejeições;
+
+   •   exceções;
+
+   •   registros migrados;
+
+   •   vínculo histórico.
+
+A recuperação não deverá apagar a possibilidade de reconstruir como determinado dado
+histórico chegou ao novo sistema.
+
+
+
+48. RECUPERAÇÃO E CUSTO MÉDIO
+
+Conforme DOC-021, o Custo Médio é a metodologia definida para avaliação do estoque.
+
+Uma recuperação deverá preservar os eventos necessários para que o Custo Médio possa
+ser corretamente reconstruído ou validado.
+
+Não deverá ser necessário criar um cálculo paralelo apenas para recuperar o valor.
+
+A fonte oficial continuará sendo o domínio de custos/estoque definido na arquitetura.
+49. RECUPERAÇÃO E PREÇOS
+
+A recuperação deverá preservar a distinção entre:
+
+   •   preço atual;
+
+   •   preço histórico;
+
+   •   preço efetivamente praticado no item;
+
+   •   eventual desconto;
+
+   •   valor efetivamente registrado na venda.
+
+A restauração de uma configuração de preço atual não poderá alterar retroativamente os
+preços históricos.
+
+
+
+50. RECUPERAÇÃO E HISTÓRICO
+
+O princípio permanece:
+
+fato histórico não deve ser reescrito apenas para coincidir com o estado recuperado.
+
+Quando houver divergência, deverá ser possível registrar:
+
+   •   situação encontrada;
+
+   •   recuperação realizada;
+
+   •   correção posterior;
+
+   •   motivo;
+
+   •   responsável.
+
+
+
+51. RECUPERAÇÃO E ESTADOS
+
+A recuperação deverá respeitar as máquinas de estado estabelecidas.
+
+Não deverá simplesmente transformar:
+
+   •   Cancelado → Aprovado;
+
+   •   Concluído → Em separação;
+
+   •   Pago → Aguardando pagamento;
+
+sem processo formal de correção/reabertura/reversão quando aplicável.
+
+
+
+52. RECUPERAÇÃO E RECONCILIAÇÃO
+
+A recuperação deverá estar integrada ao processo de reconciliação do DOC-041.
+
+Fluxo conceitual:
+Recuperar → Comparar → Identificar divergências → Classificar → Corrigir → Validar →
+Registrar
+
+Não deverá ser considerado suficiente restaurar dados e simplesmente declarar o
+sistema recuperado.
+
+
+
+53. OBJETIVOS DE RECUPERAÇÃO
+
+A especificação técnica futura deverá definir, para cada classe de serviço ou processo:
+
+   •   tempo objetivo de recuperação;
+
+   •   ponto objetivo de recuperação;
+
+   •   prioridade;
+
+   •   dependências;
+
+   •   procedimento;
+
+   •   responsável;
+
+   •   validação.
+
+Neste documento, esses valores permanecem PENDENTES.
+
+Não serão inventados valores de RTO/RPO.
+
+
+
+54. CLASSIFICAÇÃO DE CRITICIDADE
+
+A plataforma deverá futuramente classificar:
+
+   •   dados críticos;
+
+   •   operações críticas;
+
+   •   serviços críticos;
+
+   •   informações sensíveis;
+
+   •   componentes essenciais;
+
+   •   componentes secundários.
+
+A classificação deverá orientar:
+
+   •   backup;
+
+   •   retenção;
+
+   •   testes;
+
+   •   recuperação;
+
+   •   continuidade;
+
+   •   monitoramento.
+55. DEPENDÊNCIAS EXTERNAS
+
+A continuidade da plataforma poderá depender de:
+
+   •   serviços de infraestrutura;
+
+   •   autenticação;
+
+   •   comunicação;
+
+   •   armazenamento;
+
+   •   integrações;
+
+   •   serviços financeiros;
+
+   •   serviços de comunicação.
+
+A arquitetura técnica deverá identificar posteriormente quais dependências são:
+
+   •   críticas;
+
+   •   importantes;
+
+   •   substituíveis;
+
+   •   contingenciáveis.
+
+
+
+56. PLANO DE RECUPERAÇÃO
+
+Em etapa posterior deverá existir procedimento operacional documentado para
+recuperação.
+
+Esse procedimento deverá conter, conforme aplicável:
+
+   1. identificação do incidente;
+
+   2. responsável;
+
+   3. classificação;
+
+   4. contenção;
+
+   5. decisão de recuperação;
+
+   6. fonte de recuperação;
+
+   7. ponto de recuperação;
+
+   8. execução;
+
+   9. validação;
+
+   10. reconciliação;
+
+   11. retomada;
+   12. comunicação;
+
+   13. encerramento;
+
+   14. registro das lições aprendidas.
+
+O documento operacional detalhado não faz parte do DOC-042.
+
+
+
+57. RESPONSABILIDADES
+
+A responsabilidade pela recuperação deverá ser segregada conforme a criticidade.
+
+Deverão ser definidos posteriormente:
+
+   •   quem identifica;
+
+   •   quem autoriza;
+
+   •   quem executa;
+
+   •   quem valida;
+
+   •   quem reconcilia;
+
+   •   quem encerra;
+
+   •   quem audita.
+
+Uma mesma pessoa não deverá necessariamente concentrar todas as funções em
+operações críticas.
+
+
+
+58. SEGREGAÇÃO DE FUNÇÕES
+
+Sempre que o risco justificar, deverá existir separação entre:
+
+identificar → autorizar → executar → validar
+
+Essa regra deverá ser especialmente considerada para:
+
+   •   recuperação global;
+
+   •   recuperação financeira;
+
+   •   recuperação de estoque;
+
+   •   alterações críticas;
+
+   •   operações de governança.
+
+
+
+59. RECUPERAÇÃO E PRIVACIDADE
+
+A recuperação não deverá ser utilizada para ampliar indevidamente o acesso aos dados.
+
+Dados restaurados deverão manter:
+   •   Tenant;
+
+   •   escopo;
+
+   •   autorização;
+
+   •   proteção;
+
+   •   classificação.
+
+Uma cópia de backup não deverá ser considerada automaticamente acessível a qualquer
+usuário.
+
+
+
+60. RECUPERAÇÃO E AUDITORIA DE ACESSO
+
+Acesso a backups ou ambientes de recuperação deverá ser tratado como atividade
+sensível.
+
+Quando aplicável, deverá ser registrado:
+
+   •   quem acessou;
+
+   •   quando;
+
+   •   qual ambiente;
+
+   •   qual finalidade;
+
+   •   qual escopo;
+
+   •   qual operação;
+
+   •   resultado.
+
+
+
+61. PROTEÇÃO CONTRA EXCLUSÃO OU COMPROMETIMENTO
+
+A arquitetura técnica deverá avaliar mecanismos para evitar que o mesmo incidente que
+compromete os dados principais comprometa automaticamente todas as cópias.
+
+A solução definitiva permanece pendente.
+
+
+
+62. RECUPERAÇÃO DE CONFIGURAÇÃO DE GOVERNANÇA
+
+Configurações relacionadas a:
+
+   •   Root;
+
+   •   break-glass;
+
+   •   Tenant;
+
+   •   autorização;
+
+   •   auditoria;
+   •   congelamento;
+
+   •   governança;
+
+deverão possuir proteção especial.
+
+Uma recuperação não deverá involuntariamente:
+
+   •   criar segundo Root;
+
+   •   eliminar o Root;
+
+   •   remover controles de auditoria;
+
+   •   desativar isolamento;
+
+   •   desbloquear G0;
+
+   •   alterar regras congeladas.
+
+
+
+63. RECUPERAÇÃO DE VERSÕES
+
+Quando aplicável, a recuperação deverá considerar compatibilidade entre:
+
+   •   dados;
+
+   •   versão da aplicação;
+
+   •   estrutura de dados;
+
+   •   regras;
+
+   •   integrações;
+
+   •   configurações.
+
+Não deverá ser presumido que um backup antigo possa ser restaurado diretamente em
+qualquer versão futura sem validação.
+
+
+
+64. COMPATIBILIDADE
+
+A evolução do sistema deverá considerar:
+
+versão dos dados ↔ versão da aplicação ↔ versão das integrações ↔ configuração
+
+A estratégia definitiva de compatibilidade e migração de versões será definida em etapa
+posterior.
+
+
+
+65. RECUPERAÇÃO E RELEASES
+
+Uma nova versão não deverá ser liberada sem considerar sua capacidade de:
+
+   •   preservar dados existentes;
+
+   •   recuperar dados;
+   •   manter compatibilidade;
+
+   •   evitar corrupção;
+
+   •   permitir rollback ou procedimento equivalente quando aplicável.
+
+A estratégia definitiva de releases será definida posteriormente, caso seja necessária.
+
+
+
+66. RECUPERAÇÃO E ROLLBACK
+
+Rollback não deverá ser tratado automaticamente como recuperação de backup.
+
+São conceitos distintos:
+
+Rollback: retorno controlado de uma versão/operação.
+
+Recuperação: reconstrução de estado a partir de fonte de recuperação.
+
+A solução técnica deverá definir quando cada mecanismo é apropriado.
+
+
+
+67. INCIDENTES DE DADOS
+
+Incidentes de dados deverão ser classificados, conforme aplicável, como:
+
+   •   perda;
+
+   •   corrupção;
+
+   •   alteração indevida;
+
+   •   exclusão;
+
+   •   duplicidade;
+
+   •   inconsistência;
+
+   •   vazamento;
+
+   •   indisponibilidade;
+
+   •   falha de integração;
+
+   •   erro de migração.
+
+O tratamento específico dependerá da natureza do incidente.
+
+
+
+68. RECUPERAÇÃO NÃO DEVE OCULTAR INCIDENTE
+
+A restauração de dados não deverá apagar a evidência de que ocorreu um incidente.
+
+Deverá existir capacidade de registrar:
+
+   •   incidente;
+
+   •   impacto;
+   •   recuperação;
+
+   •   correções;
+
+   •   resultado.
+
+
+
+69. CONTINUIDADE E COMUNICAÇÃO
+
+Em incidentes relevantes, deverá existir posteriormente uma política de comunicação
+que determine:
+
+   •   quem deve ser informado;
+
+   •   quando;
+
+   •   por qual canal;
+
+   •   sobre quais informações;
+
+   •   quem autoriza a comunicação.
+
+Essa política não será definida integralmente neste documento.
+
+
+
+70. INDICADORES DE RECUPERAÇÃO
+
+Poderão ser acompanhados futuramente indicadores como:
+
+   •   quantidade de backups realizados;
+
+   •   falhas de backup;
+
+   •   testes de restauração;
+
+   •   sucesso de restauração;
+
+   •   tempo de recuperação;
+
+   •   divergências após recuperação;
+
+   •   incidentes;
+
+   •   falhas recorrentes;
+
+   •   operações recuperadas;
+
+   •   reconciliações pendentes.
+
+A lista definitiva permanece pendente.
+
+
+
+71. REQUISITOS ARQUITETURAIS
+
+ARQ-042-001 — Preservação
+
+Dados críticos deverão possuir estratégia de preservação.
+ARQ-042-002 — Recuperabilidade
+
+A estratégia de backup deverá considerar a recuperação efetiva.
+
+ARQ-042-003 — Integridade
+
+Dados recuperados deverão ser validados.
+
+ARQ-042-004 — Rastreabilidade
+
+Operações de recuperação deverão ser auditáveis.
+
+ARQ-042-005 — Tenant
+
+Recuperação deverá preservar isolamento entre Tenants.
+
+ARQ-042-006 — Histórico
+
+Histórico e auditoria deverão ser considerados elementos críticos.
+
+ARQ-042-007 — Consistência
+
+Recuperação deverá considerar dependências entre domínios.
+
+ARQ-042-008 — Idempotência
+
+Recuperação deverá evitar reprocessamento duplicado.
+
+ARQ-042-009 — Reconciliação
+
+Recuperação deverá permitir reconciliação posterior.
+
+ARQ-042-010 — Testes
+
+A capacidade de recuperação deverá ser testada.
+
+ARQ-042-011 — Contingência
+
+Processos críticos deverão possuir estratégia de continuidade.
+
+ARQ-042-012 — Segurança
+
+Acesso a mecanismos de recuperação deverá ser controlado.
+
+ARQ-042-013 — Governança
+
+Recuperação deverá respeitar G0 e demais zonas protegidas.
+
+ARQ-042-014 — Identificadores
+
+Recuperação não deverá gerar reutilização indevida de identificadores.
+
+ARQ-042-015 — Configuração
+
+Configurações relevantes deverão ser recuperáveis conforme sua criticidade.
+
+ARQ-042-016 — Documentos
+
+Documentos e anexos relevantes deverão ser considerados na recuperação.
+
+ARQ-042-017 — Integrações
+Eventos e referências de integração deverão ser preservados.
+
+ARQ-042-018 — Migração
+
+Dados migrados deverão manter rastreabilidade suficiente.
+
+ARQ-042-019 — Validação
+
+A retomada deverá ocorrer somente após validação compatível com o impacto.
+
+ARQ-042-020 — Continuidade
+
+A arquitetura deverá permitir definição posterior de objetivos de recuperação.
+
+
+
+72. REGRAS OPERACIONAIS
+
+RN-042-001
+
+Backup não substitui a fonte de verdade operacional.
+
+RN-042-002
+
+Backup deverá ser considerado recuperável somente após validação compatível.
+
+RN-042-003
+
+Recuperação deverá ser controlada e rastreável.
+
+RN-042-004
+
+Recuperação não deverá apagar evidências do incidente.
+
+RN-042-005
+
+Recuperação deverá preservar Tenant.
+
+RN-042-006
+
+Recuperação não poderá criar acesso indevido.
+
+RN-042-007
+
+Recuperação não poderá criar duplicidade de operações.
+
+RN-042-008
+
+Histórico não deverá ser reescrito silenciosamente.
+
+RN-042-009
+
+Auditoria deverá ser preservada.
+
+RN-042-010
+
+Recuperação deverá considerar dependências entre domínios.
+
+RN-042-011
+
+Recuperação parcial somente poderá ocorrer quando não produzir inconsistência.
+RN-042-012
+
+Operações manuais de contingência deverão ser rastreáveis.
+
+RN-042-013
+
+Operações realizadas durante contingência deverão ser reconciliadas posteriormente.
+
+RN-042-014
+
+Falhas não poderão automaticamente gerar cancelamento.
+
+RN-042-015
+
+Recuperação não deverá automaticamente reenviar eventos já processados.
+
+RN-042-016
+
+Acesso à recuperação deverá ser autorizado.
+
+RN-042-017
+
+Operações críticas poderão exigir segregação de funções.
+
+RN-042-018
+
+Recuperação de G0 deverá obedecer governança específica.
+
+RN-042-019
+
+Testes de restauração deverão produzir evidência.
+
+RN-042-020
+
+A recuperação deverá ser validada antes da retomada definitiva.
+
+
+
+73. TESTES CONCEITUAIS
+
+TEST-042-001
+
+Realizar backup e verificar sua disponibilidade.
+
+TEST-042-002
+
+Restaurar dados em ambiente controlado.
+
+TEST-042-003
+
+Validar integridade dos dados restaurados.
+
+TEST-042-004
+
+Validar isolamento entre Tenants.
+
+TEST-042-005
+
+Validar preservação de usuários e vínculos.
+
+TEST-042-006
+Validar preservação de pedidos e itens.
+
+TEST-042-007
+
+Validar preservação de estoque e movimentos.
+
+TEST-042-008
+
+Validar preservação de pagamentos e saldos.
+
+TEST-042-009
+
+Validar preservação de auditoria.
+
+TEST-042-010
+
+Validar preservação de documentos.
+
+TEST-042-011
+
+Validar identificadores.
+
+TEST-042-012
+
+Validar ausência de duplicidade após recuperação.
+
+TEST-042-013
+
+Validar integrações e referências externas.
+
+TEST-042-014
+
+Validar configurações.
+
+TEST-042-015
+
+Validar Custo Médio e históricos de custo.
+
+TEST-042-016
+
+Validar preços históricos e efetivamente praticados.
+
+TEST-042-017
+
+Validar recuperação de dados migrados.
+
+TEST-042-018
+
+Validar reconciliação pós-recuperação.
+
+TEST-042-019
+
+Testar procedimento de contingência.
+
+TEST-042-020
+
+Testar retomada após indisponibilidade.
+
+
+
+74. PONTOS PENDENTES
+Permanecem deliberadamente em aberto:
+
+   1. tecnologia de backup;
+
+   2. fornecedor;
+
+   3. localização das cópias;
+
+   4. quantidade de cópias;
+
+   5. periodicidade;
+
+   6. retenção;
+
+   7. criptografia;
+
+   8. proteção contra exclusão;
+
+   9. RPO;
+
+   10. RTO;
+
+   11. classificação de criticidade;
+
+   12. recuperação granular;
+
+   13. recuperação global;
+
+   14. estratégia de restauração;
+
+   15. estratégia de rollback;
+
+   16. ambiente de recuperação;
+
+   17. testes de recuperação;
+
+   18. periodicidade dos testes;
+
+   19. responsáveis;
+
+   20. segregação de funções;
+
+   21. plano de contingência;
+
+   22. operação manual;
+
+   23. comunicação de incidentes;
+
+   24. monitoramento;
+
+   25. indicadores;
+
+   26. documentação operacional de recuperação;
+
+   27. requisitos específicos de continuidade;
+
+   28. dependências externas;
+
+   29. recuperação de integrações;
+
+   30. requisitos de recuperação de documentos;
+   31. recuperação de configurações G0;
+
+   32. critérios de encerramento de incidente.
+
+Esses pontos não devem ser preenchidos por hipótese técnica neste momento.
+
+
+
+75. DECISÕES ARQUITETURAIS
+
+D042-001
+
+Backup e recuperação são conceitos distintos.
+
+D042-002
+
+A existência de backup não será considerada prova suficiente de recuperabilidade.
+
+D042-003
+
+A capacidade de recuperação deverá ser testada.
+
+D042-004
+
+Recuperação deverá preservar rastreabilidade.
+
+D042-005
+
+Recuperação deverá preservar isolamento multi-tenant.
+
+D042-006
+
+Histórico e auditoria serão tratados como elementos críticos.
+
+D042-007
+
+Recuperação deverá considerar dependências entre domínios.
+
+D042-008
+
+Recuperação não deverá produzir duplicidade.
+
+D042-009
+
+Recuperação não deverá apagar evidências do incidente.
+
+D042-010
+
+Operações manuais de contingência deverão ser reconciliadas.
+
+D042-011
+
+Acesso à recuperação deverá ser controlado.
+
+D042-012
+
+Recuperação de G0 deverá respeitar governança.
+
+D042-013
+
+O sistema não deverá assumir valores de RTO/RPO sem decisão formal.
+D042-014
+
+A solução técnica de backup não será definida no documento conceitual.
+
+D042-015
+
+O DOC-042 encerra a sequência arquitetural inicial.
+
+
+
+76. MATRIZ DE RELAÇÃO COM OS DOCUMENTOS ANTERIORES
+
+Documento Relação com DOC-042
+
+DOC-003      Autoridade e governança
+
+DOC-017      Segurança e auditoria
+
+DOC-021      Custos e Custo Médio
+
+DOC-025      Inventário e estoque
+
+DOC-028      Identificadores
+
+DOC-029      Migração
+
+DOC-038      Histórico e rastreabilidade
+
+DOC-039      Documentos e evidências
+
+DOC-040      Integrações externas
+
+DOC-041      Falhas, idempotência e reconciliação
+
+
+
+77. CONSOLIDAÇÃO DA ARQUITETURA INICIAL
+
+Com a conclusão do DOC-042, a sequência inicialmente prevista de documentos
+arquiteturais fica encerrada em:
+
+DOC-001 → DOC-042
+
+Não deverá ser criado automaticamente um DOC-043.
+
+O próximo passo deverá ser uma revisão transversal dos DOC-001 a DOC-042,
+buscando:
+
+   •   contradições;
+
+   •   duplicidades;
+
+   •   lacunas;
+
+   •   decisões conflitantes;
+
+   •   regras repetidas;
+   •   requisitos sem origem;
+
+   •   conceitos ainda pendentes;
+
+   •   dependências não resolvidas;
+
+   •   entidades eventualmente duplicadas;
+
+   •   estados conflitantes;
+
+   •   autorizações conflitantes;
+
+   •   inconsistências entre documentos;
+
+   •   decisões que precisam ser promovidas a decisões oficiais;
+
+   •   pontos que exigem validação do usuário.
+
+
+
+78. REGRA DE GOVERNANÇA PARA A PRÓXIMA ETAPA
+
+A conclusão do DOC-042 não autoriza automaticamente implementação em Lovable.
+
+Antes de qualquer prompt de implementação deverão ser realizadas:
+
+   1. consolidação documental;
+
+   2. verificação de consistência;
+
+   3. identificação das pendências;
+
+   4. classificação das decisões;
+
+   5. definição do que está confirmado;
+
+   6. definição do que permanece proposto;
+
+   7. definição do que permanece pendente;
+
+   8. fechamento da arquitetura;
+
+   9. elaboração das especificações necessárias;
+
+   10. somente então preparação controlada da implementação.
+
+Qualquer ponto de impacto relevante cuja necessidade de UAT seja incerta deverá ser
+submetido à confirmação antes de avançar.
+
+
+
+79. STATUS FINAL DO DOC-042
+
+Status: CONCEITUAL / EM VALIDAÇÃO
+
+Escopo: concluído para a fase arquitetural inicial.
+
+Implementação: não iniciada por este documento.
+
+Decisões técnicas: não antecipadas.
+Próxima etapa: consolidação e auditoria dos DOC-001 a DOC-042.
+
+
+
+80. ENCERRAMENTO DA SEQUÊNCIA ARQUITETURAL
+
+O DOC-042 encerra a sequência originalmente estabelecida.
+
+A arquitetura passa agora de:
+
+DESCOBERTA → CONCEPÇÃO → DOMÍNIOS → PROCESSOS → ESTADOS → DADOS →
+AUTORIZAÇÕES → SEGURANÇA → RELATÓRIOS → CONFIGURAÇÃO → CATÁLOGO →
+CUSTOS → ESTOQUE → VENDAS → EXCEÇÕES → INVENTÁRIO → IDENTIFICADORES →
+MIGRAÇÃO → EXPERIÊNCIA → USUÁRIOS → NOTIFICAÇÕES → BUSCA → DASHBOARDS
+→ HISTÓRICO → DOCUMENTOS → INTEGRAÇÕES → CONFIABILIDADE → RECUPERAÇÃO
+
+para uma fase de:
+
+CONSOLIDAÇÃO → AUDITORIA ARQUITETURAL → VALIDAÇÃO → ESPECIFICAÇÃO
+CONTROLADA
+
+Nenhuma nova arquitetura deverá ser criada automaticamente antes dessa
+consolidação.
+

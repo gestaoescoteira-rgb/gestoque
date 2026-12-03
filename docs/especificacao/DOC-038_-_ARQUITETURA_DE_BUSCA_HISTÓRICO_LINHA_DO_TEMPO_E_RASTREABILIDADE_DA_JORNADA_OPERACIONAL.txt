@@ -1,0 +1,1861 @@
+DOC-038 — ARQUITETURA DE BUSCA, HISTÓRICO, LINHA DO TEMPO E
+RASTREABILIDADE DA JORNADA OPERACIONAL
+
+Versão: 0.1
+Status: Conceitual / Em validação
+Classificação: Documento Oficial de Arquitetura
+Domínio: Rastreabilidade, Histórico, Experiência Operacional, Auditoria e Governança
+Dependências principais: DOC-013, DOC-014, DOC-015, DOC-016, DOC-017, DOC-
+018, DOC-023, DOC-024, DOC-028, DOC-032, DOC-033, DOC-035, DOC-036 e DOC-037
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual para a linha do tempo, histórico,
+busca histórica e rastreabilidade da jornada operacional da plataforma.
+
+Seu objetivo é permitir que seja possível compreender:
+
+   •   o que aconteceu;
+
+   •   com qual entidade;
+
+   •   em qual Tenant;
+
+   •   quando aconteceu;
+
+   •   quem realizou;
+
+   •   quem autorizou;
+
+   •   qual era a situação anterior;
+
+   •   qual passou a ser a nova situação;
+
+   •   qual Associado estava relacionado;
+
+   •   qual obrigação financeira estava relacionada;
+
+   •   qual operação de estoque estava relacionada;
+
+   •   quais exceções ocorreram;
+
+   •   quais correções ou reversões foram realizadas.
+
+A arquitetura deve permitir rastrear uma operação desde sua origem até sua conclusão ou
+eventual reversão, sem apagar fatos históricos.
+
+
+
+2. PRINCÍPIO CENTRAL
+
+A plataforma deve ser capaz de responder, quando autorizado:
+
+“Como este fato chegou à situação atual?”
+
+E também:
+
+“O que aconteceu depois deste fato?”
+Portanto, rastreabilidade deve funcionar tanto:
+
+      •   para frente;
+
+      •   quanto para trás.
+
+
+
+3. HISTÓRICO NÃO É ESTADO ATUAL
+
+É fundamental distinguir:
+
+Estado atual
+
+de:
+
+Histórico da evolução do estado.
+
+Exemplo:
+
+Um Item atualmente está:
+
+Concluído
+
+Isso não significa que sempre esteve concluído.
+
+Sua trajetória pode ter sido:
+
+Solicitado → Em análise → Aprovado → Aguardando pagamento → Em separação →
+Separado → Em entrega → Entregue → Concluído
+
+A linha do tempo deve preservar essa trajetória quando aplicável.
+
+
+
+4. HISTÓRICO NÃO É AUDITORIA
+
+Embora relacionados, os conceitos possuem finalidades diferentes.
+
+Histórico
+
+Responde:
+
+“Qual foi a evolução da entidade?”
+
+Auditoria
+
+Responde:
+
+“Quem realizou determinada ação, em qual contexto, sob qual autorização e com qual
+resultado?”
+
+Uma linha do tempo operacional pode utilizar eventos de histórico e referências de
+auditoria, sem substituir o registro de auditoria.
+
+
+
+5. LINHA DO TEMPO OPERACIONAL
+A linha do tempo deve apresentar os principais eventos de uma jornada em ordem
+temporal.
+
+Exemplo conceitual:
+
+Data Evento                           Entidade   Responsável
+
+01/09 Pedido criado                   Pedido     Solicitante
+
+02/09 Pedido analisado                Pedido     Estoque
+
+02/09 Item A aprovado                 Item       Estoque
+
+02/09 Item B aguardando reposição Item           Estoque
+
+03/09 Pagamento informado             Pagamento Responsável financeiro
+
+03/09 Pagamento confirmado            Pagamento Financeiro
+
+04/09 Item A em separação             Item       Estoque
+
+05/09 Item A entregue                 Entrega    Responsável
+
+05/09 Item A concluído                Item       Sistema/Responsável
+
+A apresentação definitiva é futura.
+
+
+
+6. JORNADA DO PEDIDO
+
+A jornada conceitual pode envolver:
+
+Pedido
+
+↓
+
+Itens
+
+↓
+
+Associados
+
+↓
+
+Análise
+
+↓
+
+Aprovação por item
+
+↓
+
+Obrigação financeira
+
+↓
+
+Pagamento
+↓
+
+Autorização excepcional, quando aplicável
+
+↓
+
+Separação
+
+↓
+
+Entrega
+
+↓
+
+Baixa de estoque
+
+↓
+
+Venda
+
+↓
+
+Receita/Custo/Resultado
+
+↓
+
+Conclusão
+
+A ordem exata de determinados eventos permanece condicionada às regras ainda em
+validação.
+
+
+
+7. PEDIDO COMO AGREGADOR
+
+O Pedido não deve ser tratado como uma operação indivisível para fins de histórico.
+
+Um único pedido poderá possuir itens com trajetórias diferentes.
+
+Exemplo:
+
+    •   Item A → concluído;
+
+    •   Item B → aguardando reposição;
+
+    •   Item C → cancelado;
+
+    •   Item D → pendente financeiro.
+
+A linha do tempo do Pedido deverá permitir distinguir esses acontecimentos.
+
+
+
+8. LINHA DO TEMPO DO ITEM
+
+O Item possui importância especial porque possui ciclo próprio.
+
+A linha do tempo do item poderá apresentar:
+
+    •   criação;
+   •   solicitação;
+
+   •   análise;
+
+   •   aprovação;
+
+   •   espera;
+
+   •   cancelamento;
+
+   •   pagamento;
+
+   •   autorização excepcional;
+
+   •   separação;
+
+   •   entrega;
+
+   •   baixa;
+
+   •   venda;
+
+   •   conclusão;
+
+   •   retorno;
+
+   •   estorno;
+
+   •   ajustes.
+
+
+
+9. ASSOCIADO COMO EIXO DE RASTREABILIDADE
+
+Cada Item deve manter referência ao Associado correspondente.
+
+Isso permite rastrear:
+
+Associado → Pedido → Item → Obrigação → Pagamento
+
+e também:
+
+Associado → Pedido → Item → Entrega
+
+O Associado não substitui o Pedido nem o Item.
+
+
+
+10. SOLICITANTE
+
+O Solicitante deve permanecer identificado separadamente do Associado.
+
+Uma operação pode ter:
+
+   •   Solicitante A;
+
+   •   Associado B;
+
+   •   Responsável financeiro C;
+
+   •   Aprovador D;
+      •   Responsável pela separação E;
+
+      •   Responsável pela entrega F.
+
+A linha do tempo deve preservar essas distinções.
+
+
+
+11. RESPONSÁVEL FINANCEIRO
+
+O responsável financeiro também deve possuir rastreabilidade própria.
+
+Isso é especialmente importante porque:
+
+quem solicita não é necessariamente quem paga.
+
+Uma obrigação financeira relacionada ao Associado deve permanecer vinculada ao
+escopo financeiro correspondente.
+
+
+
+12. PAGAMENTO
+
+A linha do tempo deve distinguir:
+
+      •   obrigação criada;
+
+      •   pagamento informado;
+
+      •   pagamento recebido;
+
+      •   pagamento em análise;
+
+      •   pagamento confirmado;
+
+      •   pagamento parcial;
+
+      •   pagamento recusado;
+
+      •   pagamento estornado;
+
+      •   obrigação quitada.
+
+O simples registro de uma intenção ou informação de pagamento não deve ser
+apresentado como quitação.
+
+
+
+13. AUTORIZAÇÃO PARA PAGAMENTO POSTERIOR
+
+A autorização conceitual definida no DOC-010 deve possuir sua própria rastreabilidade.
+
+A linha do tempo deverá distinguir:
+
+Pagamento
+
+de:
+
+Autorização de Liberação para Pagamento Posterior
+
+Exemplo:
+10/09 — Pagamento parcial confirmado
+10/09 — Solicitação de liberação excepcional
+10/09 — Autorização concedida
+10/09 — Item liberado excepcionalmente
+11/09 — Separação iniciada
+
+A autorização não deve ser apresentada como pagamento.
+
+
+
+14. ESTOQUE
+
+A rastreabilidade de estoque deve permitir acompanhar:
+
+Produto → Entrada → Saldo → Comprometimento → Separação → Saída/Baixa → Ajuste
+
+quando esses eventos forem aplicáveis.
+
+Cada movimentação deve possuir identidade própria.
+
+
+
+15. CUSTO MÉDIO
+
+A linha histórica deve permitir identificar os eventos que contribuíram para a formação do
+Custo Médio.
+
+Exemplo conceitual:
+
+Entrada 20 unidades @ R$30
+
+↓
+
+Custo Médio = R$30
+
+↓
+
+Entrada 30 unidades @ R$35
+
+↓
+
+Custo Médio = R$33
+
+A fórmula oficial permanece aquela definida no DOC-021.
+
+
+
+16. PREÇO PRATICADO
+
+A rastreabilidade comercial deve preservar o preço efetivamente aplicado na operação.
+
+Deve ser possível distinguir:
+
+    •   preço atual do produto;
+
+    •   preço histórico;
+
+    •   preço aplicado no Pedido;
+
+    •   preço efetivamente praticado na Venda.
+Uma alteração futura do preço não deve modificar retroativamente uma operação
+histórica.
+
+
+
+17. RECEITA
+
+A linha do tempo econômica poderá apresentar o evento de reconhecimento de receita
+quando houver regra formal para isso.
+
+Não se deve assumir:
+
+Pagamento = Receita
+
+automaticamente.
+
+
+
+18. RESULTADO
+
+Quando definido o reconhecimento econômico, poderá existir rastreabilidade:
+
+Venda → Receita → Custo → Resultado
+
+O resultado apresentado deverá ser consequência das regras oficiais.
+
+Não deverá existir cálculo paralelo exclusivo da linha do tempo.
+
+
+
+19. DEVOLUÇÕES
+
+Uma devolução deve criar novo evento histórico.
+
+Não deve simplesmente apagar a entrega anterior.
+
+Exemplo:
+
+Entregue
+
+↓
+
+Devolução solicitada
+
+↓
+
+Devolução recebida
+
+↓
+
+Inspeção
+
+↓
+
+Disponível / Bloqueado / Danificado / Outro tratamento
+
+A classificação definitiva permanece pendente.
+
+
+
+20. CANCELAMENTOS
+Cancelamento também é evento histórico.
+
+Não se deve alterar silenciosamente o registro original para fazer parecer que a operação
+nunca existiu.
+
+Exemplo:
+
+Aprovado
+
+↓
+
+Cancelado
+
+A linha do tempo deve preservar o fato de que o item foi anteriormente aprovado.
+
+
+
+21. ESTORNOS
+
+Estorno também deve preservar o evento original.
+
+Exemplo:
+
+Pagamento confirmado
+
+↓
+
+Estorno
+
+A linha do tempo deve mostrar ambos.
+
+Não se deve simplesmente substituir “Pago” por “Não pago” apagando a ocorrência
+anterior.
+
+
+
+22. AJUSTES
+
+Ajustes devem ser representados como novos eventos.
+
+Exemplo:
+
+Saldo registrado: 50
+
+↓
+
+Inventário físico: 47
+
+↓
+
+Divergência: -3
+
+↓
+
+Ajuste autorizado: -3
+
+↓
+
+Novo saldo: 47
+
+O histórico anterior permanece preservado.
+23. CORREÇÕES
+
+Correções devem preservar:
+
+   •   valor anterior;
+
+   •   valor corrigido;
+
+   •   motivo;
+
+   •   responsável;
+
+   •   data;
+
+   •   eventual autorização.
+
+Não se deve utilizar alteração silenciosa para apagar uma informação incorreta.
+
+
+
+24. REABERTURA
+
+Uma operação encerrada poderá eventualmente ser reaberta, se regra futura permitir.
+
+Nesse caso:
+
+Reabertura é novo evento.
+
+Não significa apagar a conclusão anterior.
+
+
+
+25. EVENTOS E IDENTIFICADORES
+
+Cada evento relevante deverá possuir referência rastreável.
+
+Isso complementa o DOC-028.
+
+Poderão existir referências para:
+
+   •   Pedido;
+
+   •   Item;
+
+   •   Associado;
+
+   •   Pagamento;
+
+   •   Obrigação;
+
+   •   Produto;
+
+   •   Movimento de estoque;
+
+   •   Separação;
+
+   •   Entrega;
+
+   •   Venda;
+    •   Receita;
+
+    •   Custo;
+
+    •   Resultado;
+
+    •   Devolução;
+
+    •   Cancelamento;
+
+    •   Estorno;
+
+    •   Ajuste;
+
+    •   Inventário;
+
+    •   Autorização.
+
+
+
+26. CORRELAÇÃO DE EVENTOS
+
+Quando vários eventos fizerem parte da mesma operação, deverá existir mecanismo
+conceitual para correlacioná-los.
+
+Exemplo:
+
+Pedido 123
+
+→ Item 123-A
+
+→ Associado 456
+
+→ Obrigação 789
+
+→ Pagamento 987
+
+→ Separação 555
+
+→ Entrega 666
+
+→ Venda 777
+
+A implementação técnica dessa correlação permanece PENDENTE.
+
+
+
+27. RASTREABILIDADE PARA FRENTE
+
+A plataforma deve permitir, quando autorizado, responder:
+
+“O que aconteceu depois deste evento?”
+
+Exemplo:
+
+Pagamento confirmado
+
+↓
+
+Separação
+↓
+
+Entrega
+
+↓
+
+Baixa
+
+↓
+
+Venda
+
+
+
+28. RASTREABILIDADE PARA TRÁS
+
+Também deve permitir:
+
+“De onde veio este resultado?”
+
+Exemplo:
+
+Resultado
+
+↓
+
+Receita
+
+↓
+
+Venda
+
+↓
+
+Item
+
+↓
+
+Pedido
+
+↓
+
+Associado
+
+e:
+
+Venda
+
+↓
+
+Custo
+
+↓
+
+Custo Médio
+
+↓
+
+Movimentações de estoque
+
+↓
+Aquisições
+
+
+
+29. RASTREABILIDADE BIDIRECIONAL
+
+A arquitetura deve buscar suportar:
+
+Forward Traceability
+
+Origem → consequência.
+
+Backward Traceability
+
+Consequência → origem.
+
+Isso é especialmente importante para:
+
+   •     auditoria;
+
+   •     conciliação;
+
+   •     correções;
+
+   •     investigação de divergências;
+
+   •     relatórios;
+
+   •     suporte operacional.
+
+
+
+30. LINHA DO TEMPO POR ENTIDADE
+
+Cada entidade relevante poderá possuir uma linha do tempo própria.
+
+Exemplos:
+
+Produto
+
+Cadastro → alterações → ativação → desativação → alterações comerciais.
+
+Associado
+
+Vínculo → alterações de escopo → movimentações relacionadas.
+
+Pedido
+
+Criação → análise → processamento → conclusão/cancelamento.
+
+Item
+
+Fluxo individual completo.
+
+Pagamento
+
+Informação → análise → confirmação → estorno, quando aplicável.
+
+Estoque
+
+Entradas → movimentações → ajustes → inventários.
+31. LINHA DO TEMPO POR ASSOCIADO
+
+Quando autorizado, poderá existir uma visão consolidada da jornada de determinado
+Associado.
+
+Exemplo:
+
+Associado A
+
+→ Pedido 001
+
+→ Item 001-A
+
+→ Obrigação 101
+
+→ Pagamento 201
+
+→ Entrega 301
+
+→ Pedido 004
+
+→ Item 004-B
+
+Essa visão deve respeitar o escopo do usuário.
+
+
+
+32. LINHA DO TEMPO FINANCEIRA DO ASSOCIADO
+
+Quando autorizado, poderá existir:
+
+Associado
+
+→ Obrigações
+
+→ Pagamentos
+
+→ Saldos
+
+→ Quitações
+
+→ Estornos
+
+→ Créditos, quando futuramente definidos.
+
+Essa visão não deve incluir automaticamente obrigações de outros Associados.
+
+
+
+33. LINHA DO TEMPO DE ESTOQUE
+
+Pode apresentar:
+
+Produto
+
+→ Aquisição
+
+→ Recebimento
+→ Entrada
+
+→ Custo Médio
+
+→ Comprometimento
+
+→ Separação
+
+→ Saída/Baixa
+
+→ Ajuste
+
+→ Inventário
+
+A relação exata entre cada evento depende das regras de estoque ainda em validação.
+
+
+
+34. LINHA DO TEMPO COM MÚLTIPLOS RESPONSÁVEIS
+
+A rastreabilidade deve preservar papéis diferentes.
+
+Exemplo:
+
+Função                   Responsável
+
+Solicitante              Pessoa A
+
+Aprovador                Pessoa B
+
+Financeiro               Pessoa C
+
+Autorizador excepcional Pessoa D
+
+Separação                Pessoa E
+
+Entrega                  Pessoa F
+
+Não se deve substituir esses responsáveis por um único “usuário responsável” genérico.
+
+
+
+35. MUDANÇA DE RESPONSABILIDADE
+
+Quando o responsável por determinada função mudar, o histórico anterior não deve ser
+reescrito.
+
+Exemplo:
+
+01/09 a 10/09 — Responsável A
+
+11/09 em diante — Responsável B
+
+A consulta histórica deve preservar o responsável correspondente ao período.
+
+
+
+36. MUDANÇA DE ESCOPO
+Alteração de escopo de usuário deve ser historicamente rastreável.
+
+Exemplo:
+
+Antes: Associados A e B
+
+Depois: somente Associado A
+
+O histórico das operações realizadas anteriormente não deve perder a autoria original.
+
+
+
+37. USUÁRIO INATIVADO
+
+A inativação de usuário não deve apagar sua participação histórica.
+
+Eventos antigos continuam vinculados à identidade original.
+
+
+
+38. TENANT
+
+A rastreabilidade deve registrar o Tenant ao qual o evento pertence quando aplicável.
+
+Isso é fundamental para:
+
+   •   isolamento;
+
+   •   auditoria;
+
+   •   investigação;
+
+   •   suporte;
+
+   •   governança.
+
+
+
+39. ROOT EM CONTEXTO DE TENANT
+
+Quando o Root atuar dentro de determinado Tenant, a linha do tempo deverá preservar:
+
+   •   identidade Root;
+
+   •   Tenant acessado;
+
+   •   contexto assumido;
+
+   •   operação realizada.
+
+Não se deve registrar a operação simplesmente como se tivesse sido realizada por um
+usuário comum do Tenant.
+
+
+
+40. BREAK-GLASS
+
+Eventos originados por break-glass devem possuir identificação específica.
+
+A linha do tempo poderá indicar que a operação ocorreu em contexto excepcional,
+conforme as regras definitivas de segurança.
+41. HISTÓRICO DE ESTADOS
+
+Para cada transição relevante poderá ser preservado:
+
+   •      estado anterior;
+
+   •      novo estado;
+
+   •      data/hora;
+
+   •      responsável;
+
+   •      motivo;
+
+   •      autorização;
+
+   •      contexto.
+
+Isso complementa a máquina de estados dos DOC-013, DOC-014 e DOC-015.
+
+
+
+42. ESTADOS E EVENTOS
+
+É importante não confundir:
+
+Estado
+
+com:
+
+Evento que causou o estado.
+
+Exemplo:
+
+Estado:
+
+Em separação
+
+Evento:
+
+Separação iniciada pelo responsável X.
+
+A arquitetura deve preservar essa distinção.
+
+
+
+43. EVENTOS SEM MUDANÇA DE ESTADO
+
+Nem todo evento precisa alterar o estado.
+
+Exemplos:
+
+   •      consulta;
+
+   •      observação;
+
+   •      tentativa recusada;
+
+   •      pagamento informado mas ainda não confirmado;
+   •   anexação de comprovante;
+
+   •   solicitação de autorização.
+
+Esses eventos podem ser relevantes para rastreabilidade mesmo sem mudança do
+estado principal.
+
+
+
+44. EVENTOS REJEITADOS
+
+Tentativas relevantes que sejam rejeitadas poderão ser registradas conforme política de
+auditoria.
+
+Exemplo:
+
+Tentativa de aprovar item sem autorização.
+
+Isso pode ser importante para segurança e investigação.
+
+
+
+45. EVENTOS DUPLICADOS
+
+A arquitetura deve considerar idempotência.
+
+Uma mesma operação enviada duas vezes não deve gerar automaticamente dois efeitos
+legítimos.
+
+O mecanismo técnico permanece PENDENTE.
+
+
+
+46. EVENTOS FORA DE ORDEM
+
+A arquitetura deve possuir tratamento para eventos que cheguem em ordem inesperada,
+especialmente em futuras integrações.
+
+Não se deve simplesmente reordenar ou apagar eventos sem rastreabilidade.
+
+
+
+47. INTEGRAÇÕES FUTURAS
+
+Eventos recebidos de sistemas externos deverão manter:
+
+   •   origem;
+
+   •   identificador externo;
+
+   •   identificador interno;
+
+   •   data;
+
+   •   correlação;
+
+   •   resultado;
+
+   •   eventual transformação.
+O sistema externo não deve substituir a identidade interna.
+
+
+
+48. HISTÓRICO DE DADOS MIGRADOS
+
+Dados provenientes das planilhas históricas deverão possuir, quando aplicável:
+
+   •   origem;
+
+   •   arquivo;
+
+   •   referência original;
+
+   •   transformação;
+
+   •   validação;
+
+   •   situação de migração.
+
+Isso complementa o DOC-029.
+
+
+
+49. EVENTOS NÃO MIGRÁVEIS
+
+Quando um fato histórico não puder ser reconstruído com segurança, a plataforma não
+deve inventar uma sequência.
+
+Pode ser necessário registrar:
+
+   •   informação histórica disponível;
+
+   •   ausência de evidência;
+
+   •   origem;
+
+   •   limitação.
+
+
+
+50. HISTÓRICO E DADOS AMBÍGUOS
+
+Dados como:
+
+PENDENTE
+
+não devem ser automaticamente interpretados como uma sequência completa de
+eventos se a origem não permitir determinar o significado.
+
+A informação original deve ser preservada e a interpretação deve ser rastreável.
+
+
+
+51. BUSCA HISTÓRICA
+
+A pesquisa histórica deverá permitir localizar eventos por:
+
+   •   entidade;
+
+   •   identificador;
+      •   período;
+
+      •   usuário;
+
+      •   Associado;
+
+      •   produto;
+
+      •   pedido;
+
+      •   tipo de evento;
+
+      •   estado;
+
+      •   Tenant;
+
+      •   autorização.
+
+A lista definitiva permanece PENDENTE.
+
+
+
+52. BUSCA POR LINHA DO TEMPO
+
+A pesquisa poderá permitir consultas como:
+
+“Todos os eventos do Pedido 123.”
+
+ou:
+
+“Todas as movimentações do Produto X em determinado período.”
+
+ou:
+
+“Todas as obrigações do Associado A.”
+
+Cada consulta deverá respeitar autorização.
+
+
+
+53. FILTROS DA LINHA DO TEMPO
+
+Podem existir filtros por:
+
+      •   período;
+
+      •   tipo;
+
+      •   entidade;
+
+      •   usuário;
+
+      •   estado;
+
+      •   Associado;
+
+      •   operação;
+
+      •   Tenant;
+
+      •   resultado.
+O DOC-036 permanece aplicável.
+
+
+
+54. EXPORTAÇÃO DA LINHA DO TEMPO
+
+Quando autorizada, a linha do tempo poderá ser exportada.
+
+A exportação deverá preservar:
+
+   •   contexto;
+
+   •   período;
+
+   •   escopo;
+
+   •   identificação dos eventos;
+
+   •   informações autorizadas.
+
+Não deverá incluir dados fora do escopo.
+
+
+
+55. DOCUMENTAÇÃO E SUPORTE
+
+A linha do tempo poderá ser utilizada para suporte operacional.
+
+Exemplo:
+
+“Por que este item ainda não foi concluído?”
+
+A consulta poderá mostrar:
+
+   •   pagamento pendente;
+
+   •   autorização concedida;
+
+   •   entrega realizada;
+
+   •   saldo financeiro ainda aberto.
+
+O suporte não deve alterar a operação apenas por consultar sua história.
+
+
+
+56. GOVERNANÇA
+
+A rastreabilidade deve ser especialmente protegida.
+
+Não deve ser possível apagar silenciosamente:
+
+   •   transições críticas;
+
+   •   autorizações;
+
+   •   pagamentos;
+
+   •   estornos;
+
+   •   movimentos de estoque;
+   •   eventos financeiros;
+
+   •   alterações de escopo;
+
+   •   operações Root;
+
+   •   eventos break-glass.
+
+A política definitiva de retenção permanece PENDENTE.
+
+
+
+57. CORREÇÃO DO HISTÓRICO
+
+Se um registro histórico estiver incorreto, a correção deve criar uma nova informação
+explicando a correção.
+
+Não se deve apagar o fato anterior sem mecanismo formal.
+
+
+
+58. RETENÇÃO
+
+A plataforma deverá futuramente definir políticas para:
+
+   •   retenção operacional;
+
+   •   retenção financeira;
+
+   •   retenção de auditoria;
+
+   •   retenção de histórico;
+
+   •   dados migrados;
+
+   •   registros cancelados;
+
+   •   eventos de segurança.
+
+Essas políticas permanecem PENDENTES.
+
+
+
+59. PRIVACIDADE
+
+O histórico pode conter informações sensíveis.
+
+A capacidade de consultar a linha do tempo deve respeitar:
+
+   •   necessidade;
+
+   •   função;
+
+   •   escopo;
+
+   •   autorização;
+
+   •   Tenant.
+
+A existência de um histórico não significa que ele deva ser visível universalmente.
+60. INDICADORES DE RASTREABILIDADE
+
+Poderão futuramente ser definidos indicadores como:
+
+   •   operações sem rastreabilidade completa;
+
+   •   eventos sem responsável;
+
+   •   transições sem justificativa;
+
+   •   divergências não conciliadas;
+
+   •   pagamentos não identificados;
+
+   •   movimentos sem origem;
+
+   •   exceções abertas.
+
+A lista definitiva permanece PENDENTE.
+
+
+
+61. REGRAS DE NEGÓCIO
+
+RN-038-001
+
+Histórico não substitui estado atual.
+
+RN-038-002
+
+Histórico não substitui auditoria.
+
+RN-038-003
+
+Eventos relevantes devem possuir referência rastreável.
+
+RN-038-004
+
+Pedido e Item devem possuir rastreabilidade própria.
+
+RN-038-005
+
+Associado deve permanecer relacionado aos itens correspondentes.
+
+RN-038-006
+
+Solicitante e Associado devem permanecer distintos.
+
+RN-038-007
+
+Responsável financeiro deve ser rastreável quando aplicável.
+
+RN-038-008
+
+Pagamento informado não significa pagamento confirmado.
+
+RN-038-009
+
+Autorização de pagamento posterior não significa pagamento.
+RN-038-010
+
+Cancelamento não apaga o fato anterior.
+
+RN-038-011
+
+Estorno não apaga o evento original.
+
+RN-038-012
+
+Ajuste não apaga o saldo anterior.
+
+RN-038-013
+
+Correção deve preservar rastreabilidade.
+
+RN-038-014
+
+Entrega não significa necessariamente conclusão.
+
+RN-038-015
+
+Venda não deve ser inferida apenas de saída de estoque.
+
+RN-038-016
+
+Receita não deve ser inferida automaticamente do pagamento.
+
+RN-038-017
+
+Custo deve permanecer relacionado ao método oficial de Custo Médio.
+
+RN-038-018
+
+Mudança de responsável não altera autoria histórica.
+
+RN-038-019
+
+Mudança de escopo não apaga histórico.
+
+RN-038-020
+
+Inativação de usuário não apaga sua participação histórica.
+
+RN-038-021
+
+Root deve manter sua identidade em contexto assumido.
+
+RN-038-022
+
+Eventos break-glass devem ser identificáveis.
+
+RN-038-023
+
+Histórico migrado deve preservar origem quando disponível.
+
+RN-038-024
+
+Dados históricos ambíguos não devem ser inventados.
+
+RN-038-025
+Pesquisa histórica deve respeitar autorização.
+
+RN-038-026
+
+Exportação histórica deve respeitar escopo.
+
+RN-038-027
+
+Linha do tempo não concede autorização.
+
+RN-038-028
+
+Eventos relevantes devem possuir correlação quando pertencentes à mesma jornada.
+
+
+
+62. REQUISITOS ARQUITETURAIS
+
+ARQ-038-001
+
+Suportar histórico por entidade.
+
+ARQ-038-002
+
+Suportar linha do tempo operacional.
+
+ARQ-038-003
+
+Suportar rastreabilidade para frente.
+
+ARQ-038-004
+
+Suportar rastreabilidade para trás.
+
+ARQ-038-005
+
+Suportar rastreabilidade por Item.
+
+ARQ-038-006
+
+Suportar rastreabilidade por Associado.
+
+ARQ-038-007
+
+Suportar rastreabilidade financeira.
+
+ARQ-038-008
+
+Suportar rastreabilidade de estoque.
+
+ARQ-038-009
+
+Suportar rastreabilidade comercial.
+
+ARQ-038-010
+
+Suportar rastreabilidade econômica quando definida.
+
+ARQ-038-011
+
+Suportar eventos de cancelamento.
+ARQ-038-012
+
+Suportar eventos de devolução.
+
+ARQ-038-013
+
+Suportar eventos de estorno.
+
+ARQ-038-014
+
+Suportar eventos de ajuste.
+
+ARQ-038-015
+
+Suportar correções rastreáveis.
+
+ARQ-038-016
+
+Suportar eventos de autorização.
+
+ARQ-038-017
+
+Suportar eventos de integração.
+
+ARQ-038-018
+
+Suportar dados migrados com origem.
+
+ARQ-038-019
+
+Preservar Tenant.
+
+ARQ-038-020
+
+Preservar identidade do usuário.
+
+
+
+63. SEGURANÇA
+
+SEG-038-001
+
+Histórico deve respeitar autorização.
+
+SEG-038-002
+
+Histórico não pode ser utilizado para contornar escopo.
+
+SEG-038-003
+
+Eventos financeiros devem possuir proteção adequada.
+
+SEG-038-004
+
+Eventos de auditoria devem possuir proteção adequada.
+
+SEG-038-005
+
+Eventos Root devem ser identificáveis.
+
+SEG-038-006
+Eventos break-glass devem ser identificáveis.
+
+SEG-038-007
+
+Exportações devem respeitar escopo.
+
+SEG-038-008
+
+Navegação entre eventos deve revalidar autorização.
+
+SEG-038-009
+
+Alterações históricas devem ser controladas.
+
+SEG-038-010
+
+Exclusão definitiva de histórico crítico deve ser excepcional e governada.
+
+
+
+64. TESTES CONCEITUAIS
+
+TEST-038-001 — Jornada normal
+
+Pedido criado → aprovado → pago → separado → entregue → concluído.
+
+Resultado esperado: trajetória completa rastreável.
+
+TEST-038-002 — Pedido parcial
+
+Pedido contém itens em estados diferentes.
+
+Resultado esperado: linha do tempo distingue cada Item.
+
+TEST-038-003 — Pedido multiassociado
+
+Usuário possui acesso apenas ao Associado A.
+
+Resultado esperado: histórico não revela informações protegidas de B.
+
+TEST-038-004 — Pagamento parcial
+
+Pagamento inferior ao valor devido.
+
+Resultado esperado: histórico mostra pagamento e saldo restante.
+
+TEST-038-005 — Liberação excepcional
+
+Item avança mediante autorização de pagamento posterior.
+
+Resultado esperado: autorização aparece separadamente do pagamento.
+
+TEST-038-006 — Cancelamento
+
+Item aprovado posteriormente cancelado.
+
+Resultado esperado: aprovação permanece no histórico e cancelamento aparece como
+novo evento.
+
+TEST-038-007 — Estorno
+Pagamento confirmado posteriormente estornado.
+
+Resultado esperado: ambos os eventos permanecem rastreáveis.
+
+TEST-038-008 — Ajuste de estoque
+
+Saldo ajustado após inventário.
+
+Resultado esperado: saldo anterior, divergência e ajuste permanecem rastreáveis.
+
+TEST-038-009 — Mudança de responsável
+
+Responsável é substituído.
+
+Resultado esperado: eventos históricos permanecem vinculados aos responsáveis
+originais.
+
+TEST-038-010 — Usuário inativado
+
+Usuário deixa de estar ativo.
+
+Resultado esperado: autoria histórica permanece preservada.
+
+TEST-038-011 — Root
+
+Root atua em Tenant.
+
+Resultado esperado: identidade Root + Tenant assumido permanecem registrados.
+
+TEST-038-012 — Migração
+
+Registro histórico é importado.
+
+Resultado esperado: origem e transformação permanecem rastreáveis quando
+disponíveis.
+
+
+
+65. PONTOS A VALIDAR
+
+Permanecem pendentes:
+
+   1. catálogo definitivo de eventos;
+
+   2. eventos obrigatoriamente auditáveis;
+
+   3. eventos apenas históricos;
+
+   4. estrutura definitiva de linha do tempo;
+
+   5. ordenação temporal;
+
+   6. tratamento de eventos simultâneos;
+
+   7. granularidade;
+
+   8. retenção;
+
+   9. arquivamento;
+
+   10. correção histórica;
+   11. exclusão excepcional;
+
+   12. correlação;
+
+   13. idempotência;
+
+   14. eventos de integração;
+
+   15. pesquisa histórica;
+
+   16. exportação;
+
+   17. permissões;
+
+   18. visão por Associado;
+
+   19. visão financeira;
+
+   20. visão econômica;
+
+   21. indicadores de rastreabilidade;
+
+   22. notificações relacionadas;
+
+   23. tratamento de eventos incompletos;
+
+   24. tratamento de eventos migrados;
+
+   25. política de privacidade;
+
+   26. política de auditoria;
+
+   27. suporte operacional;
+
+   28. recuperação de eventos;
+
+   29. reprocessamento;
+
+   30. reconciliação entre domínios.
+
+
+
+66. DECISÕES REGISTRADAS
+
+D038-001
+
+Histórico e estado atual são conceitos distintos.
+
+D038-002
+
+Histórico e auditoria são conceitos relacionados, mas distintos.
+
+D038-003
+
+Pedido e Item possuem rastreabilidade própria.
+
+D038-004
+
+Pedido multiassociado exige rastreabilidade por Item e Associado.
+
+D038-005
+Solicitante, Associado e responsável financeiro são papéis distintos.
+
+D038-006
+
+Pagamento não deve ser confundido com quitação.
+
+D038-007
+
+Autorização para pagamento posterior não deve ser confundida com pagamento.
+
+D038-008
+
+Cancelamentos preservam os fatos anteriores.
+
+D038-009
+
+Estornos preservam os eventos originais.
+
+D038-010
+
+Ajustes preservam o estado anterior.
+
+D038-011
+
+Custo deve utilizar o Custo Médio oficial.
+
+D038-012
+
+Rastreabilidade deve funcionar nos sentidos origem → consequência e consequência →
+origem.
+
+D038-013
+
+Dados migrados devem preservar origem quando disponível.
+
+D038-014
+
+Eventos Root e break-glass devem permanecer identificáveis.
+
+D038-015
+
+Nenhuma tecnologia específica de rastreabilidade é definida nesta fase.
+
+
+
+67. RELAÇÃO COM DOCUMENTOS ANTERIORES
+
+O DOC-038 complementa:
+
+   •   DOC-013 — Máquina de Estados de Pedido e Item;
+
+   •   DOC-014 — Máquina de Estados Financeiros;
+
+   •   DOC-015 — Máquina de Estados de Estoque;
+
+   •   DOC-016 — Autorizações, Escopos e Responsabilidades;
+
+   •   DOC-017 — Segurança, Auditoria e Rastreabilidade;
+
+   •   DOC-021 — Custos e Resultado;
+   •   DOC-023 — Venda, Entrega, Baixa e Reconhecimento;
+
+   •   DOC-024 — Devoluções, Cancelamentos, Estornos e Ajustes;
+
+   •   DOC-025 — Inventário e Conciliação;
+
+   •   DOC-028 — Identificadores e Referências;
+
+   •   DOC-029 — Migração;
+
+   •   DOC-035 — Notificações;
+
+   •   DOC-036 — Pesquisa e Navegação;
+
+   •   DOC-037 — Dashboards e Indicadores.
+
+
+
+68. STATUS
+
+DOC-038 — Arquitetura de Busca, Histórico, Linha do Tempo e Rastreabilidade da
+Jornada Operacional
+
+Status: CONCEITUAL / EM VALIDAÇÃO.
+
+O documento estabelece a arquitetura conceitual da rastreabilidade, sem definir
+tecnologia específica.
+
+Não autoriza:
+
+   •   alteração das máquinas de estados;
+
+   •   criação de novas regras econômicas;
+
+   •   alteração da governança;
+
+   •   alteração de G0;
+
+   •   quebra de isolamento entre Tenants;
+
+   •   exclusão de histórico;
+
+   •   criação de fonte de verdade paralela.
+
+
+
+69. PRÓXIMO DOCUMENTO
+
+DOC-039 — Arquitetura de Documentos, Comprovantes, Anexos e Evidências
+Operacionais
+
+O próximo documento deverá tratar da gestão de evidências associadas às operações,
+incluindo conceitualmente:
+
+comprovante de pagamento → evidência de aprovação → documentos de aquisição →
+evidências de recebimento → inventário → entrega → devolução → estorno → auditoria,
+preservando separação entre arquivo/documento, evento operacional e fonte de
+verdade.
+

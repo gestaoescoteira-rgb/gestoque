@@ -1,0 +1,1325 @@
+DOC-019 — ARQUITETURA DE CONFIGURAÇÃO, PARAMETRIZAÇÃO E
+PERSONALIZAÇÃO POR TENANT
+
+Versão: V0.1
+Status: Em validação conceitual
+Natureza: Documento oficial de arquitetura conceitual
+Classificação: Arquitetura de configuração e governança multi-tenant
+Dependências: DOC-003, DOC-004, DOC-005, DOC-006, DOC-007, DOC-016, DOC-017
+e DOC-018
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual para configuração, parametrização e
+personalização da plataforma por Tenant.
+
+O objetivo é permitir que diferentes organizações utilizem a mesma plataforma com suas
+particularidades operacionais, sem permitir que a personalização:
+
+     •   rompa a arquitetura central;
+
+     •   altere regras de governança;
+
+     •   comprometa o isolamento multi-tenant;
+
+     •   contorne regras de segurança;
+
+     •   produza fontes paralelas de verdade;
+
+     •   altere indevidamente máquinas de estado;
+
+     •   prejudique futuras integrações;
+
+     •   dificulte manutenção e evolução da plataforma.
+
+O princípio central é:
+
+O Tenant poderá configurar aquilo que pertence ao seu domínio operacional, mas não
+poderá alterar aquilo que pertence à integridade estrutural e à governança da
+plataforma.
+
+
+
+2. PRINCÍPIO DA SEPARAÇÃO
+
+A arquitetura deverá distinguir:
+
+Regra estrutural da plataforma
+
+de
+
+Configuração do Tenant.
+
+Nem tudo deverá ser configurável.
+
+Exemplo conceitual:
+
+O Tenant poderá configurar determinados:
+   •   nomes;
+
+   •   categorias;
+
+   •   produtos;
+
+   •   limites;
+
+   •   parâmetros operacionais;
+
+   •   formas de pagamento permitidas;
+
+   •   informações institucionais.
+
+Entretanto, não deverá poder alterar livremente:
+
+   •   isolamento entre Tenants;
+
+   •   identidade Root;
+
+   •   mecanismo de auditoria;
+
+   •   integridade da autorização;
+
+   •   arquitetura de governança;
+
+   •   estrutura fundamental de segurança;
+
+   •   regras G0.
+
+
+
+3. CAMADAS DE CONFIGURAÇÃO
+
+A configuração deverá ser conceitualmente organizada em camadas.
+
+C0 — Plataforma
+
+Configurações globais e estruturais.
+
+C1 — Governança
+
+Regras de segurança, autorização, auditoria e controle.
+
+C2 — Tenant
+
+Configurações específicas da organização.
+
+C3 — Operação
+
+Parâmetros utilizados pelos processos cotidianos.
+
+C4 — Usuário
+
+Preferências individuais que não alterem regras estruturais.
+
+Essa classificação é conceitual e deverá ser refinada posteriormente.
+
+
+
+4. CONFIGURAÇÃO GLOBAL
+A plataforma poderá possuir parâmetros globais necessários para:
+
+   •   governança;
+
+   •   licenciamento;
+
+   •   segurança;
+
+   •   funcionamento transversal;
+
+   •   auditoria;
+
+   •   versionamento;
+
+   •   políticas comuns.
+
+Esses parâmetros deverão possuir proteção superior às configurações do Tenant.
+
+
+
+5. CONFIGURAÇÃO DO TENANT
+
+Cada Tenant poderá possuir configurações próprias.
+
+Exemplos conceituais:
+
+   •   nome;
+
+   •   identificação;
+
+   •   dados institucionais;
+
+   •   parâmetros de operação;
+
+   •   categorias;
+
+   •   seções;
+
+   •   ramos;
+
+   •   formas de pagamento;
+
+   •   parâmetros comerciais;
+
+   •   parâmetros de estoque;
+
+   •   regras operacionais permitidas.
+
+A lista definitiva será estabelecida posteriormente.
+
+
+
+6. PRINCÍPIO DA PERSONALIZAÇÃO CONTROLADA
+
+A personalização deverá ocorrer dentro de limites conhecidos.
+
+Não deverá ser permitido que cada Tenant crie uma versão estruturalmente diferente da
+plataforma.
+
+O objetivo da configuração é permitir:
+variação de comportamento parametrizável, e não criação de arquiteturas
+independentes.
+
+
+
+7. CONFIGURAÇÃO ≠ DESENVOLVIMENTO
+
+Uma necessidade do Tenant deverá primeiro ser analisada para determinar se é:
+
+    1. configuração existente;
+
+    2. parametrização existente;
+
+    3. nova regra de negócio;
+
+    4. nova funcionalidade;
+
+    5. alteração arquitetural;
+
+    6. exceção que não deve ser incorporada.
+
+Não deverá ser utilizada configuração como mecanismo informal para ocultar uma
+alteração estrutural.
+
+
+
+8. CONFIGURAÇÃO ≠ PERMISSÃO
+
+Um parâmetro que habilita determinada funcionalidade não deverá, sozinho, conceder
+autorização ao usuário.
+
+Exemplo:
+
+Pagamento por PIX habilitado
+
+não significa:
+
+qualquer usuário pode confirmar pagamento.
+
+A configuração define disponibilidade da capacidade.
+
+A autorização define quem pode utilizá-la.
+
+
+
+9. CONFIGURAÇÃO ≠ DADO OPERACIONAL
+
+Parâmetros não deverão ser utilizados para armazenar fatos operacionais.
+
+Exemplo:
+
+O saldo de estoque não é configuração.
+
+É dado operacional.
+
+O limite mínimo de estoque poderá ser uma configuração.
+
+Essa distinção deverá ser preservada.
+10. CONFIGURAÇÃO ≠ HISTÓRICO
+
+Alterar um parâmetro atual não deverá modificar silenciosamente o histórico.
+
+Exemplo:
+
+Se o preço atual de um produto for alterado, pedidos anteriores deverão continuar
+apresentando o preço efetivamente praticado.
+
+
+
+11. TIPOS CONCEITUAIS DE CONFIGURAÇÃO
+
+11.1 Institucional
+
+   •   identificação do Tenant;
+
+   •   informações institucionais;
+
+   •   identidade visual;
+
+   •   dados de contato.
+
+11.2 Organizacional
+
+   •   seções;
+
+   •   ramos;
+
+   •   grupos;
+
+   •   unidades internas;
+
+   •   estruturas de responsabilidade.
+
+11.3 Comercial
+
+   •   regras de preço;
+
+   •   condições comerciais;
+
+   •   formas de pagamento;
+
+   •   parâmetros de venda.
+
+11.4 Estoque
+
+   •   limites;
+
+   •   parâmetros de reposição;
+
+   •   categorias;
+
+   •   localização, se futuramente definida.
+
+11.5 Operacional
+
+   •   etapas;
+
+   •   parâmetros;
+   •   prazos;
+
+   •   regras configuráveis.
+
+11.6 Relatórios
+
+   •   parâmetros de visualização;
+
+   •   filtros padrão;
+
+   •   preferências.
+
+11.7 Usuário
+
+   •   preferências individuais;
+
+   •   idioma, se aplicável;
+
+   •   preferências de visualização.
+
+
+
+12. ESTRUTURA ORGANIZACIONAL
+
+O Tenant poderá possuir estruturas organizacionais próprias.
+
+Exemplos:
+
+   •   seção;
+
+   •   ramo;
+
+   •   unidade;
+
+   •   equipe;
+
+   •   grupo operacional.
+
+A estrutura deverá ser configurável sem comprometer a identidade central do Associado.
+
+
+
+13. NOMENCLATURA
+
+Quando aplicável, determinados elementos poderão possuir nomenclatura configurável.
+
+Exemplo conceitual:
+
+Uma organização poderá utilizar uma denominação específica para determinada
+estrutura interna.
+
+Entretanto, a alteração de nomenclatura não deverá alterar o significado estrutural da
+entidade.
+
+
+
+14. CONFIGURAÇÃO DE ASSOCIADOS
+
+O Tenant poderá configurar características organizacionais relacionadas aos Associados.
+
+Entretanto, deverá permanecer preservada a entidade:
+Associado
+
+como unidade de relacionamento do sistema.
+
+A configuração não deverá permitir que o Tenant elimine relacionamentos necessários à:
+
+   •   rastreabilidade;
+
+   •   pedidos;
+
+   •   estoque;
+
+   •   financeiro;
+
+   •   auditoria.
+
+
+
+15. CONFIGURAÇÃO DE PRODUTOS
+
+O catálogo deverá permitir configuração pelo Tenant.
+
+Conceitualmente:
+
+   •   produtos;
+
+   •   categorias;
+
+   •   grupos;
+
+   •   descrição;
+
+   •   imagens;
+
+   •   situação;
+
+   •   parâmetros comerciais.
+
+O Tenant não deverá alterar a estrutura conceitual fundamental:
+
+Produto ≠ Estoque ≠ Pedido ≠ Venda.
+
+
+
+16. CONFIGURAÇÃO DE PREÇOS
+
+O Tenant poderá possuir preços próprios.
+
+Entretanto, a configuração de preço atual não deverá substituir o histórico de preços
+praticados.
+
+Deverá permanecer a distinção entre:
+
+   •   preço atual;
+
+   •   preço histórico;
+
+   •   preço aplicado ao pedido;
+
+   •   preço efetivamente praticado na venda.
+17. CONFIGURAÇÃO DE FORMAS DE PAGAMENTO
+
+O Tenant poderá configurar quais formas de pagamento estarão disponíveis, conforme as
+capacidades suportadas pela plataforma.
+
+Exemplos inicialmente identificados:
+
+   •   depósito;
+
+   •   transferência;
+
+   •   PIX.
+
+A habilitação de uma forma de pagamento não implica autorização para confirmação de
+pagamento.
+
+
+
+18. CONFIGURAÇÃO DE ESTOQUE
+
+O Tenant poderá configurar parâmetros operacionais de estoque, quando suportados.
+
+Exemplos conceituais:
+
+   •   limite mínimo;
+
+   •   limite de alerta;
+
+   •   parâmetros de reposição;
+
+   •   categorias;
+
+   •   localização.
+
+A definição dos parâmetros efetivos permanece pendente.
+
+
+
+19. CONFIGURAÇÃO DE REPOSIÇÃO
+
+Como o processo prevê o estado:
+
+Aguardando reposição
+
+poderão existir futuramente parâmetros como:
+
+   •   estoque mínimo;
+
+   •   ponto de reposição;
+
+   •   prioridade;
+
+   •   fornecedor;
+
+   •   prazo estimado.
+
+Esses elementos ainda não estão definidos como requisitos definitivos.
+20. CONFIGURAÇÃO DE PEDIDOS
+
+O Tenant poderá possuir parâmetros operacionais relacionados aos pedidos.
+
+Exemplos conceituais:
+
+   •   formas de solicitação;
+
+   •   condições;
+
+   •   prazos;
+
+   •   disponibilidade;
+
+   •   regras de cancelamento parametrizáveis.
+
+Entretanto, a máquina de estados central não deverá ser livremente modificada pelo
+Tenant.
+
+
+
+21. MÁQUINA DE ESTADOS
+
+As máquinas de estados definidas na arquitetura central deverão permanecer sob
+governança da plataforma.
+
+O Tenant poderá configurar parâmetros associados aos estados quando isso for previsto.
+
+Não deverá poder criar arbitrariamente:
+
+   •   novos estados estruturais;
+
+   •   transições incompatíveis;
+
+   •   atalhos;
+
+   •   transições sem auditoria.
+
+
+
+22. CONFIGURAÇÃO FINANCEIRA
+
+O Tenant poderá possuir parâmetros financeiros operacionais.
+
+Entretanto, deverá ser preservada a arquitetura:
+
+Obrigação ≠ Pagamento ≠ Receita ≠ Resultado.
+
+Nenhuma configuração deverá permitir que esses conceitos sejam fundidos
+indevidamente.
+
+
+
+23. CONFIGURAÇÃO DE RESPONSABILIDADES
+
+O Tenant poderá configurar vínculos e responsabilidades dentro dos limites da matriz de
+autorização.
+
+Exemplos:
+   •   responsável por seção;
+
+   •   responsável financeiro;
+
+   •   responsável operacional;
+
+   •   administrador.
+
+A configuração não poderá conceder acesso superior ao permitido pela arquitetura
+central.
+
+
+
+24. CONFIGURAÇÃO DE ESCOPOS
+
+O sistema poderá permitir configuração dos vínculos que determinam escopo.
+
+Exemplo:
+
+Um chefe poderá possuir escopo sobre determinados Associados.
+
+Entretanto, o mecanismo estrutural que impede acesso fora do escopo permanece
+central.
+
+
+
+25. CONFIGURAÇÃO DE RELATÓRIOS
+
+O Tenant poderá configurar determinados parâmetros de apresentação.
+
+Exemplos:
+
+   •   relatórios habilitados;
+
+   •   filtros padrão;
+
+   •   períodos;
+
+   •   categorias;
+
+   •   agrupamentos.
+
+Entretanto, não deverá poder desativar controles obrigatórios de segurança.
+
+
+
+26. CONFIGURAÇÃO DE EXPORTAÇÃO
+
+Quando a plataforma permitir exportação, o Tenant poderá possuir parâmetros de uso.
+
+Entretanto, o Tenant não deverá conseguir utilizar configuração para:
+
+   •   eliminar autorização;
+
+   •   exportar dados de outro Tenant;
+
+   •   ignorar escopo;
+
+   •   exportar dados protegidos sem permissão.
+27. CONFIGURAÇÃO DE AUDITORIA
+
+A auditoria central não deverá ser opcional para operações críticas.
+
+O Tenant poderá eventualmente configurar parâmetros permitidos pela plataforma, mas
+não deverá conseguir:
+
+   •   apagar trilhas críticas;
+
+   •   desativar auditoria obrigatória;
+
+   •   alterar registros históricos;
+
+   •   ocultar operações críticas.
+
+
+
+28. CONFIGURAÇÃO DE NOTIFICAÇÕES
+
+Poderão existir configurações relacionadas a notificações, tais como:
+
+   •   eventos;
+
+   •   destinatários;
+
+   •   preferências;
+
+   •   canais suportados.
+
+A arquitetura de notificações ainda não foi definida e permanece fora do escopo
+detalhado deste documento.
+
+
+
+29. CONFIGURAÇÃO E LICENCIAMENTO
+
+O acesso a determinadas funcionalidades poderá depender do plano/licença do Tenant.
+
+A configuração do Tenant não deverá permitir que ele mesmo altere sua licença.
+
+A autoridade de licenciamento permanece na camada de governança da plataforma.
+
+
+
+30. CONFIGURAÇÕES PROTEGIDAS
+
+Alguns elementos deverão ser considerados não configuráveis pelo Tenant.
+
+Entre os candidatos:
+
+   •   Root;
+
+   •   break-glass;
+
+   •   isolamento multi-tenant;
+
+   •   identidade de Tenant;
+
+   •   integridade da auditoria;
+
+   •   mecanismos fundamentais de autorização;
+   •   zonas G0;
+
+   •   governança de mudanças;
+
+   •   integridade de versões;
+
+   •   regras fundamentais de segurança.
+
+A lista definitiva será consolidada na matriz G0/G1/G2/G3/G4.
+
+
+
+31. CONFIGURAÇÃO E GOVERNANÇA G0
+
+Nenhuma configuração de Tenant deverá modificar elementos classificados como G0.
+
+Se uma necessidade exigir alteração G0, ela deverá ser tratada como:
+
+mudança arquitetural governada
+
+e não como configuração.
+
+
+
+32. CONFIGURAÇÕES G1
+
+Elementos de governança elevada poderão eventualmente possuir parametrização
+controlada.
+
+Qualquer alteração deverá seguir a autoridade definida pela governança.
+
+
+
+33. CONFIGURAÇÕES G2
+
+Regras estruturais de negócio poderão possuir determinados parâmetros configuráveis.
+
+A existência dessa possibilidade deverá ser explicitamente definida por domínio.
+
+
+
+34. CONFIGURAÇÕES G3
+
+Elementos operacionais do Tenant poderão possuir maior grau de configuração.
+
+Exemplos:
+
+   •   catálogo;
+
+   •   parâmetros comerciais;
+
+   •   organização;
+
+   •   operação cotidiana.
+
+
+
+35. CONFIGURAÇÕES G4
+
+Preferências e elementos de menor impacto poderão possuir maior flexibilidade.
+Exemplos:
+
+     •   preferências de apresentação;
+
+     •   filtros padrão;
+
+     •   preferências individuais.
+
+
+
+36. MATRIZ CONCEITUAL
+
+Camada Natureza                       Tenant pode alterar?
+
+G0         Estrutural crítica         Não
+
+G1         Governança elevada         Somente se expressamente autorizado
+
+G2         Regra estrutural de negócio Conforme parametrização prevista
+
+G3         Operação do Tenant         Sim, dentro das regras
+
+G4         Preferência                Sim, dentro dos limites
+
+Essa matriz é conceitual e deverá ser refinada.
+
+
+
+37. HERANÇA DE CONFIGURAÇÃO
+
+A arquitetura poderá utilizar conceito de herança:
+
+Global → Tenant → contexto operacional → usuário
+
+Entretanto, a herança não deverá permitir que uma configuração local viole uma regra
+superior.
+
+Exemplo:
+
+Uma configuração do usuário não poderá liberar uma funcionalidade bloqueada pelo
+Tenant.
+
+Uma configuração do Tenant não poderá romper uma regra global obrigatória.
+
+
+
+38. PRECEDÊNCIA
+
+Quando existirem vários níveis de configuração, deverá ser estabelecida uma regra clara
+de precedência.
+
+Conceitualmente:
+
+Configurações inferiores não podem contrariar restrições superiores.
+
+A ordem definitiva permanece pendente.
+39. VALORES PADRÃO
+
+A plataforma poderá possuir valores padrão.
+
+Quando um Tenant não definir determinado parâmetro, poderá ser utilizado o valor
+padrão previsto.
+
+Entretanto, deverá ser possível identificar:
+
+   •   valor herdado;
+
+   •   valor configurado;
+
+   •   origem;
+
+   •   data da alteração.
+
+
+
+40. HISTÓRICO DE CONFIGURAÇÕES
+
+Alterações relevantes de configuração deverão ser auditáveis.
+
+Deverá ser possível identificar:
+
+   •   valor anterior;
+
+   •   novo valor;
+
+   •   usuário;
+
+   •   Tenant;
+
+   •   data;
+
+   •   justificativa, quando exigida.
+
+
+
+41. EFEITO TEMPORAL DA CONFIGURAÇÃO
+
+Uma configuração atual não deverá alterar automaticamente fatos históricos.
+
+Exemplo:
+
+Se o Tenant alterar a forma de pagamento disponível hoje, isso não deverá modificar a
+forma registrada em pagamentos históricos.
+
+
+
+42. CONFIGURAÇÃO E DADOS HISTÓRICOS
+
+Quando uma configuração possuir impacto histórico, deverá ser definido se o valor
+deverá ser:
+
+   •   congelado na operação;
+
+   •   consultado dinamicamente;
+
+   •   versionado.
+Para dados críticos, deverá prevalecer a preservação do valor efetivamente utilizado na
+operação.
+
+
+
+43. CONFIGURAÇÃO DE PREÇO E HISTÓRICO
+
+O preço atual poderá ser configurável.
+
+Mas:
+
+A alteração do preço atual não poderá modificar o preço efetivamente aplicado a
+pedidos e vendas anteriores.
+
+Essa regra decorre diretamente da arquitetura definida no DOC-005.
+
+
+
+44. CONFIGURAÇÃO E MÚLTIPLOS PREÇOS
+
+A arquitetura deverá permitir que futuras regras comerciais suportem, se aprovadas:
+
+   •   preços diferentes por período;
+
+   •   preços diferentes por condição;
+
+   •   descontos;
+
+   •   promoções;
+
+   •   tabelas;
+
+   •   preços específicos.
+
+A implementação desse mecanismo permanece pendente.
+
+
+
+45. CONFIGURAÇÃO E INTEGRAÇÕES
+
+Configurações relacionadas a integrações futuras deverão respeitar:
+
+   •   Tenant;
+
+   •   autorização;
+
+   •   segurança;
+
+   •   auditoria;
+
+   •   contratos;
+
+   •   versionamento.
+
+Uma configuração não poderá quebrar silenciosamente um contrato de integração.
+
+
+
+46. CONFIGURAÇÃO E API/INTEGRAÇÃO FUTURA
+
+Caso existam integrações futuras, deverá ser possível determinar:
+   •      quais dados podem ser enviados;
+
+   •      quais podem ser recebidos;
+
+   •      quais eventos são integráveis;
+
+   •      quais permissões são necessárias;
+
+   •      qual Tenant é responsável;
+
+   •      qual rastreabilidade deverá existir.
+
+Nenhuma decisão técnica de API está sendo tomada neste documento.
+
+
+
+47. ALTERAÇÃO DE CONFIGURAÇÃO
+
+Alterações de configuração deverão ser classificadas conforme risco.
+
+Baixo risco
+
+Preferências simples e reversíveis.
+
+Médio risco
+
+Parâmetros operacionais com impacto funcional.
+
+Alto risco
+
+Parâmetros financeiros, de autorização, estoque ou processos críticos.
+
+Crítico
+
+Elementos relacionados a G0, segurança, multitenancy ou integridade.
+
+A matriz definitiva de risco permanece pendente.
+
+
+
+48. CONFIGURAÇÃO E UAT
+
+A alteração de uma configuração poderá ou não exigir UAT, conforme:
+
+   •      risco;
+
+   •      impacto;
+
+   •      reversibilidade;
+
+   •      domínio;
+
+   •      alteração de comportamento.
+
+Quando houver dúvida sobre a necessidade de UAT, a decisão deverá ser confirmada
+antes do prosseguimento.
+
+
+
+49. REGRESSÃO
+Alterações de configuração com potencial de afetar múltiplos módulos deverão possuir
+validação proporcional.
+
+Especial atenção deverá ser dada a:
+
+   •   pedidos;
+
+   •   financeiro;
+
+   •   estoque;
+
+   •   autorização;
+
+   •   relatórios;
+
+   •   integrações.
+
+
+
+50. CONFIGURAÇÃO E CONGELAMENTO
+
+Uma configuração poderá estar sujeita a zona de congelamento.
+
+O fato de ser “configuração” não significa que possa ser alterada livremente.
+
+Configurações classificadas como críticas poderão exigir:
+
+   •   autorização;
+
+   •   justificativa;
+
+   •   testes;
+
+   •   homologação;
+
+   •   registro;
+
+   •   nova versão.
+
+
+
+51. CONFIGURAÇÕES NÃO PERMITIDAS
+
+Não deverá ser permitido utilizar configuração para:
+
+   •   quebrar isolamento;
+
+   •   conceder privilégios indevidos;
+
+   •   desativar auditoria crítica;
+
+   •   alterar identidade Root;
+
+   •   modificar estrutura G0;
+
+   •   apagar histórico;
+
+   •   alterar retroativamente preços;
+
+   •   quitar obrigações artificialmente;
+   •   modificar resultados históricos;
+
+   •   burlar estados;
+
+   •   criar acesso a outro Tenant.
+
+
+
+52. CONFIGURAÇÃO E GOVERNANÇA DO LOVABLE
+
+Lovable não deverá decidir autonomamente quais elementos são configuráveis.
+
+A classificação deverá vir da documentação oficial e da governança do produto.
+
+Portanto:
+
+O fato de uma alteração ser tecnicamente possível não significa que ela seja
+arquiteturalmente permitida.
+
+
+
+53. REQUISITOS FUNCIONAIS CONCEITUAIS
+
+CFG-001
+
+Permitir configuração específica por Tenant quando autorizada.
+
+CFG-002
+
+Separar configuração global de configuração do Tenant.
+
+CFG-003
+
+Distinguir configuração de dado operacional.
+
+CFG-004
+
+Distinguir configuração de permissão.
+
+CFG-005
+
+Preservar histórico de configurações relevantes.
+
+CFG-006
+
+Permitir identificação da origem de uma configuração.
+
+CFG-007
+
+Impedir que configurações locais violem regras superiores.
+
+CFG-008
+
+Permitir valores padrão quando previstos.
+
+CFG-009
+
+Preservar valores históricos relevantes.
+
+CFG-010
+Permitir parametrização operacional sem criar arquiteturas independentes.
+
+CFG-011
+
+Restringir alterações de configuração conforme risco.
+
+CFG-012
+
+Auditar alterações críticas.
+
+CFG-013
+
+Respeitar zonas de congelamento.
+
+CFG-014
+
+Respeitar regras de autorização.
+
+CFG-015
+
+Respeitar isolamento multi-tenant.
+
+
+
+54. REQUISITOS DE GOVERNANÇA
+
+GCFG-001
+
+Tenant não poderá alterar G0.
+
+GCFG-002
+
+Configurações críticas deverão possuir controle de autoridade.
+
+GCFG-003
+
+Alterações estruturais deverão ser tratadas como mudanças e não como simples
+configurações.
+
+GCFG-004
+
+Lovable não deverá definir autonomamente a governança da configuração.
+
+GCFG-005
+
+Configurações relevantes deverão possuir rastreabilidade.
+
+GCFG-006
+
+Alterações de configuração não poderão quebrar contratos existentes sem processo
+formal.
+
+
+
+55. PONTOS PENDENTES
+
+Permanecem deliberadamente pendentes:
+
+   1. catálogo definitivo de configurações;
+
+   2. matriz G0–G4 definitiva;
+   3. regras de herança;
+
+   4. precedência;
+
+   5. valores padrão;
+
+   6. permissões para alteração;
+
+   7. dupla autorização;
+
+   8. parâmetros financeiros configuráveis;
+
+   9. parâmetros de estoque;
+
+   10. parâmetros de reposição;
+
+   11. parâmetros de pedidos;
+
+   12. parâmetros comerciais;
+
+   13. parâmetros de relatórios;
+
+   14. parâmetros de notificações;
+
+   15. parâmetros de integração;
+
+   16. política de versionamento;
+
+   17. política de auditoria;
+
+   18. critérios de UAT;
+
+   19. critérios de congelamento;
+
+   20. política de restauração de configuração;
+
+   21. possibilidade de configuração por seção;
+
+   22. possibilidade de configuração por grupo;
+
+   23. limites de personalização;
+
+   24. política de migração de configurações.
+
+
+
+56. DECISÕES REGISTRADAS
+
+D019-001
+
+Configuração não é desenvolvimento.
+
+D019-002
+
+Configuração não é permissão.
+
+D019-003
+
+Configuração não é dado operacional.
+
+D019-004
+Configuração atual não altera automaticamente dados históricos.
+
+D019-005
+
+Tenant poderá personalizar elementos operacionais dentro dos limites da plataforma.
+
+D019-006
+
+Tenant não poderá alterar elementos G0.
+
+D019-007
+
+Configurações locais não poderão contrariar regras superiores.
+
+D019-008
+
+Alterações relevantes de configuração deverão ser rastreáveis.
+
+D019-009
+
+O preço atual não substitui o preço histórico praticado.
+
+D019-010
+
+A configuração não poderá criar bypass de segurança.
+
+D019-011
+
+A configuração não poderá quebrar o isolamento multi-tenant.
+
+D019-012
+
+A configuração não poderá apagar ou alterar silenciosamente o histórico.
+
+D019-013
+
+Lovable não é autoridade para decidir o que é configurável.
+
+D019-014
+
+Configuração crítica poderá estar sujeita a congelamento.
+
+
+
+57. IMPACTO NOS DOCUMENTOS EXISTENTES
+
+O DOC-019 complementa diretamente:
+
+   •   DOC-003 — Requisitos e Matriz de Autoridade;
+
+   •   DOC-004 — Arquitetura Conceitual;
+
+   •   DOC-005 — Modelo de Dados;
+
+   •   DOC-006 — Regras de Negócio;
+
+   •   DOC-007 — Especificação Funcional;
+
+   •   DOC-016 — Autorizações e Escopos;
+
+   •   DOC-017 — Segurança, Auditoria e Rastreabilidade;
+   •   DOC-018 — Relatórios e Indicadores.
+
+
+
+58. STATUS
+
+STATUS: EM VALIDAÇÃO CONCEITUAL.
+
+Este documento estabelece a arquitetura conceitual da configuração e personalização
+multi-tenant.
+
+Não define ainda a lista definitiva de parâmetros nem sua implementação técnica.
+
+
+
+59. PRÓXIMO DOCUMENTO
+
+O próximo documento recomendado é:
+
+DOC-020 — Arquitetura de Catálogo, Produtos, Preços e Histórico Comercial
+
+Esse documento deverá consolidar uma questão particularmente importante já
+identificada nos dados reais:
+
+Produto ≠ Preço ≠ Custo ≠ Estoque ≠ Venda.
+
+Deverá tratar, entre outros pontos:
+
+   •   cadastro de produto;
+
+   •   categorias;
+
+   •   grupos/seções;
+
+   •   imagens;
+
+   •   produto ativo/inativo;
+
+   •   preço atual;
+
+   •   histórico de preços;
+
+   •   preço efetivamente praticado;
+
+   •   custo de aquisição;
+
+   •   histórico de custos;
+
+   •   múltiplos custos ao longo do tempo;
+
+   •   diferentes preços no mesmo período, se autorizados;
+
+   •   descontos;
+
+   •   promoções;
+
+   •   preço aplicado ao item do pedido;
+
+   •   preço aplicado à venda;
+
+   •   preservação histórica;
+   •   relação com estoque;
+
+   •   relação com compras/aquisições;
+
+   •   futura integração financeira.
+
+Esse documento será importante antes de aprofundarmos a arquitetura de compras,
+estoque e vendas.
+

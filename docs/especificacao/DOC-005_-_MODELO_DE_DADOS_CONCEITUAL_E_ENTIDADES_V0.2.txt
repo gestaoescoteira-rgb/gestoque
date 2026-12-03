@@ -1,0 +1,1087 @@
+PRODUTO DIGITAL MULTITENANT PARA GRUPOS ESCOTEIROS
+
+DOC-005 — MODELO DE DADOS CONCEITUAL E ENTIDADES
+
+Versão: 0.3
+Status: Conceitual — sujeito à validação
+Natureza: Modelo de dados conceitual
+Dependências: DOC-001, DOC-002, DOC-003 e DOC-004
+Implementação física: Não definida
+
+
+
+1. FINALIDADE
+
+Este documento define o modelo conceitual de dados do produto, suas principais
+entidades, relacionamentos e princípios de integridade.
+
+O modelo tem como objetivo fornecer uma estrutura suficientemente precisa para
+orientar a futura especificação funcional e, posteriormente, a implementação.
+
+Este documento não define:
+
+   •   banco de dados específico;
+
+   •   tecnologia;
+
+   •   framework;
+
+   •   estrutura física de tabelas;
+
+   •   API;
+
+   •   ORM;
+
+   •   mecanismo específico de persistência.
+
+
+
+2. PRINCÍPIOS DO MODELO
+
+O modelo deverá observar:
+
+   1. Multitenancy como princípio estrutural.
+
+   2. Isolamento entre Tenants.
+
+   3. Separação entre identidade, usuário e associado.
+
+   4. Separação entre produto e estoque.
+
+   5. Separação entre pedido e pagamento.
+
+   6. Separação entre pedido e venda.
+
+   7. Separação entre custo e preço de venda.
+
+   8. Preservação histórica.
+
+   9. Rastreabilidade das movimentações.
+   10. Auditoria transversal.
+
+   11. Não destruição de histórico relevante.
+
+   12. Preparação para futuras integrações financeiras.
+
+   13. Não retroatividade de alterações comerciais.
+
+   14. Ciclo de vida próprio para itens de pedido.
+
+   15. Controle de acesso conforme autoridade.
+
+   16. Capacidade de reconstrução histórica de operações.
+
+
+
+3. TENANT
+
+3.1 Conceito
+
+Tenant representa uma organização/empresa/grupo que utiliza a plataforma.
+
+É a principal fronteira de segregação dos dados operacionais.
+
+3.2 Princípio
+
+Dados operacionais deverão possuir vínculo inequívoco com o Tenant
+correspondente.
+
+
+
+4. LICENSE
+
+Representa a licença ou condição comercial de utilização do produto pelo Tenant.
+
+Poderá conter conceitualmente:
+
+   •   Tenant;
+
+   •   plano;
+
+   •   situação;
+
+   •   vigência;
+
+   •   limites;
+
+   •   informações comerciais.
+
+As regras comerciais definitivas de licenciamento permanecem pendentes.
+
+
+
+5. USER
+
+Representa uma identidade com acesso à plataforma.
+
+Um usuário poderá estar relacionado a:
+
+   •   Tenant;
+   •   perfil;
+
+   •   permissões;
+
+   •   situação;
+
+   •   autenticação.
+
+Usuário não é necessariamente um Associado.
+
+
+
+6. ROLE E PERMISSION
+
+6.1 Role
+
+Representa um conjunto de capacidades funcionais.
+
+6.2 Permission
+
+Representa autorização específica para determinada operação.
+
+A arquitetura deverá permitir controle de acesso em nível compatível com as
+necessidades do produto.
+
+
+
+7. ASSOCIATED
+
+Representa a pessoa associada ao grupo/organização.
+
+O Associado poderá ser:
+
+   •   Lobinho;
+
+   •   Escoteiro;
+
+   •   Sênior;
+
+   •   Pioneiro;
+
+   •   Chefia;
+
+   •   outro grupo definido pelo Tenant.
+
+A classificação deverá ser configurável.
+
+O Associado pode não possuir usuário de acesso.
+
+
+
+8. BRANCH / SECTION
+
+Representa seção, ramo ou classificação organizacional do Associado.
+
+A estrutura deverá ser configurável por Tenant.
+
+Não deverá ser assumida como conjunto global imutável.
+9. PRODUCT
+
+Representa o produto comercializado ou controlado.
+
+Poderá possuir:
+
+   •   identificação;
+
+   •   nome;
+
+   •   descrição;
+
+   •   categoria;
+
+   •   seção/grupo aplicável;
+
+   •   imagem;
+
+   •   situação;
+
+   •   preço vigente;
+
+   •   informações comerciais.
+
+Produto não representa saldo físico.
+
+
+
+10. CATEGORY
+
+Representa classificação de produtos.
+
+Categorias deverão permitir organização do catálogo e dos relatórios.
+
+A estrutura definitiva permanece sujeita à especificação funcional.
+
+
+
+11. IMAGE
+
+Representa imagens relacionadas ao produto.
+
+Poderá existir mais de uma imagem por produto, conforme regra posteriormente
+definida.
+
+
+
+12. ACQUISITION / COST
+
+Representa informação de aquisição e custo.
+
+O mesmo produto poderá possuir diferentes custos de aquisição em períodos
+distintos.
+
+O custo histórico deverá ser preservado.
+
+
+
+13. ACQUISITION LOT
+
+A utilização formal de uma entidade de lote de aquisição permanece PENDENTE.
+Entretanto, o modelo deverá permitir representar diferentes origens/custos de
+aquisição sem destruir o histórico.
+
+
+
+14. STOCK
+
+Representa a posição de estoque relacionada a determinado produto.
+
+Estoque não é o produto.
+
+Um produto pode existir sem saldo.
+
+O saldo deverá estar relacionado às movimentações reconhecidas.
+
+
+
+15. STOCK MOVEMENT
+
+Representa evento de movimentação de estoque.
+
+Poderá representar:
+
+   •   entrada;
+
+   •   saída;
+
+   •   ajuste;
+
+   •   devolução futura;
+
+   •   perda futura;
+
+   •   outros eventos autorizados.
+
+A lista definitiva permanece pendente.
+
+Cada movimentação deverá possuir origem identificável.
+
+
+
+16. ORDER
+
+Representa o pedido comercial realizado por um usuário.
+
+O pedido deverá possuir, conceitualmente:
+
+   •   Tenant;
+
+   •   solicitante;
+
+   •   associado;
+
+   •   data;
+
+   •   valor;
+
+   •   situação geral;
+
+   •   informações de pagamento;
+   •   informações de entrega;
+
+   •   histórico.
+
+16.1 Pedido como entidade agregadora
+
+O Pedido é a entidade agregadora da operação.
+
+Entretanto, não deverá ser considerado uma unidade de estado indivisível.
+
+A situação operacional dos seus itens poderá ser diferente.
+
+
+
+17. ORDER ITEM
+
+17.1 Conceito
+
+Order Item representa cada produto individualmente solicitado dentro de um Pedido.
+
+Esta entidade passa a possuir ciclo de vida próprio.
+
+17.2 Informações conceituais
+
+Cada Item do Pedido deverá poder preservar:
+
+   •   Pedido;
+
+   •   Produto;
+
+   •   quantidade solicitada;
+
+   •   quantidade aprovada;
+
+   •   quantidade cancelada, quando aplicável;
+
+   •   preço unitário aplicado;
+
+   •   valor do item;
+
+   •   situação;
+
+   •   motivo de espera;
+
+   •   motivo de cancelamento;
+
+   •   datas relevantes;
+
+   •   informações de processamento;
+
+   •   histórico.
+
+Os campos definitivos serão especificados posteriormente.
+
+17.3 Independência operacional
+
+Um Pedido poderá conter simultaneamente:
+
+   •   itens aprovados;
+
+   •   itens aguardando reposição;
+   •   itens cancelados;
+
+   •   itens em processamento;
+
+   •   itens entregues;
+
+   •   itens concluídos.
+
+Portanto, a situação do Item não deve ser derivada exclusivamente da situação do
+Pedido.
+
+
+
+18. CICLO DE VIDA DO ORDER ITEM
+
+O Item deverá suportar conceitualmente transições como:
+
+Pendente → Aprovado
+
+Pendente → Aguardando reposição
+
+Pendente → Cancelado
+
+Aguardando reposição → Aprovado
+
+Aguardando reposição → Cancelado
+
+Aprovado → Aguardando pagamento
+
+Aguardando pagamento → Pagamento confirmado
+
+Pagamento confirmado → Em separação
+
+Em separação → Entregue
+
+Entregue → Concluído
+
+A máquina de estados definitiva será especificada posteriormente.
+
+
+
+19. ORDER STATUS
+
+O Pedido deverá possuir uma situação geral.
+
+Essa situação deverá representar o conjunto dos seus itens e não substituir suas
+situações individuais.
+
+Exemplo:
+
+Pedido:
+
+   •   Item A — Aprovado
+
+   •   Item B — Aguardando reposição
+
+   •   Item C — Cancelado
+
+O Pedido deverá ser capaz de representar uma situação compatível com essa
+composição, como:
+Parcialmente aprovado / em processamento
+
+A nomenclatura definitiva permanece pendente.
+
+
+
+20. RELAÇÃO ENTRE PEDIDO E ITEM
+
+A relação conceitual é:
+
+1 Pedido → N Itens
+
+Cada Item pertence a um único Pedido.
+
+Um Item não deverá existir sem seu Pedido de origem, salvo decisão arquitetural
+futura expressamente documentada.
+
+
+
+21. PREÇO DE VENDA
+
+O modelo deverá preservar:
+
+   1. preço vigente do produto;
+
+   2. histórico de preços;
+
+   3. preço efetivamente aplicado ao Item do Pedido;
+
+   4. preço efetivamente praticado na Venda.
+
+Esses conceitos são complementares.
+
+21.1 Regra fundamental
+
+O preço atualmente vigente não poderá ser utilizado posteriormente para alterar
+retroativamente o preço registrado em uma operação histórica.
+
+
+
+22. PREÇO DO ITEM DO PEDIDO
+
+Cada Order Item deverá possuir o preço aplicado àquela operação.
+
+Isso é necessário porque:
+
+   •   o preço poderá mudar posteriormente;
+
+   •   produtos podem ser vendidos por preços diferentes;
+
+   •   promoções podem existir;
+
+   •   descontos poderão existir;
+
+   •   preços diferentes poderão ser autorizados no mesmo período.
+
+O preço do Item deverá ser uma informação histórica da própria operação.
+
+
+
+23. VENDA
+Representa o evento comercial efetivamente realizado.
+
+Pedido e Venda são conceitos distintos.
+
+Um Pedido pode:
+
+   •   ser cancelado;
+
+   •   ser parcialmente atendido;
+
+   •   permanecer em espera;
+
+   •   transformar-se em uma ou mais operações comerciais conforme regras
+       futuras.
+
+
+
+24. SALE ITEM
+
+Embora a estrutura definitiva ainda seja pendente, o modelo deverá permitir
+representar a relação entre:
+
+Venda → Itens efetivamente vendidos
+
+Cada item vendido deverá preservar:
+
+   •   produto;
+
+   •   quantidade;
+
+   •   preço efetivo;
+
+   •   valor;
+
+   •   referência ao pedido/item de origem, quando aplicável.
+
+
+
+25. PAGAMENTO
+
+Representa o evento financeiro relacionado ao pedido/operação.
+
+Pedido e Pagamento não são a mesma entidade.
+
+O pagamento poderá possuir:
+
+   •   método;
+
+   •   valor;
+
+   •   data;
+
+   •   situação;
+
+   •   referência;
+
+   •   confirmação;
+
+   •   histórico.
+26. PAGAMENTO EM PEDIDOS PARCIAIS
+
+Como o pedido poderá possuir itens em situações diferentes, o modelo deverá ser
+capaz de suportar o fato de que:
+
+   •   parte dos itens pode ser aprovada;
+
+   •   parte pode permanecer em espera;
+
+   •   parte pode ser cancelada.
+
+A regra definitiva sobre se o pagamento será:
+
+   •   pelo pedido;
+
+   •   pelos itens aprovados;
+
+   •   por etapas;
+
+   •   ou de outra forma,
+
+permanece PENDENTE.
+
+O modelo não deverá impedir nenhuma dessas possibilidades antes da decisão.
+
+
+
+27. PAYMENT METHOD
+
+Representa o método utilizado.
+
+Inicialmente considerados:
+
+   •   PIX;
+
+   •   transferência;
+
+   •   depósito.
+
+Outros métodos poderão ser incorporados.
+
+
+
+28. PAYMENT PROOF
+
+Representa eventual comprovante de pagamento.
+
+A necessidade e estrutura definitiva permanecem PENDENTES.
+
+
+
+29. DELIVERY
+
+Representa a entrega ou disponibilização dos produtos ao destinatário.
+
+O modelo deverá permitir, quando necessário, entrega parcial.
+
+Isso é consequência direta do ciclo independente dos itens.
+30. SALE
+
+Representa a venda efetivamente realizada.
+
+Deverá preservar:
+
+   •   data;
+
+   •   itens;
+
+   •   quantidades;
+
+   •   preço efetivo;
+
+   •   valor;
+
+   •   pedido de origem, quando aplicável;
+
+   •   Tenant.
+
+
+
+31. REVENUE
+
+Representa informação de receita relacionada às vendas conforme regras
+financeiras que serão definidas.
+
+O conceito definitivo de reconhecimento da receita permanece pendente.
+
+
+
+32. COST
+
+Representa custo associado ao produto/operação.
+
+Deverá preservar histórico.
+
+O método de associação entre custo e venda permanece pendente.
+
+
+
+33. RESULT
+
+Representa resultado econômico derivado de regras futuras.
+
+Não deverá ser confundido com:
+
+   •   saldo de estoque;
+
+   •   receita;
+
+   •   venda;
+
+   •   custo.
+
+
+
+34. TENANT CONFIG
+
+Representa configurações específicas do Tenant.
+Poderá incluir futuramente:
+
+   •   categorias;
+
+   •   seções;
+
+   •   parâmetros operacionais;
+
+   •   regras comerciais;
+
+   •   outros parâmetros.
+
+
+
+35. GLOBAL CONFIG
+
+Representa configurações globais sob governança Root.
+
+Deverá permanecer protegida pela arquitetura de governança.
+
+
+
+36. AUDIT
+
+Representa eventos de auditoria.
+
+Deverá permitir identificar, conforme aplicável:
+
+   •   usuário real;
+
+   •   Tenant;
+
+   •   contexto;
+
+   •   ação;
+
+   •   entidade;
+
+   •   identificador;
+
+   •   data/hora;
+
+   •   resultado;
+
+   •   alterações relevantes.
+
+
+
+37. AUDITORIA DE ITEM
+
+Operações sobre Item de Pedido deverão possuir rastreabilidade própria.
+
+Especialmente:
+
+   •   aprovação;
+
+   •   aprovação parcial;
+
+   •   espera;
+
+   •   cancelamento;
+   •   reativação/reanálise;
+
+   •   separação;
+
+   •   entrega;
+
+   •   conclusão.
+
+
+
+38. CHANGE CONTROL
+
+Representa controles relacionados a alterações estruturais ou administrativas.
+
+Deverá permitir preservar:
+
+   •   solicitação;
+
+   •   justificativa;
+
+   •   análise;
+
+   •   autorização;
+
+   •   implementação;
+
+   •   testes;
+
+   •   aprovação;
+
+   •   versão.
+
+
+
+39. FREEZE
+
+Representa estado de proteção de componentes ou zonas da arquitetura.
+
+Especialmente aplicável às zonas G0.
+
+
+
+40. REPORT ACCESS / AUTHORIZATION
+
+O modelo conceitual deverá suportar controle de acesso a relatórios.
+
+A autorização poderá considerar:
+
+   •   usuário;
+
+   •   perfil;
+
+   •   permissão;
+
+   •   Tenant;
+
+   •   domínio;
+
+   •   relatório;
+
+   •   nível de detalhe;
+   •   escopo dos dados.
+
+A autorização deverá ser aplicada aos dados retornados e não somente à navegação.
+
+
+
+41. RELATÓRIOS OPERACIONAIS E ECONÔMICOS
+
+O modelo deverá permitir distinguir, conforme autorização:
+
+Operacionais
+
+   •   estoque;
+
+   •   produtos;
+
+   •   pedidos;
+
+   •   entregas;
+
+   •   movimentações.
+
+Comerciais
+
+   •   vendas;
+
+   •   preços;
+
+   •   itens vendidos.
+
+Econômicos
+
+   •   receita;
+
+   •   custos;
+
+   •   margem;
+
+   •   resultado.
+
+Governança
+
+   •   auditoria;
+
+   •   alterações;
+
+   •   eventos administrativos.
+
+
+
+42. PRINCÍPIO DE HISTÓRICO
+
+Informações relevantes não deverão ser reconstruídas exclusivamente por consulta
+ao estado atual.
+
+Exemplos:
+
+   •   preço praticado;
+
+   •   custo;
+   •   quantidade vendida;
+
+   •   situação de item;
+
+   •   aprovação;
+
+   •   cancelamento;
+
+   •   pagamento;
+
+   •   entrega.
+
+O histórico necessário deverá ser preservado no momento do evento.
+
+
+
+43. MIGRAÇÃO DAS PLANILHAS
+
+As planilhas existentes constituem fonte AS-IS.
+
+A migração futura deverá:
+
+   •   normalizar;
+
+   •   validar;
+
+   •   identificar duplicidades;
+
+   •   tratar variações de nomenclatura;
+
+   •   preservar dados históricos relevantes;
+
+   •   registrar inconsistências;
+
+   •   evitar importação cega.
+
+Campos como PENDENTE deverão ser convertidos em estados formais quando
+aplicável.
+
+
+
+44. INTEGRIDADE DO MODELO
+
+O modelo deverá impedir conceitualmente:
+
+   •   Item sem Pedido;
+
+   •   Pedido sem Tenant;
+
+   •   Produto pertencente a outro Tenant sendo utilizado indevidamente;
+
+   •   venda sem identificação dos itens comercializados;
+
+   •   alteração retroativa do preço;
+
+   •   perda do histórico de custo;
+
+   •   mistura de dados entre Tenants;
+
+   •   acesso não autorizado a informações;
+   •   alteração histórica sem rastreabilidade.
+
+
+
+45. REGRAS DE PREÇO — CONSOLIDAÇÃO
+
+MD-015
+
+Preservar histórico de preços de venda.
+
+MD-016
+
+Preservar preço efetivo por operação comercial.
+
+MD-017
+
+Alterações futuras de preço não modificam operações históricas.
+
+MD-018
+
+O modelo poderá suportar preços diferentes para o mesmo produto no mesmo
+período, quando autorizado.
+
+MD-019
+
+Preço vigente é distinto do preço histórico praticado.
+
+MD-020
+
+A reconstrução histórica não pode depender somente do preço atualmente vigente.
+
+MD-021
+
+O modelo deverá permitir futura identificação da origem do preço.
+
+MD-022
+
+Descontos futuros deverão preservar preço original e preço efetivo.
+
+
+
+46. NOVAS REGRAS — ITEM DE PEDIDO
+
+MD-023
+
+O Item de Pedido possui ciclo de vida próprio.
+
+MD-024
+
+Um Pedido poderá possuir itens em situações diferentes simultaneamente.
+
+MD-025
+
+A aprovação poderá ocorrer individualmente por Item.
+
+MD-026
+
+Um Item poderá permanecer em espera sem impedir o processamento dos demais
+itens aptos.
+
+MD-027
+Um Item poderá ser cancelado sem cancelar automaticamente os demais itens.
+
+MD-028
+
+Itens cancelados não devem ser tratados como itens vendidos.
+
+MD-029
+
+Itens em espera não devem ser tratados como itens concluídos.
+
+MD-030
+
+A situação geral do Pedido deverá considerar as situações dos respectivos Itens.
+
+MD-031
+
+O modelo deverá permitir atendimento parcial.
+
+MD-032
+
+O modelo deverá permitir entrega parcial.
+
+MD-033
+
+O modelo deverá permitir venda correspondente somente aos itens efetivamente
+comercializados.
+
+MD-034
+
+O modelo deverá preservar o histórico de cada decisão tomada sobre cada Item.
+
+
+
+47. NOVAS REGRAS — ACESSO A RELATÓRIOS
+
+MD-035
+
+Relatórios estarão sujeitos à autorização.
+
+MD-036
+
+A autorização deverá considerar o Tenant.
+
+MD-037
+
+A autorização deverá considerar o perfil/permissão do usuário.
+
+MD-038
+
+Informações econômicas poderão possuir nível de acesso superior ao de
+informações operacionais.
+
+MD-039
+
+O controle de acesso deverá ser aplicado aos dados retornados.
+
+MD-040
+
+Exportações deverão respeitar as mesmas regras de autorização aplicáveis aos
+dados consultados.
+48. DECISÕES CONSOLIDADAS
+
+Código   Decisão
+
+MD-      Preço de venda é conceito histórico e não somente atributo atual do
+D013     Produto.
+
+MD-
+         Cada operação comercial deve preservar seu preço efetivo.
+D014
+
+MD-      Histórico de preço e preço praticado na operação têm funções
+D015     complementares.
+
+MD-
+         Alteração de preço atual não modifica histórico.
+D016
+
+MD-
+         Diferentes preços podem coexistir no mesmo período quando autorizados.
+D017
+
+MD-
+         Deve ser possível reconstruir historicamente uma operação econômica.
+D018
+
+MD-
+         O Item do Pedido possui ciclo de vida próprio.
+D019
+
+MD-
+         A aprovação poderá ocorrer parcialmente por Item.
+D020
+
+MD-
+         Itens do mesmo Pedido podem possuir situações diferentes.
+D021
+
+MD-
+         Cancelamento de Item não implica cancelamento automático do Pedido.
+D022
+
+MD-      O Pedido é entidade agregadora, mas não é unidade indivisível de
+D023     processamento.
+
+MD-
+         O modelo deve suportar atendimento, venda e entrega parciais.
+D024
+
+MD-
+         Relatórios devem possuir controle de acesso conforme autorização.
+D025
+
+MD-
+         O controle de relatório deve proteger também o conteúdo retornado.
+D026
+
+
+
+49. STATUS
+DOC-005 — Modelo de Dados Conceitual e Entidades
+Versão: V0.3
+Status: Conceitual — sujeito à validação
+Principal alteração: inclusão do ciclo de vida independente dos Itens de Pedido e
+controle conceitual de acesso a relatórios.
+Implementação física: Não iniciada.
+

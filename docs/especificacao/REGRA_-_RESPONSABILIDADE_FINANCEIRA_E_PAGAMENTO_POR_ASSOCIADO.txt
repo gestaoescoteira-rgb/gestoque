@@ -1,0 +1,304 @@
+REGRA — RESPONSABILIDADE FINANCEIRA E PAGAMENTO POR ASSOCIADO
+
+O sistema deverá distinguir, de forma explícita, os papéis de:
+
+   •   Solicitante — usuário que registra o Pedido;
+
+   •   Associado — pessoa à qual o Item do Pedido está vinculado;
+
+   •   Responsável Financeiro do Associado — usuário autorizado a visualizar e
+       liquidar as obrigações financeiras correspondentes ao Associado.
+
+Esses três papéis poderão ser exercidos pela mesma pessoa ou por pessoas diferentes.
+
+1. Pedido organizado por Associado
+
+O Solicitante deverá registrar os Itens do Pedido associando cada Item ao respectivo
+Associado.
+
+Assim, um único Solicitante poderá registrar um Pedido contendo itens destinados a
+vários Associados.
+
+Exemplo:
+
+Solicitante        Item       Associado
+
+Chefe de Seção A Camiseta Associado A
+
+Chefe de Seção A Distintivo Associado A
+
+Chefe de Seção A Lenço        Associado B
+
+Chefe de Seção A Anel         Associado C
+
+O Solicitante, portanto, atua como originador operacional do Pedido, mas isso não
+significa que seja o responsável financeiro pelas obrigações geradas para cada
+Associado.
+
+2. Perfil de Chefe de Seção
+
+Um Chefe de Seção poderá possuir autorização para registrar pedidos para diversos
+Associados sob seu escopo de atuação.
+
+Nesse caso, o Chefe poderá montar um único Pedido contendo Itens destinados a
+diferentes Associados.
+
+A existência de um único Pedido não deverá eliminar a individualização financeira.
+
+O sistema deverá conseguir determinar:
+
+Pedido → Item → Associado → Valor correspondente → obrigação financeira do
+Associado
+
+3. Individualização financeira
+
+Os valores dos Itens deverão permanecer vinculados aos respectivos Associados.
+
+Consequentemente, o sistema deverá permitir a apuração, por Associado, de pelo
+menos:
+   •   Itens solicitados;
+
+   •   Itens aprovados;
+
+   •   Itens cancelados;
+
+   •   Itens aguardando reposição;
+
+   •   valores correspondentes aos Itens;
+
+   •   valores pagos;
+
+   •   valores pendentes;
+
+   •   saldo financeiro;
+
+   •   autorizações de pagamento posterior, quando existentes;
+
+   •   histórico financeiro correspondente.
+
+A consolidação financeira por Associado deverá ser possível independentemente de
+quem tenha realizado o Pedido.
+
+4. Responsável Financeiro do Associado
+
+O sistema deverá permitir a existência de um Responsável Financeiro vinculado ao
+Associado.
+
+Esse responsável deverá possuir acesso ao sistema dentro do escopo autorizado do
+Associado, sem necessariamente possuir acesso aos demais Associados envolvidos no
+mesmo Pedido.
+
+Exemplo:
+
+Chefe de Seção A registra um Pedido para Associados A, B e C.
+
+O sistema poderá apresentar:
+
+   •   Associado A → R$ 100,00
+
+   •   Associado B → R$ 50,00
+
+   •   Associado C → R$ 80,00
+
+O Responsável Financeiro do Associado B deverá visualizar, no seu escopo autorizado, a
+obrigação correspondente ao Associado B, e não necessariamente os valores dos
+Associados A e C.
+
+5. Pedido único não significa obrigação financeira única
+
+Um Pedido poderá possuir diversos Associados e, consequentemente, diversas
+obrigações financeiras individualizadas.
+
+Portanto:
+
+Pedido ≠ obrigação financeira única.
+
+A arquitetura deverá permitir:
+Pedido → Itens → Associados → obrigações financeiras individualizadas → pagamentos
+→ saldos.
+
+Essa separação é necessária para permitir que diferentes responsáveis financeiros
+realizem pagamentos correspondentes aos respectivos Associados.
+
+6. Pagamento correspondente ao Associado
+
+O pagamento deverá ser relacionado ao valor devido dentro do escopo financeiro
+correspondente ao Associado.
+
+Assim, quando um Pedido possuir Itens para vários Associados, o sistema deverá ser
+capaz de identificar:
+
+   •   qual Associado originou o valor;
+
+   •   quais Itens compõem esse valor;
+
+   •   qual valor está sendo cobrado;
+
+   •   qual valor já foi pago;
+
+   •   qual valor permanece pendente;
+
+   •   quem realizou ou confirmou o pagamento;
+
+   •   qual Responsável Financeiro possui autorização para realizar a operação.
+
+O pagamento de uma obrigação pertencente ao Associado A não deverá ser
+automaticamente considerado pagamento da obrigação pertencente ao Associado B.
+
+7. Pagamento parcial
+
+A individualização deverá permanecer válida também quando houver pagamento parcial.
+
+Exemplo:
+
+Associado A
+
+   •   Itens: R$ 150,00
+
+   •   Pago: R$ 100,00
+
+   •   Saldo: R$ 50,00
+
+Associado B
+
+   •   Itens: R$ 80,00
+
+   •   Pago: R$ 80,00
+
+   •   Saldo: R$ 0,00
+
+Associado C
+
+   •   Itens: R$ 120,00
+
+   •   Pago: R$ 0,00
+
+   •   Saldo: R$ 120,00
+O sistema não deverá considerar o Pedido integralmente pago apenas porque parte dos
+valores foi quitada.
+
+8. Separação entre operação e responsabilidade financeira
+
+O usuário que registra ou administra operacionalmente o Pedido poderá não ser o mesmo
+usuário que efetua o pagamento.
+
+Portanto, deverão ser distinguidos:
+
+Responsabilidade operacional
+
+   •   criar/registrar Pedido;
+
+   •   selecionar Associados dentro do seu escopo;
+
+   •   acompanhar Itens;
+
+   •   tratar disponibilidade;
+
+   •   acompanhar separação e entrega.
+
+Responsabilidade financeira
+
+   •   visualizar obrigação financeira do Associado;
+
+   •   consultar valores;
+
+   •   realizar ou informar pagamento;
+
+   •   apresentar comprovante, quando aplicável;
+
+   •   acompanhar saldo;
+
+   •   consultar histórico financeiro dentro do escopo autorizado.
+
+9. Controle de acesso financeiro
+
+O acesso financeiro deverá respeitar o escopo de autorização.
+
+O fato de um Chefe de Seção ter acesso operacional a diversos Associados não deverá
+significar automaticamente que ele seja o responsável financeiro por esses Associados.
+
+Da mesma forma, o Responsável Financeiro de um Associado não deverá obter acesso
+aos dados financeiros de outros Associados apenas porque estes pertencem ao mesmo
+Pedido.
+
+O sistema deverá aplicar a autorização no nível dos dados retornados e das operações
+permitidas, e não apenas na apresentação dos menus.
+
+10. Consolidação financeira por Associado
+
+O sistema deverá manter a capacidade de consolidar financeiramente os valores
+vinculados a um Associado mesmo quando esses valores tenham origem em:
+
+   •   diferentes Pedidos;
+
+   •   diferentes Solicitantes;
+
+   •   diferentes Itens;
+   •   diferentes datas;
+
+   •   diferentes condições de pagamento.
+
+Isso permitirá que o Responsável Financeiro consulte a posição financeira do Associado
+dentro do seu escopo autorizado.
+
+11. Relação estrutural
+
+A arquitetura passa a reconhecer explicitamente:
+
+Usuário/Solicitante
+↓
+Pedido
+↓
+Itens
+↓
+Associado
+↓
+Obrigação financeira
+↓
+Pagamento
+↓
+Saldo
+
+Em paralelo:
+
+Associado
+↓
+Responsável Financeiro autorizado
+↓
+Acesso financeiro limitado ao escopo do Associado
+
+12. Regra fundamental
+
+Quem pode solicitar não é necessariamente quem pode pagar.
+
+E, complementarmente:
+
+Quem pode pagar por um Associado não recebe, por essa condição, autorização para
+visualizar ou pagar as obrigações de outros Associados.
+
+A arquitetura deverá preservar simultaneamente:
+
+   1. a autonomia operacional do Solicitante;
+
+   2. a individualização de cada Item por Associado;
+
+   3. a consolidação financeira por Associado;
+
+   4. a responsabilidade financeira correspondente;
+
+   5. o controle de acesso por escopo;
+
+   6. a rastreabilidade de cada pagamento.
+13. Ponto arquitetural ainda pendente
+
+Permanece pendente definir se a obrigação financeira será modelada diretamente por
+Item, por Associado dentro do Pedido, por documento/conta financeira derivada dos
+Itens, ou por outra estrutura conceitual.
+
+Essa decisão deverá ser tomada antes da definição física do modelo de dados.
+
+O princípio, entretanto, já fica estabelecido:
+
+O valor financeiro deverá ser rastreável até o Associado e, quando necessário, até
+cada Item que originou a obrigação.
+

@@ -1,0 +1,2022 @@
+DOC-004 — CONCEPÇÃO DO PRODUTO E ARQUITETURA CONCEITUAL
+
+Projeto: Plataforma de Gestão de Produtos, Loja, Pedidos, Estoque e Vendas para Grupos
+Escoteiros
+Documento: DOC-004
+Versão: 0.1
+Status: Em elaboração / Arquitetura Conceitual
+Natureza: Documento oficial de concepção
+Plataforma de implementação prevista: Lovable
+Classificação: Documento controlado
+
+
+
+1. OBJETIVO DO DOCUMENTO
+
+Este documento estabelece a concepção do produto e sua arquitetura conceitual,
+definindo os principais contextos, domínios funcionais, responsabilidades, fronteiras de
+autoridade, fluxos de informação e princípios estruturais do sistema.
+
+O objetivo é criar uma referência arquitetural anterior à implementação.
+
+Este documento não constitui especificação técnica de implementação.
+
+Não são definidos nesta versão, salvo quando necessários para representar uma restrição
+arquitetural:
+
+   •   banco de dados;
+
+   •   tecnologia específica de backend;
+
+   •   tecnologia específica de frontend;
+
+   •   APIs;
+
+   •   estrutura física de tabelas;
+
+   •   bibliotecas;
+
+   •   componentes de código;
+
+   •   infraestrutura;
+
+   •   algoritmos;
+
+   •   prompts de implementação para o Lovable.
+
+Esses elementos somente deverão ser definidos depois que os requisitos e a arquitetura
+conceitual estiverem suficientemente consolidados.
+
+
+
+2. PRINCÍPIO ARQUITETURAL CENTRAL
+
+O sistema deverá ser concebido como uma plataforma multi-tenant, e não como uma
+aplicação isolada para um único Grupo Escoteiro.
+
+A arquitetura deverá permitir que diferentes organizações utilizem a mesma plataforma
+mantendo:
+   •   isolamento dos dados;
+
+   •   isolamento das operações;
+
+   •   isolamento das configurações específicas;
+
+   •   segregação dos usuários;
+
+   •   segregação das permissões;
+
+   •   segregação das informações operacionais.
+
+Ao mesmo tempo, deverá existir um contexto superior de Plataforma, administrado pelo
+usuário Root, responsável pela governança global.
+
+A estrutura conceitual é:
+
+PLATAFORMA
+
+→ Governança global
+→ Tenants
+→ Identidade e acesso
+→ Auditoria
+→ Licenciamento
+→ Configurações globais
+→ Monitoramento
+→ Integrações
+
+e, dentro de cada Tenant:
+
+TENANT
+
+→ Usuários
+→ Associados
+→ Catálogo
+→ Loja
+→ Pedidos
+→ Estoque
+→ Vendas
+→ Receitas
+→ Relatórios
+→ Configurações próprias
+
+
+
+3. PRINCÍPIO DE SEPARAÇÃO DE CONTEXTOS
+
+A arquitetura deverá distinguir claramente três contextos administrativos:
+
+3.1 Contexto Plataforma
+
+É o nível superior do sistema.
+
+Responsável por:
+
+   •   governança;
+   •   tenants;
+
+   •   licenças;
+
+   •   usuários em nível de plataforma;
+
+   •   configurações globais;
+
+   •   auditoria;
+
+   •   controles de segurança;
+
+   •   mecanismos de congelamento;
+
+   •   monitoramento;
+
+   •   controle de alterações;
+
+   •   mecanismos excepcionais de acesso.
+
+O contexto Plataforma não pertence a nenhum Tenant específico.
+
+
+
+3.2 Contexto Tenant
+
+Representa uma organização cliente da plataforma.
+
+Cada Tenant deverá possuir seu próprio contexto operacional.
+
+Exemplos conceituais:
+
+   •   Grupo Escoteiro A;
+
+   •   Grupo Escoteiro B;
+
+   •   Grupo Escoteiro C.
+
+Cada Tenant possui seus próprios:
+
+   •   usuários;
+
+   •   associados;
+
+   •   produtos;
+
+   •   preços;
+
+   •   estoques;
+
+   •   pedidos;
+
+   •   vendas;
+
+   •   receitas;
+
+   •   configurações;
+
+   •   relatórios;
+
+   •   registros operacionais.
+Um Tenant não deverá ter acesso aos dados de outro Tenant.
+
+
+
+3.3 Contexto de Usuário
+
+O usuário representa uma identidade que recebe permissões de acordo com o contexto
+em que atua.
+
+Um mesmo indivíduo poderá, futuramente, possuir diferentes vínculos ou contextos, caso
+essa necessidade seja validada.
+
+A arquitetura deverá evitar assumir que:
+
+usuário = associado escotista
+
+São conceitos distintos.
+
+
+
+4. VISÃO CONCEITUAL DA PLATAFORMA
+
+A arquitetura conceitual preliminar é:
+
+┌──────────────────────────────────────────────────────────────┐
+
+│              PLATAFORMA                   │
+
+│                               │
+
+│ ┌───────────────┐ ┌───────────────┐ ┌────────────────┐ │
+
+│ │ GOVERNANÇA │ │ LICENÇAS │ │ AUDITORIA │ │
+
+│ └───────────────┘ └───────────────┘ └────────────────┘ │
+
+│                               │
+
+│ ┌───────────────┐ ┌───────────────┐ ┌────────────────┐ │
+
+│ │ USUÁRIOS │ │ CONFIGURAÇÃO │ │ MONITORAMENTO │ │
+
+│ └───────────────┘ └───────────────┘ └────────────────┘ │
+
+│                               │
+
+├──────────────────────────────────────────────────────────────┤
+
+│              TENANTS                  │
+
+│                               │
+
+│ ┌────────────────┐ ┌────────────────┐                   │
+
+│ │ TENANT A │ │ TENANT B │                 ...       │
+
+│ │        │ │           │          │
+
+│ │ Usuários     │ │ Usuários       │             │
+
+│ │ Associados    │ │ Associados        │             │
+│ │ Catálogo      │ │ Catálogo           │           │
+
+│ │ Loja        │ │ Loja     │               │
+
+│ │ Pedidos       │ │ Pedidos        │           │
+
+│ │ Estoque       │ │ Estoque        │           │
+
+│ │ Vendas        │ │ Vendas         │           │
+
+│ │ Receitas      │ │ Receitas       │           │
+
+│ │ Relatórios    │ │ Relatórios         │           │
+
+│ └────────────────┘ └────────────────┘                          │
+
+│                                │
+
+├──────────────────────────────────────────────────────────────┤
+
+│            INTEGRAÇÕES FUTURAS                             │
+
+│                                │
+
+│          Sistema Financeiro / Outros                   │
+
+└──────────────────────────────────────────────────────────────┘
+
+Este desenho representa uma arquitetura conceitual, não uma arquitetura técnica.
+
+
+
+5. DOMÍNIOS FUNCIONAIS
+
+A plataforma será organizada conceitualmente nos seguintes domínios.
+
+5.1 Domínio de Governança da Plataforma
+
+Responsável pelo controle global da plataforma.
+
+Abrange:
+
+    •   Root;
+
+    •   governança;
+
+    •   controle de tenants;
+
+    •   licenciamento;
+
+    •   configurações globais;
+
+    •   mecanismos de congelamento;
+
+    •   controle de mudanças;
+
+    •   monitoramento;
+
+    •   políticas globais.
+
+Este domínio possui precedência sobre os domínios operacionais.
+6. DOMÍNIO DE TENANTS
+
+Responsável pelo ciclo de vida das organizações que utilizam a plataforma.
+
+Funções conceituais:
+
+   •   criação de Tenant;
+
+   •   ativação;
+
+   •   desativação;
+
+   •   identificação;
+
+   •   situação operacional;
+
+   •   configuração inicial;
+
+   •   associação de administrador;
+
+   •   controle da licença;
+
+   •   acompanhamento de utilização.
+
+Um Tenant não deverá ser considerado apenas um registro cadastral.
+
+Ele representa uma fronteira de isolamento organizacional e de dados.
+
+
+
+7. DOMÍNIO DE IDENTIDADE E ACESSO
+
+Responsável por:
+
+   •   autenticação;
+
+   •   identificação;
+
+   •   usuários;
+
+   •   perfis;
+
+   •   permissões;
+
+   •   vínculos organizacionais;
+
+   •   controle de acesso;
+
+   •   administração de usuários;
+
+   •   recuperação e alteração de credenciais;
+
+   •   controle de contexto.
+
+A arquitetura deverá distinguir:
+
+identidade → usuário → vínculo → papel → permissão → contexto
+
+sem presumir que esses conceitos sejam equivalentes.
+8. ROOT / ADMINISTRAÇÃO DA PLATAFORMA
+
+8.1 Conceito
+
+O Root é a autoridade máxima de governança da plataforma.
+
+Está fora do contexto operacional ordinário dos Tenants.
+
+Está definido conceitualmente que haverá:
+
+1 único Root principal.
+
+
+
+8.2 Responsabilidades do Root
+
+O Root deverá possuir capacidade para:
+
+   •   visualizar Tenants;
+
+   •   criar Tenants;
+
+   •   ativar Tenants;
+
+   •   desativar Tenants;
+
+   •   controlar licenças;
+
+   •   administrar configurações globais;
+
+   •   visualizar usuários;
+
+   •   administrar usuários conforme autorização;
+
+   •   reenviar e-mails de alteração de senha;
+
+   •   monitorar utilização;
+
+   •   acessar auditoria;
+
+   •   administrar parâmetros globais;
+
+   •   administrar mecanismos de governança;
+
+   •   monitorar alterações;
+
+   •   administrar estados de congelamento;
+
+   •   visualizar dados operacionais dos Tenants quando autorizado pela função;
+
+   •   acessar contexto de Tenant por mecanismo controlado;
+
+   •   realizar atuação administrativa excepcional quando prevista.
+
+
+
+9. ROOT E CONTEXTO DE TENANT
+O Root poderá, quando necessário e autorizado, assumir temporariamente o contexto
+de um Tenant.
+
+Esse mecanismo não deverá transformar o Root em usuário daquele Tenant.
+
+Deverá permanecer registrada a diferença entre:
+
+Identidade real: Root
+
+e
+
+Contexto administrativo assumido: Tenant X.
+
+Assim, uma ação realizada durante contexto assumido deverá manter rastreabilidade
+suficiente para identificar:
+
+    •   quem executou;
+
+    •   qual era sua identidade real;
+
+    •   qual Tenant estava sendo administrado;
+
+    •   quando ocorreu;
+
+    •   qual operação foi realizada;
+
+    •   qual era o contexto da operação.
+
+
+
+10. BREAK-GLASS
+
+A plataforma possuirá conceitualmente um mecanismo de conta de emergência /
+break-glass.
+
+O break-glass deverá ser tratado como mecanismo excepcional, e não como uma
+segunda conta Root operacional ordinária.
+
+Sua finalidade deverá estar associada a situações como:
+
+    •   indisponibilidade do mecanismo normal de acesso administrativo;
+
+    •   emergência operacional;
+
+    •   recuperação de acesso;
+
+    •   intervenção excepcional.
+
+O modelo definitivo de:
+
+    •   custódia;
+
+    •   ativação;
+
+    •   autorização;
+
+    •   duração;
+
+    •   registro;
+      •   encerramento;
+
+      •   auditoria;
+
+permanece PENDENTE de definição.
+
+
+
+11. DUPLA AUTORIZAÇÃO PARA ADMINISTRADOR DE TENANT
+
+A criação ou alteração de administrador de Tenant é considerada operação de governança
+elevada.
+
+Conceitualmente:
+
+Solicitação
+
+  ↓
+
+Análise
+
+  ↓
+
+Primeira autorização
+
+  ↓
+
+Segunda autorização
+
+  ↓
+
+Efetivação
+
+  ↓
+
+Auditoria
+
+A implementação técnica dessa dupla autorização permanece PENDENTE.
+
+O princípio, entretanto, passa a integrar a arquitetura conceitual.
+
+
+
+12. DOMÍNIO DE ASSOCIADOS
+
+O sistema deverá possuir uma representação própria das pessoas vinculadas ao Grupo.
+
+Esse domínio deverá permitir representar, conforme configuração do Tenant:
+
+      •   associado;
+
+      •   jovem;
+
+      •   chefe;
+
+      •   dirigente;
+
+      •   outros papéis organizacionais que venham a ser necessários.
+
+O conceito de associado não deverá ser confundido com:
+      •   usuário que realizou o pedido;
+
+      •   comprador;
+
+      •   pagador;
+
+      •   responsável financeiro.
+
+Uma mesma operação poderá envolver pessoas diferentes.
+
+Exemplo:
+
+Solicitante: Pai/Mãe/Responsável
+
+      ↓
+
+Pedido
+
+      ↓
+
+Associado relacionado: Jovem Escoteiro
+
+Ou:
+
+Solicitante: Chefe
+
+      ↓
+
+Pedido
+
+      ↓
+
+Associado relacionado: Jovem
+
+
+
+13. DOMÍNIO DE CATÁLOGO E LOJA
+
+O produto será disponibilizado ao usuário por meio de uma experiência de catálogo/loja.
+
+O domínio deverá conceitualmente abranger:
+
+      •   produtos;
+
+      •   categorias;
+
+      •   grupos/seções aplicáveis;
+
+      •   descrição;
+
+      •   imagem;
+
+      •   disponibilidade;
+
+      •   preço de venda;
+
+      •   situação do produto;
+
+      •   regras de comercialização;
+
+      •   informações necessárias à venda.
+A arquitetura deverá permitir que regras como “Lobinho”, “Escoteiro”, “Sênior”, “Pioneiro”,
+“Chefia” e “Todos” sejam configuráveis, evitando transformar essas denominações em
+estruturas rígidas da plataforma.
+
+
+
+14. DOMÍNIO DE PRODUTOS
+
+O produto deverá ser tratado como entidade própria.
+
+Deverá existir separação conceitual entre:
+
+Produto
+
+e
+
+Estoque do Produto
+
+e
+
+Custo de aquisição
+
+e
+
+Preço de venda
+
+e
+
+Venda
+
+Isso é necessário porque o mesmo produto pode apresentar diferentes custos de
+aquisição ao longo do tempo.
+
+Portanto:
+
+Produto
+
+    │
+
+    ├── Custos de aquisição históricos
+
+    │
+
+    ├── Estoque
+
+    │
+
+    ├── Preço de venda
+
+    │
+
+    └── Vendas
+
+O sistema não deverá assumir que um produto possui um único custo permanente.
+
+
+
+15. DOMÍNIO DE ESTOQUE
+
+O estoque representa a posição quantitativa dos produtos.
+Conceitualmente deverá considerar:
+
+      •   entradas;
+
+      •   saídas;
+
+      •   ajustes;
+
+      •   saldo;
+
+      •   movimentações;
+
+      •   origem da movimentação;
+
+      •   relação com pedidos;
+
+      •   relação com vendas;
+
+      •   histórico.
+
+A quantidade disponível deverá ser resultado de movimentações controladas.
+
+Não deverá depender exclusivamente de edição manual de um campo de saldo.
+
+
+
+16. ESTOQUE E PEDIDO
+
+O relacionamento entre pedido e estoque deverá ser tratado cuidadosamente.
+
+Um pedido poderá:
+
+      •   consumir estoque;
+
+      •   depender de reposição;
+
+      •   aguardar disponibilidade;
+
+      •   ser cancelado;
+
+      •   eventualmente ser parcialmente atendido.
+
+O comportamento definitivo ainda não está totalmente definido.
+
+Portanto, a arquitetura deverá permitir que o fluxo seja evoluído sem necessidade de
+reconstrução do domínio de estoque.
+
+
+
+17. DOMÍNIO DE PEDIDOS
+
+O pedido representa a intenção formal de aquisição de um ou mais produtos.
+
+Conceitualmente:
+
+Solicitante
+
+  ↓
+
+Pedido
+    ↓
+
+Itens do Pedido
+
+    ↓
+
+Análise de disponibilidade
+
+    ↓
+
+Aprovação / Reposição / Cancelamento
+
+    ↓
+
+Pagamento
+
+    ↓
+
+Separação
+
+    ↓
+
+Entrega
+
+    ↓
+
+Baixa
+
+O pedido deverá manter histórico suficiente para reconstrução de seu ciclo de vida.
+
+
+
+18. ESTADOS CONCEITUAIS DO PEDIDO
+
+A arquitetura deverá trabalhar com estados formais.
+
+Estados preliminares:
+
+CRIADO
+
+↓
+
+EM ANÁLISE
+
+↓
+
+APROVADO
+
+↓
+
+AGUARDANDO PAGAMENTO
+
+↓
+
+PAGAMENTO CONFIRMADO
+
+↓
+
+EM SEPARAÇÃO
+
+↓
+PRONTO PARA ENTREGA
+
+↓
+
+ENTREGUE
+
+↓
+
+CONCLUÍDO
+
+Estados alternativos:
+
+AGUARDANDO REPOSIÇÃO
+
+CANCELADO
+
+A lista definitiva e as transições permitidas serão consolidadas posteriormente no
+documento de processos e regras.
+
+
+
+19. PAGAMENTO
+
+O pagamento é conceito próprio e não deverá ser confundido com pedido.
+
+Meios inicialmente identificados:
+
+    •   depósito bancário;
+
+    •   transferência bancária;
+
+    •   PIX.
+
+O mecanismo de confirmação permanece PENDENTE.
+
+Possibilidades ainda não decididas:
+
+    •   confirmação manual;
+
+    •   envio de comprovante;
+
+    •   validação administrativa;
+
+    •   integração bancária;
+
+    •   mecanismo futuro automatizado.
+
+A arquitetura deverá permitir evolução posterior.
+
+
+
+20. SEPARAÇÃO E ENTREGA
+
+Após confirmação do pagamento, o pedido poderá entrar em processo de:
+
+separação → entrega → baixa.
+
+A forma física de entrega ainda não foi completamente especificada.
+
+Portanto, a arquitetura deverá preservar a possibilidade de diferentes modalidades de
+entrega.
+21. BAIXA DE ESTOQUE
+
+A baixa deverá representar uma movimentação efetiva de estoque associada ao
+atendimento do pedido.
+
+Conceitualmente:
+
+Pedido atendido
+
+     ↓
+
+Entrega / saída
+
+     ↓
+
+Movimentação de estoque
+
+     ↓
+
+Novo saldo
+
+A baixa não deverá ser tratada simplesmente como alteração arbitrária do saldo.
+
+
+
+22. DOMÍNIO DE VENDAS E RECEITAS
+
+A venda representa a comercialização efetiva de produtos.
+
+O domínio econômico deverá manter separados:
+
+Custo de aquisição
+
+Preço de venda
+
+Receita
+
+Custo associado à venda
+
+Resultado/margem
+
+Assim:
+
+Aquisição
+
+ ↓
+
+Custo
+
+ ↓
+
+Estoque
+
+ ↓
+
+Venda
+
+ ↓
+Receita
+
+ ↓
+
+Custo associado
+
+ ↓
+
+Resultado
+
+A arquitetura deverá evitar misturar estoque com receita.
+
+
+
+23. RELAÇÃO ENTRE ESTOQUE E RESULTADO
+
+O estoque é quantitativo e operacional.
+
+A venda é comercial.
+
+A receita é financeira/econômica.
+
+O custo é econômico.
+
+O resultado depende da relação entre receita e custo.
+
+Portanto:
+
+ESTOQUE ≠ RECEITA
+
+
+
+ESTOQUE ≠ RESULTADO
+
+
+
+CUSTO ≠ PREÇO DE VENDA
+
+
+
+PREÇO DE VENDA ≠ RECEITA
+
+Essas distinções são consideradas princípios conceituais da plataforma.
+
+
+
+24. DOMÍNIO DE RELATÓRIOS
+
+Os relatórios deverão ser derivados das informações operacionais e econômicas
+existentes.
+
+Relatórios preliminares:
+
+Estoque
+
+     •    posição de estoque;
+
+     •    entradas;
+
+     •    saídas;
+   •     movimentações;
+
+   •     histórico;
+
+   •     itens com necessidade de reposição.
+
+Pedidos
+
+   •     pedidos por período;
+
+   •     pedidos por status;
+
+   •     pedidos por solicitante;
+
+   •     pedidos por associado;
+
+   •     pedidos pendentes;
+
+   •     pedidos cancelados.
+
+Vendas
+
+   •     vendas por período;
+
+   •     produtos vendidos;
+
+   •     quantidade;
+
+   •     receita.
+
+Resultado
+
+   •     receita;
+
+   •     custo;
+
+   •     margem/resultado.
+
+Gestão
+
+   •     utilização da plataforma;
+
+   •     informações administrativas;
+
+   •     indicadores de operação.
+
+Os indicadores definitivos permanecem pendentes de especificação.
+
+
+
+25. AUDITORIA COMO CAMADA TRANSVERSAL
+
+A auditoria não deverá ser tratada apenas como uma funcionalidade de uma tela
+administrativa.
+
+Ela deverá ser um mecanismo transversal da arquitetura.
+
+Deverá acompanhar, conforme criticidade:
+
+   •     autenticação;
+   •   alterações de usuários;
+
+   •   alterações de permissões;
+
+   •   alterações de Tenant;
+
+   •   alterações de licença;
+
+   •   alterações de configurações;
+
+   •   operações administrativas;
+
+   •   ações Root;
+
+   •   contexto assumido;
+
+   •   alterações relevantes de produtos;
+
+   •   movimentações de estoque;
+
+   •   pedidos;
+
+   •   pagamentos;
+
+   •   cancelamentos;
+
+   •   ações de governança.
+
+A política detalhada de retenção e integridade ainda será definida.
+
+
+
+26. GOVERNANÇA COMO CAMADA TRANSVERSAL
+
+Governança também será tratada como camada transversal.
+
+Ela deverá controlar conceitualmente:
+
+   •   versões;
+
+   •   alterações;
+
+   •   congelamentos;
+
+   •   autorizações;
+
+   •   riscos;
+
+   •   homologação;
+
+   •   regressão;
+
+   •   publicação;
+
+   •   excepcionalidades.
+
+A governança não deverá depender exclusivamente da disciplina do desenvolvedor ou da
+ferramenta de desenvolvimento.
+27. ZONAS DE GOVERNANÇA
+
+A arquitetura adota as zonas previamente estabelecidas:
+
+Zona Natureza                Tratamento
+
+G0    Crítica / protegida Congelamento permanente
+
+G1    Estrutural             Alteração controlada
+
+G2    Negócio                Evolução controlada
+
+G3    UX/UI                  Evolução conforme impacto
+
+G4    Experimental           Maior liberdade controlada
+
+
+
+28. ZONA G0 — ELEMENTOS CRÍTICOS
+
+Os seguintes elementos permanecem candidatos definidos à proteção permanente:
+
+G0.1 — Identidade Root
+
+G0.2 — Multitenancy
+
+G0.3 — Isolamento de dados
+
+G0.4 — Modelo de autorização
+
+G0.5 — Auditoria
+
+G0.6 — Break-glass
+
+G0.7 — Mecanismo de governança
+
+G0.8 — Integridade dos registros de auditoria
+
+G0.9 — Identificação do Tenant
+
+G0.10 — Controle de versão e mudança
+
+“Permanente” significa que esses elementos não poderão ser alterados pelo fluxo normal
+de desenvolvimento.
+
+Uma alteração excepcional dependerá do processo formal de mudança definido pela
+governança.
+
+
+
+29. PRINCÍPIO DE NÃO CRUZAMENTO ENTRE TENANTS
+
+Uma regra estrutural fundamental é:
+
+Dados pertencentes a um Tenant não podem ser acessados pelo contexto operacional de
+outro Tenant.
+
+Isso inclui, entre outros:
+      •   usuários;
+
+      •   associados;
+
+      •   produtos;
+
+      •   estoque;
+
+      •   pedidos;
+
+      •   vendas;
+
+      •   receitas;
+
+      •   configurações;
+
+      •   relatórios.
+
+O Root constitui exceção administrativa controlada, pois possui autoridade de
+plataforma.
+
+Mesmo assim, o acesso do Root deverá ser auditável.
+
+
+
+30. PRINCÍPIO DE MENOR PRIVILÉGIO
+
+Nenhum usuário deverá possuir mais acesso do que o necessário para desempenhar sua
+função.
+
+A arquitetura deverá distinguir:
+
+Ver
+
+Criar
+
+Editar
+
+Aprovar
+
+Cancelar
+
+Excluir/Inativar
+
+Administrar
+
+Auditar
+
+Governar
+
+Essas ações não deverão ser presumidas como equivalentes.
+
+
+
+31. EXCLUSÃO E INATIVAÇÃO
+
+A arquitetura deverá privilegiar:
+
+inativação / arquivamento / histórico
+
+em vez de exclusão física irreversível.
+Isso é particularmente importante para:
+
+   •   produtos;
+
+   •   usuários;
+
+   •   associados;
+
+   •   pedidos;
+
+   •   movimentações;
+
+   •   registros financeiros;
+
+   •   auditoria.
+
+A regra definitiva para cada entidade será especificada posteriormente.
+
+
+
+32. CONFIGURAÇÕES GLOBAIS E CONFIGURAÇÕES DO TENANT
+
+Deverá existir separação entre:
+
+Configurações globais
+
+Administradas pela Plataforma.
+
+Exemplos conceituais:
+
+   •   parâmetros de governança;
+
+   •   parâmetros gerais;
+
+   •   políticas globais;
+
+   •   configurações da plataforma.
+
+Configurações do Tenant
+
+Administradas dentro do Tenant.
+
+Exemplos:
+
+   •   dados da organização;
+
+   •   catálogo;
+
+   •   seções/ramos;
+
+   •   regras operacionais;
+
+   •   usuários;
+
+   •   preferências;
+
+   •   parâmetros específicos.
+
+Um Tenant não deverá alterar parâmetros globais sem autorização de plataforma.
+33. DOMÍNIO DE INTEGRAÇÕES
+
+A plataforma deverá ser preparada conceitualmente para integração futura com sistemas
+externos.
+
+A primeira integração futura identificada é:
+
+Sistema Financeiro.
+
+O objetivo nesta etapa não é definir a integração.
+
+O objetivo é evitar uma arquitetura que impeça a integração posteriormente.
+
+Assim, a arquitetura deverá manter separadas as responsabilidades de:
+
+   •       estoque;
+
+   •       pedido;
+
+   •       venda;
+
+   •       receita;
+
+   •       custo;
+
+   •       financeiro.
+
+
+
+34. PRINCÍPIO DE DESACOPLAMENTO PARA INTEGRAÇÕES
+
+A futura integração financeira não deverá obrigar que o núcleo operacional seja
+reconstruído.
+
+Conceitualmente:
+
+           ┌─────────────────┐
+
+           │ PLATAFORMA │
+
+           └────────┬────────┘
+
+               │
+
+       ┌─────────────┴─────────────┐
+
+       │                 │
+
+  Operação da Loja           Integrações
+
+       │                 │
+
+  Pedidos / Estoque          Financeiro
+
+  Vendas / Receita           Outros
+
+O mecanismo técnico de integração permanece PENDENTE.
+
+
+
+35. FLUXO OPERACIONAL PRINCIPAL
+O fluxo principal conceitual é:
+
+USUÁRIO
+
+    ↓
+
+CATÁLOGO / LOJA
+
+    ↓
+
+SELEÇÃO DE PRODUTOS
+
+    ↓
+
+PEDIDO
+
+    ↓
+
+ANÁLISE
+
+    ↓
+
+┌───────────────┬──────────────────┐
+
+│ DISPONÍVEL │ INDISPONÍVEL           │
+
+│           │     │
+
+↓           ↓      │
+
+APROVAÇÃO       REPOSIÇÃO         │
+
+│           │     │
+
+└───────┬───────┴──────────────────┘
+
+        ↓
+
+PAGAMENTO
+
+        ↓
+
+CONFIRMAÇÃO
+
+        ↓
+
+SEPARAÇÃO
+
+        ↓
+
+ENTREGA
+
+        ↓
+
+BAIXA
+
+        ↓
+
+ESTOQUE ATUALIZADO
+
+        ↓
+PEDIDO CONCLUÍDO
+
+O fluxo definitivo será detalhado no DOC-006.
+
+
+
+36. FLUXO ECONÔMICO
+
+O fluxo econômico permanece separado:
+
+AQUISIÇÃO
+
+ ↓
+
+CUSTO
+
+ ↓
+
+ESTOQUE
+
+ ↓
+
+VENDA
+
+ ↓
+
+RECEITA
+
+ ↓
+
+CUSTO ASSOCIADO
+
+ ↓
+
+RESULTADO
+
+Essa separação deverá ser preservada em toda a arquitetura.
+
+
+
+37. RELAÇÃO ENTRE OS PRINCIPAIS DOMÍNIOS
+
+A visão conceitual integrada é:
+
+             PLATAFORMA
+
+              │
+
+         ┌──────────┴──────────┐
+
+         │         │
+
+     GOVERNANÇA           TENANTS
+
+                  │
+
+     ┌─────────────────────────┼──────────────────────┐
+
+     │             │         │
+
+  USUÁRIOS             ASSOCIADOS        CONFIG.
+    │                   │
+
+    └──────────────┬──────────┘
+
+              │
+
+             LOJA
+
+              │
+
+             PRODUTOS
+
+              │
+
+             PEDIDOS
+
+              │
+
+        ┌─────────┴─────────┐
+
+        │           │
+
+        ESTOQUE             PAGAMENTO
+
+        │           │
+
+        └─────────┬─────────┘
+
+              │
+
+             ENTREGA
+
+              │
+
+             VENDA
+
+              │
+
+         ┌───────┴───────┐
+
+         │          │
+
+        RECEITA             CUSTO
+
+         │          │
+
+         └───────┬───────┘
+
+              │
+
+             RESULTADO
+
+Auditoria e governança atravessam todos esses domínios.
+
+
+
+38. RESPONSABILIDADES POR DOMÍNIO
+Domínio                  Responsabilidade principal
+
+Governança               Controlar a plataforma
+
+Tenants                  Administrar organizações
+
+Identidade               Administrar acesso
+
+Associados               Representar pessoas relacionadas à organização
+
+Catálogo                 Apresentar produtos
+
+Loja                     Permitir aquisição
+
+Pedidos                  Controlar solicitações de compra
+
+Estoque                  Controlar quantidades e movimentações
+
+Pagamentos               Controlar situação do pagamento
+
+Vendas                   Registrar comercialização
+
+Receitas                 Representar valores provenientes das vendas
+
+Relatórios               Consolidar informações
+
+Integrações              Permitir comunicação futura com sistemas externos
+
+Auditoria                Registrar eventos relevantes
+
+Governança transversal Controlar alterações e integridade
+
+
+
+39. FRONTEIRAS ARQUITETURAIS
+
+A plataforma deverá evitar concentração indevida de responsabilidades.
+
+Exemplos:
+
+Produto não é estoque.
+
+Estoque não é venda.
+
+Venda não é receita.
+
+Pedido não é pagamento.
+
+Usuário não é associado.
+
+Solicitante não é necessariamente beneficiário.
+
+Tenant não é usuário.
+
+Root não é administrador de Tenant.
+
+Auditoria não é apenas relatório.
+Essas separações constituem princípios de arquitetura conceitual.
+
+
+
+40. PRINCÍPIO DE EVOLUÇÃO
+
+A arquitetura deverá permitir evolução sem reconstrução estrutural desnecessária.
+
+Especialmente deverão ser preservadas condições para futuras funcionalidades como:
+
+   •   integração financeira;
+
+   •   novos meios de pagamento;
+
+   •   novas modalidades de entrega;
+
+   •   diferentes políticas de estoque;
+
+   •   novos tipos de organização;
+
+   •   novos perfis de usuários;
+
+   •   novos relatórios;
+
+   •   novas integrações;
+
+   •   evolução comercial da plataforma.
+
+Entretanto, possibilidade futura não significa implementação imediata.
+
+
+
+41. LOVABLE COMO PLATAFORMA DE IMPLEMENTAÇÃO
+
+O Lovable será utilizado como plataforma de desenvolvimento.
+
+Não será considerado:
+
+   •   autoridade de negócio;
+
+   •   autoridade arquitetural;
+
+   •   autoridade de governança;
+
+   •   aprovador de alterações;
+
+   •   responsável por decidir requisitos.
+
+Sua função será executar especificações autorizadas.
+
+A arquitetura deverá ser definida antes da delegação de implementação.
+
+
+
+42. PRINCÍPIO DE NÃO AUTONOMIA ARQUITETURAL DO LOVABLE
+
+O sistema de desenvolvimento não deverá receber autorização implícita para:
+
+   •   alterar arquitetura;
+
+   •   modificar regras de negócio;
+   •   alterar isolamento de Tenants;
+
+   •   modificar Root;
+
+   •   alterar permissões críticas;
+
+   •   modificar auditoria;
+
+   •   eliminar controles;
+
+   •   criar estruturas paralelas;
+
+   •   duplicar regras;
+
+   •   alterar contratos sem autorização.
+
+Mudanças desse tipo deverão passar pelo processo de governança.
+
+
+
+43. AMBIENTES CONCEITUAIS
+
+A arquitetura de desenvolvimento considera, conceitualmente:
+
+Desenvolvimento
+
+Ambiente destinado à construção e alteração.
+
+Homologação
+
+Ambiente destinado à validação.
+
+Foi definido que o Lovable deverá possuir ambiente separado de homologação para o
+processo controlado.
+
+Produção
+
+Ambiente operacional real.
+
+A política definitiva de publicação em produção permanece pendente.
+
+
+
+44. TESTES E UAT
+
+A arquitetura de governança não determina que toda alteração obrigatoriamente exija
+UAT.
+
+A necessidade será determinada pela:
+
+   •   criticidade;
+
+   •   impacto;
+
+   •   risco;
+
+   •   área afetada;
+
+   •   possibilidade de regressão.
+Entretanto, diante de dúvida sobre a necessidade de UAT, a decisão deverá ser
+confirmada antes da execução.
+
+Testes de regressão deverão ser considerados sempre que houver risco de impacto em
+funcionalidades existentes.
+
+
+
+45. CLASSIFICAÇÃO CONCEITUAL DE RISCO
+
+As alterações poderão ser classificadas como:
+
+Baixo
+
+Alteração localizada, sem impacto estrutural aparente.
+
+Médio
+
+Alteração funcional com impacto delimitado.
+
+Alto
+
+Alteração que pode afetar processos importantes, dados ou integrações.
+
+Crítico
+
+Alteração que pode afetar:
+
+   •      multitenancy;
+
+   •      segurança;
+
+   •      autorização;
+
+   •      Root;
+
+   •      auditoria;
+
+   •      integridade;
+
+   •      governança;
+
+   •      dados de produção.
+
+Os critérios objetivos de classificação serão definidos posteriormente.
+
+
+
+46. ARQUITETURA E REGRESSÃO
+
+Nenhuma evolução deverá ser considerada isoladamente.
+
+A pergunta arquitetural será:
+
+“O que essa alteração pode afetar além do componente diretamente modificado?”
+
+Essa análise deverá considerar:
+
+   •      dependências;
+
+   •      regras compartilhadas;
+     •   dados;
+
+     •   permissões;
+
+     •   fluxos;
+
+     •   relatórios;
+
+     •   integrações;
+
+     •   auditoria;
+
+     •   Tenants.
+
+
+
+47. DECISÕES ARQUITETURAIS CONSOLIDADAS
+
+ID         Decisão
+
+ARQ-
+           A solução será multi-tenant
+001
+
+ARQ-
+           Haverá contexto Plataforma
+002
+
+ARQ-
+           Haverá contexto Tenant
+003
+
+ARQ-
+           Existirá um único Root principal
+004
+
+ARQ-
+           Existirá mecanismo break-glass
+005
+
+ARQ-
+           Root poderá acessar contextos de Tenant de forma controlada
+006
+
+ARQ-
+           A atuação do Root deverá ser auditável
+007
+
+ARQ-       Administrador de Tenant terá processo de dupla autorização para
+008        criação/alteração
+
+ARQ-
+           Produtos e estoque serão conceitos separados
+009
+
+ARQ-
+           Custo e preço de venda serão conceitos separados
+010
+
+ARQ-
+           Pedido e pagamento serão conceitos separados
+011
+ID         Decisão
+
+ARQ-
+           Usuário e associado serão conceitos separados
+012
+
+ARQ-
+           Solicitante e associado poderão ser pessoas diferentes
+013
+
+ARQ-
+           Auditoria será transversal
+014
+
+ARQ-
+           Governança será transversal
+015
+
+ARQ-
+           A plataforma deverá permitir integração financeira futura
+016
+
+ARQ-
+           Lovable será executor de implementação, não autoridade arquitetural
+017
+
+ARQ-
+           Elementos G0 terão proteção permanente
+018
+
+ARQ-
+           Alterações deverão ser controladas por risco e impacto
+019
+
+ARQ-
+           UAT será condicional ao risco/impacto
+020
+
+ARQ-
+           Testes de regressão serão considerados antes de alterações estruturais
+021
+
+ARQ-
+           Exclusão física deverá ser evitada quando comprometer histórico/auditoria
+022
+
+
+
+48. ELEMENTOS AINDA PENDENTES
+
+A arquitetura conceitual não encerra todas as decisões.
+
+Permanecem pendentes:
+
+     1. modelo definitivo de permissões;
+
+     2. mecanismo técnico de dupla autorização;
+
+     3. política de break-glass;
+
+     4. critérios objetivos de risco;
+
+     5. política definitiva de UAT;
+
+     6. política de publicação em produção;
+   7. retenção de auditoria;
+
+   8. mecanismo de integridade da auditoria;
+
+   9. política de licenciamento;
+
+   10. comportamento de pedidos parcialmente atendidos;
+
+   11. política de reserva de estoque;
+
+   12. confirmação de pagamento;
+
+   13. processo de reposição;
+
+   14. processo de entrega;
+
+   15. regras definitivas de preço;
+
+   16. metodologia de custo;
+
+   17. definição de margem/resultado;
+
+   18. estrutura definitiva de relatórios;
+
+   19. requisitos da integração financeira;
+
+   20. estrutura definitiva de seções/ramos;
+
+   21. política de usuários externos;
+
+   22. política de recuperação de acesso;
+
+   23. requisitos de backup e recuperação;
+
+   24. requisitos de continuidade;
+
+   25. critérios de excepcionalidade para alterações G0.
+
+
+
+49. PRINCÍPIO DE NÃO ANTECIPAÇÃO
+
+As pendências acima não deverão ser preenchidas por suposição apenas para acelerar a
+implementação.
+
+Cada uma deverá ser resolvida por:
+
+   •   requisito;
+
+   •   decisão;
+
+   •   análise;
+
+   •   evidência;
+
+   •   teste;
+
+   •   ou definição formal.
+
+A ausência de decisão será registrada como PENDENTE, e não convertida artificialmente
+em requisito.
+50. CRITÉRIO DE MATURIDADE PARA IMPLEMENTAÇÃO
+
+A implementação deverá ser iniciada somente quando houver maturidade suficiente nos
+seguintes elementos:
+
+Requisitos
+
+ ↓
+
+Processos
+
+ ↓
+
+Regras
+
+ ↓
+
+Arquitetura
+
+ ↓
+
+Modelo de dados conceitual
+
+ ↓
+
+Especificação funcional
+
+ ↓
+
+UX/UI
+
+ ↓
+
+Plano de implementação
+
+ ↓
+
+Lovable
+
+Não será adotado o princípio:
+
+“Começar a desenvolver para descobrir o que o sistema precisa ser.”
+
+O desenvolvimento poderá ser utilizado para validar hipóteses controladas, mas não
+substituirá a descoberta e a arquitetura.
+
+
+
+51. PRÓXIMA ETAPA DOCUMENTAL
+
+Com a arquitetura conceitual estabelecida, o próximo documento deverá aprofundar o
+modelo de dados conceitual.
+
+Próximo documento:
+
+DOC-005 — Modelo de Dados Conceitual e Entidades
+
+O DOC-005 deverá tratar, entre outros:
+   •   Tenant;
+
+   •   Usuário;
+
+   •   Perfil;
+
+   •   Permissão;
+
+   •   Associado;
+
+   •   Produto;
+
+   •   Categoria;
+
+   •   Estoque;
+
+   •   Movimentação;
+
+   •   Pedido;
+
+   •   Item do pedido;
+
+   •   Pagamento;
+
+   •   Entrega;
+
+   •   Venda;
+
+   •   Receita;
+
+   •   Custo;
+
+   •   Auditoria;
+
+   •   Licença;
+
+   •   configurações;
+
+   •   relacionamentos;
+
+   •   cardinalidades conceituais;
+
+   •   identificação das informações obrigatórias;
+
+   •   separação entre dados globais e dados do Tenant.
+
+O modelo permanecerá conceitual até que as decisões necessárias estejam
+suficientemente maduras para uma especificação técnica.
+

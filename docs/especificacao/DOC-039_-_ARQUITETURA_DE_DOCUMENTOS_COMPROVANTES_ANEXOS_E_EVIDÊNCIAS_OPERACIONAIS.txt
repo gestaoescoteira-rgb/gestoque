@@ -1,0 +1,2377 @@
+DOC-039 — ARQUITETURA DE DOCUMENTOS, COMPROVANTES, ANEXOS E
+EVIDÊNCIAS OPERACIONAIS
+
+Versão: 0.1
+Status: CONCEITUAL / EM VALIDAÇÃO
+Natureza: Documento Oficial de Arquitetura
+Camada: Arquitetura Funcional, Operacional, Dados, Segurança e Governança
+Dependências principais: DOC-017, DOC-021, DOC-023, DOC-024, DOC-028, DOC-
+033, DOC-034, DOC-035, DOC-038
+Próximo documento sugerido: DOC-040 — Arquitetura de Integrações Externas e
+Interfaces de Sistemas
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual para tratamento de:
+
+   •   documentos;
+
+   •   comprovantes;
+
+   •   anexos;
+
+   •   imagens;
+
+   •   arquivos de apoio;
+
+   •   evidências operacionais;
+
+   •   evidências financeiras;
+
+   •   evidências de autorização;
+
+   •   evidências de recebimento;
+
+   •   evidências de entrega;
+
+   •   evidências relacionadas a ajustes, devoluções, cancelamentos, estornos e
+       exceções.
+
+O objetivo é definir como esses elementos se relacionam com os fatos e processos do
+sistema, preservando:
+
+   1. rastreabilidade;
+
+   2. segurança;
+
+   3. integridade histórica;
+
+   4. vínculo com o fato que originou a evidência;
+
+   5. controle de acesso;
+
+   6. isolamento entre Tenants;
+
+   7. governança;
+
+   8. possibilidade de auditoria;
+   9. integridade das informações financeiras e operacionais.
+
+Este documento é conceitual e não define tecnologia de armazenamento, fornecedor de
+arquivos, formato físico definitivo, infraestrutura ou mecanismo técnico específico.
+
+
+
+2. PRINCÍPIO FUNDAMENTAL
+
+Um documento ou arquivo anexado não substitui o fato operacional registrado pelo
+sistema.
+
+Exemplo:
+
+Um usuário pode anexar um comprovante de pagamento.
+
+O comprovante:
+
+   •     evidencia uma informação;
+
+   •     pode apoiar uma análise;
+
+   •     pode ser associado a um pagamento informado;
+
+   •     pode ser utilizado para confirmação;
+
+   •     pode ser utilizado em auditoria.
+
+Entretanto, o simples fato de existir um arquivo anexado não significa que o pagamento
+esteja confirmado.
+
+Da mesma forma:
+
+   •     foto de uma entrega não significa automaticamente que a entrega foi concluída;
+
+   •     nota ou documento de aquisição não significa automaticamente que o estoque foi
+         recebido;
+
+   •     imagem de um produto não significa que o produto esteja disponível;
+
+   •     documento de autorização não substitui a autorização registrada;
+
+   •     documento financeiro não altera automaticamente a obrigação financeira.
+
+O sistema deve distinguir:
+
+Fato operacional → Registro estruturado → Evidência documental
+
+e não:
+
+Arquivo → interpretação automática → alteração do fato.
+
+
+
+3. ESCOPO
+
+Este documento abrange conceitualmente:
+
+   •     documentos;
+   •   arquivos;
+
+   •   imagens;
+
+   •   anexos;
+
+   •   comprovantes;
+
+   •   evidências;
+
+   •   vínculo de arquivos a entidades;
+
+   •   vínculo de arquivos a eventos;
+
+   •   classificação documental;
+
+   •   autoria;
+
+   •   data;
+
+   •   origem;
+
+   •   contexto;
+
+   •   controle de acesso;
+
+   •   versionamento;
+
+   •   substituição;
+
+   •   invalidação;
+
+   •   retenção;
+
+   •   auditoria;
+
+   •   integridade;
+
+   •   segurança;
+
+   •   documentos utilizados na migração;
+
+   •   documentos produzidos por integrações futuras.
+
+Não define ainda:
+
+   •   fornecedor de armazenamento;
+
+   •   banco de dados de arquivos;
+
+   •   sistema de arquivos;
+
+   •   formato definitivo;
+
+   •   limite definitivo de tamanho;
+
+   •   política definitiva de retenção;
+
+   •   criptografia específica;
+
+   •   OCR;
+   •   assinatura digital;
+
+   •   certificação;
+
+   •   reconhecimento automático de documentos;
+
+   •   integração definitiva com serviços externos.
+
+
+
+4. PRINCÍPIOS ARQUITETURAIS
+
+4.1 Documento não é fato
+
+Um documento é uma representação, evidência ou suporte relacionado a um fato.
+
+O fato deve possuir seu próprio registro estruturado.
+
+
+
+4.2 Evidência não concede autorização
+
+A existência de um documento não concede:
+
+   •   permissão;
+
+   •   aprovação;
+
+   •   acesso;
+
+   •   responsabilidade;
+
+   •   crédito;
+
+   •   autorização de pagamento posterior;
+
+   •   autorização de estoque;
+
+   •   autorização de venda;
+
+   •   autorização administrativa.
+
+A autorização continua sendo determinada pelas regras do sistema.
+
+
+
+4.3 Evidência não altera estado automaticamente
+
+Um arquivo recebido pode gerar uma necessidade de análise, mas não deve alterar
+automaticamente o estado da operação sem que as regras aplicáveis permitam essa
+transição.
+
+Exemplo:
+
+Pagamento informado + comprovante anexado
+
+não deve ser interpretado automaticamente como:
+
+Pagamento confirmado.
+
+O processo permanece sujeito à confirmação conforme as regras financeiras.
+5. CONCEITOS FUNDAMENTAIS
+
+5.1 Documento
+
+Elemento documental que representa informação formal relacionada a uma operação,
+entidade ou evento.
+
+Exemplos conceituais:
+
+      •   documento de aquisição;
+
+      •   documento de fornecedor;
+
+      •   documento administrativo;
+
+      •   documento de autorização;
+
+      •   documento relacionado a uma ocorrência.
+
+
+
+5.2 Arquivo
+
+Objeto digital que pode representar:
+
+      •   documento;
+
+      •   imagem;
+
+      •   comprovante;
+
+      •   evidência;
+
+      •   fotografia;
+
+      •   relatório;
+
+      •   outro conteúdo permitido pelo sistema.
+
+
+
+5.3 Anexo
+
+Arquivo associado a uma entidade, processo ou evento específico.
+
+Exemplo:
+
+Pedido → Anexo
+
+ou:
+
+Item do Pedido → Anexo
+
+ou:
+
+Pagamento → Anexo
+5.4 Comprovante
+
+Documento ou arquivo apresentado como evidência de determinada ocorrência.
+
+Exemplos:
+
+   •   comprovante de transferência;
+
+   •   comprovante de PIX;
+
+   •   comprovante de depósito;
+
+   •   comprovante de entrega;
+
+   •   comprovante de recebimento.
+
+O comprovante é uma evidência e não necessariamente a confirmação do fato.
+
+
+
+5.5 Evidência
+
+Informação utilizada para demonstrar, apoiar, esclarecer ou auditar determinada
+ocorrência.
+
+A evidência pode ser:
+
+   •   documental;
+
+   •   fotográfica;
+
+   •   financeira;
+
+   •   operacional;
+
+   •   administrativa;
+
+   •   relacionada a autorização;
+
+   •   relacionada a exceção.
+
+
+
+6. RELAÇÃO ENTRE ENTIDADE, EVENTO E EVIDÊNCIA
+
+A arquitetura deve permitir que um arquivo seja associado:
+
+A uma entidade
+
+Exemplo:
+
+Produto → Imagem
+
+A uma operação
+
+Exemplo:
+
+Pedido → Documento
+
+A um item
+Exemplo:
+
+Item do Pedido → Comprovante
+
+A um evento
+
+Exemplo:
+
+Pagamento → Comprovante de pagamento
+
+A uma decisão
+
+Exemplo:
+
+Autorização de liberação → Documento/evidência
+
+A uma exceção
+
+Exemplo:
+
+Ajuste de estoque → Evidência da divergência
+
+Essa distinção é importante para preservar a rastreabilidade.
+
+
+
+7. PRINCIPAIS CONTEXTOS DOCUMENTAIS
+
+7.1 Produto e catálogo
+
+Podem existir imagens e documentos relacionados ao produto.
+
+Exemplos:
+
+   •   imagem principal;
+
+   •   imagens adicionais;
+
+   •   documento descritivo;
+
+   •   referência externa.
+
+A imagem do produto possui função de apresentação e identificação.
+
+Não constitui, por si só, prova de estoque.
+
+
+
+7.2 Aquisição
+
+Podem existir documentos relacionados a:
+
+   •   aquisição;
+
+   •   fornecedor;
+
+   •   orçamento;
+
+   •   recebimento;
+
+   •   divergência;
+   •   nota ou documento equivalente;
+
+   •   comprovante de aquisição.
+
+O documento de aquisição deve permanecer relacionado ao fato de aquisição
+correspondente.
+
+
+
+7.3 Pedido
+
+Um pedido poderá possuir anexos gerais.
+
+Entretanto, quando a evidência pertence especificamente a um item, deve ser possível
+vinculá-la ao Item do Pedido, e não somente ao Pedido.
+
+Isso é especialmente importante porque um mesmo pedido pode possuir:
+
+   •   vários associados;
+
+   •   vários itens;
+
+   •   diferentes situações;
+
+   •   diferentes pagamentos;
+
+   •   diferentes decisões.
+
+
+
+8. COMPROVANTES DE PAGAMENTO
+
+O sistema deverá conceitualmente permitir a associação de comprovantes ao pagamento
+informado.
+
+Fluxo conceitual:
+
+Obrigação → Pagamento informado → Comprovante → Análise → Confirmação ou
+rejeição
+
+O comprovante:
+
+   •   não equivale ao pagamento confirmado;
+
+   •   não elimina automaticamente o saldo;
+
+   •   não encerra a obrigação;
+
+   •   não gera automaticamente receita;
+
+   •   não autoriza automaticamente a operação.
+
+A confirmação deverá continuar sendo um evento próprio.
+
+
+
+9. PAGAMENTO PARCIAL
+
+Quando houver pagamento parcial, o comprovante deve ser associado ao pagamento
+correspondente.
+Exemplo:
+
+Valor devido: R$ 500,00
+
+Pagamento 1: R$ 200,00
+Pagamento 2: R$ 300,00
+
+Cada pagamento poderá possuir sua própria evidência.
+
+O sistema deve preservar:
+
+   •   valor informado;
+
+   •   data;
+
+   •   responsável;
+
+   •   comprovante;
+
+   •   análise;
+
+   •   confirmação;
+
+   •   valor confirmado;
+
+   •   eventual rejeição;
+
+   •   saldo resultante.
+
+Não se deve substituir o histórico anterior pelo último comprovante.
+
+
+
+10. AUTORIZAÇÃO DE PAGAMENTO POSTERIOR
+
+A Autorização de Liberação para Pagamento Posterior, definida conceitualmente no
+DOC-010, poderá possuir documentos ou evidências associados.
+
+Exemplos:
+
+   •   justificativa;
+
+   •   documento de autorização;
+
+   •   evidência administrativa;
+
+   •   registro de aprovação.
+
+Entretanto:
+
+documento de autorização ≠ pagamento.
+
+A autorização continua sendo uma entidade/evento próprio, com:
+
+   •   responsável;
+
+   •   data;
+
+   •   escopo;
+
+   •   validade;
+   •   situação;
+
+   •   histórico;
+
+   •   justificativa;
+
+   •   eventual limite.
+
+O documento apenas fornece suporte à decisão.
+
+
+
+11. EVIDÊNCIAS DE SEPARAÇÃO
+
+A separação poderá utilizar evidências quando necessário.
+
+Exemplos:
+
+   •   registro de conferência;
+
+   •   fotografia;
+
+   •   observação operacional;
+
+   •   documento interno;
+
+   •   evidência de divergência.
+
+A existência da evidência não substitui o registro da separação.
+
+O sistema deve continuar registrando:
+
+   •   quem realizou;
+
+   •   quando;
+
+   •   quais itens;
+
+   •   quantidade;
+
+   •   situação;
+
+   •   divergências;
+
+   •   resultado.
+
+
+
+12. EVIDÊNCIAS DE ENTREGA
+
+Podem existir:
+
+   •   comprovante de entrega;
+
+   •   assinatura;
+
+   •   imagem;
+
+   •   documento;
+
+   •   observação;
+     •   outra evidência autorizada.
+
+A evidência deve ser relacionada à entrega correspondente.
+
+Quando houver entrega parcial, a evidência deve permitir identificar o que foi
+efetivamente entregue.
+
+Isso é especialmente importante quando:
+
+Pedido ≠ Item
+
+e:
+
+Entrega ≠ Conclusão financeira.
+
+
+
+13. DEVOLUÇÕES
+
+Uma devolução poderá possuir evidências relacionadas a:
+
+     •   motivo;
+
+     •   item devolvido;
+
+     •   condição do produto;
+
+     •   recebimento;
+
+     •   inspeção;
+
+     •   decisão sobre disponibilidade;
+
+     •   dano;
+
+     •   perda;
+
+     •   descarte.
+
+A evidência não deve substituir o registro formal da devolução.
+
+A devolução deve permanecer como evento próprio, preservando a operação original.
+
+
+
+14. CANCELAMENTOS
+
+Cancelamentos podem possuir justificativas ou evidências.
+
+O sistema deve preservar:
+
+     •   operação original;
+
+     •   responsável pelo cancelamento;
+
+     •   data;
+
+     •   motivo;
+
+     •   eventual justificativa;
+   •   evidências associadas;
+
+   •   estado anterior;
+
+   •   novo estado.
+
+O anexo não deve apagar ou substituir a operação original.
+
+
+
+15. AJUSTES DE ESTOQUE
+
+Ajustes de estoque poderão possuir evidências relacionadas à divergência.
+
+Exemplo conceitual:
+
+Saldo registrado: 20
+
+Contagem física: 18
+
+Divergência: -2
+
+Podem existir:
+
+   •   registro de contagem;
+
+   •   fotografia;
+
+   •   justificativa;
+
+   •   documento;
+
+   •   observação.
+
+A evidência sustenta a análise.
+
+O ajuste continua sendo registrado como novo movimento de estoque.
+
+
+
+16. INVENTÁRIO
+
+Durante inventários, documentos e evidências poderão estar associados a:
+
+   •   inventário;
+
+   •   contagem;
+
+   •   produto;
+
+   •   localização;
+
+   •   divergência;
+
+   •   ajuste;
+
+   •   aprovação.
+
+A evidência deve permitir reconstruir o contexto em que a contagem ocorreu.
+
+O inventário não deve depender exclusivamente dos arquivos anexados.
+17. EVIDÊNCIA DE RECEBIMENTO
+
+O recebimento de aquisição poderá possuir:
+
+   •   documento de recebimento;
+
+   •   comprovante;
+
+   •   fotografia;
+
+   •   observação;
+
+   •   documento do fornecedor;
+
+   •   evidência de divergência.
+
+Deve ser preservada a distinção:
+
+Aquisição → Recebimento → Entrada no estoque
+
+Uma evidência de aquisição não prova necessariamente o recebimento físico.
+
+
+
+18. DOCUMENTOS DE FORNECEDORES
+
+Documentos relacionados a fornecedores poderão ser associados à aquisição ou ao
+processo correspondente.
+
+A arquitetura deverá evitar transformar documentos de fornecedor em cadastro duplicado
+ou fonte paralela de informações estruturadas.
+
+Quando uma informação relevante estiver estruturada no sistema, o documento deverá
+funcionar como suporte ou evidência.
+
+
+
+19. VERSIONAMENTO
+
+Quando um documento puder ser substituído ou atualizado, o sistema deverá preservar
+seu histórico quando a natureza da informação exigir rastreabilidade.
+
+Não se deve simplesmente substituir silenciosamente:
+
+Documento V1 → Documento V2
+
+sem possibilidade de identificar a alteração.
+
+Quando aplicável, deverá ser possível identificar:
+
+   •   versão;
+
+   •   data;
+
+   •   responsável;
+
+   •   motivo;
+   •   documento anterior;
+
+   •   documento posterior.
+
+A política definitiva de versionamento permanece PENDENTE.
+
+
+
+20. SUBSTITUIÇÃO DE ARQUIVOS
+
+A substituição deve ser tratada de acordo com a natureza do arquivo.
+
+Arquivo meramente informativo
+
+Pode admitir substituição controlada.
+
+Evidência histórica
+
+Deve preservar a versão anterior.
+
+Comprovante financeiro
+
+Não deve ser silenciosamente substituído.
+
+Evidência de auditoria
+
+Não deve ser eliminada ou substituída sem rastreabilidade.
+
+Imagem atual de produto
+
+Pode possuir atualização, mas a política sobre preservação das imagens anteriores
+permanece pendente.
+
+
+
+21. INTEGRIDADE HISTÓRICA
+
+Documentos relacionados a fatos históricos devem permanecer associados ao contexto
+em que foram utilizados.
+
+Exemplo:
+
+Se um produto foi vendido por determinado preço, a documentação relacionada à venda
+não deve ser reinterpretada posteriormente apenas porque o preço atual do produto foi
+alterado.
+
+Da mesma forma:
+
+   •   preço atual não altera comprovante histórico;
+
+   •   custo atual não altera aquisição histórica;
+
+   •   configuração atual não altera autorização histórica;
+
+   •   vínculo atual do usuário não altera autoria histórica.
+
+
+
+22. AUTORIA E RESPONSABILIDADE
+Todo documento ou evidência relevante deverá possuir, conceitualmente, informações
+suficientes para identificar:
+
+   •   quem apresentou;
+
+   •   quem anexou;
+
+   •   quando foi anexado;
+
+   •   Tenant;
+
+   •   entidade relacionada;
+
+   •   evento relacionado, quando aplicável;
+
+   •   contexto de operação.
+
+Quando a origem for externa, deverá ser preservada a informação de origem quando
+disponível.
+
+A identidade histórica não deve ser alterada simplesmente porque o usuário
+posteriormente:
+
+   •   mudou de função;
+
+   •   mudou de perfil;
+
+   •   mudou de seção;
+
+   •   perdeu acesso;
+
+   •   foi suspenso;
+
+   •   deixou de atuar no Tenant.
+
+
+
+23. DOCUMENTOS SEM AUTORIA CONHECIDA
+
+Na migração histórica poderão existir arquivos cuja autoria não esteja disponível.
+
+Nesses casos:
+
+   •   não se deve inventar o autor;
+
+   •   não se deve atribuir o arquivo ao usuário mais provável;
+
+   •   deve-se registrar a ausência da informação;
+
+   •   deve-se preservar a origem conhecida;
+
+   •   a incerteza deve ser identificável.
+
+Isso segue o princípio do DOC-029:
+
+não inventar dados históricos ausentes.
+
+
+
+24. SEGURANÇA E ACESSO
+O acesso a arquivos deve obedecer às mesmas regras de autorização aplicáveis ao fato
+ao qual o arquivo está relacionado.
+
+Exemplo:
+
+Se um usuário pode visualizar determinado pedido, isso não significa automaticamente
+que possa visualizar todos os documentos financeiros relacionados.
+
+O acesso deve considerar:
+
+Identidade + Tenant + Permissão + Perfil/Função + Escopo + Entidade + Estado +
+Sensibilidade
+
+
+
+25. DOCUMENTOS FINANCEIROS
+
+Documentos financeiros poderão conter informações sensíveis.
+
+Exemplos:
+
+   •      comprovantes;
+
+   •      documentos bancários;
+
+   •      informações de pagamento;
+
+   •      dados de identificação;
+
+   •      documentos relacionados a obrigações.
+
+O acesso deve ser mais restritivo quando o conteúdo permitir exposição de informações
+financeiras ou pessoais.
+
+A simples existência de um documento vinculado ao pedido não significa que todos os
+usuários que podem ver o pedido possam vê-lo.
+
+
+
+26. ACESSO POR ITEM
+
+Em pedidos multiassociados, a autorização deve considerar a possibilidade de o
+documento estar relacionado especificamente a um item.
+
+Exemplo:
+
+Pedido:
+
+   •      Item A → Associado A
+
+   •      Item B → Associado B
+
+   •      Item C → Associado C
+
+Um comprovante relacionado ao Item A não deve ser automaticamente disponibilizado a
+usuários que somente possuem autorização para o Associado B.
+
+
+
+27. ROOT
+O Root poderá possuir capacidade de acesso ampliada de acordo com a governança da
+plataforma.
+
+Quando o Root acessar documentos dentro de um Tenant:
+
+   •   sua identidade real deve permanecer identificada;
+
+   •   o Tenant acessado deve ser registrado;
+
+   •   o contexto assumido deve ser auditável;
+
+   •   o acesso não deve ser confundido com identidade de usuário do Tenant.
+
+A capacidade de visualizar não implica automaticamente capacidade de alterar ou
+excluir.
+
+
+
+28. BREAK-GLASS
+
+O acesso emergencial deverá seguir a arquitetura definida para o mecanismo Break-glass.
+
+Enquanto os detalhes não forem definidos, permanecem como requisitos conceituais:
+
+   •   uso excepcional;
+
+   •   identificação inequívoca;
+
+   •   justificativa;
+
+   •   auditoria;
+
+   •   limitação;
+
+   •   preservação do contexto;
+
+   •   possibilidade de revisão posterior.
+
+Não deve existir mecanismo de acesso emergencial não rastreável.
+
+
+
+29. EXCLUSÃO DE DOCUMENTOS
+
+A exclusão física de documentos históricos deve ser tratada como operação excepcional.
+
+Sempre que possível, deverá ser utilizado conceito de:
+
+   •   inativação;
+
+   •   invalidação;
+
+   •   revogação;
+
+   •   substituição controlada;
+
+   •   arquivamento.
+
+A exclusão definitiva dependerá de política formal ainda PENDENTE.
+
+Particularmente, evidências relacionadas a:
+   •   pagamentos;
+
+   •   autorizações;
+
+   •   ajustes;
+
+   •   inventários;
+
+   •   auditorias;
+
+   •   cancelamentos;
+
+   •   estornos;
+
+   •   exceções;
+
+devem possuir proteção elevada contra eliminação.
+
+
+
+30. DOCUMENTO INVALIDADO
+
+Um documento pode deixar de ser considerado válido sem que o registro histórico seja
+eliminado.
+
+Exemplo:
+
+Comprovante apresentado → analisado → rejeitado
+
+O comprovante continua existindo como evidência histórica daquilo que foi apresentado.
+
+O estado da operação deve registrar a rejeição.
+
+Não se deve apagar o comprovante apenas porque ele não foi aceito.
+
+
+
+31. DOCUMENTOS DUPLICADOS
+
+A arquitetura deverá considerar a possibilidade de um mesmo documento ser anexado
+mais de uma vez.
+
+Duplicidade não deve gerar automaticamente:
+
+   •   nova operação;
+
+   •   novo pagamento;
+
+   •   nova aquisição;
+
+   •   nova entrada;
+
+   •   nova autorização.
+
+A detecção de duplicidade e o tratamento definitivo permanecem PENDENTES.
+
+
+
+32. INTEGRIDADE E CORRESPONDÊNCIA
+Quando tecnicamente aplicável, a arquitetura poderá preservar informações capazes de
+demonstrar que determinado arquivo permaneceu íntegro.
+
+A solução técnica para:
+
+   •   hash;
+
+   •   assinatura;
+
+   •   checksum;
+
+   •   versionamento;
+
+   •   integridade criptográfica;
+
+permanece PENDENTE.
+
+Não deve ser escolhido fornecedor ou tecnologia nesta etapa.
+
+
+
+33. ARQUIVOS MALFORMADOS OU INVÁLIDOS
+
+O sistema deverá possuir tratamento controlado para arquivos:
+
+   •   corrompidos;
+
+   •   ilegíveis;
+
+   •   incompatíveis;
+
+   •   incompletos;
+
+   •   potencialmente perigosos;
+
+   •   que excedam limites permitidos.
+
+A rejeição de um arquivo não deve necessariamente impedir toda a operação, salvo
+quando a regra operacional exigir aquela evidência.
+
+
+
+34. CLASSIFICAÇÃO DOCUMENTAL
+
+Deverá existir classificação conceitual dos documentos.
+
+Exemplos:
+
+D1 — Institucional
+
+Documentos gerais do Tenant.
+
+D2 — Produto
+
+Imagens e informações relacionadas a produtos.
+
+D3 — Aquisição
+
+Documentos relacionados a compras e recebimentos.
+
+D4 — Pedido
+Documentos relacionados a pedidos.
+
+D5 — Financeiro
+
+Comprovantes e documentos financeiros.
+
+D6 — Autorização
+
+Documentos que sustentem autorizações.
+
+D7 — Estoque
+
+Inventários, divergências e ajustes.
+
+D8 — Entrega
+
+Comprovantes e evidências de entrega.
+
+D9 — Exceção
+
+Evidências de ocorrências excepcionais.
+
+D10 — Auditoria
+
+Evidências relacionadas a processos de auditoria.
+
+A classificação definitiva permanece PENDENTE.
+
+
+
+35. DOCUMENTOS E NOTIFICAÇÕES
+
+Notificações podem conter referências a documentos.
+
+Entretanto:
+
+Notificação ≠ Documento
+
+e:
+
+Notificação ≠ Fonte de verdade.
+
+Uma notificação pode informar:
+
+“Existe um comprovante de pagamento aguardando análise.”
+
+O usuário deverá acessar o registro autorizado correspondente.
+
+A notificação não deve reproduzir desnecessariamente informações sensíveis.
+
+
+
+36. DOCUMENTOS E HISTÓRICO
+
+O DOC-038 estabeleceu que histórico e auditoria são conceitos distintos.
+
+O mesmo princípio aplica-se aos documentos.
+
+Histórico
+
+Mostra a evolução do documento ou vínculo documental.
+Auditoria
+
+Mostra quem realizou determinada ação.
+
+Evidência
+
+É o conteúdo documental associado ao fato.
+
+Assim:
+
+Documento ≠ Histórico ≠ Auditoria
+
+mas os três devem poder ser correlacionados.
+
+
+
+37. DOCUMENTOS E AUDITORIA
+
+Eventos relevantes relacionados a documentos devem poder ser auditados.
+
+Exemplos:
+
+   •     inclusão;
+
+   •     visualização, quando aplicável;
+
+   •     substituição;
+
+   •     invalidação;
+
+   •     exclusão autorizada;
+
+   •     associação;
+
+   •     desassociação;
+
+   •     alteração de classificação;
+
+   •     alteração de permissão.
+
+A política sobre auditoria de simples visualização permanece PENDENTE.
+
+
+
+38. DOCUMENTOS E INTEGRAÇÕES
+
+Integrações futuras poderão produzir ou consumir documentos.
+
+A integração deverá preservar:
+
+   •     identificação interna;
+
+   •     identificação externa;
+
+   •     origem;
+
+   •     data;
+
+   •     contexto;
+
+   •     entidade relacionada;
+   •   evento relacionado;
+
+   •   status de processamento.
+
+Um documento externo não deve substituir o identificador interno da entidade.
+
+
+
+39. DOCUMENTOS E MIGRAÇÃO
+
+Na migração histórica, arquivos existentes deverão ser tratados separadamente dos
+dados estruturados.
+
+Fluxo conceitual:
+
+Origem → Identificação → Classificação → Validação → Associação → Homologação →
+Migração
+
+Não se deve presumir a associação quando ela não puder ser comprovada.
+
+Exemplo:
+
+Uma imagem encontrada na pasta histórica não deve ser automaticamente atribuída a
+um produto apenas porque o nome do arquivo parece semelhante.
+
+
+
+40. DOCUMENTOS HISTÓRICOS
+
+Quando um documento histórico possuir data ou contexto conhecido, esses dados
+devem ser preservados.
+
+Quando não forem conhecidos:
+
+   •   não devem ser inventados;
+
+   •   devem permanecer ausentes ou classificados como desconhecidos;
+
+   •   a incerteza deve ser preservada.
+
+
+
+41. PRIVACIDADE
+
+Documentos podem conter dados pessoais e informações financeiras.
+
+A arquitetura deverá adotar o princípio de:
+
+acesso mínimo necessário.
+
+Devem ser evitados:
+
+   •   compartilhamentos desnecessários;
+
+   •   exposição em listagens;
+
+   •   exposição em dashboards;
+
+   •   inclusão indiscriminada em exportações;
+   •   disponibilização a usuários sem escopo.
+
+Política definitiva de retenção, anonimização e eliminação permanece PENDENTE.
+
+
+
+42. DOWNLOAD E EXPORTAÇÃO
+
+A possibilidade de baixar um arquivo constitui forma de acesso e deve estar sujeita às
+mesmas regras de autorização.
+
+O sistema não deve permitir que:
+
+   1. a tela restrinja o acesso;
+
+   2. mas uma URL direta permita baixar o arquivo.
+
+O controle deverá ser efetivo também em acessos indiretos.
+
+Isso inclui, conceitualmente:
+
+   •   URL;
+
+   •   API;
+
+   •   exportação;
+
+   •   download direto;
+
+   •   integração;
+
+   •   lote.
+
+
+
+43. DOCUMENTOS EM RELATÓRIOS
+
+Relatórios poderão apresentar referências documentais.
+
+Entretanto, a exportação deverá respeitar:
+
+   •   perfil;
+
+   •   permissão;
+
+   •   escopo;
+
+   •   Tenant;
+
+   •   sensibilidade;
+
+   •   finalidade do relatório.
+
+Um relatório operacional não deve incluir automaticamente documentos financeiros.
+
+
+
+44. DOCUMENTOS EM DASHBOARDS
+
+Dashboards podem indicar que existe documentação disponível.
+Exemplo:
+
+12 pagamentos aguardando análise
+
+O dashboard não deve necessariamente apresentar o conteúdo dos comprovantes.
+
+O acesso ao documento ocorre mediante navegação autorizada.
+
+
+
+45. DOCUMENTOS E ESTADOS OPERACIONAIS
+
+Os documentos podem apoiar transições, mas não devem criar estados fora da máquina
+oficial.
+
+Exemplo:
+
+Um comprovante anexado pode apoiar:
+
+Pagamento informado → Pagamento em análise
+
+mas não deve criar um estado inexistente.
+
+O mesmo princípio vale para:
+
+      •   pedidos;
+
+      •   estoque;
+
+      •   entregas;
+
+      •   devoluções;
+
+      •   autorizações;
+
+      •   inventários.
+
+
+
+46. DOCUMENTOS E ESTADOS FINANCEIROS
+
+O sistema deverá distinguir:
+
+documento apresentado
+
+de:
+
+pagamento reconhecido
+
+e:
+
+pagamento confirmado
+
+e:
+
+obrigação quitada.
+
+Essa separação evita que um simples upload altere indevidamente o estado financeiro.
+47. DOCUMENTOS E CUSTO MÉDIO
+
+Documentos de aquisição poderão servir como evidência dos custos de aquisição.
+
+Entretanto, o documento não deve ser utilizado como fonte paralela de cálculo.
+
+O cálculo oficial do Custo Médio, estabelecido no DOC-021, deverá utilizar os registros
+estruturados oficiais.
+
+O documento poderá servir para:
+
+   •   comprovação;
+
+   •   auditoria;
+
+   •   conferência;
+
+   •   investigação de divergência.
+
+
+
+48. DOCUMENTOS E PREÇO PRATICADO
+
+O documento não substitui o preço efetivamente registrado na operação.
+
+Deve permanecer a distinção:
+
+Preço atual do Produto
+
+Preço histórico
+
+Preço efetivamente aplicado ao Item do Pedido
+
+Preço efetivo da Venda
+
+Um documento comercial pode servir como evidência, mas o sistema deve preservar o
+valor estruturado da operação.
+
+
+
+49. DOCUMENTOS E ASSOCIADO
+
+Quando uma operação estiver vinculada a um Associado, documentos relacionados
+devem preservar esse contexto quando aplicável.
+
+Isso é importante para:
+
+   •   obrigações financeiras;
+
+   •   pagamentos;
+
+   •   pedidos multiassociados;
+
+   •   entregas;
+
+   •   histórico;
+
+   •   relatórios.
+O vínculo documental não deve ser usado para inferir um Associado quando a informação
+não existir.
+
+
+
+50. DOCUMENTOS E RESPONSÁVEL FINANCEIRO
+
+O responsável financeiro pode ser diferente de:
+
+   •   solicitante;
+
+   •   Associado;
+
+   •   aprovador;
+
+   •   responsável pelo estoque;
+
+   •   responsável pela entrega.
+
+Documentos financeiros devem permanecer relacionados ao responsável e à obrigação
+correspondentes quando essa informação existir.
+
+
+
+51. DOCUMENTOS E SEPARAÇÃO DE FUNÇÕES
+
+O acesso a determinado documento não implica autorização para executar a operação
+relacionada.
+
+Exemplo:
+
+Um usuário pode visualizar um comprovante sem poder:
+
+   •   confirmar o pagamento;
+
+   •   liberar a separação;
+
+   •   alterar o saldo;
+
+   •   aprovar a obrigação.
+
+Esse princípio preserva a segregação de funções.
+
+
+
+52. EVIDÊNCIAS EM EXCEÇÕES
+
+Operações excepcionais devem poder possuir evidências específicas.
+
+Exemplos:
+
+   •   liberação excepcional;
+
+   •   reabertura;
+
+   •   ajuste extraordinário;
+
+   •   cancelamento após pagamento;
+
+   •   devolução excepcional;
+      •   estorno;
+
+      •   divergência de estoque;
+
+      •   correção histórica.
+
+Quanto maior o impacto, maior deverá ser o nível de rastreabilidade exigido.
+
+A matriz definitiva de criticidade permanece PENDENTE.
+
+
+
+53. PRINCÍPIO DE NÃO RETROATIVIDADE DOCUMENTAL
+
+A alteração de um documento atual não deve alterar silenciosamente os fatos históricos
+que utilizaram uma versão anterior.
+
+Exemplo:
+
+Uma autorização concedida com determinado documento deve continuar vinculada ao
+documento utilizado naquele momento, mesmo que posteriormente exista nova versão.
+
+
+
+54. PRINCÍPIO DE CORRELAÇÃO
+
+Sempre que possível, deve ser possível navegar conceitualmente:
+
+Documento → Evento → Entidade
+
+e também:
+
+Entidade → Evento → Documento
+
+Exemplo:
+
+Comprovante → Pagamento → Obrigação → Associado
+
+ou:
+
+Pedido → Item → Pagamento → Comprovante
+
+Essa correlação é parte da rastreabilidade estabelecida no DOC-038.
+
+
+
+55. REQUISITOS ARQUITETURAIS
+
+ARQ-039-001
+
+O sistema deverá distinguir documento, arquivo, anexo, comprovante e evidência.
+
+ARQ-039-002
+
+Arquivos deverão possuir vínculo contextual com a entidade ou evento correspondente.
+
+ARQ-039-003
+
+Documento não deverá substituir o registro estruturado do fato.
+
+ARQ-039-004
+Comprovante de pagamento não deverá equivaler automaticamente a pagamento
+confirmado.
+
+ARQ-039-005
+
+Documentos financeiros deverão respeitar autorização específica.
+
+ARQ-039-006
+
+Documentos poderão estar vinculados a Pedido ou Item do Pedido.
+
+ARQ-039-007
+
+A arquitetura deverá suportar documentos associados a eventos específicos.
+
+ARQ-039-008
+
+A arquitetura deverá preservar histórico documental quando necessário.
+
+ARQ-039-009
+
+A substituição de evidências históricas deverá ser rastreável.
+
+ARQ-039-010
+
+A invalidação de documento não deverá apagar seu histórico quando a retenção for
+necessária.
+
+ARQ-039-011
+
+O acesso a arquivos deverá respeitar Tenant e escopo.
+
+ARQ-039-012
+
+O acesso indireto a arquivos também deverá ser protegido.
+
+ARQ-039-013
+
+Root deverá manter sua identidade real nos acessos em contexto de Tenant.
+
+ARQ-039-014
+
+Break-glass deverá ser auditável.
+
+ARQ-039-015
+
+Documentos não deverão conceder autorização operacional ou financeira.
+
+ARQ-039-016
+
+Documentos históricos não deverão ser reescritos silenciosamente.
+
+ARQ-039-017
+
+A migração deverá preservar a origem documental quando disponível.
+
+ARQ-039-018
+
+Dados históricos ausentes não deverão ser inventados.
+
+ARQ-039-019
+Exportações deverão respeitar a autorização do usuário.
+
+ARQ-039-020
+
+Documentos deverão ser correlacionáveis com eventos e entidades.
+
+
+
+56. REGRAS DE NEGÓCIO
+
+RN-039-001
+
+Documento não constitui fato operacional por si só.
+
+RN-039-002
+
+Anexo não altera estado automaticamente.
+
+RN-039-003
+
+Comprovante de pagamento não equivale a pagamento confirmado.
+
+RN-039-004
+
+Pagamento confirmado não equivale automaticamente a receita.
+
+RN-039-005
+
+Documento de aquisição não equivale automaticamente a entrada de estoque.
+
+RN-039-006
+
+Documento de entrega não equivale automaticamente à conclusão financeira.
+
+RN-039-007
+
+Documento de autorização não equivale a pagamento.
+
+RN-039-008
+
+Documento de autorização não elimina saldo financeiro.
+
+RN-039-009
+
+Documento relacionado a um Item deverá respeitar o escopo daquele Item.
+
+RN-039-010
+
+Documentos financeiros devem possuir proteção compatível com sua sensibilidade.
+
+RN-039-011
+
+A exclusão de evidência histórica deverá ser excepcional e controlada.
+
+RN-039-012
+
+Documentos rejeitados continuam podendo constituir evidência histórica daquilo que foi
+apresentado.
+
+RN-039-013
+Correções documentais não devem apagar o histórico necessário.
+
+RN-039-014
+
+Usuário que possui acesso ao pedido não possui automaticamente acesso a todos os
+documentos financeiros.
+
+RN-039-015
+
+Download constitui acesso e deve ser autorizado.
+
+RN-039-016
+
+Notificações não substituem documentos ou registros operacionais.
+
+RN-039-017
+
+Dashboards não constituem fonte documental.
+
+RN-039-018
+
+Relatórios não podem ampliar o acesso aos documentos.
+
+RN-039-019
+
+Arquivos duplicados não devem gerar automaticamente novos fatos operacionais.
+
+RN-039-020
+
+Dados documentais históricos não identificados não devem ser inventados.
+
+RN-039-021
+
+Documentos relacionados a exceções devem permanecer vinculados à exceção
+correspondente.
+
+RN-039-022
+
+Documentos associados a fatos financeiros devem preservar a relação com a obrigação
+correspondente.
+
+RN-039-023
+
+Documentos associados a ajustes de estoque devem preservar a relação com o
+movimento correspondente.
+
+RN-039-024
+
+Documentos utilizados como evidência devem preservar contexto suficiente para sua
+rastreabilidade.
+
+
+
+57. SEGURANÇA
+
+SEG-039-001
+
+Todo acesso documental deverá respeitar o Tenant.
+
+SEG-039-002
+Todo acesso deverá respeitar o escopo do usuário.
+
+SEG-039-003
+
+O controle de acesso não poderá depender exclusivamente da interface.
+
+SEG-039-004
+
+URLs diretas não poderão contornar autorização.
+
+SEG-039-005
+
+Exportações não poderão contornar autorização.
+
+SEG-039-006
+
+Integrações não poderão contornar autorização.
+
+SEG-039-007
+
+Documentos financeiros deverão possuir proteção compatível com sua sensibilidade.
+
+SEG-039-008
+
+Acesso privilegiado deverá ser auditável.
+
+SEG-039-009
+
+Break-glass deverá ser identificável.
+
+SEG-039-010
+
+Alterações documentais relevantes deverão ser rastreáveis.
+
+
+
+58. AUDITORIA
+
+Eventos documentais relevantes deverão poder registrar:
+
+   •   identidade;
+
+   •   Tenant;
+
+   •   data/hora;
+
+   •   documento;
+
+   •   entidade;
+
+   •   evento;
+
+   •   ação;
+
+   •   resultado;
+
+   •   justificativa;
+
+   •   contexto especial;
+
+   •   versão anterior;
+   •   versão posterior, quando aplicável.
+
+Eventos críticos deverão possuir rastreabilidade suficiente para reconstrução posterior.
+
+
+
+59. RELAÇÃO COM O MODELO DE DADOS
+
+O modelo conceitual deverá contemplar, no mínimo, a possibilidade de representar:
+
+   •   Documento/Arquivo;
+
+   •   Classificação documental;
+
+   •   vínculo com entidade;
+
+   •   vínculo com evento;
+
+   •   versão;
+
+   •   origem;
+
+   •   autoria;
+
+   •   data;
+
+   •   estado documental;
+
+   •   contexto Tenant;
+
+   •   referência externa;
+
+   •   metadados necessários à rastreabilidade.
+
+A estrutura física permanece PENDENTE.
+
+
+
+60. RELAÇÃO COM A MÁQUINA DE ESTADOS
+
+Nenhum documento poderá criar transição não prevista na máquina de estados.
+
+As máquinas oficiais permanecem responsáveis pelos estados:
+
+   •   Pedido;
+
+   •   Item;
+
+   •   Financeiro;
+
+   •   Estoque;
+
+   •   Autorização;
+
+   •   demais domínios.
+
+Documentos são elementos de suporte.
+
+
+
+61. RELAÇÃO COM A ARQUITETURA FINANCEIRA
+O documento poderá apoiar:
+
+Obrigação → Pagamento informado → Análise → Confirmação
+
+mas não substituirá os estados financeiros.
+
+Também não deverá alterar automaticamente:
+
+   •   saldo;
+
+   •   quitação;
+
+   •   receita;
+
+   •   resultado;
+
+   •   crédito;
+
+   •   estorno.
+
+
+
+62. RELAÇÃO COM O CUSTO MÉDIO
+
+O Custo Médio continua sendo calculado a partir dos registros oficiais de
+aquisição/movimentação.
+
+Documentos servem como:
+
+   •   evidência;
+
+   •   conferência;
+
+   •   auditoria;
+
+   •   suporte.
+
+Não constituem cálculo paralelo.
+
+
+
+63. RELAÇÃO COM A ARQUITETURA DE MIGRAÇÃO
+
+Durante a migração:
+
+   •   documentos originais devem ser preservados quando disponíveis;
+
+   •   referências de origem devem ser mantidas;
+
+   •   associações devem ser comprováveis;
+
+   •   documentos ambíguos devem permanecer classificados como
+       pendentes/ambíguos;
+
+   •   não se deve criar relacionamento por mera suposição.
+
+
+
+64. RELAÇÃO COM NOTIFICAÇÕES
+
+Uma notificação pode indicar:
+“Existe documento aguardando análise.”
+
+Ela não deve:
+
+    •      aprovar;
+
+    •      confirmar;
+
+    •      alterar;
+
+    •      excluir;
+
+    •      conceder acesso.
+
+A ação executada a partir da notificação deve revalidar todas as autorizações.
+
+
+
+65. RELAÇÃO COM PESQUISA E NAVEGAÇÃO
+
+A pesquisa de documentos deve retornar somente documentos que o usuário está
+autorizado a visualizar.
+
+A pesquisa:
+
+não concede acesso.
+
+Filtros:
+
+não ampliam acesso.
+
+Exportação:
+
+não amplia acesso.
+
+
+
+66. RELAÇÃO COM DASHBOARDS
+
+Indicadores poderão apresentar:
+
+    •      quantidade de comprovantes pendentes;
+
+    •      documentos aguardando análise;
+
+    •      ocorrências com evidência;
+
+    •      inventários com divergência.
+
+Porém, o dashboard não deve ser utilizado como fonte de verdade documental.
+
+
+
+67. CONTROLES CONTRA DESVIO DE ARQUITETURA
+
+Nenhuma implementação deverá permitir que documentos:
+
+    •      alterem estados sem regra;
+
+    •      concedam permissões;
+   •   alterem saldo sem evento financeiro;
+
+   •   alterem estoque sem movimento;
+
+   •   criem venda automaticamente sem regra;
+
+   •   criem receita automaticamente sem regra;
+
+   •   eliminem histórico;
+
+   •   contornem Tenant;
+
+   •   contornem escopo;
+
+   •   contornem auditoria.
+
+Esses controles são particularmente importantes para implementação em Lovable.
+
+
+
+68. DECISÕES CONSOLIDADAS
+
+D039-001
+
+Documento não é fonte primária do fato operacional.
+
+D039-002
+
+Comprovante não equivale automaticamente a confirmação.
+
+D039-003
+
+Documentos podem estar vinculados a entidades ou eventos.
+
+D039-004
+
+Itens de Pedido podem possuir evidências próprias.
+
+D039-005
+
+Documentos financeiros possuem proteção diferenciada.
+
+D039-006
+
+Histórico documental relevante deve ser preservado.
+
+D039-007
+
+Exclusão documental histórica não será tratada como operação ordinária.
+
+D039-008
+
+Documentos rejeitados podem permanecer como evidência histórica.
+
+D039-009
+
+Acesso documental seguirá Tenant, autorização e escopo.
+
+D039-010
+
+Download e exportação são formas de acesso e devem ser controlados.
+D039-011
+
+Root mantém sua identidade real em acesso contextualizado ao Tenant.
+
+D039-012
+
+Break-glass deve ser rastreável.
+
+D039-013
+
+Documentos de migração não terão vínculos inventados.
+
+D039-014
+
+Documentos não criarão estados inexistentes nas máquinas oficiais.
+
+D039-015
+
+Documentos não constituirão fonte paralela para cálculo de Custo Médio.
+
+
+
+69. PONTOS PENDENTES DE VALIDAÇÃO
+
+Permanecem deliberadamente em aberto:
+
+   1. formatos de arquivos permitidos;
+
+   2. tamanho máximo;
+
+   3. quantidade máxima de anexos;
+
+   4. política de retenção;
+
+   5. política de eliminação;
+
+   6. versionamento obrigatório ou opcional;
+
+   7. política de documentos financeiros;
+
+   8. classificação documental definitiva;
+
+   9. política de visualização;
+
+   10. auditoria de download;
+
+   11. auditoria de visualização;
+
+   12. mecanismo de integridade;
+
+   13. assinatura digital;
+
+   14. OCR;
+
+   15. antivírus/validação de arquivos;
+
+   16. armazenamento;
+
+   17. política de imagens de produto;
+
+   18. documentos obrigatórios por processo;
+   19. documentos obrigatórios por perfil;
+
+   20. documentos obrigatórios para confirmação de pagamento;
+
+   21. documentos obrigatórios para autorização excepcional;
+
+   22. política de documentos em devoluções;
+
+   23. política de documentos em inventário;
+
+   24. política de documentos históricos;
+
+   25. migração de arquivos existentes;
+
+   26. documentos externos;
+
+   27. integração documental com sistema financeiro futuro;
+
+   28. política de compartilhamento;
+
+   29. expiração de links;
+
+   30. anonimização e proteção de dados.
+
+
+
+70. TESTES CONCEITUAIS
+
+TEST-039-001
+
+Usuário sem autorização não consegue acessar documento financeiro.
+
+TEST-039-002
+
+Usuário com acesso ao Pedido não acessa automaticamente documento de outro
+escopo.
+
+TEST-039-003
+
+Upload de comprovante não confirma automaticamente pagamento.
+
+TEST-039-004
+
+Upload de documento de aquisição não gera automaticamente entrada de estoque.
+
+TEST-039-005
+
+Documento rejeitado permanece rastreável quando aplicável.
+
+TEST-039-006
+
+Substituição de documento histórico preserva versão anterior quando exigido.
+
+TEST-039-007
+
+Exclusão não autorizada de evidência é impedida.
+
+TEST-039-008
+
+Download respeita autorização.
+TEST-039-009
+
+Exportação respeita autorização.
+
+TEST-039-010
+
+URL direta não contorna controle de acesso.
+
+TEST-039-011
+
+Documento associado ao Item A não fica disponível indevidamente ao escopo exclusivo
+do Item B.
+
+TEST-039-012
+
+Root acessando Tenant mantém identidade real no registro.
+
+TEST-039-013
+
+Break-glass gera rastreabilidade.
+
+TEST-039-014
+
+Documento não altera máquina de estados fora das regras.
+
+TEST-039-015
+
+Documento histórico não é alterado silenciosamente.
+
+TEST-039-016
+
+Arquivo duplicado não gera automaticamente novo pagamento ou nova operação.
+
+TEST-039-017
+
+Documento migrado mantém sua referência de origem quando disponível.
+
+TEST-039-018
+
+Documento sem autoria conhecida não recebe autoria inventada.
+
+
+
+71. CRITÉRIO DE CONCLUSÃO DO DOCUMENTO
+
+O DOC-039 somente deverá ser considerado consolidado após definição, em
+documentos posteriores ou em revisão específica, de:
+
+   •   política documental;
+
+   •   classificação;
+
+   •   acesso;
+
+   •   retenção;
+
+   •   versionamento;
+
+   •   documentos obrigatórios;
+
+   •   segurança;
+   •   armazenamento;
+
+   •   integração;
+
+   •   migração documental;
+
+   •   tratamento de evidências financeiras;
+
+   •   política de exclusão/invalidação.
+
+Até então, permanece:
+
+CONCEITUAL / EM VALIDAÇÃO.
+
+
+
+72. RELAÇÃO COM O ROADMAP
+
+O DOC-039 não autoriza implementação imediata.
+
+Antes da implementação, deverão ser consolidados:
+
+   1. modelo definitivo de documentos;
+
+   2. regras de acesso;
+
+   3. políticas de segurança;
+
+   4. requisitos de armazenamento;
+
+   5. requisitos de auditoria;
+
+   6. requisitos de migração;
+
+   7. integração com os domínios operacionais;
+
+   8. testes;
+
+   9. UAT quando o impacto justificar.
+
+
+
+73. PRÓXIMO DOCUMENTO
+
+A sequência arquitetural sugerida é:
+
+DOC-040 — Arquitetura de Integrações Externas e Interfaces de Sistemas
+
+O DOC-040 deverá tratar, de forma conceitual, de:
+
+   •   sistemas externos;
+
+   •   integração futura com sistema financeiro;
+
+   •   identificadores externos;
+
+   •   entrada e saída de dados;
+
+   •   eventos;
+
+   •   sincronização;
+   •   idempotência;
+
+   •   falhas;
+
+   •   reconciliação;
+
+   •   segurança;
+
+   •   autorização;
+
+   •   Tenant;
+
+   •   rastreabilidade;
+
+   •   documentos em integrações;
+
+   •   prevenção de duplicidade;
+
+   •   governança das integrações.
+
+Nenhuma tecnologia específica de integração deverá ser escolhida antes da validação
+arquitetural correspondente.
+
+
+
+CONTROLE DE VERSÃO
+
+DOC-039 — V0.1
+
+Status: Conceitual / Em validação
+Alterações futuras: deverão ocorrer mediante controle de versão e registro de decisão.
+
+Este documento não constitui autorização de implementação.
+

@@ -1,0 +1,1715 @@
+DOC-012 — ARQUITETURA DE INTEGRAÇÃO ENTRE OS DOMÍNIOS OPERACIONAIS
+
+Projeto: Plataforma Comercial para Grupos Escoteiros
+Documento: DOC-012
+Versão: V0.1
+Status: CONCEITUAL / EM VALIDAÇÃO
+Natureza: Arquitetura funcional e integração entre domínios
+Dependências: DOC-003, DOC-004, DOC-005, DOC-006, DOC-007, DOC-010 e DOC-
+011
+
+
+
+1. FINALIDADE
+
+Este documento define como os principais domínios funcionais da plataforma se
+relacionam durante a execução das operações.
+
+O objetivo não é definir tecnologia, API, banco de dados ou implementação.
+
+O objetivo é estabelecer uma arquitetura de integração funcional, garantindo que:
+
+   •   cada domínio tenha responsabilidade clara;
+
+   •   os eventos de um domínio não sejam indevidamente confundidos com eventos de
+       outro;
+
+   •   as transições sejam rastreáveis;
+
+   •   regras de autorização sejam respeitadas;
+
+   •   o processamento parcial por item seja preservado;
+
+   •   operações financeiras não sejam confundidas com operações físicas;
+
+   •   o mecanismo de Autorização de Liberação para Pagamento Posterior permaneça
+       controlado;
+
+   •   o isolamento multi-tenant seja preservado;
+
+   •   futuras integrações possam ser incorporadas sem reconstrução estrutural.
+
+
+
+2. PRINCÍPIO ARQUITETURAL
+
+A plataforma deverá ser entendida como um conjunto de domínios especializados e
+integrados, e não como um único fluxo monolítico de “pedido”.
+
+Os principais domínios são:
+
+   1. Governança da Plataforma;
+
+   2. Identidade e Acesso;
+
+   3. Tenant;
+
+   4. Associados;
+
+   5. Catálogo;
+   6. Preços;
+
+   7. Estoque;
+
+   8. Loja;
+
+   9. Pedidos;
+
+   10. Pagamentos;
+
+   11. Autorização de Liberação;
+
+   12. Separação;
+
+   13. Entrega;
+
+   14. Venda;
+
+   15. Receita;
+
+   16. Custos;
+
+   17. Resultado;
+
+   18. Relatórios;
+
+   19. Auditoria;
+
+   20. Integrações futuras.
+
+A integração entre esses domínios deverá ocorrer mediante regras e eventos definidos, e
+não por dependência indiscriminada.
+
+
+
+3. PRINCÍPIO DA RESPONSABILIDADE ÚNICA DO DOMÍNIO
+
+Cada domínio deverá possuir uma responsabilidade principal.
+
+Exemplos:
+
+Catálogo
+→ informa quais produtos existem.
+
+Estoque
+→ controla a posição e movimentação física.
+
+Pedido
+→ registra a intenção/operação comercial.
+
+Pagamento
+→ registra valores recebidos.
+
+Autorização
+→ permite excepcionalmente avanço operacional sob condição financeira pendente.
+
+Venda
+→ registra a operação comercial efetivamente realizada.
+Relatórios
+→ consolida informações autorizadas para consulta.
+
+Nenhum domínio deverá assumir silenciosamente a responsabilidade de outro.
+
+
+
+4. CONTEXTO MULTI-TENANT
+
+Toda integração operacional deverá ocorrer dentro de um Tenant determinado.
+
+Conceitualmente:
+
+Tenant → Domínio → Registro → Operação
+
+Uma operação não deverá perder seu contexto de Tenant durante sua movimentação
+entre domínios.
+
+
+
+5. CONTEXTO DE USUÁRIO
+
+Além do Tenant, as operações deverão preservar o contexto do usuário responsável.
+
+Quando aplicável, deverá ser possível identificar:
+
+    •   usuário;
+
+    •   perfil;
+
+    •   permissão;
+
+    •   ação;
+
+    •   Tenant;
+
+    •   data/hora;
+
+    •   operação;
+
+    •   resultado.
+
+Quando houver acesso Root em contexto de Tenant, deverão ser preservados
+simultaneamente:
+
+Identidade real: Root
+
+e
+
+Contexto operacional: Tenant acessado.
+
+
+
+6. ARQUITETURA MACRO
+
+A integração conceitual pode ser representada assim:
+
+        GOVERNANÇA
+
+          │
+  ┌──────────┴──────────┐
+
+  │                 │
+
+IDENTIDADE                   TENANT
+
+  │                 │
+
+  └──────────┬──────────┘
+
+           │
+
+      ASSOCIADOS
+
+           │
+
+      CATÁLOGO
+
+           │
+
+          PREÇOS
+
+           │
+
+      ┌───────┴───────┐
+
+      │         │
+
+  ESTOQUE                   LOJA
+
+      │         │
+
+      └───────┬───────┘
+
+           │
+
+          PEDIDO
+
+           │
+
+          ITENS DO
+
+          PEDIDO
+
+      ┌───────┼────────────┐
+
+      │     │           │
+
+  PAGAMENTO ESPERA CANCELAMENTO
+
+      │
+
+  SALDO
+
+      │
+
+AUTORIZAÇÃO DE LIBERAÇÃO
+
+      │
+
+ ┌────┴────┐
+   │        │
+
+ SEPARAÇÃO PENDÊNCIA
+
+   │       FINANCEIRA
+
+   │        │
+
+  ENTREGA │
+
+   │        │
+
+   VENDA           │
+
+   │        │
+
+   └────┬────┘
+
+       │
+
+   RECEITA / CUSTO
+
+       │
+
+    RESULTADO
+
+       │
+
+    RELATÓRIOS
+
+       │
+
+    AUDITORIA
+
+O diagrama representa relações conceituais e não necessariamente uma sequência
+temporal única.
+
+
+
+7. DOMÍNIO DE GOVERNANÇA
+
+7.1 Responsabilidade
+
+Controlar os elementos institucionais da plataforma.
+
+Abrange:
+
+   •       Root;
+
+   •       break-glass;
+
+   •       Tenants;
+
+   •       licenças;
+
+   •       governança;
+
+   •       zonas congeladas;
+
+   •       controle de mudanças;
+   •   auditoria institucional.
+
+7.2 Regra
+
+Governança não deverá ser alterada por operações comuns de Tenant.
+
+Elementos G0 permanecem protegidos conforme definido nos documentos de
+governança.
+
+
+
+8. IDENTIDADE E ACESSO
+
+8.1 Responsabilidade
+
+Controlar:
+
+   •   autenticação;
+
+   •   usuários;
+
+   •   perfis;
+
+   •   permissões;
+
+   •   escopo de acesso.
+
+8.2 Integração
+
+Antes de uma operação ser executada, deverá ser possível determinar:
+
+Quem está executando?
+
+Em qual Tenant?
+
+Qual permissão possui?
+
+Qual escopo possui?
+
+A existência de um botão na interface não deverá ser considerada autorização suficiente.
+
+
+
+9. CATÁLOGO
+
+9.1 Responsabilidade
+
+O Catálogo administra os produtos disponíveis para apresentação/comercialização.
+
+Pode controlar:
+
+   •   nome;
+
+   •   descrição;
+
+   •   imagem;
+
+   •   categoria;
+
+   •   situação;
+   •   informações comerciais;
+
+   •   agrupamentos aplicáveis.
+
+9.2 Não responsabilidade
+
+O Catálogo não deverá determinar sozinho:
+
+   •   saldo físico;
+
+   •   pagamento;
+
+   •   entrega;
+
+   •   venda;
+
+   •   resultado.
+
+
+
+10. PREÇOS
+
+O domínio de preços deverá controlar as condições comerciais aplicáveis.
+
+Deverá distinguir:
+
+   •   preço vigente;
+
+   •   histórico;
+
+   •   preço aplicado.
+
+O preço aplicado em uma operação deverá ser preservado independentemente de
+alterações posteriores.
+
+
+
+11. ESTOQUE
+
+11.1 Responsabilidade
+
+Controlar:
+
+   •   entradas;
+
+   •   saídas;
+
+   •   saldos;
+
+   •   movimentações;
+
+   •   disponibilidade operacional.
+
+11.2 Integração com Pedido
+
+O estoque poderá fornecer ao pedido informações necessárias à análise de
+disponibilidade.
+
+Entretanto:
+
+Disponibilidade ≠ Aprovação
+A existência de saldo não deverá significar aprovação automática.
+
+
+
+12. LOJA
+
+A Loja representa a camada de apresentação e aquisição comercial pelo usuário.
+
+Ela deverá permitir, conforme as regras definidas:
+
+   •   consultar produtos;
+
+   •   visualizar imagens;
+
+   •   selecionar produtos;
+
+   •   informar quantidade;
+
+   •   identificar o associado;
+
+   •   criar pedido.
+
+A Loja não deverá possuir autoridade própria para:
+
+   •   alterar estoque;
+
+   •   reconhecer pagamento;
+
+   •   autorizar crédito/liberação;
+
+   •   concluir venda sem os eventos correspondentes.
+
+
+
+13. PEDIDO
+
+O domínio de Pedidos recebe a intenção comercial produzida pela Loja.
+
+O Pedido deverá registrar:
+
+   •   solicitante;
+
+   •   Tenant;
+
+   •   data;
+
+   •   itens;
+
+   •   associado;
+
+   •   valores;
+
+   •   situação;
+
+   •   histórico.
+
+A aprovação deverá ocorrer respeitando o processamento por item.
+
+
+
+14. INTEGRAÇÃO PEDIDO × ESTOQUE
+O Pedido consulta a disponibilidade necessária para sua análise.
+
+Fluxo:
+
+Pedido criado
+
+↓
+
+Análise de disponibilidade
+
+↓
+
+Para cada item:
+
+    •    disponível;
+
+    •    indisponível;
+
+    •    aguardando reposição;
+
+    •    sem reposição prevista;
+
+    •    outra situação formalmente definida.
+
+A situação de um item não deverá obrigar todos os demais itens a assumirem a mesma
+situação.
+
+
+
+15. APROVAÇÃO POR ITEM
+
+A decisão poderá ocorrer individualmente.
+
+Exemplo:
+
+Item        Resultado
+
+Camiseta Aprovado
+
+Distintivo Aprovado
+
+Lenço       Aguardando reposição
+
+Arganel     Cancelado
+
+O pedido continua existindo.
+
+Essa estrutura é fundamental para evitar o comportamento incorreto de cancelar todo o
+pedido quando apenas um item possui problema.
+
+
+
+16. CANCELAMENTO POR ITEM
+
+O cancelamento deverá ocorrer no nível do item quando o motivo estiver restrito àquele
+item.
+
+O cancelamento de um item:
+não cancela automaticamente os demais.
+
+O histórico deverá preservar:
+
+   •   item;
+
+   •   motivo;
+
+   •   responsável;
+
+   •   data;
+
+   •   decisão;
+
+   •   situação anterior;
+
+   •   situação posterior.
+
+
+
+17. CANCELAMENTO DO PEDIDO
+
+O pedido como um todo poderá ser cancelado quando houver fundamento para isso.
+
+Uma regra já definida é:
+
+o pedido não deverá ser cancelado simplesmente porque um item está indisponível.
+
+A situação global deverá considerar o conjunto de seus itens.
+
+
+
+18. PAGAMENTO
+
+Após a aprovação, os itens elegíveis poderão avançar para pagamento conforme as regras
+financeiras.
+
+O pagamento deverá registrar:
+
+   •   valor;
+
+   •   data;
+
+   •   meio;
+
+   •   referência;
+
+   •   situação;
+
+   •   vínculo com operação;
+
+   •   responsável pela confirmação.
+
+A confirmação do pagamento permanece conceitualmente separada da aprovação.
+
+
+
+19. PAGAMENTO PARCIAL
+
+A arquitetura deverá suportar cenário no qual:
+Valor devido > Valor pago
+
+Nesse caso deverá existir:
+
+Saldo financeiro pendente.
+
+O pagamento parcial não deverá ser tratado como pagamento integral.
+
+A regra exata de alocação do pagamento:
+
+    •    por pedido;
+
+    •    por item;
+
+    •    por etapa;
+
+    •    ou combinação;
+
+permanece pendente de decisão.
+
+
+
+20. AUTORIZAÇÃO DE LIBERAÇÃO
+
+Quando existir saldo pendente, uma operação poderá, mediante autorização válida,
+avançar para determinadas etapas.
+
+Fluxo:
+
+Saldo pendente
+
+↓
+
+Solicitação de autorização
+
+↓
+
+Análise
+
+↓
+
+Autorização
+
+↓
+
+Liberação operacional
+
+A autorização deverá indicar claramente seu escopo.
+
+
+
+21. AUTORIZAÇÃO NÃO É PAGAMENTO
+
+Esta distinção é estrutural.
+
+Exemplo:
+
+Pedido: R$ 1.000,00
+Pago: R$ 600,00
+Saldo: R$ 400,00
+Com autorização:
+
+Saldo continua = R$ 400,00
+
+A autorização apenas permite avanço operacional conforme seus limites.
+
+
+
+22. CONTROLE DA AUTORIZAÇÃO
+
+Nenhuma autorização deverá ser considerada válida apenas porque existe um registro.
+
+Deverão ser verificadas, conceitualmente:
+
+   •   situação;
+
+   •   validade;
+
+   •   responsável;
+
+   •   escopo;
+
+   •   limite;
+
+   •   condição;
+
+   •   eventual revogação.
+
+Uma autorização expirada ou cancelada não deverá produzir os mesmos efeitos de uma
+autorização válida.
+
+
+
+23. SEPARAÇÃO
+
+A Separação representa o processamento físico dos itens autorizados.
+
+Um item poderá entrar em separação quando:
+
+   1. estiver financeiramente elegível conforme a regra aplicável; ou
+
+   2. existir autorização válida para liberação posterior.
+
+Isso não significa que a operação esteja quitada.
+
+
+
+24. SEPARAÇÃO PARCIAL
+
+Um pedido poderá possuir:
+
+   •   Item A separado;
+
+   •   Item B aguardando;
+
+   •   Item C cancelado;
+
+   •   Item D não liberado.
+
+A separação deverá respeitar o estado individual de cada item.
+25. ENTREGA
+
+Entrega representa a disponibilização física do item ao destinatário.
+
+Deverá ser possível registrar:
+
+    •   item;
+
+    •   quantidade;
+
+    •   data;
+
+    •   responsável;
+
+    •   destinatário;
+
+    •   situação.
+
+A entrega não deverá automaticamente:
+
+    •   quitar saldo;
+
+    •   reconhecer pagamento;
+
+    •   eliminar pendência financeira.
+
+
+
+26. PENDÊNCIA FINANCEIRA APÓS ENTREGA
+
+Quando uma autorização permitir a continuidade da operação, poderá ocorrer:
+
+Entregue + Saldo pendente
+
+Essa é uma situação válida e deverá ser suportada pela arquitetura.
+
+Exemplo:
+
+Produto entregue ao associado, mas R$ 100,00 permanecem pendentes de pagamento.
+
+A operação deverá permanecer financeiramente pendente até sua regularização.
+
+
+
+27. PAGAMENTO FINAL
+
+Quando o saldo for quitado:
+
+Saldo anterior > 0
+
+↓
+
+Pagamento complementar
+
+↓
+
+Saldo = 0
+
+↓
+Quitação
+
+A quitação deverá ser registrada como evento próprio.
+
+
+
+28. CONCLUSÃO DA OPERAÇÃO
+
+A conclusão de uma operação deverá considerar simultaneamente os requisitos
+operacionais e financeiros aplicáveis.
+
+Não deverá ser utilizada uma regra simplista como:
+
+“Entregou = concluído”.
+
+Quando existir obrigação financeira pendente:
+
+Entregue ≠ Concluído
+
+A conclusão dependerá das condições estabelecidas para aquela operação.
+
+
+
+29. VENDA
+
+A venda deverá ser gerada somente para aquilo que efetivamente foi comercializado.
+
+Em um pedido parcial:
+
+Item Situação
+
+A    Vendido
+
+B    Vendido
+
+C    Aguardando
+
+D    Cancelado
+
+A operação de venda não deverá incluir C ou D.
+
+
+
+30. ESTOQUE × VENDA
+
+A relação entre venda e estoque deverá ser rastreável.
+
+Conceitualmente:
+
+Venda efetivada
+
+↓
+
+Movimentação correspondente
+
+↓
+
+Atualização do saldo
+
+O momento exato da baixa deverá ser validado antes da implementação.
+31. RECEITA
+
+A operação de venda poderá alimentar os dados necessários à apuração de receita
+conforme a regra que for definida.
+
+Não deverá existir pressuposto automático de que:
+
+valor recebido = receita reconhecida
+
+A regra econômica deverá ser formalizada.
+
+
+
+32. CUSTO
+
+A operação deverá permitir identificar o custo associado ao produto vendido.
+
+O método de cálculo ainda está pendente.
+
+O sistema não deverá inventar um método de custo durante a implementação.
+
+
+
+33. RESULTADO
+
+A consolidação econômica deverá permitir relacionar:
+
+Receita
+
+com
+
+Custo
+
+para posterior apuração de resultado.
+
+O resultado deverá preservar sua origem para permitir auditoria.
+
+
+
+34. RELATÓRIOS
+
+Os relatórios deverão consumir dados dos domínios sem modificar suas informações de
+origem.
+
+Exemplo:
+
+Relatório de estoque
+→ consulta Estoque.
+
+Relatório de vendas
+→ consulta Venda.
+
+Relatório financeiro
+→ consulta Pagamentos e Saldos.
+
+Relatório econômico
+→ consulta Receita, Custo e Resultado.
+Relatório de pedidos
+→ consulta Pedido e Itens.
+
+
+
+35. REGRA DE NÃO DUPLICAÇÃO
+
+Não deverão existir diferentes versões independentes do mesmo dado sem justificativa
+arquitetural.
+
+Exemplo inadequado:
+
+   •   saldo no módulo de estoque;
+
+   •   saldo diferente no módulo de vendas;
+
+   •   saldo diferente no relatório.
+
+Deverá existir uma fonte conceitual de verdade, e os demais componentes deverão
+consumi-la.
+
+
+
+36. RELATÓRIOS COMO CAMADA DE CONSULTA
+
+Relatórios não deverão se tornar uma segunda fonte de verdade.
+
+Eles deverão:
+
+   •   consultar;
+
+   •   consolidar;
+
+   •   calcular indicadores autorizados;
+
+   •   apresentar.
+
+Alterações de dados deverão ocorrer nos domínios responsáveis.
+
+
+
+37. AUDITORIA TRANSVERSAL
+
+A Auditoria deverá acompanhar os eventos relevantes dos domínios.
+
+Exemplo:
+
+Pedido criado
+→ auditoria.
+
+Item aprovado
+→ auditoria.
+
+Pagamento confirmado
+→ auditoria.
+
+Autorização concedida
+→ auditoria.
+Separação realizada
+→ auditoria.
+
+Entrega realizada
+→ auditoria.
+
+Venda registrada
+→ auditoria.
+
+Estoque movimentado
+→ auditoria.
+
+
+
+38. EVENTOS CONCEITUAIS
+
+A arquitetura deverá reconhecer eventos de negócio.
+
+Exemplos:
+
+EV-001
+
+Pedido criado.
+
+EV-002
+
+Item analisado.
+
+EV-003
+
+Item aprovado.
+
+EV-004
+
+Item colocado em espera.
+
+EV-005
+
+Item cancelado.
+
+EV-006
+
+Pagamento registrado.
+
+EV-007
+
+Pagamento confirmado.
+
+EV-008
+
+Saldo identificado.
+
+EV-009
+
+Autorização solicitada.
+
+EV-010
+
+Autorização concedida.
+EV-011
+
+Item liberado excepcionalmente.
+
+EV-012
+
+Item separado.
+
+EV-013
+
+Item entregue.
+
+EV-014
+
+Venda registrada.
+
+EV-015
+
+Movimentação de estoque registrada.
+
+EV-016
+
+Pagamento complementar registrado.
+
+EV-017
+
+Saldo quitado.
+
+EV-018
+
+Operação concluída.
+
+Os eventos são conceituais e não representam ainda uma especificação técnica de
+eventos de software.
+
+
+
+39. REGRA DE IDEMPOTÊNCIA CONCEITUAL
+
+Um evento já reconhecido não deverá produzir duplicação indevida de efeitos.
+
+Exemplo:
+
+Se um pagamento de R$ 500,00 já foi confirmado, uma repetição técnica da mesma
+confirmação não deverá gerar:
+
+R$ 1.000,00 pagos.
+
+O mesmo princípio deverá ser aplicado a:
+
+   •     vendas;
+
+   •     movimentações;
+
+   •     entregas;
+
+   •     autorizações;
+
+   •     demais eventos críticos.
+
+A estratégia técnica para garantir isso permanece pendente.
+40. EXCEÇÕES
+
+A arquitetura deverá prever tratamento formal para exceções.
+
+Exemplos:
+
+     •   produto indisponível;
+
+     •   produto descontinuado;
+
+     •   pagamento não confirmado;
+
+     •   pagamento parcial;
+
+     •   autorização negada;
+
+     •   autorização expirada;
+
+     •   autorização revogada;
+
+     •   item cancelado;
+
+     •   entrega parcial;
+
+     •   devolução;
+
+     •   divergência de estoque;
+
+     •   inconsistência financeira.
+
+As regras detalhadas de cada exceção deverão ser formalizadas antes da implementação
+correspondente.
+
+
+
+41. DEVOLUÇÃO
+
+Devoluções ainda não possuem regra definitiva.
+
+Entretanto, a arquitetura deverá evitar assumir que uma devolução seja simplesmente:
+
+Venda negativa
+
+ou
+
+Entrada manual de estoque.
+
+A devolução deverá futuramente possuir evento e regras próprias, inclusive para efeitos
+financeiros e de estoque.
+
+
+
+42. INTEGRAÇÕES FUTURAS
+
+A arquitetura deverá permitir futuramente integração com:
+
+     •   sistema financeiro;
+
+     •   contabilidade;
+   •   meios de pagamento;
+
+   •   serviços bancários;
+
+   •   emissão fiscal;
+
+   •   outros sistemas.
+
+Nenhuma dessas integrações será implementada nesta fase sem especificação própria.
+
+
+
+43. CONTROLE DE ACESSO ENTRE DOMÍNIOS
+
+Uma função de um domínio não deverá automaticamente conceder autorização sobre
+outro.
+
+Exemplo:
+
+Ter autorização para:
+
+consultar pedidos
+
+não significa possuir autorização para:
+
+confirmar pagamentos.
+
+Ter autorização para:
+
+gerenciar estoque
+
+não significa possuir autorização para:
+
+autorizar pagamento posterior.
+
+Ter autorização para:
+
+visualizar relatório
+
+não significa possuir autorização para:
+
+exportar dados econômicos.
+
+
+
+44. SEPARAÇÃO DE FUNÇÕES
+
+Sempre que o risco justificar, deverá existir separação entre:
+
+   •   solicitação;
+
+   •   análise;
+
+   •   autorização;
+
+   •   execução;
+
+   •   confirmação;
+
+   •   encerramento.
+Essa regra será especialmente relevante para:
+
+   •     autorização de pagamento posterior;
+
+   •     alterações de estoque;
+
+   •     ajustes econômicos;
+
+   •     operações de alto valor;
+
+   •     mudanças administrativas.
+
+Os níveis definitivos ainda serão definidos.
+
+
+
+45. MATRIZ CONCEITUAL DE INTEGRAÇÃO
+
+Origem          Destino      Informação/Evento                        Natureza
+
+Catálogo        Loja         Produto disponível                       Consulta
+
+Preços          Loja         Preço aplicável                          Consulta
+
+Loja            Pedido       Criação do pedido                        Operação
+
+Pedido          Estoque      Consulta de disponibilidade              Consulta
+
+Estoque         Pedido       Disponibilidade                          Retorno
+
+Pedido          Pagamento Valor devido                                Operação
+
+Pagamento       Pedido       Situação financeira                      Retorno
+
+Pagamento       Saldo        Valor pago                               Atualização
+
+Saldo           Autorização Pendência                                 Condição
+
+Autorização     Separação Liberação                                   Autorização
+
+Separação       Entrega      Item separado                            Operação
+
+Entrega         Venda        Item efetivamente entregue/comercializado Evento
+
+Venda           Estoque      Movimentação                             Operação
+
+Venda           Receita      Valor econômico                          Integração
+
+Venda           Custo        Base de custo                            Integração
+
+Receita/Custo Resultado      Apuração                                 Cálculo
+
+Todos           Auditoria    Eventos relevantes                       Rastreamento
+
+Todos           Relatórios   Dados autorizados                        Consulta
+46. REGRA DE DEPENDÊNCIA
+
+Uma operação deverá depender somente das informações necessárias para sua
+execução.
+
+Exemplo:
+
+A Loja precisa conhecer:
+
+    •   produto;
+
+    •   disponibilidade apresentada;
+
+    •   preço aplicável.
+
+A Loja não precisa conhecer:
+
+    •   custo de aquisição;
+
+    •   margem;
+
+    •   resultado.
+
+Isso reduz exposição indevida de informações econômicas.
+
+
+
+47. SEGREGAÇÃO DE DADOS ECONÔMICOS
+
+Informações como:
+
+    •   custo;
+
+    •   margem;
+
+    •   resultado;
+
+    •   condições internas de aquisição;
+
+deverão possuir proteção superior quando aplicável.
+
+O fato de um usuário poder vender um produto não significa automaticamente que possa
+consultar seu custo.
+
+
+
+48. CONSISTÊNCIA TRANSACIONAL CONCEITUAL
+
+Operações que alterem múltiplos domínios deverão preservar consistência.
+
+Exemplo:
+
+Se uma venda for reconhecida e provocar movimentação de estoque, deverá existir
+relação rastreável entre:
+
+Venda
+
+e
+Movimentação de Estoque
+
+Não deverá ser possível produzir uma situação em que:
+
+venda registrada sem correspondente tratamento de estoque,
+
+quando a regra definitiva exigir essa movimentação.
+
+
+
+49. REGRA DE FALHA
+
+Caso uma etapa integrada não possa ser concluída, o sistema não deverá simplesmente
+considerar a operação concluída.
+
+Deverá existir uma situação identificável para tratamento.
+
+Exemplos:
+
+   •   pendente;
+
+   •   erro;
+
+   •   aguardando confirmação;
+
+   •   necessidade de reprocessamento;
+
+   •   bloqueado.
+
+A nomenclatura definitiva será definida na especificação funcional detalhada.
+
+
+
+50. OBSERVABILIDADE
+
+Operações críticas deverão permitir identificar:
+
+   •   evento;
+
+   •   origem;
+
+   •   responsável;
+
+   •   situação;
+
+   •   erro;
+
+   •   tentativa;
+
+   •   resultado.
+
+Isso será particularmente importante para:
+
+   •   pagamentos;
+
+   •   autorizações;
+
+   •   estoque;
+
+   •   vendas;
+   •     integrações futuras.
+
+
+
+51. REGRA PARA LOVABLE
+
+Lovable será utilizado como executor da implementação definida.
+
+Não deverá interpretar a ausência de uma regra como autorização para inventá-la.
+
+Quando houver requisito indefinido, deverá ocorrer:
+
+Identificação → Registro → Validação → Decisão → Especificação → Implementação
+
+e não:
+
+Ausência de regra → Suposição → Implementação.
+
+
+
+52. REGRA DE PROTEÇÃO DAS ZONAS
+
+As integrações relacionadas a G0 deverão ser consideradas protegidas.
+
+Particularmente:
+
+   •     identidade Root;
+
+   •     multi-tenancy;
+
+   •     isolamento;
+
+   •     autorização;
+
+   •     auditoria;
+
+   •     break-glass;
+
+   •     governança;
+
+   •     integridade da auditoria;
+
+   •     identificação do Tenant;
+
+   •     controle de versão/mudança.
+
+Alterações nessas estruturas deverão seguir o processo formal de mudança.
+
+
+
+53. TESTES DE INTEGRAÇÃO CONCEITUAIS
+
+Antes da implementação definitiva, deverão ser previstos cenários como:
+
+TI-001 — Pedido integral
+
+Todos os itens disponíveis e aprovados.
+
+TI-002 — Pedido parcial
+
+Itens com situações diferentes.
+TI-003 — Item cancelado
+
+Um item cancelado sem cancelar os demais.
+
+TI-004 — Item aguardando reposição
+
+Um item aguardando enquanto outros avançam.
+
+TI-005 — Pagamento integral
+
+Pedido financeiramente quitado.
+
+TI-006 — Pagamento parcial
+
+Pedido com saldo pendente.
+
+TI-007 — Liberação posterior
+
+Operação avançando mediante autorização válida.
+
+TI-008 — Autorização negada
+
+Operação permanecendo bloqueada.
+
+TI-009 — Autorização expirada
+
+Operação não podendo utilizar autorização vencida.
+
+TI-010 — Entrega com saldo
+
+Entrega realizada com obrigação financeira pendente.
+
+TI-011 — Quitação posterior
+
+Saldo eliminado após pagamento complementar.
+
+TI-012 — Venda parcial
+
+Somente itens efetivamente comercializados geram venda.
+
+TI-013 — Estoque
+
+Venda vinculada à movimentação correspondente.
+
+TI-014 — Isolamento Tenant
+
+Usuário de Tenant A não acessa dados de Tenant B.
+
+TI-015 — Root
+
+Root acessa Tenant mantendo identidade e contexto auditáveis.
+
+TI-016 — Relatório restrito
+
+Usuário sem autorização não acessa informação econômica.
+
+TI-017 — Exportação restrita
+
+Exportação não ultrapassa autorização de consulta.
+54. TESTES DE REGRESSÃO
+
+A necessidade e extensão dos testes de regressão deverão ser proporcionais ao risco e
+impacto da alteração.
+
+Alterações que afetem:
+
+   •   G0;
+
+   •   multi-tenancy;
+
+   •   autorização;
+
+   •   pedidos;
+
+   •   pagamentos;
+
+   •   estoque;
+
+   •   venda;
+
+   •   dados econômicos;
+
+deverão receber avaliação específica de impacto.
+
+Quando houver dúvida quanto à necessidade de UAT, a necessidade deverá ser
+confirmada antes da execução da alteração.
+
+
+
+55. PONTOS AINDA NÃO DEFINIDOS
+
+Permanecem pendentes:
+
+   1. regra de pagamento parcial;
+
+   2. alocação do pagamento entre itens;
+
+   3. momento da reserva de estoque;
+
+   4. momento da baixa;
+
+   5. regra de reconhecimento da venda;
+
+   6. reconhecimento de receita;
+
+   7. método de custo;
+
+   8. devolução;
+
+   9. cancelamento após pagamento;
+
+   10. cancelamento após entrega;
+
+   11. regras de inadimplência;
+
+   12. limites da autorização;
+
+   13. dupla autorização;
+
+   14. validade da autorização;
+   15. consequências do vencimento;
+
+   16. regras de autorização por perfil;
+
+   17. regras de entrega parcial;
+
+   18. integração financeira;
+
+   19. regras fiscais;
+
+   20. política de conciliação.
+
+
+
+56. DECISÕES DO DOC-012
+
+D012-001
+
+A plataforma será estruturada em domínios funcionais especializados.
+
+D012-002
+
+A integração entre domínios será orientada por regras e eventos de negócio.
+
+D012-003
+
+Pedido será separado de item do pedido.
+
+D012-004
+
+Processamento parcial será suportado em nível de item.
+
+D012-005
+
+Pagamento será separado de autorização.
+
+D012-006
+
+Saldo financeiro será preservado mesmo quando houver liberação operacional.
+
+D012-007
+
+Autorização de Liberação poderá permitir avanço operacional sob condição.
+
+D012-008
+
+Entrega não significará automaticamente quitação.
+
+D012-009
+
+Venda deverá representar somente os itens efetivamente comercializados.
+
+D012-010
+
+Relatórios serão consumidores dos dados, e não fontes independentes de verdade.
+
+D012-011
+
+Auditoria será transversal aos domínios relevantes.
+
+D012-012
+Operações críticas deverão possuir rastreabilidade.
+
+D012-013
+
+Dados econômicos deverão possuir segregação de acesso compatível com sua
+sensibilidade.
+
+D012-014
+
+A arquitetura deverá permanecer preparada para integrações futuras.
+
+D012-015
+
+Lovable não poderá criar regras de negócio por inferência quando uma definição estiver
+pendente.
+
+
+
+57. CRITÉRIO DE PRONTIDÃO
+
+A arquitetura poderá avançar para uma etapa mais próxima da implementação somente
+quando estiverem suficientemente definidos:
+
+   •   estados;
+
+   •   transições;
+
+   •   responsabilidades;
+
+   •   regras;
+
+   •   exceções;
+
+   •   autorizações;
+
+   •   eventos;
+
+   •   dependências;
+
+   •   dados necessários;
+
+   •   critérios de teste.
+
+Não é objetivo deste documento eliminar todas as pendências.
+
+O objetivo é tornar as pendências visíveis, controladas e rastreáveis.
+
+
+
+58. STATUS
+
+Status: CONCEITUAL / EM VALIDAÇÃO
+
+O documento estabelece a arquitetura funcional de integração.
+
+Não representa ainda:
+
+   •   arquitetura técnica;
+
+   •   API;
+   •   banco de dados;
+
+   •   código;
+
+   •   implementação Lovable.
+
+
+
+59. PRÓXIMA ETAPA
+
+A próxima etapa recomendada é:
+
+DOC-013 — Máquina de Estados Definitiva de Pedido e Item do Pedido
+
+Esse documento deverá consolidar, em uma única estrutura:
+
+   •   estados do Pedido;
+
+   •   estados do Item;
+
+   •   transições permitidas;
+
+   •   transições proibidas;
+
+   •   gatilhos;
+
+   •   responsáveis;
+
+   •   pré-condições;
+
+   •   pós-condições;
+
+   •   efeitos sobre pagamento;
+
+   •   efeitos sobre estoque;
+
+   •   efeitos sobre venda;
+
+   •   efeitos sobre entrega;
+
+   •   efeitos sobre conclusão;
+
+   •   tratamento de exceções;
+
+   •   regras para processamento parcial.
+
+A máquina de estados deverá ser validada antes de transformar essas regras em
+componentes de interface ou lógica de implementação.
+

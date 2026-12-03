@@ -1,0 +1,1386 @@
+DOC-001 — DESCOBERTA E REQUISITOS
+
+Versão: 0.1
+Status: Em elaboração / validação
+Fase: Descoberta e levantamento de requisitos
+Produto: Sistema de Gestão de Produtos, Loja, Pedidos e Estoque
+Nome comercial: A definir
+Plataforma de desenvolvimento prevista: Lovable
+Modelo de operação: Multiempresa / Multitenant
+
+
+
+1. OBJETIVO DO DOCUMENTO
+
+Este documento estabelece a primeira consolidação dos conhecimentos, necessidades,
+processos, requisitos e hipóteses identificados para o desenvolvimento de uma
+plataforma destinada inicialmente à gestão de produtos, estoque, pedidos e vendas de
+organizações como grupos escoteiros.
+
+O documento não representa ainda a especificação definitiva do sistema.
+
+Seu objetivo é estabelecer uma base controlada de descoberta, permitindo que:
+
+   •   o processo atual seja compreendido;
+
+   •   as necessidades reais do negócio sejam identificadas;
+
+   •   os dados existentes sejam analisados;
+
+   •   os requisitos sejam separados das soluções;
+
+   •   as regras de negócio sejam explicitadas;
+
+   •   as lacunas sejam identificadas;
+
+   •   as decisões futuras sejam registradas;
+
+   •   a arquitetura seja construída posteriormente sobre requisitos validados.
+
+A documentação deverá evoluir de forma controlada, evitando que decisões de
+implementação sejam tomadas antes da compreensão adequada do negócio.
+
+
+
+2. PRINCÍPIO DE CONCEPÇÃO
+
+O produto não deverá ser concebido como uma simples digitalização das planilhas
+existentes.
+
+As planilhas representam o AS-IS — processo atual e constituem fonte de evidência para
+compreender:
+
+   •   dados utilizados;
+
+   •   informações controladas;
+
+   •   processos existentes;
+   •   relações entre informações;
+
+   •   regras implícitas;
+
+   •   problemas operacionais;
+
+   •   inconsistências;
+
+   •   necessidades de controle.
+
+O sistema futuro deverá representar o TO-BE — processo desejado, podendo alterar,
+simplificar ou estruturar processos existentes quando isso for necessário.
+
+Portanto:
+
+Planilha atual ≠ arquitetura futura.
+
+
+
+3. CONTEXTO
+
+O projeto surgiu da necessidade de melhorar o controle de produtos adquiridos,
+armazenados e comercializados por uma organização escoteira.
+
+Atualmente parte relevante desse controle é realizada por meio de planilhas eletrônicas.
+
+Entre os produtos controlados encontram-se, por exemplo:
+
+   •   distintivos;
+
+   •   arganéis;
+
+   •   lenços;
+
+   •   camisetas;
+
+   •   outros artigos utilizados ou comercializados pela organização.
+
+O volume de itens e movimentações tornou o controle por planilhas menos ágil e mais
+sujeito a inconsistências, criando oportunidade para uma solução estruturada.
+
+A concepção inicial, entretanto, evoluiu além de um simples controle de estoque.
+
+A solução deverá contemplar também uma loja digital, permitindo que usuários realizem
+pedidos de produtos vinculados a determinado associado/escotista.
+
+
+
+4. PROBLEMA IDENTIFICADO
+
+4.1 Problema principal
+
+O controle atual depende significativamente de planilhas eletrônicas, dificultando:
+
+   •   consulta rápida;
+
+   •   acompanhamento dos saldos;
+
+   •   controle das movimentações;
+   •   acompanhamento dos pedidos;
+
+   •   controle do processo de venda;
+
+   •   consolidação das informações;
+
+   •   geração de relatórios;
+
+   •   manutenção da consistência dos dados;
+
+   •   evolução para futuras integrações.
+
+4.2 Problemas secundários identificados
+
+A análise inicial também evidenciou:
+
+   •   informações operacionais distribuídas em diferentes estruturas;
+
+   •   existência de estados implícitos, como "PENDENTE";
+
+   •   variações de nomenclatura;
+
+   •   possibilidade de utilização de datas representativas de informação desconhecida;
+
+   •   necessidade de diferenciar solicitante de associado;
+
+   •   necessidade de preservar histórico de custos;
+
+   •   necessidade de separar estoque, venda e informações econômicas.
+
+
+
+5. OBJETIVO DO PRODUTO
+
+O produto deverá permitir que uma organização tenha uma plataforma centralizada para:
+
+   1. cadastrar e administrar produtos;
+
+   2. controlar estoque;
+
+   3. registrar entradas e saídas;
+
+   4. disponibilizar produtos em uma loja digital;
+
+   5. receber pedidos;
+
+   6. identificar o solicitante;
+
+   7. identificar o associado/escotista beneficiário do pedido;
+
+   8. analisar e aprovar pedidos;
+
+   9. controlar o pagamento;
+
+   10. realizar a separação;
+
+   11. registrar a entrega;
+
+   12. realizar a baixa do estoque;
+
+   13. atualizar os saldos;
+   14. registrar informações de vendas e receitas;
+
+   15. gerar relatórios;
+
+   16. permitir evolução futura para integração com sistemas financeiros.
+
+
+
+6. USUÁRIOS E STAKEHOLDERS
+
+Foram identificados inicialmente os seguintes grupos:
+
+6.1 Solicitante
+
+Pessoa que realiza o pedido.
+
+Pode ser, por exemplo:
+
+   •   pai ou mãe/responsável;
+
+   •   chefe/líder;
+
+   •   outro usuário autorizado.
+
+O solicitante não necessariamente é o beneficiário do produto.
+
+6.2 Associado / Escotista
+
+Pessoa à qual o pedido está vinculado.
+
+Pode pertencer a diferentes ramos/seções ou exercer função de chefia.
+
+Exemplos identificados no processo atual:
+
+   •   Lobinho;
+
+   •   Escoteiro;
+
+   •   Sênior;
+
+   •   Pioneiro;
+
+   •   Chefia.
+
+6.3 Responsável pelo estoque
+
+Usuário responsável por:
+
+   •   analisar pedidos;
+
+   •   verificar disponibilidade;
+
+   •   acompanhar reposições;
+
+   •   controlar movimentações;
+
+   •   realizar ou autorizar determinadas operações de estoque.
+
+6.4 Administração / Diretoria
+
+Usuários responsáveis por atividades administrativas e gerenciais.
+6.5 Organização
+
+Cada organização utilizará uma instância lógica própria dentro da plataforma, com
+isolamento dos seus dados.
+
+
+
+7. CONCEITO DE MULTIEMPRESA / MULTITENANCY
+
+O produto deverá ser concebido desde sua origem para suportar múltiplas organizações.
+
+Cada organização deverá possuir seus próprios:
+
+   •   usuários;
+
+   •   associados;
+
+   •   produtos;
+
+   •   categorias;
+
+   •   estoque;
+
+   •   pedidos;
+
+   •   vendas;
+
+   •   informações econômicas;
+
+   •   configurações;
+
+   •   relatórios.
+
+Os dados de uma organização não deverão ficar disponíveis para usuários de outra
+organização, salvo mecanismos de integração ou administração global explicitamente
+autorizados.
+
+Requisito estrutural
+
+O isolamento entre organizações deverá ser tratado como requisito arquitetural
+desde o início e não como funcionalidade posterior.
+
+
+
+8. ANÁLISE DO AS-IS
+
+As planilhas disponibilizadas para análise representam o principal material inicial para
+compreensão do processo atual.
+
+Foram analisadas estruturas referentes aos controles utilizados nos meses de abril a
+agosto.
+
+Foram identificados, entre outros elementos:
+
+   •   cadastro de produtos;
+
+   •   informações de custo;
+
+   •   preços de venda;
+   •   grupos/ramos;
+
+   •   entradas;
+
+   •   saídas;
+
+   •   saldos;
+
+   •   lançamentos mensais;
+
+   •   solicitantes;
+
+   •   associados/“jovens”;
+
+   •   datas;
+
+   •   valores;
+
+   •   situações de atendimento;
+
+   •   informações relacionadas à entrega.
+
+As estruturas atuais deverão ser tratadas como fonte de evidência do processo, e não
+como modelo obrigatório do sistema futuro.
+
+
+
+9. ENTIDADES IDENTIFICADAS PRELIMINARMENTE
+
+As seguintes entidades foram identificadas como candidatas ao modelo conceitual:
+
+   •   Organização;
+
+   •   Usuário;
+
+   •   Perfil/Permissão;
+
+   •   Associado/Escotista;
+
+   •   Ramo/Seção;
+
+   •   Produto;
+
+   •   Categoria;
+
+   •   Imagem do Produto;
+
+   •   Preço;
+
+   •   Aquisição;
+
+   •   Custo;
+
+   •   Estoque;
+
+   •   Movimentação de Estoque;
+
+   •   Pedido;
+
+   •   Item do Pedido;
+      •   Pagamento;
+
+      •   Entrega;
+
+      •   Venda;
+
+      •   Receita;
+
+      •   Relatórios;
+
+      •   Integração.
+
+Estas entidades ainda não representam o modelo de dados definitivo.
+
+
+
+10. DISTINÇÃO ENTRE SOLICITANTE E ASSOCIADO
+
+Esta é uma das conclusões relevantes da análise.
+
+O usuário que realiza um pedido pode não ser a pessoa que receberá ou utilizará o
+produto.
+
+Consequentemente, o modelo conceitual deverá permitir:
+
+Pedido
+
+      •   Solicitante;
+
+      •   Associado/escotista;
+
+      •   Itens;
+
+      •   Valores;
+
+      •   Situação;
+
+      •   Pagamento;
+
+      •   Entrega.
+
+Exemplo conceitual:
+
+Responsável → realiza pedido → para Associado
+
+ou:
+
+Chefia → realiza pedido → para Escoteiro
+
+Essa distinção deverá ser preservada em todo o sistema.
+
+
+
+11. CATÁLOGO E LOJA DIGITAL
+
+A solução deverá possuir uma área destinada à apresentação dos produtos disponíveis
+para aquisição.
+
+O usuário deverá poder:
+
+      1. acessar a loja;
+    2. visualizar produtos;
+
+    3. visualizar imagens;
+
+    4. selecionar produtos;
+
+    5. informar quantidades;
+
+    6. identificar o associado;
+
+    7. revisar o pedido;
+
+    8. enviar a solicitação.
+
+A disponibilidade comercial de um produto poderá depender de regras ainda a serem
+definidas.
+
+
+
+12. PEDIDOS
+
+O pedido deverá constituir uma entidade própria do sistema.
+
+Um pedido deverá estar relacionado, preliminarmente, a:
+
+    •   organização;
+
+    •   solicitante;
+
+    •   associado;
+
+    •   data;
+
+    •   itens;
+
+    •   quantidades;
+
+    •   valores;
+
+    •   situação;
+
+    •   pagamento;
+
+    •   entrega.
+
+12.1 Fluxo preliminar
+
+O fluxo identificado é:
+
+Solicitação → Análise → Aprovação → Pagamento → Confirmação → Separação →
+Entrega → Baixa de estoque
+
+A implementação definitiva do fluxo dependerá da validação das regras de negócio.
+
+
+
+13. DISPONIBILIDADE DE ESTOQUE
+
+Durante a análise de um pedido deverá ser possível verificar a disponibilidade dos
+produtos solicitados.
+Quando um produto não estiver disponível, existem preliminarmente duas possibilidades
+identificadas:
+
+Situação A — Reposição
+
+O pedido permanece aguardando a aquisição/reposição do produto.
+
+Situação B — Impossibilidade de aquisição
+
+Caso o produto não possa mais ser adquirido, o pedido ou o respectivo item poderá ser
+cancelado.
+
+A definição sobre:
+
+   •   cancelamento parcial;
+
+   •   entrega parcial;
+
+   •   espera do pedido inteiro;
+
+   •   substituição do produto;
+
+   •   escolha do solicitante;
+
+permanece PENDENTE.
+
+
+
+14. PAGAMENTO
+
+O processo atual/proposto considera inicialmente formas como:
+
+   •   depósito bancário;
+
+   •   transferência bancária;
+
+   •   PIX.
+
+O pagamento deverá ser tratado como etapa distinta da aprovação do pedido.
+
+O fluxo preliminar é:
+
+Pedido aprovado → Pagamento realizado → Pagamento confirmado
+
+A forma definitiva de comprovação e confirmação ainda deverá ser definida.
+
+Questões pendentes:
+
+   •   envio de comprovante;
+
+   •   confirmação manual;
+
+   •   conferência bancária;
+
+   •   integração bancária futura;
+
+   •   pagamento parcial;
+
+   •   prazo para pagamento;
+
+   •   cancelamento por ausência de pagamento.
+15. SEPARAÇÃO E ENTREGA
+
+Após a confirmação do pagamento, o pedido deverá seguir para separação.
+
+Fluxo:
+
+Pagamento confirmado → Separação → Entrega
+
+A entrega deverá constituir uma etapa operacional própria.
+
+A forma exata de entrega/retirada ainda será definida.
+
+
+
+16. BAIXA DE ESTOQUE
+
+A baixa definitiva do estoque deverá ocorrer após a entrega, conforme fluxo estabelecido
+para o projeto.
+
+Portanto:
+
+Aprovação não significa saída de estoque.
+
+Pagamento não significa saída de estoque.
+
+Separação não necessariamente significa baixa definitiva.
+
+O fluxo operacional preliminar é:
+
+Entrega → Baixa → Saldo atualizado
+
+Essa regra deverá ser preservada na especificação funcional, salvo decisão posterior
+formalmente registrada.
+
+
+
+17. ESTOQUE
+
+O módulo de estoque deverá permitir, preliminarmente:
+
+   •     entradas;
+
+   •     saídas;
+
+   •     saldos;
+
+   •     histórico de movimentações;
+
+   •     identificação do produto;
+
+   •     quantidade;
+
+   •     data;
+
+   •     origem/destino da movimentação;
+
+   •     responsável;
+
+   •     eventual referência ao pedido.
+A necessidade de controle de estoque reservado/comprometido permanece como
+questão de descoberta.
+
+
+
+18. CUSTO, VENDA E RESULTADO
+
+O sistema deverá manter separados os conceitos econômicos.
+
+Modelo conceitual:
+
+Produto → Custo de aquisição → Estoque → Venda → Receita → Resultado
+
+O custo de aquisição não deverá ser confundido com preço de venda.
+
+Exemplo:
+
+Produto adquirido por:
+
+Custo = R$ X
+
+Produto vendido por:
+
+Preço de venda = R$ Y
+
+Então:
+
+Receita = R$ Y
+
+e o custo associado à venda deverá ser determinado conforme a metodologia econômica
+que ainda será definida.
+
+
+
+19. HISTÓRICO DE CUSTOS
+
+A análise das planilhas indica que um mesmo produto pode apresentar custos de
+aquisição diferentes ao longo do tempo.
+
+Portanto, não se deverá assumir que:
+
+Produto → possui um único custo permanente.
+
+O sistema deverá ser concebido para preservar histórico suficiente para que alterações
+de custo não destruam a informação histórica.
+
+A metodologia definitiva de valorização do estoque e determinação do custo da venda
+permanece PENDENTE.
+
+
+
+20. VENDAS E RECEITAS
+
+O sistema deverá permitir o controle das vendas realizadas e das receitas
+correspondentes.
+
+Inicialmente, isso não significa necessariamente implementar um módulo financeiro
+completo.
+O escopo inicial está relacionado ao registro e controle das informações econômicas
+decorrentes da operação da loja.
+
+A futura integração com um sistema financeiro deverá ser possível sem necessidade de
+reconstrução estrutural do produto.
+
+
+
+21. RELATÓRIOS
+
+Foram identificadas preliminarmente necessidades de relatórios relacionados a:
+
+   •   estoque;
+
+   •   produtos;
+
+   •   entradas;
+
+   •   saídas;
+
+   •   saldos;
+
+   •   pedidos;
+
+   •   pedidos pendentes;
+
+   •   vendas;
+
+   •   receitas;
+
+   •   custos;
+
+   •   resultados/margens.
+
+A lista definitiva será estabelecida após o detalhamento dos processos.
+
+
+
+22. QUALIDADE DOS DADOS EXISTENTES
+
+A análise das planilhas identificou situações que deverão ser consideradas em eventual
+migração.
+
+Exemplos:
+
+   •   variações de nomenclatura;
+
+   •   diferenças de grafia de ramos;
+
+   •   possíveis registros históricos com informação incompleta;
+
+   •   datas utilizadas aparentemente como valores substitutos;
+
+   •   variações de nomes de produtos;
+
+   •   custos diferentes para o mesmo produto em períodos distintos.
+
+Consequentemente, eventual migração deverá contemplar:
+
+Extração → Tratamento → Normalização → Validação → Mapeamento → Importação
+Não deverá ser realizada uma simples cópia estrutural das planilhas para o banco de
+dados.
+
+
+
+23. REQUISITOS DE NEGÓCIO PRELIMINARES
+
+ID      Requisito                                            Estado
+
+RN-001 Controlar produtos comercializados pela organização CONFIRMADO
+
+RN-002 Controlar estoque dos produtos                        CONFIRMADO
+
+RN-003 Registrar entradas e saídas                           CONFIRMADO
+
+RN-004 Controlar saldos                                      CONFIRMADO
+
+RN-005 Disponibilizar loja digital                           CONFIRMADO
+
+RN-006 Permitir realização de pedidos                        CONFIRMADO
+
+RN-007 Vincular pedido a associado/escotista                 CONFIRMADO
+
+RN-008 Diferenciar solicitante do associado                  CONFIRMADO
+
+RN-009 Analisar disponibilidade dos produtos                 CONFIRMADO
+
+RN-010 Controlar aprovação dos pedidos                       CONFIRMADO
+
+RN-011 Controlar pagamento                                   CONFIRMADO
+
+RN-012 Controlar separação                                   CONFIRMADO
+
+RN-013 Registrar entrega                                     CONFIRMADO
+
+RN-014 Realizar baixa após entrega                           CONFIRMADO
+
+RN-015 Atualizar saldo após movimentação                     CONFIRMADO
+
+RN-016 Registrar vendas                                      CONFIRMADO
+
+RN-017 Controlar receitas de vendas                          CONFIRMADO
+
+RN-018 Preservar informações de custo                        CONFIRMADO
+
+RN-019 Permitir futura integração financeira                 CONFIRMADO
+
+RN-020 Suportar múltiplas organizações                       CONFIRMADO
+
+
+
+24. REQUISITOS DO SISTEMA PRELIMINARES
+ID    Requisito
+
+RS-
+      O sistema deverá permitir cadastro de organizações.
+001
+
+RS-
+      O sistema deverá permitir usuários individuais.
+002
+
+RS-
+      O sistema deverá controlar acesso por organização.
+003
+
+RS-
+      O sistema deverá permitir cadastro de produtos.
+004
+
+RS-
+      O sistema deverá controlar movimentações de estoque.
+005
+
+RS-
+      O sistema deverá apresentar saldo atualizado.
+006
+
+RS-
+      O sistema deverá permitir criação de pedidos.
+007
+
+RS-
+      O sistema deverá identificar o solicitante.
+008
+
+RS-
+      O sistema deverá identificar o associado vinculado ao pedido.
+009
+
+RS-
+      O sistema deverá permitir análise do pedido.
+010
+
+RS-
+      O sistema deverá controlar o estado do pedido.
+011
+
+RS-
+      O sistema deverá registrar pagamento.
+012
+
+RS-
+      O sistema deverá controlar confirmação do pagamento.
+013
+
+RS-
+      O sistema deverá permitir controle da separação.
+014
+
+RS-
+      O sistema deverá permitir registro da entrega.
+015
+
+RS-
+      O sistema deverá realizar a baixa de estoque conforme regra definida.
+016
+ID      Requisito
+
+RS-
+        O sistema deverá manter histórico das movimentações.
+017
+
+RS-
+        O sistema deverá permitir emissão de relatórios.
+018
+
+RS-     O sistema deverá preservar informações necessárias à futura integração
+019     financeira.
+
+RS-
+        O sistema deverá suportar arquitetura multitenant.
+020
+
+
+
+25. REGRAS DE NEGÓCIO PRELIMINARES
+
+RB-001 — Solicitante e associado são entidades conceitualmente distintas
+
+O usuário que realiza o pedido não precisa ser o associado beneficiário.
+
+RB-002 — Pedido aprovado não representa baixa automática
+
+A aprovação do pedido não deverá, por si só, reduzir o estoque físico.
+
+RB-003 — Pagamento confirmado não representa baixa automática
+
+A confirmação do pagamento não deverá, por si só, representar saída física do produto.
+
+RB-004 — Entrega antecede a baixa definitiva
+
+A baixa deverá ocorrer de acordo com o fluxo estabelecido, atualmente definido como
+posterior à entrega.
+
+RB-005 — Custo é diferente de preço de venda
+
+O custo de aquisição e o preço de venda deverão ser armazenados e tratados como
+conceitos distintos.
+
+RB-006 — Histórico de custos deverá ser preservado
+
+Alterações futuras de custo não deverão destruir informações históricas.
+
+RB-007 — Dados das organizações deverão ser segregados
+
+Uma organização não deverá acessar os dados operacionais de outra organização sem
+autorização apropriada.
+
+RB-008 — Produto indisponível poderá gerar situação de espera
+
+Quando houver necessidade de reposição, o pedido poderá permanecer aguardando,
+conforme regra definitiva a ser estabelecida.
+
+RB-009 — Produto que não possa mais ser adquirido poderá gerar cancelamento
+
+A regra exata de cancelamento deverá ser definida.
+26. REQUISITOS NÃO FUNCIONAIS PRELIMINARES
+
+Ainda que o detalhamento ocorra posteriormente, o produto deverá considerar desde a
+concepção:
+
+Segurança
+
+    •   autenticação;
+
+    •   autorização;
+
+    •   isolamento de dados;
+
+    •   controle de permissões;
+
+    •   rastreabilidade de operações.
+
+Integridade
+
+    •   consistência dos saldos;
+
+    •   histórico das movimentações;
+
+    •   integridade dos pedidos;
+
+    •   integridade das informações econômicas.
+
+Escalabilidade
+
+A estrutura deverá permitir crescimento do número de organizações, usuários, produtos e
+movimentações.
+
+Integração
+
+A arquitetura deverá permitir futuras integrações externas, especialmente com sistemas
+financeiros.
+
+Auditabilidade
+
+Operações relevantes deverão poder ser rastreadas posteriormente.
+
+
+
+27. ESTADOS DO PEDIDO — HIPÓTESE PRELIMINAR
+
+Foi identificada a necessidade de formalizar o ciclo de vida do pedido.
+
+Uma possibilidade conceitual seria:
+
+Rascunho → Enviado → Em análise → Aprovado → Aguardando pagamento → Pagamento
+confirmado → Em separação → Entregue → Concluído
+
+Também poderão existir situações como:
+
+Aguardando reposição
+
+e
+Cancelado
+
+Esta lista é PROPOSTA, não uma definição final.
+
+O modelo definitivo deverá ser construído após detalhamento das regras de negócio.
+
+
+
+28. QUESTÕES AINDA PENDENTES
+
+Pedidos
+
+   1. Um pedido pode conter itens indisponíveis?
+
+   2. Pode haver atendimento parcial?
+
+   3. Pode haver cancelamento de apenas um item?
+
+   4. O pedido inteiro deverá aguardar a reposição?
+
+   5. O solicitante poderá cancelar?
+
+Pagamento
+
+   6. Como será comprovado o pagamento?
+
+   7. Haverá upload de comprovante?
+
+   8. Quem confirma o pagamento?
+
+   9. Qual será o prazo para pagamento?
+
+   10. O sistema deverá controlar pagamento parcial?
+
+Estoque
+
+   11. Existirá estoque reservado?
+
+   12. Existirá estoque mínimo?
+
+   13. O sistema deverá sugerir reposição?
+
+   14. Como será registrada uma aquisição?
+
+   15. Será realizado inventário físico pelo sistema?
+
+Produtos
+
+   16. Haverá produtos exclusivos por ramo?
+
+   17. Haverá preços diferenciados por ramo?
+
+   18. Quem poderá alterar preços?
+
+   19. Produto sem estoque continuará visível na loja?
+
+   20. Existirão produtos ativos/inativos?
+
+Associados
+
+   21. Quem cadastra os associados?
+   22. O associado poderá mudar de ramo?
+
+   23. Será necessário histórico?
+
+   24. Como será tratado um associado inativo?
+
+Entrega
+
+   25. Haverá retirada presencial?
+
+   26. Haverá entrega por terceiros?
+
+   27. Será necessário comprovante?
+
+   28. Quem poderá registrar a entrega?
+
+Financeiro
+
+   29. Qual metodologia será usada para custo da venda?
+
+   30. Como será calculada a margem?
+
+   31. O sistema deverá gerar informações para contabilidade?
+
+   32. Qual sistema financeiro poderá ser integrado futuramente?
+
+
+
+29. ESCOPO INICIAL IDENTIFICADO
+
+O escopo inicial tende a compreender:
+
+Cadastro
+
+   •   organizações;
+
+   •   usuários;
+
+   •   associados;
+
+   •   ramos/seções;
+
+   •   produtos;
+
+   •   categorias.
+
+Loja
+
+   •   catálogo;
+
+   •   imagens;
+
+   •   preços;
+
+   •   disponibilidade;
+
+   •   carrinho/pedido.
+
+Pedidos
+
+   •   criação;
+   •     análise;
+
+   •     aprovação;
+
+   •     acompanhamento;
+
+   •     pagamento;
+
+   •     separação;
+
+   •     entrega;
+
+   •     cancelamento.
+
+Estoque
+
+   •     entradas;
+
+   •     saídas;
+
+   •     saldo;
+
+   •     histórico;
+
+   •     movimentações.
+
+Comercial
+
+   •     vendas;
+
+   •     receitas;
+
+   •     custos;
+
+   •     informações de resultado.
+
+Gestão
+
+   •     relatórios;
+
+   •     permissões;
+
+   •     auditoria.
+
+
+
+30. FORA DO ESCOPO INICIAL — PRELIMINAR
+
+Não deverão ser incorporados automaticamente à primeira versão:
+
+   •     contabilidade completa;
+
+   •     contas a pagar;
+
+   •     contas a receber completas;
+
+   •     conciliação bancária completa;
+
+   •     emissão de documentos fiscais, salvo decisão posterior;
+
+   •     integração bancária;
+   •    ERP completo;
+
+   •    gestão financeira completa.
+
+Esses itens poderão ser avaliados posteriormente ou tratados por integração.
+
+
+
+31. PRINCÍPIO DE INTEGRAÇÃO FUTURA
+
+A plataforma deverá ser concebida para não bloquear futura integração com sistemas
+financeiros.
+
+Isso significa que o projeto deverá evitar estruturas que misturem indiscriminadamente:
+
+Estoque + Venda + Financeiro + Contabilidade
+
+O modelo deverá manter os conceitos separados e relacionados por identificadores e
+eventos apropriados.
+
+Conceitualmente:
+
+Produto
+
+→ possui informações comerciais
+
+Estoque
+
+→ controla quantidade física
+
+Venda
+
+→ representa operação comercial
+
+Receita
+
+→ representa valor econômico da venda
+
+Financeiro externo
+
+→ poderá receber informações posteriormente por integração.
+
+
+
+32. RISCOS IDENTIFICADOS
+
+R-001 — Transformar planilhas diretamente em banco de dados
+
+Risco de reproduzir limitações e inconsistências existentes.
+
+R-002 — Misturar solicitante e associado
+
+Pode comprometer histórico, relatórios e responsabilidades.
+
+R-003 — Misturar custo e preço de venda
+
+Pode produzir informações econômicas incorretas.
+
+R-004 — Baixar estoque prematuramente
+
+Pode gerar divergência entre estoque físico e estoque sistêmico.
+R-005 — Criar arquitetura fechada
+
+Pode impedir futura integração financeira.
+
+R-006 — Definir regras sem validar processo
+
+Pode gerar funcionalidades incompatíveis com a operação real.
+
+R-007 — Implementar antes da conclusão da descoberta
+
+Pode gerar retrabalho e decisões estruturais prematuras.
+
+
+
+33. PREMISSAS
+
+Até o momento são consideradas premissas:
+
+   1. O sistema será desenvolvido utilizando Lovable.
+
+   2. O produto será comercial e deverá suportar múltiplas organizações.
+
+   3. Cada organização terá seus próprios usuários e dados.
+
+   4. A solução não deverá depender estruturalmente de planilhas.
+
+   5. A loja digital fará parte do produto.
+
+   6. O pedido deverá estar vinculado a um associado.
+
+   7. O solicitante poderá ser diferente do associado.
+
+   8. O estoque deverá ser controlado independentemente da venda.
+
+   9. O custo deverá ser tratado separadamente do preço de venda.
+
+   10. A plataforma deverá permitir futuras integrações financeiras.
+
+
+
+34. DECISÕES JÁ ESTABELECIDAS
+
+D-001
+
+O produto deverá ser multiempresa/multitenant.
+
+D-002
+
+O sistema deverá possuir usuários e logins individuais.
+
+D-003
+
+O produto deverá possuir loja digital.
+
+D-004
+
+O pedido deverá identificar o solicitante.
+
+D-005
+
+O pedido deverá identificar o associado/escotista beneficiário.
+D-006
+
+O processo deverá contemplar:
+
+Pedido aprovado → pagamento confirmado → separação → entrega → baixa do estoque
+→ saldo atualizado.
+
+D-007
+
+O custo de aquisição deverá permanecer conceitualmente separado da receita de venda.
+
+D-008
+
+O sistema deverá permitir evolução futura para integração financeira.
+
+
+
+35. ITENS A VALIDAR ANTES DA ARQUITETURA
+
+Antes de elaborar o modelo definitivo de dados e a arquitetura técnica, deverão ser
+validados:
+
+   •    ciclo completo do pedido;
+
+   •    estados do pedido;
+
+   •    regras de disponibilidade;
+
+   •    reserva de estoque;
+
+   •    reposição;
+
+   •    cancelamentos;
+
+   •    pagamento;
+
+   •    entrega;
+
+   •    cadastro de associados;
+
+   •    regras por ramo;
+
+   •    formação de preços;
+
+   •    histórico de custos;
+
+   •    metodologia de resultado;
+
+   •    inventário;
+
+   •    permissões;
+
+   •    relatórios obrigatórios;
+
+   •    estratégia de migração das planilhas.
+
+
+
+36. PRÓXIMA FASE
+
+Após a validação deste documento, a próxima etapa será:
+DOC-002 — Mapeamento AS-IS e TO-BE
+
+Esse documento deverá detalhar:
+
+AS-IS
+
+Como o processo funciona atualmente:
+
+Planilhas → cadastro → pedido/lançamento → estoque → entrega → controle financeiro
+
+TO-BE
+
+Como deverá funcionar no sistema:
+
+Usuário → Loja → Pedido → Análise → Aprovação → Pagamento → Separação → Entrega →
+Baixa → Relatórios
+
+A partir do TO-BE validado será possível elaborar o:
+
+DOC-003 — Requisitos Funcionais e Regras de Negócio Consolidados
+
+Somente posteriormente serão elaborados:
+
+DOC-004 — Concepção do Produto
+
+DOC-005 — Arquitetura
+
+DOC-006 — Modelo de Dados
+
+DOC-007 — Especificação Funcional
+
+DOC-008 — UX/UI
+
+DOC-009 — Implementação Lovable
+
+DOC-010 — Testes e UAT
+
+
+
+37. CONTROLE DE VERSÃO
+
+Versão Data Status            Descrição
+
+                  Em
+0.1     Inicial               Primeira consolidação da descoberta e requisitos
+                  validação
+
+0.2     —         Futuro      Ajustes após validação do processo
+
+                              Documento consolidado para entrada na fase de
+1.0     —         Futuro
+                              concepção
+
+
+
+38. STATUS DO DOCUMENTO
+
+DOC-001 V0.1 — EM VALIDAÇÃO
+
+Este documento não deve ser considerado especificação definitiva do sistema.
+Seu conteúdo deverá ser revisado conforme novas informações forem obtidas,
+especialmente a partir da análise das planilhas, validação dos processos atuais e
+definição das regras de negócio ainda pendentes.
+
+Princípio de governança:
+
+Nenhuma decisão estrutural de implementação deverá ser considerada definitiva
+enquanto a respectiva necessidade de negócio, regra ou requisito não estiver
+adequadamente validado e documentado.
+

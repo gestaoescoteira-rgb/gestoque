@@ -1,0 +1,1545 @@
+DOC-028 — ARQUITETURA DE IDENTIFICADORES, REFERÊNCIAS E RASTREABILIDADE
+ENTRE SISTEMAS
+
+Versão: 0.1
+Status: CONCEITUAL / EM VALIDAÇÃO
+Natureza: Arquitetura de dados, identidade e rastreabilidade
+Dependências principais: DOC-005, DOC-012, DOC-017, DOC-024, DOC-026 e DOC-
+027
+Próximo documento sugerido: DOC-029 — Arquitetura de Migração, Importação,
+Normalização e Qualidade dos Dados Históricos
+
+
+
+1. OBJETIVO
+
+Este documento estabelece os princípios arquiteturais para identificação e rastreamento
+das entidades, operações e eventos do sistema.
+
+O objetivo é garantir que qualquer fato relevante possa ser relacionado, quando aplicável,
+desde sua origem até seus efeitos posteriores.
+
+A arquitetura deverá permitir responder, por exemplo:
+
+Qual pedido originou esta obrigação?
+
+Qual item originou este pagamento?
+
+A qual Associado pertence esta obrigação?
+
+Quem solicitou o item?
+
+Qual produto foi vendido?
+
+Qual preço foi efetivamente praticado?
+
+Qual custo foi utilizado?
+
+Qual movimento alterou o estoque?
+
+Qual evento gerou o registro no sistema financeiro externo?
+
+Qual foi o registro correspondente no sistema externo?
+
+Quem realizou a alteração?
+
+Quando ocorreu?
+
+Qual era o estado anterior?
+
+Qual é o estado atual?
+
+
+
+2. PRINCÍPIO FUNDAMENTAL
+
+Nenhuma entidade crítica deverá depender exclusivamente de um identificador
+apresentado ao usuário.
+
+A arquitetura deverá distinguir:
+   •   identificação interna;
+
+   •   identificação funcional;
+
+   •   identificação externa;
+
+   •   identificação de integração;
+
+   •   identificação de evento;
+
+   •   identificação de operação;
+
+   •   referência histórica.
+
+
+
+3. IDENTIFICADOR INTERNO
+
+O identificador interno representa inequivocamente uma entidade dentro do sistema.
+
+Deverá possuir as seguintes propriedades conceituais:
+
+   •   unicidade;
+
+   •   estabilidade;
+
+   •   não reutilização;
+
+   •   rastreabilidade;
+
+   •   independência do nome apresentado ao usuário.
+
+A tecnologia utilizada para geração do identificador permanece PENDENTE.
+
+
+
+4. IDENTIFICADOR FUNCIONAL
+
+Além do identificador interno, algumas entidades poderão possuir um código
+compreensível para operação humana.
+
+Exemplos conceituais:
+
+   •   Pedido nº 000123;
+
+   •   Produto nº 000456;
+
+   •   Movimento nº 000789.
+
+O identificador funcional não deverá necessariamente ser utilizado como chave estrutural
+interna.
+
+
+
+5. IDENTIFICADOR EXTERNO
+
+Representa a identificação atribuída por outro sistema.
+
+Exemplo:
+
+Sistema interno
+Pedido: PED-000123
+
+Sistema financeiro
+
+Documento: FIN-98765
+
+A relação entre os dois deverá ser preservada.
+
+
+
+6. PRINCÍPIO DA NÃO SUBSTITUIÇÃO
+
+Um identificador externo não deverá substituir o identificador interno.
+
+O mesmo registro poderá possuir:
+
+Tipo              Exemplo
+
+ID interno        interno-123
+
+Código funcional PED-000123
+
+ID externo        FIN-98765
+
+ID de integração EVT-456789
+
+Os valores são meramente ilustrativos.
+
+
+
+7. IDENTIDADE DO TENANT
+
+Toda entidade operacional deverá possuir contexto de Tenant quando pertencer ao
+domínio de um Tenant.
+
+O Tenant constitui parte essencial da identificação contextual.
+
+A arquitetura deverá impedir que:
+
+ID = 123 do Tenant A
+
+seja interpretado como:
+
+ID = 123 do Tenant B
+
+sem contexto adequado.
+
+
+
+8. ISOLAMENTO DE IDENTIFICADORES
+
+A arquitetura deverá impedir ambiguidades decorrentes da reutilização de códigos.
+
+Dependendo da estratégia futura, poderá existir:
+
+   •   unicidade global;
+
+   •   unicidade por Tenant;
+
+   •   combinação de Tenant + identificador.
+A estratégia definitiva permanece PENDENTE.
+
+
+
+9. ENTIDADES PRINCIPAIS
+
+A arquitetura deverá permitir identificação rastreável, no mínimo, para:
+
+   •   Tenant;
+
+   •   User;
+
+   •   Role;
+
+   •   Permission;
+
+   •   Associated;
+
+   •   Branch/Section;
+
+   •   Product;
+
+   •   Category;
+
+   •   Image;
+
+   •   Acquisition;
+
+   •   Stock;
+
+   •   Stock Movement;
+
+   •   Order;
+
+   •   Order Item;
+
+   •   Payment;
+
+   •   Financial Obligation;
+
+   •   Credit;
+
+   •   Authorization;
+
+   •   Separation;
+
+   •   Delivery;
+
+   •   Sale;
+
+   •   Sale Item;
+
+   •   Revenue;
+
+   •   Cost;
+
+   •   Result;
+
+   •   Return;
+
+   •   Cancellation;
+   •   Reversal;
+
+   •   Adjustment;
+
+   •   Inventory;
+
+   •   Audit Event;
+
+   •   Integration Event;
+
+   •   Change Request;
+
+   •   Freeze.
+
+
+
+10. IDENTIFICAÇÃO DO ASSOCIADO
+
+O Associado deverá possuir identificação própria e estável.
+
+A alteração de:
+
+   •   nome;
+
+   •   ramo;
+
+   •   seção;
+
+   •   responsável;
+
+   •   dados cadastrais;
+
+não deverá gerar automaticamente um novo Associado.
+
+Alterações cadastrais deverão preservar a identidade histórica.
+
+
+
+11. IDENTIFICAÇÃO DO SOLICITANTE
+
+O Solicitante deverá ser identificado separadamente do Associado.
+
+Um usuário poderá:
+
+   •   solicitar para si, quando autorizado;
+
+   •   solicitar para um Associado;
+
+   •   solicitar para vários Associados;
+
+   •   atuar sobre vários pedidos.
+
+O histórico deverá permitir identificar quem realizou a solicitação.
+
+
+
+12. IDENTIFICAÇÃO DO RESPONSÁVEL FINANCEIRO
+
+O responsável financeiro deverá possuir referência própria.
+
+A relação:
+Associado ↔ Responsável Financeiro
+
+deverá possuir histórico quando necessário.
+
+Uma mudança de responsável não deverá transferir retroativamente a responsabilidade
+histórica sem regra formal.
+
+
+
+13. PEDIDO
+
+Cada Pedido deverá possuir identificação própria e estável.
+
+A identificação deverá permitir localizar:
+
+   •   Tenant;
+
+   •   Solicitante;
+
+   •   data;
+
+   •   itens;
+
+   •   Associados;
+
+   •   estados;
+
+   •   obrigações;
+
+   •   pagamentos;
+
+   •   separação;
+
+   •   entrega;
+
+   •   venda;
+
+   •   auditoria.
+
+
+
+14. ITEM DO PEDIDO
+
+Cada Item deverá possuir identidade própria.
+
+Isso é indispensável porque dois itens do mesmo pedido podem possuir situações
+diferentes.
+
+Exemplo:
+
+Pedido 100
+
+   •   Item A → aprovado;
+
+   •   Item B → aguardando reposição;
+
+   •   Item C → cancelado;
+
+   •   Item D → aguardando pagamento.
+A identificação do Pedido isoladamente não é suficiente para rastrear o ciclo de cada
+Item.
+
+
+
+15. ITEM E ASSOCIADO
+
+Cada Item deverá manter referência explícita ao Associado ao qual está relacionado.
+
+Isso permite:
+
+   •   consolidação financeira;
+
+   •   controle de escopo;
+
+   •   pagamento;
+
+   •   relatórios;
+
+   •   rastreabilidade;
+
+   •   entrega;
+
+   •   análise histórica.
+
+A referência não deverá depender apenas de texto livre.
+
+
+
+16. PRODUTO
+
+O Produto deverá possuir identidade própria e independente do estoque.
+
+Uma alteração no nome do produto não deverá criar automaticamente outro Produto.
+
+Da mesma forma:
+
+Produto desativado ≠ Produto excluído.
+
+
+
+17. PRODUTO E HISTÓRICO COMERCIAL
+
+A identificação do Produto deverá permitir relacionar:
+
+   •   preços históricos;
+
+   •   preços praticados;
+
+   •   custos de aquisição;
+
+   •   estoque;
+
+   •   pedidos;
+
+   •   vendas;
+
+   •   devoluções;
+
+   •   ajustes.
+18. PREÇO
+
+O sistema deverá distinguir:
+
+Identidade do preço atual
+
+Representa o valor atualmente aplicável.
+
+Histórico de preço
+
+Representa alterações de preço ao longo do tempo.
+
+Preço efetivamente aplicado
+
+Representa o valor efetivamente utilizado em determinado Item do Pedido/Venda.
+
+O terceiro não deverá ser recalculado simplesmente porque o primeiro mudou.
+
+
+
+19. AQUISIÇÃO
+
+Cada aquisição deverá possuir identificação própria.
+
+Quando aplicável, deverá permitir relacionar:
+
+   •   fornecedor;
+
+   •   produto;
+
+   •   quantidade;
+
+   •   custo;
+
+   •   data;
+
+   •   recebimento;
+
+   •   lote;
+
+   •   documento;
+
+   •   movimentação de estoque.
+
+Os detalhes definitivos de fornecedor, lote e documento permanecem PENDENTES.
+
+
+
+20. CUSTO
+
+O custo de aquisição deverá possuir rastreabilidade própria.
+
+Mesmo com utilização do Custo Médio, o sistema deverá preservar os custos originais
+das aquisições.
+
+Assim será possível reconstruir:
+
+De quais aquisições resultou o custo utilizado?
+21. CUSTO MÉDIO
+
+A arquitetura deverá permitir identificar o contexto em que determinado Custo Médio foi
+calculado/aplicado.
+
+Isso é necessário porque o Custo Médio poderá variar ao longo do tempo.
+
+Uma venda histórica não deverá ser recalculada automaticamente com o Custo Médio
+atual.
+
+
+
+22. MOVIMENTO DE ESTOQUE
+
+Cada movimento de estoque deverá possuir identificação própria.
+
+Deverá ser possível relacionar:
+
+   •   produto;
+
+   •   quantidade;
+
+   •   tipo;
+
+   •   origem;
+
+   •   documento;
+
+   •   responsável;
+
+   •   data/hora;
+
+   •   custo aplicável;
+
+   •   saldo resultante;
+
+   •   operação relacionada.
+
+
+
+23. ORIGEM DO MOVIMENTO
+
+O movimento poderá originar-se de:
+
+   •   aquisição;
+
+   •   recebimento;
+
+   •   venda;
+
+   •   entrega;
+
+   •   devolução;
+
+   •   ajuste;
+
+   •   inventário;
+
+   •   perda;
+   •     dano;
+
+   •     transferência, caso futuramente definida.
+
+Cada movimento deverá possuir origem identificável.
+
+
+
+24. OBRIGAÇÃO FINANCEIRA
+
+Cada obrigação deverá possuir identidade própria.
+
+Deverá ser possível relacioná-la a:
+
+   •     Associado;
+
+   •     Item;
+
+   •     Pedido;
+
+   •     responsável financeiro;
+
+   •     valor;
+
+   •     pagamentos;
+
+   •     créditos;
+
+   •     estornos;
+
+   •     saldo;
+
+   •     estado financeiro.
+
+
+
+25. PAGAMENTO
+
+Cada pagamento deverá possuir identidade própria.
+
+A identidade deverá permanecer estável mesmo quando o pagamento sofrer:
+
+   •     confirmação;
+
+   •     recusa;
+
+   •     conciliação;
+
+   •     estorno;
+
+   •     correção.
+
+Um estorno não deverá gerar substituição silenciosa do pagamento original.
+
+
+
+26. ESTORNO
+
+O estorno deverá possuir identidade própria e referência explícita ao evento original.
+
+Assim:
+Pagamento P001
+
+→ Estorno E001
+
+O sistema deverá permitir reconstruir a relação entre ambos.
+
+
+
+27. CRÉDITO
+
+Cada crédito deverá possuir identidade própria.
+
+Deverá ser possível identificar:
+
+   •   origem;
+
+   •   titular;
+
+   •   valor;
+
+   •   data;
+
+   •   obrigação relacionada;
+
+   •   aplicação;
+
+   •   eventual reversão.
+
+
+
+28. AUTORIZAÇÃO EXCEPCIONAL
+
+Cada autorização de liberação para pagamento posterior deverá possuir identidade
+própria.
+
+Deverá ser possível identificar:
+
+   •   quem solicitou;
+
+   •   quem analisou;
+
+   •   quem autorizou;
+
+   •   para qual item/pedido;
+
+   •   valor;
+
+   •   validade;
+
+   •   condição;
+
+   •   utilização;
+
+   •   revogação;
+
+   •   encerramento.
+
+
+
+29. SEPARAÇÃO E ENTREGA
+Separação e entrega deverão possuir identificação própria quando constituírem eventos
+ou registros independentes.
+
+Isso permitirá distinguir:
+
+    •   pedido entregue;
+
+    •   item separado;
+
+    •   item ainda não separado;
+
+    •   entrega parcial;
+
+    •   entrega posterior.
+
+
+
+30. VENDA
+
+A Venda deverá possuir identificação própria.
+
+Não deverá utilizar simplesmente o identificador do Pedido como substituto.
+
+Isso permite tratar corretamente situações como:
+
+    •   venda parcial;
+
+    •   venda de apenas alguns itens;
+
+    •   devolução;
+
+    •   estorno;
+
+    •   alteração posterior controlada.
+
+
+
+31. DEVOLUÇÃO
+
+Cada devolução deverá possuir identificação própria e referência ao item/venda original.
+
+Deverá ser possível responder:
+
+Qual operação originou esta devolução?
+
+
+
+32. CANCELAMENTO
+
+Cancelamentos deverão possuir registro identificável.
+
+O histórico deverá preservar:
+
+    •   entidade cancelada;
+
+    •   estado anterior;
+
+    •   data;
+
+    •   responsável;
+   •      motivo;
+
+   •      autorização, quando exigida.
+
+
+
+33. AJUSTE
+
+Ajustes deverão possuir identificação própria.
+
+Um ajuste não deverá apagar o registro original.
+
+Exemplo:
+
+Saldo registrado:
+
+10 unidades
+
+Ajuste:
+
+−2 unidades
+
+Novo saldo:
+
+8 unidades
+
+O histórico deverá preservar ambos os fatos.
+
+
+
+34. INVENTÁRIO
+
+Cada inventário deverá possuir identificação própria.
+
+Deverá permitir relacionar:
+
+   •      Tenant;
+
+   •      escopo;
+
+   •      produtos;
+
+   •      contagens;
+
+   •      responsáveis;
+
+   •      divergências;
+
+   •      ajustes;
+
+   •      encerramento.
+
+
+
+35. EVENTO DE AUDITORIA
+
+Cada evento de auditoria deverá possuir identidade própria.
+
+Deverá ser possível relacioná-lo à entidade afetada e, quando aplicável, ao evento
+anterior/posterior.
+36. EVENTO DE INTEGRAÇÃO
+
+Cada evento de integração deverá possuir identidade própria.
+
+Deverá permitir determinar:
+
+    •    origem;
+
+    •    destino;
+
+    •    entidade;
+
+    •    operação;
+
+    •    versão;
+
+    •    tentativa;
+
+    •    resultado;
+
+    •    identificador externo;
+
+    •    eventual reprocessamento.
+
+
+
+37. CORRELAÇÃO DE EVENTOS
+
+Operações relacionadas deverão poder compartilhar uma referência de correlação.
+
+Exemplo conceitual:
+
+Pedido
+
+→ Obrigação
+
+→ Pagamento
+
+→ Confirmação
+
+→ Venda
+
+→ Receita
+
+Todos poderão ser relacionados por uma cadeia de rastreabilidade.
+
+
+
+38. RASTREABILIDADE PONTA A PONTA
+
+A arquitetura deverá permitir reconstruir, quando aplicável:
+
+Solicitante
+
+↓
+
+Pedido
+
+↓
+Item
+
+↓
+
+Associado
+
+↓
+
+Produto
+
+↓
+
+Preço praticado
+
+↓
+
+Obrigação
+
+↓
+
+Pagamento
+
+↓
+
+Separação
+
+↓
+
+Entrega
+
+↓
+
+Venda
+
+↓
+
+Movimento de estoque
+
+↓
+
+Receita
+
+↓
+
+Custo
+
+↓
+
+Resultado
+
+↓
+
+Integração externa
+
+↓
+
+Registro externo
+
+
+
+39. RASTREABILIDADE REVERSA
+Também deverá ser possível iniciar pelo evento final e retornar à origem.
+
+Exemplo:
+
+Registro financeiro externo X
+
+→ evento de integração
+
+→ pagamento interno
+
+→ obrigação
+
+→ item
+
+→ pedido
+
+→ solicitante.
+
+Isso é importante para auditoria e conciliação.
+
+
+
+40. REFERÊNCIAS HISTÓRICAS
+
+As referências entre entidades deverão ser preservadas mesmo quando os registros
+relacionados forem posteriormente:
+
+    •    desativados;
+
+    •    cancelados;
+
+    •    estornados;
+
+    •    devolvidos;
+
+    •    substituídos por nova configuração.
+
+A existência de uma situação atual diferente não deverá apagar a relação histórica.
+
+
+
+41. NÃO REUTILIZAÇÃO DE IDENTIFICADORES
+
+Identificadores críticos não deverão ser reutilizados após exclusão lógica, cancelamento
+ou desativação.
+
+Isso reduz risco de ambiguidade histórica.
+
+
+
+42. EXCLUSÃO FÍSICA
+
+A exclusão física de registros críticos deverá ser excepcional e submetida às regras de
+retenção, segurança e governança.
+
+Para registros financeiros, estoque, pedidos, auditoria e integração, a preferência
+arquitetural é:
+
+inativar/cancelar/estornar/ajustar
+em vez de apagar.
+
+
+
+43. ALTERAÇÃO DE IDENTIDADE
+
+A alteração do nome de uma entidade não deverá alterar sua identidade.
+
+Exemplo:
+
+Produto:
+
+“Camisa Grupo 2026”
+
+alterado para:
+
+“Camiseta Institucional Grupo”
+
+Continua sendo o mesmo Produto, salvo decisão formal de cadastro de novo produto.
+
+
+
+44. MIGRAÇÃO
+
+Dados provenientes das planilhas históricas deverão receber identificação própria no
+novo sistema.
+
+Quando existir identificador original, ele deverá ser preservado como referência histórica,
+sem necessariamente transformá-lo no identificador interno.
+
+
+
+45. ORIGEM DOS DADOS
+
+A arquitetura deverá permitir identificar a origem de dados importados.
+
+Exemplo conceitual:
+
+   •   origem: Estoque 04-2026.xlsx;
+
+   •   aba: TabProd;
+
+   •   linha: 123;
+
+   •   data de importação;
+
+   •   processo de migração;
+
+   •   responsável.
+
+A estrutura definitiva dessa rastreabilidade será definida no DOC-029.
+
+
+
+46. REGISTROS MIGRADOS
+
+Um registro migrado não deverá ser tratado como se tivesse sido criado originalmente no
+novo sistema.
+
+Quando possível, deverá ser identificado como:
+Origem = Migração
+
+preservando os dados históricos disponíveis.
+
+
+
+47. QUALIDADE DA REFERÊNCIA
+
+Uma referência não deverá ser considerada válida apenas porque possui um código.
+
+Deverá ser possível validar:
+
+   •   existência;
+
+   •   Tenant;
+
+   •   tipo;
+
+   •   estado;
+
+   •   compatibilidade;
+
+   •   origem;
+
+   •   relação esperada.
+
+
+
+48. REFERÊNCIA INVÁLIDA
+
+Caso uma referência não possa ser resolvida, a operação deverá ser tratada como
+inconsistência.
+
+Não deverá ser criada automaticamente uma entidade fictícia apenas para satisfazer a
+referência.
+
+
+
+49. REFERÊNCIA AMBÍGUA
+
+Caso existam múltiplos candidatos para uma referência histórica, o sistema deverá
+identificar a ambiguidade.
+
+A resolução deverá ser formalmente tratada.
+
+
+
+50. INTEGRIDADE REFERENCIAL
+
+A arquitetura deverá preservar a coerência das relações entre entidades.
+
+Exemplo:
+
+Um pagamento não deverá existir como se estivesse quitando uma obrigação inexistente
+sem que haja tratamento específico para pagamentos não identificados.
+
+
+
+51. HISTÓRICO DE RELACIONAMENTOS
+Relacionamentos relevantes poderão mudar ao longo do tempo.
+
+Exemplo:
+
+Associado A
+
+Responsável financeiro:
+
+   •   Janeiro → Responsável X
+
+   •   Junho → Responsável Y
+
+O sistema deverá preservar o histórico quando essa informação for relevante para
+auditoria.
+
+
+
+52. VERSIONAMENTO DE REFERÊNCIAS
+
+Quando uma referência externa sofrer alteração, o sistema deverá preservar o histórico.
+
+Exemplo:
+
+Obrigação interna:
+
+OBR-001
+
+Sistema externo:
+
+   •   versão 1 → EXT-100
+
+   •   versão 2 → EXT-200
+
+A relação histórica deverá permanecer disponível caso o sistema externo tenha
+efetivamente alterado sua identificação.
+
+
+
+53. CORREÇÃO DE REFERÊNCIA
+
+Uma referência incorreta não deverá ser simplesmente sobrescrita sem histórico.
+
+Deverá ser possível registrar:
+
+   •   referência anterior;
+
+   •   referência correta;
+
+   •   motivo;
+
+   •   responsável;
+
+   •   data;
+
+   •   autorização, quando aplicável.
+
+
+
+54. IDENTIFICADORES E SEGURANÇA
+
+Identificadores não devem ser considerados mecanismos de autorização.
+Conhecer:
+
+Pedido 123
+
+não significa possuir autorização para acessar o Pedido 123.
+
+A autorização deverá continuar sendo determinada por:
+
+   •   identidade;
+
+   •   permissão;
+
+   •   escopo;
+
+   •   Tenant;
+
+   •   estado;
+
+   •   função.
+
+
+
+55. IDENTIFICADORES E URL/ROTAS
+
+Caso identificadores sejam utilizados em rotas ou URLs, isso não deverá substituir a
+autorização no backend.
+
+Uma tentativa de acessar diretamente outro identificador deverá ser validada contra o
+escopo autorizado.
+
+
+
+56. IDENTIFICADORES E EXPORTAÇÃO
+
+Relatórios e exportações deverão preservar os identificadores necessários à
+rastreabilidade, respeitando as regras de acesso.
+
+A exposição de identificadores não deverá revelar informações além do permitido.
+
+
+
+57. IDENTIFICADORES E RELATÓRIOS
+
+Relatórios deverão permitir navegar, quando autorizado, entre:
+
+   •   Pedido;
+
+   •   Item;
+
+   •   Associado;
+
+   •   Produto;
+
+   •   Obrigação;
+
+   •   Pagamento;
+
+   •   Venda;
+
+   •   Estoque;
+   •   Integração.
+
+Essa rastreabilidade deverá respeitar o escopo de acesso.
+
+
+
+58. REQUISITOS ARQUITETURAIS
+
+AIR-028-001
+
+Toda entidade crítica deverá possuir identidade estável.
+
+AIR-028-002
+
+Identificadores internos e externos deverão ser distintos.
+
+AIR-028-003
+
+Identificadores críticos não deverão ser reutilizados.
+
+AIR-028-004
+
+O Tenant deverá fazer parte do contexto de identificação das entidades tenantizadas.
+
+AIR-028-005
+
+O sistema deverá identificar individualmente cada Item do Pedido.
+
+AIR-028-006
+
+O Item deverá manter referência ao Associado.
+
+AIR-028-007
+
+O sistema deverá manter referência entre Pedido e Item.
+
+AIR-028-008
+
+O sistema deverá preservar preço efetivamente aplicado.
+
+AIR-028-009
+
+O sistema deverá preservar custo histórico.
+
+AIR-028-010
+
+Movimentos de estoque deverão possuir identidade própria.
+
+AIR-028-011
+
+Obrigações deverão possuir identidade própria.
+
+AIR-028-012
+
+Pagamentos deverão possuir identidade própria.
+
+AIR-028-013
+
+Estornos deverão referenciar os eventos originais.
+
+AIR-028-014
+Créditos deverão possuir identidade própria.
+
+AIR-028-015
+
+Eventos de integração deverão possuir identidade própria.
+
+AIR-028-016
+
+O sistema deverá suportar correlação de eventos.
+
+AIR-028-017
+
+O sistema deverá permitir rastreabilidade ponta a ponta.
+
+AIR-028-018
+
+O sistema deverá permitir rastreabilidade reversa.
+
+AIR-028-019
+
+Referências históricas deverão ser preservadas.
+
+AIR-028-020
+
+A arquitetura deverá suportar dados migrados com preservação de origem.
+
+
+
+59. REGRAS DE NEGÓCIO
+
+RNI-028-001
+
+Identificador não é autorização.
+
+RNI-028-002
+
+Alteração do nome de uma entidade não altera sua identidade.
+
+RNI-028-003
+
+Cancelamento não elimina a identidade histórica.
+
+RNI-028-004
+
+Estorno não substitui o evento original.
+
+RNI-028-005
+
+Correção de referência deve preservar o histórico anterior.
+
+RNI-028-006
+
+O Item do Pedido deverá ser rastreável independentemente do Pedido.
+
+RNI-028-007
+
+O Associado relacionado ao Item deverá permanecer identificável.
+
+RNI-028-008
+
+O responsável financeiro histórico deverá permanecer rastreável quando necessário.
+RNI-028-009
+
+O preço praticado em operação histórica não deverá ser substituído pelo preço atual.
+
+RNI-028-010
+
+O custo utilizado em operação histórica não deverá ser recalculado automaticamente
+com valores atuais.
+
+RNI-028-011
+
+Referência externa não deverá substituir identidade interna.
+
+RNI-028-012
+
+Referência inexistente ou ambígua deverá ser tratada como inconsistência.
+
+
+
+60. DECISÕES ARQUITETURAIS
+
+D028-001
+
+O sistema utilizará conceito separado de identificador interno e identificador externo.
+
+D028-002
+
+O identificador interno deverá ser estável e não reutilizado.
+
+D028-003
+
+O Tenant deverá permanecer presente no contexto das entidades tenantizadas.
+
+D028-004
+
+Pedido e Item possuirão identidades distintas.
+
+D028-005
+
+O Item possuirá referência direta ao Associado.
+
+D028-006
+
+Obrigação e Pagamento possuirão identidades distintas.
+
+D028-007
+
+Estorno possuirá identidade própria e referência ao evento original.
+
+D028-008
+
+Eventos de integração possuirão identidade própria.
+
+D028-009
+
+A arquitetura deverá suportar rastreabilidade ponta a ponta.
+
+D028-010
+
+A arquitetura deverá suportar rastreabilidade reversa.
+D028-011
+
+Dados migrados deverão preservar referências à origem histórica quando disponíveis.
+
+D028-012
+
+Alterações de identidade cadastral não deverão apagar o histórico.
+
+D028-013
+
+Identificadores não constituem mecanismo de autorização.
+
+D028-014
+
+A arquitetura deverá preservar relações históricas mesmo após cancelamentos, estornos
+e desativações.
+
+
+
+61. PONTOS PENDENTES
+
+Permanecem em definição:
+
+   1. tecnologia dos identificadores;
+
+   2. formato dos IDs;
+
+   3. UUID, sequência ou outro mecanismo;
+
+   4. unicidade global ou por Tenant;
+
+   5. códigos funcionais;
+
+   6. padrão de numeração de pedidos;
+
+   7. padrão de numeração de itens;
+
+   8. padrão de numeração financeira;
+
+   9. estratégia de IDs externos;
+
+   10. estratégia definitiva de idempotência;
+
+   11. correlação de eventos;
+
+   12. versionamento de entidades;
+
+   13. versionamento de eventos;
+
+   14. estrutura de referências históricas;
+
+   15. política de retenção;
+
+   16. tratamento de registros migrados;
+
+   17. estratégia de resolução de referências ambíguas;
+
+   18. estratégia de importação das planilhas;
+
+   19. identificadores do sistema financeiro externo;
+   20. política de alteração de identificadores externos.
+
+
+
+62. RELAÇÃO COM A GOVERNANÇA
+
+Os identificadores relacionados a:
+
+   •   Tenant;
+
+   •   Root;
+
+   •   auditoria;
+
+   •   segurança;
+
+   •   governança;
+
+   •   histórico;
+
+   •   integração;
+
+deverão ser considerados elementos de elevada criticidade arquitetural.
+
+Alterações estruturais nesses mecanismos deverão ser submetidas ao processo de
+governança aplicável.
+
+Não deverá ser permitido que uma alteração aparentemente cadastral destrua
+rastreabilidade ou isolamento.
+
+
+
+63. STATUS
+
+O DOC-028 — Arquitetura de Identificadores, Referências e Rastreabilidade entre
+Sistemas — V0.1 encontra-se em:
+
+STATUS: CONCEITUAL / EM VALIDAÇÃO
+
+O documento estabelece os princípios necessários para que as entidades e eventos
+possam ser identificados e rastreados ao longo de todo o ciclo operacional, financeiro,
+econômico e de integração.
+
+Não define tecnologia específica de identificação.
+
+
+
+64. PRÓXIMA ETAPA DOCUMENTAL
+
+O próximo documento recomendado é:
+
+DOC-029 — Arquitetura de Migração, Importação, Normalização e Qualidade dos
+Dados Históricos
+
+Esse documento deverá tratar especificamente dos dados atualmente existentes nas
+planilhas, incluindo:
+
+   •   identificação da origem;
+
+   •   importação;
+   •   preservação histórica;
+
+   •   normalização;
+
+   •   duplicidades;
+
+   •   inconsistências;
+
+   •   nomes divergentes;
+
+   •   datas inválidas ou placeholder;
+
+   •   produtos;
+
+   •   preços;
+
+   •   custos;
+
+   •   movimentos;
+
+   •   saldos;
+
+   •   pedidos;
+
+   •   Associados;
+
+   •   vínculos históricos;
+
+   •   validação;
+
+   •   rejeição;
+
+   •   correção;
+
+   •   rastreabilidade da migração;
+
+   •   critérios de homologação;
+
+   •   estratégia de carga inicial;
+
+   •   preservação do AS-IS sem transformar a planilha em modelo definitivo.
+
+A migração deverá ser tratada como processo controlado e auditável, e não como simples
+cópia das planilhas para o novo sistema.
+

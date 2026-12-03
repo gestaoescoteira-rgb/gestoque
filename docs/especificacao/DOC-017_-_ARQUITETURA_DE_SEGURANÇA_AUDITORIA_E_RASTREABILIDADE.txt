@@ -1,0 +1,1680 @@
+DOC-017 — ARQUITETURA DE SEGURANÇA, AUDITORIA E RASTREABILIDADE
+
+Versão: V0.1
+Status: Em validação conceitual
+Natureza: Documento oficial de arquitetura conceitual
+Classificação: Arquitetura transversal
+Dependências: DOC-003, DOC-004, DOC-005, DOC-006, DOC-007, DOC-010, DOC-
+013, DOC-014, DOC-015 e DOC-016
+
+
+
+1. OBJETIVO
+
+Este documento estabelece os princípios e requisitos conceituais para segurança,
+auditoria, rastreabilidade, integridade e controle de acesso da plataforma.
+
+A segurança é considerada uma característica transversal do produto e não um módulo
+isolado.
+
+Deverá abranger, no mínimo:
+
+   •   identidade;
+
+   •   autenticação;
+
+   •   autorização;
+
+   •   escopo;
+
+   •   isolamento entre Tenants;
+
+   •   proteção dos Associados;
+
+   •   proteção de informações financeiras;
+
+   •   proteção dos dados de estoque;
+
+   •   proteção de pedidos;
+
+   •   proteção de configurações;
+
+   •   auditoria;
+
+   •   histórico;
+
+   •   operações críticas;
+
+   •   acesso excepcional;
+
+   •   integridade das informações;
+
+   •   rastreabilidade de alterações;
+
+   •   rastreabilidade de estados;
+
+   •   rastreabilidade financeira;
+
+   •   rastreabilidade de estoque;
+
+   •   relatórios e exportações;
+   •   integrações futuras.
+
+
+
+2. PRINCÍPIO FUNDAMENTAL
+
+A plataforma deverá adotar como princípio:
+
+Nenhuma operação deverá ser considerada segura apenas porque o usuário está
+autenticado.
+
+A segurança deverá considerar conjuntamente:
+
+Quem é?
+→ Identidade.
+
+O que pode fazer?
+→ Permissão.
+
+Sobre o quê pode fazer?
+→ Escopo.
+
+Em qual Tenant?
+→ Contexto.
+
+Em qual situação pode fazer?
+→ Regra de negócio e estado.
+
+Por que fez?
+→ Justificativa, quando aplicável.
+
+Quem autorizou?
+→ Autorização.
+
+O que aconteceu antes e depois?
+→ Auditoria e histórico.
+
+
+
+3. SEGURANÇA COMO ARQUITETURA TRANSVERSAL
+
+A segurança não deverá ser implementada somente na camada visual.
+
+Ela deverá estar presente conceitualmente em:
+
+   1. identidade;
+
+   2. autorização;
+
+   3. dados;
+
+   4. processos;
+
+   5. estados;
+
+   6. operações;
+
+   7. relatórios;
+   8. exportações;
+
+   9. integrações;
+
+   10. auditoria;
+
+   11. governança.
+
+Uma funcionalidade somente poderá ser considerada adequadamente protegida quando
+suas diferentes formas de acesso respeitarem a mesma regra de autorização.
+
+
+
+4. ISOLAMENTO MULTITENANT
+
+4.1 Princípio
+
+Cada Tenant constitui uma unidade independente de operação.
+
+Os dados de um Tenant não deverão ser disponibilizados a outro Tenant por acesso
+operacional comum.
+
+O isolamento deverá abranger:
+
+   •   usuários;
+
+   •   Associados;
+
+   •   produtos;
+
+   •   preços;
+
+   •   estoque;
+
+   •   pedidos;
+
+   •   pagamentos;
+
+   •   vendas;
+
+   •   receitas;
+
+   •   custos;
+
+   •   resultados;
+
+   •   relatórios;
+
+   •   configurações;
+
+   •   documentos;
+
+   •   históricos;
+
+   •   auditoria.
+
+
+
+4.2 Regra de isolamento
+
+O fato de dois Tenants possuírem:
+    •   produtos semelhantes;
+
+    •   usuários com nomes semelhantes;
+
+    •   Associados semelhantes;
+
+    •   pedidos semelhantes;
+
+    •   códigos semelhantes;
+
+não significa que suas informações possam ser compartilhadas.
+
+A identidade lógica de cada registro deverá permanecer vinculada ao respectivo Tenant.
+
+
+
+5. CONTEXTO DE TENANT
+
+Toda operação operacional deverá possuir contexto de Tenant claramente determinado.
+
+O contexto deverá ser conhecido antes da execução de operações que envolvam dados
+do Tenant.
+
+Isso inclui:
+
+    •   consulta;
+
+    •   criação;
+
+    •   alteração;
+
+    •   cancelamento;
+
+    •   aprovação;
+
+    •   pagamento;
+
+    •   estoque;
+
+    •   entrega;
+
+    •   venda;
+
+    •   relatórios;
+
+    •   exportações.
+
+
+
+6. ROOT E ACESSO ENTRE TENANTS
+
+O Root possui função de governança da plataforma.
+
+Seu acesso entre Tenants é uma exceção controlada à regra de isolamento operacional.
+
+Esse acesso deverá:
+
+    •   preservar a identidade real do Root;
+
+    •   registrar o Tenant acessado;
+   •   registrar o momento;
+
+   •   registrar as operações executadas;
+
+   •   preservar o contexto assumido;
+
+   •   ser auditável.
+
+O acesso do Root não deverá ser interpretado como ausência de isolamento.
+
+Trata-se de acesso de governança controlado.
+
+
+
+7. BREAK-GLASS
+
+O mecanismo break-glass permanece conceitualmente separado do Root ordinário.
+
+Seu objetivo é permitir atuação emergencial quando os mecanismos normais de
+administração não forem suficientes.
+
+Seu uso deverá ser:
+
+   •   excepcional;
+
+   •   limitado;
+
+   •   justificado;
+
+   •   auditado;
+
+   •   revisável.
+
+Ainda permanecem pendentes:
+
+   •   mecanismo de ativação;
+
+   •   custódia;
+
+   •   responsáveis;
+
+   •   duração;
+
+   •   critérios;
+
+   •   encerramento;
+
+   •   revisão posterior.
+
+
+
+8. AUTENTICAÇÃO
+
+A autenticação deverá estabelecer a identidade do usuário.
+
+Entretanto, autenticação não deverá:
+
+   •   conceder permissões automaticamente;
+
+   •   ampliar escopo;
+   •   permitir acesso a outro Tenant;
+
+   •   permitir acesso a outro Associado;
+
+   •   permitir acesso financeiro indevido.
+
+A autenticação constitui apenas uma das etapas da segurança.
+
+
+
+9. AUTORIZAÇÃO
+
+Toda operação protegida deverá ser submetida à autorização correspondente.
+
+A autorização deverá considerar, conforme aplicável:
+
+   •   identidade;
+
+   •   Tenant;
+
+   •   perfil;
+
+   •   permissão;
+
+   •   escopo;
+
+   •   função;
+
+   •   estado da entidade;
+
+   •   valor;
+
+   •   alçada;
+
+   •   autorização excepcional;
+
+   •   regra de negócio.
+
+
+
+10. ESCOPOS
+
+O sistema deverá aplicar escopo não somente à navegação, mas ao acesso efetivo aos
+dados.
+
+Exemplos:
+
+   •   usuário → seus próprios registros;
+
+   •   responsável → Associados vinculados;
+
+   •   chefe de seção → Associados sob sua responsabilidade;
+
+   •   administrador → escopo administrativo do Tenant;
+
+   •   Root → escopo de governança global.
+
+A definição definitiva dos escopos permanece vinculada à matriz de autorização.
+11. PROTEÇÃO DOS ASSOCIADOS
+
+O Associado é uma entidade especialmente relevante porque conecta:
+
+   •   pedido;
+
+   •   item;
+
+   •   responsabilidade;
+
+   •   pagamento;
+
+   •   histórico;
+
+   •   relatórios.
+
+Portanto, o acesso ao Associado deverá ser protegido tanto de forma direta quanto
+indireta.
+
+Não deverá ser possível obter dados de um Associado fora do escopo autorizado
+mediante:
+
+   •   pesquisa;
+
+   •   filtros;
+
+   •   relatórios;
+
+   •   exportações;
+
+   •   identificadores;
+
+   •   consultas relacionadas;
+
+   •   operações sobre pedidos.
+
+
+
+12. PROTEÇÃO FINANCEIRA
+
+Informações financeiras deverão possuir controle específico de acesso.
+
+Entre as informações potencialmente restritas estão:
+
+   •   valor devido;
+
+   •   valor pago;
+
+   •   saldo;
+
+   •   comprovante;
+
+   •   obrigação;
+
+   •   custo;
+
+   •   margem;
+
+   •   receita;
+
+   •   resultado;
+   •   autorizações financeiras ou operacionais relacionadas.
+
+O acesso a uma informação financeira deverá respeitar:
+
+Tenant + identidade + permissão + escopo + regra aplicável.
+
+
+
+13. PROTEÇÃO DO ESTOQUE
+
+As informações de estoque deverão ser protegidas contra alterações indevidas.
+
+Entre as operações sensíveis estão:
+
+   •   entrada;
+
+   •   saída;
+
+   •   ajuste;
+
+   •   bloqueio;
+
+   •   desbloqueio;
+
+   •   separação;
+
+   •   devolução;
+
+   •   baixa;
+
+   •   correção;
+
+   •   alteração de saldo.
+
+Alterações relevantes de estoque deverão ser rastreáveis.
+
+O saldo atual não deverá apagar o histórico das movimentações que o produziram.
+
+
+
+14. PROTEÇÃO DE PEDIDOS
+
+Os pedidos deverão possuir proteção por:
+
+   •   Tenant;
+
+   •   solicitante;
+
+   •   Associado;
+
+   •   estado;
+
+   •   função;
+
+   •   autorização.
+
+O usuário não deverá conseguir alterar um pedido simplesmente porque consegue
+visualizar seu identificador.
+15. PROTEÇÃO POR ESTADO
+
+A autorização deverá considerar o estado da entidade.
+
+Exemplo:
+
+Um item:
+
+Cancelado
+
+não deverá poder ser movimentado normalmente para:
+
+Em separação
+
+somente porque o usuário possui permissão geral de separação.
+
+A autorização deverá ser compatível com a máquina de estados.
+
+
+
+16. INTEGRIDADE DAS TRANSIÇÕES
+
+As transições de estado deverão respeitar:
+
+   •   estado anterior válido;
+
+   •   estado posterior permitido;
+
+   •   autoridade do usuário;
+
+   •   pré-condições;
+
+   •   justificativas, quando exigidas;
+
+   •   autorizações necessárias;
+
+   •   registro de auditoria.
+
+Não deverão existir transições silenciosas que contornem a máquina de estados definida.
+
+
+
+17. AUDITORIA
+
+A auditoria deverá constituir registro independente do estado atual.
+
+O estado atual responde:
+
+“Como está?”
+
+A auditoria responde:
+
+“O que aconteceu para chegar aqui?”
+
+Essa distinção é fundamental.
+
+
+
+18. EVENTOS QUE DEVEM SER AUDITÁVEIS
+
+Deverão ser considerados críticos, entre outros:
+Governança
+
+   •   criação de Tenant;
+
+   •   ativação;
+
+   •   inativação;
+
+   •   alteração de licença;
+
+   •   alteração de parâmetros globais;
+
+   •   congelamento;
+
+   •   descongelamento.
+
+Identidade
+
+   •   criação de usuário;
+
+   •   alteração de perfil;
+
+   •   alteração de escopo;
+
+   •   bloqueio;
+
+   •   desbloqueio;
+
+   •   alterações administrativas relevantes.
+
+Associados
+
+   •   criação;
+
+   •   alteração relevante;
+
+   •   alteração de vínculo;
+
+   •   alteração de responsável.
+
+Pedidos
+
+   •   criação;
+
+   •   alteração relevante;
+
+   •   aprovação;
+
+   •   aprovação parcial;
+
+   •   espera por reposição;
+
+   •   cancelamento;
+
+   •   reabertura;
+
+   •   alteração extraordinária.
+
+Financeiro
+
+   •   criação de obrigação;
+   •   pagamento informado;
+
+   •   pagamento confirmado;
+
+   •   pagamento recusado;
+
+   •   pagamento parcial;
+
+   •   estorno;
+
+   •   quitação;
+
+   •   alteração extraordinária.
+
+Autorização
+
+   •   solicitação;
+
+   •   aprovação;
+
+   •   negação;
+
+   •   utilização;
+
+   •   expiração;
+
+   •   cancelamento;
+
+   •   revogação.
+
+Estoque
+
+   •   entrada;
+
+   •   saída;
+
+   •   ajuste;
+
+   •   bloqueio;
+
+   •   desbloqueio;
+
+   •   separação;
+
+   •   devolução;
+
+   •   baixa extraordinária.
+
+Segurança
+
+   •   acesso excepcional;
+
+   •   Root assumindo Tenant;
+
+   •   utilização de break-glass;
+
+   •   alteração de autorização;
+
+   •   tentativa de acesso negada, quando tecnicamente disponível e pertinente.
+19. CONTEÚDO MÍNIMO DO REGISTRO DE AUDITORIA
+
+Sempre que aplicável, o evento de auditoria deverá permitir identificar:
+
+   •   evento;
+
+   •   data e hora;
+
+   •   usuário;
+
+   •   identidade real;
+
+   •   Tenant;
+
+   •   entidade afetada;
+
+   •   identificador da entidade;
+
+   •   ação;
+
+   •   resultado;
+
+   •   estado anterior;
+
+   •   estado posterior;
+
+   •   justificativa;
+
+   •   autorização relacionada;
+
+   •   contexto especial;
+
+   •   origem da operação, quando relevante.
+
+O conjunto definitivo permanece dependente da arquitetura técnica futura.
+
+
+
+20. IDENTIDADE REAL E CONTEXTO
+
+Quando houver mudança de contexto sem mudança de identidade, ambas as
+informações deverão permanecer disponíveis.
+
+Exemplo:
+
+Identidade: Root
+Contexto: Tenant A
+
+O sistema não deverá registrar apenas:
+
+Usuário: Administrador do Tenant A
+
+se a operação foi realmente executada pelo Root.
+
+Essa distinção é essencial para auditoria.
+
+
+
+21. HISTÓRICO DE ALTERAÇÕES
+
+Alterações relevantes deverão preservar o histórico.
+O histórico deverá permitir compreender:
+
+    •   valor anterior;
+
+    •   valor posterior;
+
+    •   responsável;
+
+    •   data;
+
+    •   motivo;
+
+    •   autorização;
+
+    •   contexto.
+
+A correção de informação histórica não deverá apagar silenciosamente o registro anterior.
+
+
+
+22. CORREÇÃO VERSUS APAGAMENTO
+
+Quando uma informação histórica estiver incorreta, a arquitetura deverá privilegiar
+mecanismos que preservem:
+
+    •   o fato original;
+
+    •   a correção;
+
+    •   o responsável;
+
+    •   a justificativa;
+
+    •   a data.
+
+A correção deverá ser rastreável.
+
+
+
+23. EXCLUSÃO DE DADOS
+
+A exclusão física de registros críticos deverá ser tratada com cautela.
+
+Para entidades com relevância:
+
+    •   operacional;
+
+    •   financeira;
+
+    •   patrimonial;
+
+    •   de segurança;
+
+    •   de auditoria;
+
+    •   de governança;
+
+deverá ser preferível, quando aplicável, utilizar:
+
+    •   inativação;
+    •   cancelamento;
+
+    •   encerramento;
+
+    •   estorno;
+
+    •   correção controlada.
+
+A política definitiva de retenção e eliminação permanece pendente.
+
+
+
+24. AUDITORIA FINANCEIRA
+
+A trilha financeira deverá permitir relacionar:
+
+Associado → obrigação → item → pedido → pagamento → saldo → quitação
+
+quando esses relacionamentos existirem.
+
+O sistema deverá permitir reconstruir a posição financeira sem depender apenas do saldo
+atual.
+
+
+
+25. AUDITORIA DE ESTOQUE
+
+A trilha de estoque deverá permitir relacionar:
+
+Produto → movimento → quantidade → origem → responsável → data → saldo resultante
+
+quando aplicável.
+
+O saldo atual não deverá substituir o histórico de movimentações.
+
+
+
+26. AUDITORIA DE PEDIDOS
+
+A trilha do pedido deverá permitir acompanhar:
+
+Solicitação → análise → decisão → aprovação/cancelamento/espera → pagamento →
+autorização excepcional → separação → entrega → conclusão
+
+considerando que itens diferentes do mesmo pedido poderão seguir trajetórias diferentes.
+
+
+
+27. AUDITORIA POR ITEM
+
+Como o item possui ciclo de vida próprio, operações críticas deverão ser rastreáveis
+também no nível do Item do Pedido.
+
+Exemplo:
+
+Pedido 1000:
+
+    •   Item A → aprovado;
+
+    •   Item B → aguardando reposição;
+    •   Item C → cancelado.
+
+O histórico deverá permitir identificar as decisões individualmente.
+
+
+
+28. AUTORIZAÇÕES EXCEPCIONAIS
+
+Toda autorização excepcional deverá possuir trilha própria.
+
+Deverá ser possível identificar:
+
+    •   quem solicitou;
+
+    •   quem analisou;
+
+    •   quem autorizou;
+
+    •   qual operação foi abrangida;
+
+    •   quais itens foram abrangidos;
+
+    •   valor;
+
+    •   prazo;
+
+    •   condição;
+
+    •   utilização;
+
+    •   encerramento.
+
+
+
+29. PAGAMENTO POSTERIOR
+
+Quando houver liberação excepcional para pagamento posterior, a auditoria deverá
+manter separados:
+
+Autorização
+
+e
+
+Pagamento.
+
+A autorização não poderá aparecer como se fosse um pagamento.
+
+Exemplo conceitual:
+
+Autorização concedida → item liberado → separação realizada → entrega realizada → saldo
+financeiro permanece pendente.
+
+Essa sequência deverá permanecer reconstruível.
+
+
+
+30. ACESSO NEGADO
+
+Quando tecnicamente viável e pertinente, tentativas relevantes de acesso indevido
+deverão poder ser rastreadas.
+Exemplos:
+
+   •   acesso a outro Tenant;
+
+   •   acesso a Associado fora do escopo;
+
+   •   acesso a obrigação financeira não autorizada;
+
+   •   tentativa de alteração de item em estado incompatível;
+
+   •   tentativa de alteração de configuração protegida.
+
+O nível de detalhamento e retenção permanece pendente.
+
+
+
+31. RELATÓRIOS E EXPORTAÇÕES
+
+Relatórios deverão obedecer às mesmas regras de autorização aplicáveis aos dados
+originais.
+
+Não será suficiente restringir a consulta direta e permitir que o usuário obtenha os
+mesmos dados por relatório.
+
+Da mesma forma:
+
+Exportar dados é uma operação de acesso aos dados.
+
+Portanto, a autorização para exportação deverá ser tratada explicitamente.
+
+
+
+32. AGREGAÇÕES E DADOS INDIRETOS
+
+Dados agregados também deverão ser avaliados sob a perspectiva de segurança.
+
+Exemplo:
+
+Um usuário sem acesso a obrigações individuais não deverá necessariamente receber um
+relatório que permita reconstruir essas mesmas informações por simples combinação de
+filtros.
+
+A regra definitiva para agregações permanece pendente.
+
+
+
+33. INTEGRAÇÕES FUTURAS
+
+Qualquer integração futura deverá respeitar:
+
+   •   Tenant;
+
+   •   identidade;
+
+   •   autorização;
+
+   •   escopo;
+
+   •   finalidade;
+   •     auditoria;
+
+   •     integridade;
+
+   •     rastreabilidade.
+
+Uma integração não deverá criar um canal paralelo que contorne as regras de segurança
+da plataforma.
+
+
+
+34. IDEMPOTÊNCIA E DUPLICIDADE
+
+Operações críticas deverão considerar o risco de duplicidade.
+
+Especialmente:
+
+   •     pagamentos;
+
+   •     movimentos de estoque;
+
+   •     confirmações;
+
+   •     vendas;
+
+   •     integrações;
+
+   •     alterações de estado.
+
+A arquitetura deverá impedir ou detectar operações duplicadas quando a duplicidade
+puder gerar impacto financeiro ou operacional.
+
+A solução técnica permanece pendente.
+
+
+
+35. CONSISTÊNCIA ENTRE DOMÍNIOS
+
+Quando uma operação envolver vários domínios, a rastreabilidade deverá permitir
+reconstruir a relação entre eles.
+
+Exemplo:
+
+Pedido
+
+→ Item
+
+→ Pagamento
+
+→ Autorização
+
+→ Separação
+
+→ Entrega
+
+→ Venda
+
+→ Receita
+
+→ Resultado.
+Nenhum domínio deverá apagar a origem necessária para compreender o evento.
+
+
+
+36. PRINCÍPIO DE FONTE ÚNICA
+
+A auditoria não deverá substituir os dados operacionais.
+
+Da mesma forma, relatórios não deverão se tornar fonte primária dos dados.
+
+Cada domínio deverá possuir sua fonte de verdade.
+
+A auditoria registra a ocorrência e a evolução dos fatos.
+
+
+
+37. PROTEÇÃO DA AUDITORIA
+
+Os próprios registros de auditoria deverão ser protegidos.
+
+Um usuário que possa alterar uma informação operacional não deverá possuir
+automaticamente autorização para apagar ou modificar a trilha que registra essa
+alteração.
+
+A integridade da auditoria constitui requisito próprio.
+
+
+
+38. GOVERNANÇA DA AUDITORIA
+
+Operações relacionadas à própria estrutura de auditoria deverão possuir proteção
+especial.
+
+Exemplos:
+
+   •   alteração de retenção;
+
+   •   alteração de regras;
+
+   •   desativação;
+
+   •   acesso administrativo;
+
+   •   exportação;
+
+   •   eliminação excepcional.
+
+Essas operações deverão ser classificadas como sensíveis.
+
+
+
+39. DADOS SENSÍVEIS
+
+O sistema deverá adotar princípio de minimização:
+
+Cada usuário deverá receber somente os dados necessários para exercer sua função
+autorizada.
+
+Não deverá existir exposição de dados apenas porque eles estão tecnicamente
+disponíveis.
+40. SEGURANÇA E EXPERIÊNCIA DO USUÁRIO
+
+A segurança não deverá ser utilizada para criar complexidade desnecessária.
+
+O objetivo é combinar:
+
+   •   simplicidade;
+
+   •   clareza;
+
+   •   menor privilégio;
+
+   •   rastreabilidade;
+
+   •   proteção.
+
+A interface deverá refletir o escopo autorizado, mas sem substituir as validações efetivas.
+
+
+
+41. REQUISITOS DE SEGURANÇA CONCEITUAIS
+
+SEG-001
+
+Todo acesso deverá possuir identidade conhecida.
+
+SEG-002
+
+Autenticação não deverá equivaler a autorização.
+
+SEG-003
+
+Toda autorização deverá respeitar o Tenant.
+
+SEG-004
+
+O escopo deverá ser aplicado aos dados efetivamente acessados.
+
+SEG-005
+
+O Associado deverá possuir controle de acesso próprio.
+
+SEG-006
+
+Informações financeiras deverão possuir controle específico.
+
+SEG-007
+
+Movimentos de estoque deverão ser auditáveis.
+
+SEG-008
+
+Transições críticas deverão ser auditáveis.
+
+SEG-009
+
+Autorizações excepcionais deverão ser auditáveis.
+
+SEG-010
+O acesso do Root deverá preservar identidade e contexto.
+
+SEG-011
+
+Break-glass deverá possuir rastreabilidade.
+
+SEG-012
+
+Relatórios deverão respeitar autorização.
+
+SEG-013
+
+Exportações deverão respeitar autorização.
+
+SEG-014
+
+A auditoria deverá ser protegida contra alteração indevida.
+
+SEG-015
+
+O histórico relevante não deverá ser apagado silenciosamente.
+
+SEG-016
+
+A arquitetura deverá impedir acesso indireto fora do escopo.
+
+SEG-017
+
+Operações críticas deverão considerar duplicidade.
+
+SEG-018
+
+Integrações futuras deverão respeitar as mesmas regras de segurança.
+
+SEG-019
+
+Correções relevantes deverão preservar rastreabilidade.
+
+SEG-020
+
+A segurança deverá ser aplicada transversalmente.
+
+
+
+42. REQUISITOS DE AUDITORIA
+
+AUD-001
+
+Registrar operações críticas.
+
+AUD-002
+
+Registrar identidade.
+
+AUD-003
+
+Registrar Tenant.
+
+AUD-004
+
+Registrar entidade afetada.
+AUD-005
+
+Registrar operação executada.
+
+AUD-006
+
+Registrar data e hora.
+
+AUD-007
+
+Registrar resultado.
+
+AUD-008
+
+Registrar estado anterior e posterior quando aplicável.
+
+AUD-009
+
+Registrar justificativa quando exigida.
+
+AUD-010
+
+Registrar autorização relacionada quando existente.
+
+AUD-011
+
+Preservar histórico.
+
+AUD-012
+
+Proteger registros de auditoria.
+
+AUD-013
+
+Permitir reconstrução de eventos relevantes.
+
+AUD-014
+
+Permitir rastreabilidade por pedido.
+
+AUD-015
+
+Permitir rastreabilidade por item.
+
+AUD-016
+
+Permitir rastreabilidade financeira.
+
+AUD-017
+
+Permitir rastreabilidade de estoque.
+
+AUD-018
+
+Permitir rastreabilidade de governança.
+
+
+
+43. REQUISITOS DE RASTREABILIDADE
+
+RAST-001
+Todo item deverá permanecer vinculado ao respectivo Associado.
+
+RAST-002
+
+Todo pagamento deverá permanecer vinculado à obrigação correspondente.
+
+RAST-003
+
+Toda obrigação deverá possuir origem identificável.
+
+RAST-004
+
+Toda movimentação de estoque deverá possuir origem identificável.
+
+RAST-005
+
+Toda autorização excepcional deverá possuir operação relacionada.
+
+RAST-006
+
+Toda mudança crítica deverá possuir responsável identificável.
+
+RAST-007
+
+Mudanças de estado deverão ser reconstruíveis.
+
+RAST-008
+
+Alterações relevantes deverão preservar histórico.
+
+RAST-009
+
+Operações Root deverão preservar contexto.
+
+RAST-010
+
+Relatórios deverão poder ser relacionados às fontes de dados correspondentes.
+
+
+
+44. CLASSIFICAÇÃO CONCEITUAL DE RISCO
+
+As operações poderão ser classificadas conceitualmente como:
+
+Baixo risco
+
+Operações informativas ou de baixo impacto.
+
+Médio risco
+
+Alterações operacionais reversíveis ou de impacto limitado.
+
+Alto risco
+
+Alterações financeiras, patrimoniais, administrativas ou de segurança relevantes.
+
+Crítico
+
+Operações relacionadas a:
+
+   •      governança global;
+    •   isolamento de Tenant;
+
+    •   Root;
+
+    •   break-glass;
+
+    •   auditoria;
+
+    •   permissões críticas;
+
+    •   congelamentos;
+
+    •   integridade estrutural.
+
+A classificação definitiva deverá ser estabelecida posteriormente.
+
+
+
+45. RELAÇÃO COM GOVERNANÇA G0
+
+Os elementos classificados como G0 deverão possuir proteção reforçada.
+
+Especialmente:
+
+    •   identidade Root;
+
+    •   multitenancy;
+
+    •   isolamento;
+
+    •   autorização;
+
+    •   auditoria;
+
+    •   break-glass;
+
+    •   governança;
+
+    •   integridade da auditoria;
+
+    •   identificação de Tenant;
+
+    •   controle de versões e mudanças.
+
+Alterações nesses elementos não deverão ser tratadas como desenvolvimento ordinário.
+
+
+
+46. RELAÇÃO COM ZONAS DE CONGELAMENTO
+
+Uma área congelada não poderá ser alterada apenas porque uma nova funcionalidade
+exige mudança.
+
+Deverá existir:
+
+necessidade → análise de impacto → autorização → alteração controlada → testes →
+eventual UAT → nova versão → novo congelamento.
+
+O processo detalhado permanece definido pela arquitetura de governança.
+47. TESTES DE SEGURANÇA
+
+Antes de considerar uma alteração relevante concluída, deverão ser avaliados, conforme
+risco:
+
+   •   isolamento entre Tenants;
+
+   •   acesso por escopo;
+
+   •   acesso por perfil;
+
+   •   acesso financeiro;
+
+   •   acesso aos Associados;
+
+   •   operações fora de estado;
+
+   •   exportações;
+
+   •   relatórios;
+
+   •   Root;
+
+   •   autorizações excepcionais;
+
+   •   auditoria;
+
+   •   tentativas de acesso indevido;
+
+   •   integridade histórica.
+
+
+
+48. UAT
+
+UAT deverá ser determinado conforme:
+
+   •   risco;
+
+   •   impacto;
+
+   •   área afetada;
+
+   •   criticidade;
+
+   •   alteração de regra;
+
+   •   alteração de autorização;
+
+   •   alteração de dados;
+
+   •   alteração de fluxo.
+
+Não será presumido que toda alteração exige UAT.
+
+Entretanto:
+
+Quando houver dúvida sobre a necessidade de UAT, a decisão deverá ser confirmada
+antes do prosseguimento.
+49. REGRESSÃO
+
+Testes de regressão deverão ser proporcionais ao risco e impacto da alteração.
+
+Alterações em:
+
+   •   autorização;
+
+   •   multitenancy;
+
+   •   auditoria;
+
+   •   financeiro;
+
+   •   estoque;
+
+   •   máquina de estados;
+
+deverão receber atenção especial, pois possuem potencial de produzir efeitos em
+múltiplos módulos.
+
+
+
+50. PONTOS PENDENTES
+
+Permanecem deliberadamente pendentes:
+
+   1. método de autenticação;
+
+   2. política de senha;
+
+   3. MFA, se aplicável;
+
+   4. recuperação de acesso;
+
+   5. sessões;
+
+   6. expiração de sessão;
+
+   7. política de dispositivos;
+
+   8. mecanismo técnico de autorização;
+
+   9. modelo definitivo de escopos;
+
+   10. matriz de permissões;
+
+   11. matriz de risco;
+
+   12. retenção de auditoria;
+
+   13. retenção de dados;
+
+   14. política de eliminação;
+
+   15. mecanismo de proteção da auditoria;
+
+   16. mecanismo break-glass;
+
+   17. critérios para auditoria de tentativas negadas;
+   18. política de exportação;
+
+   19. política de agregação;
+
+   20. política de logs técnicos;
+
+   21. requisitos de criptografia;
+
+   22. backup;
+
+   23. recuperação de desastre;
+
+   24. continuidade;
+
+   25. monitoramento;
+
+   26. alertas;
+
+   27. integração de segurança;
+
+   28. critérios de conformidade legal aplicáveis.
+
+Nenhum desses pontos deverá ser considerado definido por este documento.
+
+
+
+51. DECISÕES REGISTRADAS
+
+D017-001
+
+Segurança é arquitetura transversal.
+
+D017-002
+
+Multitenancy exige isolamento efetivo dos dados.
+
+D017-003
+
+Root constitui exceção de governança controlada, não eliminação do isolamento.
+
+D017-004
+
+A identidade real do Root deverá permanecer registrada durante acesso em contexto de
+Tenant.
+
+D017-005
+
+Break-glass permanece separado do Root ordinário.
+
+D017-006
+
+Autenticação não equivale a autorização.
+
+D017-007
+
+Autorização deverá considerar escopo.
+
+D017-008
+
+Acesso indireto também está sujeito às regras de autorização.
+D017-009
+
+Informações financeiras possuem proteção própria.
+
+D017-010
+
+Movimentações de estoque deverão possuir rastreabilidade.
+
+D017-011
+
+Pedidos e itens deverão possuir rastreabilidade de suas transições.
+
+D017-012
+
+Autorizações excepcionais deverão possuir trilha própria.
+
+D017-013
+
+Auditoria deverá ser protegida contra alteração indevida.
+
+D017-014
+
+Histórico relevante não deverá ser apagado silenciosamente.
+
+D017-015
+
+Relatórios e exportações estão sujeitos às mesmas regras de acesso dos dados.
+
+D017-016
+
+Operações críticas deverão considerar risco de duplicidade.
+
+D017-017
+
+Integrações futuras não poderão criar bypass das regras de segurança.
+
+D017-018
+
+Elementos G0 permanecem sujeitos a governança reforçada.
+
+
+
+52. IMPACTO NOS DOCUMENTOS EXISTENTES
+
+O DOC-017 complementa diretamente:
+
+   •   DOC-003 — Requisitos, Regras e Matriz de Autoridade;
+
+   •   DOC-005 — Modelo de Dados;
+
+   •   DOC-006 — Regras de Negócio;
+
+   •   DOC-010 — Máquina de Estados;
+
+   •   DOC-011 — Arquitetura de Dados Operacionais e Econômicos;
+
+   •   DOC-012 — Arquitetura de Integração;
+
+   •   DOC-013 — Máquina de Estados de Pedido e Item;
+
+   •   DOC-014 — Máquina de Estados Financeiros;
+   •   DOC-015 — Máquina de Estados de Estoque;
+
+   •   DOC-016 — Arquitetura de Autorizações, Escopos e Responsabilidades.
+
+
+
+53. STATUS
+
+STATUS: EM VALIDAÇÃO CONCEITUAL.
+
+O DOC-017 não constitui especificação técnica definitiva.
+
+Nenhuma tecnologia, mecanismo de autenticação, banco de dados, serviço de
+segurança ou ferramenta específica está sendo determinado por este documento.
+
+O documento estabelece princípios, responsabilidades e requisitos que deverão orientar
+as etapas posteriores.
+
+
+
+54. PRÓXIMO DOCUMENTO
+
+O próximo documento recomendado é:
+
+DOC-018 — Arquitetura de Relatórios, Indicadores e Acesso à Informação
+
+O DOC-018 deverá tratar:
+
+   •   relatórios operacionais;
+
+   •   relatórios comerciais;
+
+   •   relatórios financeiros;
+
+   •   relatórios econômicos;
+
+   •   relatórios de estoque;
+
+   •   relatórios por Associado;
+
+   •   relatórios por pedido;
+
+   •   relatórios por período;
+
+   •   consolidações;
+
+   •   indicadores;
+
+   •   acesso por autorização;
+
+   •   escopo de dados;
+
+   •   exportações;
+
+   •   histórico;
+
+   •   rastreabilidade da origem dos indicadores;
+
+   •   separação entre dado operacional e informação gerencial.
+Esse documento permitirá fechar a arquitetura de informação gerencial antes de
+avançarmos para uma especificação mais detalhada da solução.
+

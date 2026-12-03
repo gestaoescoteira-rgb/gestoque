@@ -1,0 +1,1288 @@
+DOC-024 — ARQUITETURA DE DEVOLUÇÕES, CANCELAMENTOS, ESTORNOS,
+AJUSTES E EXCEÇÕES
+
+Versão: 0.1
+Status: Conceitual / Em validação
+Classificação: Arquitetura Funcional e de Domínio
+Documento: DOC-024
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual para tratamento de eventos que
+alteram, interrompem, revertem ou corrigem operações já iniciadas ou realizadas.
+
+Abrange:
+
+    •   cancelamentos;
+
+    •   devoluções;
+
+    •   estornos;
+
+    •   ajustes;
+
+    •   perdas;
+
+    •   avarias;
+
+    •   divergências;
+
+    •   reprocessamentos;
+
+    •   reaberturas;
+
+    •   correções;
+
+    •   exceções operacionais;
+
+    •   exceções financeiras;
+
+    •   exceções de estoque.
+
+O princípio central é:
+
+Uma correção não deve apagar o fato histórico que precisa ser corrigido.
+
+A arquitetura deverá privilegiar eventos compensatórios, reversões controladas e
+histórico auditável.
+
+
+
+2. PRINCÍPIO DA PRESERVAÇÃO HISTÓRICA
+
+Uma operação já registrada não deverá ser simplesmente sobrescrita para representar
+uma situação posterior.
+
+Exemplo:
+
+Venda R$ 100,00
+não deverá ser transformada silenciosamente em:
+
+Venda R$ 80,00
+
+se posteriormente houver desconto, devolução ou ajuste.
+
+Deverá existir uma relação histórica que permita identificar:
+
+   •     fato original;
+
+   •     alteração;
+
+   •     motivo;
+
+   •     responsável;
+
+   •     autorização;
+
+   •     consequência;
+
+   •     situação atual.
+
+
+
+3. TIPOS DE EXCEÇÃO
+
+A arquitetura distingue conceitualmente:
+
+Tipo                      Finalidade
+
+Cancelamento              Interromper operação antes da conclusão
+
+Devolução                 Retornar produto após atendimento
+
+Estorno                   Reverter efeito financeiro/comercial
+
+Ajuste                    Corrigir divergência identificada
+
+Perda                     Registrar redução não decorrente de venda
+
+Avaria                    Registrar deterioração do estoque
+
+Reabertura                Retomar operação anteriormente encerrada
+
+Correção                  Corrigir informação sem apagar histórico
+
+Exceção operacional Permitir procedimento fora do fluxo normal sob autorização
+
+Esses eventos não deverão ser tratados como sinônimos.
+
+
+
+4. CANCELAMENTO
+
+4.1. Conceito
+
+Cancelamento significa interromper a continuidade de uma operação ou Item.
+
+O cancelamento não deverá representar exclusão.
+4.2. Cancelamento de Item
+
+Como definido anteriormente, um Item poderá ser cancelado individualmente.
+
+Exemplo:
+
+Item Situação
+
+A       Aprovado
+
+B       Aguardando reposição
+
+C       Cancelado
+
+D       Em separação
+
+O cancelamento de C não deverá cancelar automaticamente A, B ou D.
+
+
+
+4.3. Cancelamento do Pedido
+
+O Pedido inteiro somente deverá ser cancelado quando forem atendidas as condições
+formais definidas para cancelamento global.
+
+Exemplos conceituais:
+
+    •    todos os itens cancelados;
+
+    •    nenhum item puder continuar;
+
+    •    solicitação global do solicitante, quando permitida;
+
+    •    condição administrativa específica.
+
+A existência de um Item indisponível não será, por si só, motivo automático para
+cancelamento de todo o Pedido.
+
+
+
+5. CANCELAMENTO APÓS PAGAMENTO
+
+Caso um Item já tenha pagamento associado, o cancelamento deverá gerar avaliação dos
+efeitos financeiros.
+
+Poderá ser necessário:
+
+    •    manter crédito;
+
+    •    devolver valor;
+
+    •    estornar;
+
+    •    compensar;
+
+    •    registrar saldo;
+    •    encaminhar para análise.
+
+A regra específica permanece pendente.
+
+
+
+6. CANCELAMENTO APÓS SEPARAÇÃO
+
+Se o Item já estiver separado, o cancelamento deverá avaliar:
+
+    •    liberação da quantidade comprometida;
+
+    •    retorno ao estoque disponível;
+
+    •    necessidade de inspeção;
+
+    •    impacto financeiro;
+
+    •    necessidade de autorização.
+
+Não deverá simplesmente alterar o estado do Item sem tratar os efeitos físicos e
+financeiros.
+
+
+
+7. CANCELAMENTO APÓS ENTREGA
+
+Após entrega, a operação deverá ser tratada preferencialmente como:
+
+Devolução + eventual estorno/ajuste
+
+e não simplesmente como alteração retroativa do Item para “Cancelado”.
+
+Isso preserva a distinção entre:
+
+operação cancelada antes da execução
+
+e
+
+operação executada posteriormente revertida.
+
+
+
+8. DEVOLUÇÃO
+
+8.1. Conceito
+
+Devolução ocorre quando um produto já entregue retorna ao controle do estoque.
+
+A devolução deverá ser um novo evento relacionado à operação original.
+
+
+
+8.2. Devolução parcial
+
+Deverá ser possível devolver somente parte da quantidade.
+
+Exemplo:
+
+Venda:
+10 unidades
+
+Devolução:
+
+3 unidades
+
+Resultado:
+
+7 unidades permanecem como atendidas/vendidas, enquanto 3 são objeto da
+devolução.
+
+
+
+9. ESTADO DO PRODUTO DEVOLVIDO
+
+O produto devolvido não deverá ser automaticamente considerado disponível.
+
+Poderá assumir situações como:
+
+   •   aguardando inspeção;
+
+   •   disponível;
+
+   •   bloqueado;
+
+   •   avariado;
+
+   •   impróprio;
+
+   •   destinado a descarte;
+
+   •   aguardando decisão.
+
+O estado definitivo deverá depender das regras de estoque.
+
+
+
+10. DEVOLUÇÃO E CUSTO MÉDIO
+
+Quando um produto retornar ao estoque, deverá ser definida a forma de tratamento do
+custo.
+
+Como o método geral adotado é Custo Médio, a devolução deverá possuir regra
+específica para determinar:
+
+   •   valor de retorno;
+
+   •   impacto no estoque;
+
+   •   eventual atualização do Custo Médio;
+
+   •   tratamento de diferença de valor.
+
+Essa regra permanece pendente.
+
+
+
+11. ESTORNO
+
+11.1. Conceito
+Estorno representa a reversão de um efeito financeiro ou comercial previamente
+registrado.
+
+O estorno não deverá apagar a operação original.
+
+Exemplo:
+
+Pagamento confirmado → Estorno
+
+O histórico deverá demonstrar:
+
+   •   pagamento original;
+
+   •   motivo;
+
+   •   autorização;
+
+   •   estorno;
+
+   •   novo saldo.
+
+
+
+12. ESTORNO DE PAGAMENTO
+
+Quando um pagamento for estornado:
+
+Valor pago válido
+
+deverá ser reduzido conforme o valor efetivamente estornado.
+
+Exemplo:
+
+Obrigação:
+
+R$ 200,00
+
+Pagamento:
+
+R$ 200,00
+
+Estorno:
+
+R$ 200,00
+
+Resultado:
+
+Saldo novamente devido: R$ 200,00
+
+O pagamento original continua existindo no histórico.
+
+
+
+13. ESTORNO PARCIAL
+
+Deverá ser possível estornar parcialmente um pagamento.
+
+Exemplo:
+
+Pagamento:
+R$ 200,00
+
+Estorno:
+
+R$ 50,00
+
+Pagamento líquido considerado:
+
+R$ 150,00
+
+A operação deverá manter os dois eventos.
+
+
+
+14. DEVOLUÇÃO E ESTORNO
+
+Uma devolução poderá gerar consequências financeiras, mas a relação não deverá ser
+automática em todos os casos.
+
+Exemplo:
+
+Venda → Entrega → Devolução → Análise → Estorno
+
+ou:
+
+Venda → Entrega → Devolução → Crédito
+
+ou:
+
+Venda → Entrega → Devolução → Substituição
+
+A regra aplicável dependerá da política comercial definida pelo Tenant dentro dos limites
+da plataforma.
+
+
+
+15. AJUSTES
+
+15.1. Conceito
+
+Ajuste representa uma correção controlada de divergência identificada.
+
+Exemplos:
+
+      •   quantidade incorreta;
+
+      •   valor incorreto;
+
+      •   pagamento atribuído incorretamente;
+
+      •   estoque divergente;
+
+      •   cadastro incorreto;
+
+      •   associação incorreta;
+
+      •   erro operacional.
+
+
+
+15.2. Ajuste não deve apagar histórico
+Se uma informação histórica estiver errada, o sistema deverá preservar:
+
+Valor original → Correção → Valor corrigido
+
+com:
+
+   •   motivo;
+
+   •   usuário;
+
+   •   data;
+
+   •   autorização quando necessária;
+
+   •   referência ao registro afetado.
+
+
+
+16. AJUSTE DE ESTOQUE
+
+Ajuste de estoque deverá ser utilizado para divergências devidamente justificadas.
+
+Exemplos:
+
+   •   diferença de inventário;
+
+   •   perda identificada;
+
+   •   dano;
+
+   •   erro de entrada;
+
+   •   erro de saída;
+
+   •   divergência física.
+
+Ajustes deverão ser auditáveis.
+
+
+
+17. ESTOQUE NEGATIVO
+
+A utilização de estoque negativo permanece pendente de definição.
+
+A arquitetura não deverá presumir que estoque negativo seja permitido ou proibido até
+que a regra seja formalmente definida.
+
+Caso seja permitido excepcionalmente, deverá existir:
+
+   •   autorização;
+
+   •   justificativa;
+
+   •   rastreabilidade;
+
+   •   tratamento posterior.
+
+
+
+18. PERDAS
+Perda é uma redução de estoque que não decorre de uma venda normal.
+
+Exemplos:
+
+   •   extravio;
+
+   •   dano irreparável;
+
+   •   descarte;
+
+   •   vencimento, quando aplicável;
+
+   •   desaparecimento identificado.
+
+A perda deverá ser registrada como evento próprio.
+
+Não deverá ser registrada como venda fictícia para justificar a redução do estoque.
+
+
+
+19. AVARIAS
+
+Produto avariado deverá ser retirado da disponibilidade normal conforme regra de
+estoque.
+
+Poderá assumir:
+
+Disponível → Bloqueado por avaria
+
+e posteriormente:
+
+   •   recuperado;
+
+   •   retornado à disponibilidade;
+
+   •   descartado;
+
+   •   baixado;
+
+   •   destinado a outro tratamento.
+
+
+
+20. DIVERGÊNCIA DE RECEBIMENTO
+
+Se a aquisição indicar:
+
+10 unidades
+
+e o recebimento físico identificar:
+
+8 unidades
+
+deverá ser possível registrar a divergência.
+
+A aquisição original deverá permanecer preservada.
+
+O recebimento efetivo deverá refletir a quantidade realmente recebida.
+21. RECEBIMENTO PARCIAL
+
+A arquitetura deverá permitir:
+
+Aquisição 100 unidades
+
+Recebimento:
+
+   •   40 unidades;
+
+   •   depois 30;
+
+   •   depois 30.
+
+Cada recebimento deverá possuir seu próprio registro.
+
+Isso permitirá acompanhar:
+
+   •   quantidade adquirida;
+
+   •   quantidade recebida;
+
+   •   quantidade pendente;
+
+   •   custo;
+
+   •   divergências.
+
+
+
+22. REABERTURA
+
+Uma operação concluída não deverá ser simplesmente reaberta por edição comum.
+
+Quando a reabertura for necessária, deverá existir:
+
+   •   justificativa;
+
+   •   usuário autorizado;
+
+   •   data;
+
+   •   situação anterior;
+
+   •   nova situação;
+
+   •   efeitos produzidos;
+
+   •   eventual aprovação adicional.
+
+Reabertura deverá ser tratada como exceção controlada.
+
+
+
+23. OPERAÇÕES JÁ CONCLUÍDAS
+
+Quanto mais avançada estiver uma operação, maior deverá ser o controle necessário
+para alterá-la.
+
+Conceitualmente:
+Situação                     Controle esperado
+
+Rascunho                     Baixo
+
+Solicitado                   Normal
+
+Aprovado                     Controlado
+
+Pago                         Elevado
+
+Separado                     Elevado
+
+Entregue                     Elevado
+
+Vendido                      Elevado
+
+Financeiramente quitado Elevado
+
+Encerrado                    Excepcional
+
+A matriz definitiva de alçadas permanece pendente.
+
+
+
+24. EXCEÇÃO OPERACIONAL
+
+Uma exceção poderá permitir que uma operação avance fora do fluxo normal.
+
+Exemplo já definido:
+
+Pagamento não finalizado + autorização válida → liberação para separação/entrega
+
+A exceção deverá possuir:
+
+   •   motivo;
+
+   •   responsável;
+
+   •   escopo;
+
+   •   prazo, quando aplicável;
+
+   •   condição;
+
+   •   autorização;
+
+   •   histórico;
+
+   •   consequência.
+
+
+
+25. EXCEÇÃO NÃO PODE ROMPER GOVERNANÇA
+
+Nenhuma exceção operacional poderá:
+
+   •   romper isolamento entre Tenants;
+
+   •   eliminar auditoria;
+   •   alterar identidade do usuário;
+
+   •   ignorar autorização;
+
+   •   apagar histórico crítico;
+
+   •   contornar regras G0;
+
+   •   criar acesso permanente não autorizado;
+
+   •   produzir alteração silenciosa de dados.
+
+
+
+26. EXCEÇÕES FINANCEIRAS
+
+Poderão existir situações como:
+
+   •   pagamento posterior;
+
+   •   pagamento parcial;
+
+   •   pagamento duplicado;
+
+   •   pagamento não identificado;
+
+   •   pagamento recusado;
+
+   •   pagamento estornado;
+
+   •   valor pago incorretamente;
+
+   •   pagamento atribuído ao Associado errado.
+
+Cada situação deverá possuir tratamento próprio.
+
+
+
+27. PAGAMENTO DUPLICADO
+
+Pagamento duplicado deverá ser detectável ou identificável.
+
+Exemplo:
+
+Obrigação:
+
+R$ 100,00
+
+Pagamentos:
+
+   •   R$ 100,00;
+
+   •   R$ 100,00.
+
+O sistema não deverá simplesmente considerar R$ 200,00 como pagamento válido sem
+tratamento.
+
+O excedente deverá ser classificado conforme regra futura:
+
+   •   crédito;
+   •   devolução;
+
+   •   compensação;
+
+   •   pendência de análise.
+
+
+
+28. PAGAMENTO NÃO IDENTIFICADO
+
+Um valor recebido sem identificação suficiente não deverá ser automaticamente
+atribuído a uma obrigação.
+
+Deverá existir situação de:
+
+Pagamento em análise / não identificado
+
+até que seja possível determinar sua correta vinculação.
+
+
+
+29. PAGAMENTO ATRIBUÍDO AO ASSOCIADO INCORRETO
+
+Se um pagamento tiver sido associado incorretamente:
+
+não deverá ser apagado.
+
+Deverá existir mecanismo de correção/realocação controlada, preservando:
+
+   •   atribuição original;
+
+   •   correção;
+
+   •   responsável;
+
+   •   justificativa;
+
+   •   data;
+
+   •   impacto no saldo dos Associados envolvidos.
+
+
+
+30. CORREÇÃO DE PREÇO
+
+Se um preço tiver sido registrado incorretamente, a solução não deverá ser simplesmente
+alterar o cadastro do Produto.
+
+Deverá ser analisado o impacto em:
+
+   •   Pedido;
+
+   •   Item;
+
+   •   Venda;
+
+   •   obrigação financeira;
+
+   •   pagamento;
+
+   •   receita;
+   •   resultado.
+
+A correção deverá respeitar o estágio da operação.
+
+
+
+31. CORREÇÃO DE ASSOCIADO
+
+Se um Item tiver sido vinculado ao Associado errado, a correção deverá ser controlada
+porque pode afetar:
+
+   •   escopo;
+
+   •   responsabilidade financeira;
+
+   •   relatórios;
+
+   •   pagamentos;
+
+   •   histórico;
+
+   •   entrega.
+
+Não deverá ser tratada como mera alteração cadastral.
+
+
+
+32. CORREÇÃO DE SOLICITANTE
+
+A alteração do solicitante também deverá ser auditável.
+
+Isso é particularmente importante porque o solicitante possui:
+
+   •   identidade;
+
+   •   escopo;
+
+   •   autorização;
+
+   •   relação com o Associado;
+
+   •   responsabilidade operacional.
+
+
+
+33. IMPACTO NO RESULTADO
+
+Qualquer evento que altere:
+
+   •   quantidade vendida;
+
+   •   preço;
+
+   •   receita;
+
+   •   custo;
+
+   •   devolução;
+
+   •   estorno;
+    •   perda;
+
+    •   ajuste;
+
+poderá afetar o Resultado.
+
+Portanto, o sistema deverá permitir reconstruir o resultado histórico e identificar os
+eventos que o alteraram.
+
+
+
+34. HISTÓRICO DO RESULTADO
+
+Não deverá existir apenas um valor final sem rastreabilidade.
+
+Deverá ser possível conceitualmente identificar:
+
+Resultado original
+
+    •
+
+evento de ajuste
+
+=
+
+resultado atualizado
+
+A implementação específica dependerá das regras definitivas de reconhecimento de
+Receita e Custo.
+
+
+
+35. AUDITORIA DAS EXCEÇÕES
+
+Deverão ser considerados eventos críticos:
+
+    •   cancelamento;
+
+    •   reabertura;
+
+    •   estorno;
+
+    •   devolução;
+
+    •   ajuste;
+
+    •   perda;
+
+    •   avaria;
+
+    •   alteração financeira;
+
+    •   alteração de Associado;
+
+    •   alteração de preço;
+
+    •   autorização excepcional;
+
+    •   alteração de estoque.
+36. DUPLA AUTORIZAÇÃO
+
+Determinadas operações de maior risco poderão exigir dupla autorização.
+
+Candidatos:
+
+    •   estornos relevantes;
+
+    •   alterações financeiras relevantes;
+
+    •   reabertura de operações encerradas;
+
+    •   ajustes relevantes de estoque;
+
+    •   alterações de obrigações;
+
+    •   liberação excepcional acima de determinada alçada.
+
+A necessidade e os limites exatos ainda serão definidos.
+
+
+
+37. SEGREGAÇÃO DE FUNÇÕES
+
+Quando aplicável:
+
+Solicitar
+
+≠
+
+Aprovar
+
+≠
+
+Autorizar exceção
+
+≠
+
+Executar
+
+≠
+
+Auditar
+
+O sistema deverá permitir que a governança futura estabeleça essas separações sem
+reconstrução da arquitetura.
+
+
+
+38. ESTADOS TERMINAIS E REVERSÃO
+
+Um estado terminal não deverá ser alterado silenciosamente.
+
+Quando uma operação concluída precisar ser revertida, deverá ser registrado um novo
+evento que explique a reversão.
+
+Exemplo:
+
+Concluído → Estornado
+
+não deverá significar apagar “Concluído”.
+Deverá representar:
+
+Concluído → Evento de estorno → Situação financeira/comercial resultante
+
+
+
+39. PRINCÍPIO DE NÃO DESTRUIÇÃO
+
+A arquitetura adota o seguinte princípio:
+
+Dados históricos críticos devem ser preservados; correções devem ser
+representadas por eventos controlados.
+
+A exclusão física de registros críticos deverá ser excepcional e sujeita à política de
+governança, retenção e legislação aplicável.
+
+
+
+40. REGRAS DE NEGÓCIO
+
+RN-024-001
+
+Cancelamento não representa exclusão.
+
+RN-024-002
+
+Cancelamento de Item não cancela automaticamente os demais Itens.
+
+RN-024-003
+
+Cancelamento após entrega deverá ser tratado como reversão/devolução conforme o
+caso.
+
+RN-024-004
+
+Devolução deverá preservar a operação original.
+
+RN-024-005
+
+Devolução poderá ser parcial.
+
+RN-024-006
+
+Estorno deverá preservar o evento original.
+
+RN-024-007
+
+Estorno poderá ser parcial.
+
+RN-024-008
+
+Ajustes críticos deverão ser auditáveis.
+
+RN-024-009
+
+Perda não deverá ser registrada como venda fictícia.
+
+RN-024-010
+
+Avaria deverá possuir tratamento próprio.
+RN-024-011
+
+Recebimento divergente deverá preservar a quantidade originalmente adquirida.
+
+RN-024-012
+
+Recebimento parcial deverá ser suportado.
+
+RN-024-013
+
+Reabertura de operação encerrada deverá ser controlada.
+
+RN-024-014
+
+Operação concluída não deverá ser alterada silenciosamente.
+
+RN-024-015
+
+Pagamento duplicado deverá ser identificado e tratado.
+
+RN-024-016
+
+Pagamento não identificado não deverá ser automaticamente atribuído.
+
+RN-024-017
+
+Correção de pagamento deverá preservar o histórico da atribuição original.
+
+RN-024-018
+
+Correção de Associado deverá ser auditável.
+
+RN-024-019
+
+Correção de preço deverá considerar os impactos decorrentes.
+
+RN-024-020
+
+Eventos de exceção deverão respeitar Tenant e autorização.
+
+RN-024-021
+
+Nenhuma exceção poderá eliminar auditoria.
+
+RN-024-022
+
+Eventos que alterem Receita, Custo ou Resultado deverão ser rastreáveis.
+
+
+
+41. REQUISITOS ARQUITETURAIS
+
+ARQ-024-001
+
+O sistema deverá preservar fatos históricos relevantes.
+
+ARQ-024-002
+
+Cancelamentos deverão possuir histórico.
+
+ARQ-024-003
+Devoluções deverão possuir vínculo com a operação original.
+
+ARQ-024-004
+
+Estornos deverão possuir vínculo com o evento original.
+
+ARQ-024-005
+
+Ajustes deverão registrar motivo e responsável.
+
+ARQ-024-006
+
+Exceções deverão possuir autorização quando aplicável.
+
+ARQ-024-007
+
+O sistema deverá suportar reversões parciais.
+
+ARQ-024-008
+
+O sistema deverá suportar recebimentos parciais.
+
+ARQ-024-009
+
+O sistema deverá preservar alterações de responsabilidade financeira.
+
+ARQ-024-010
+
+Eventos com impacto econômico deverão ser rastreáveis.
+
+ARQ-024-011
+
+Operações críticas deverão ser protegidas contra processamento duplicado.
+
+ARQ-024-012
+
+A arquitetura deverá permitir segregação de funções.
+
+
+
+42. DECISÕES
+
+D024-001
+
+Cancelamento não equivale a exclusão.
+
+D024-002
+
+Devolução será tratada como evento próprio.
+
+D024-003
+
+Estorno será tratado como evento próprio.
+
+D024-004
+
+Ajuste não deverá apagar o valor histórico original.
+
+D024-005
+
+Perda não será registrada como venda.
+D024-006
+
+Avaria terá tratamento específico.
+
+D024-007
+
+Recebimento parcial será suportado.
+
+D024-008
+
+Devolução parcial será suportada.
+
+D024-009
+
+Estorno parcial será suportado.
+
+D024-010
+
+Operações concluídas não serão alteradas silenciosamente.
+
+D024-011
+
+Eventos de reversão deverão manter vínculo com o evento original.
+
+D024-012
+
+Exceções deverão respeitar governança, Tenant, autorização e auditoria.
+
+D024-013
+
+Correções que afetem o resultado deverão ser rastreáveis.
+
+D024-014
+
+Pagamento duplicado deverá possuir tratamento específico.
+
+D024-015
+
+Pagamento não identificado não deverá ser automaticamente atribuído.
+
+
+
+43. PONTOS PENDENTES
+
+Permanecem em validação:
+
+   1. política de cancelamento após pagamento;
+
+   2. política de devolução;
+
+   3. prazo para devolução;
+
+   4. responsabilidade pelo frete/custo de devolução, se aplicável;
+
+   5. tratamento de produtos devolvidos;
+
+   6. tratamento de devolução ao fornecedor;
+
+   7. impacto da devolução no Custo Médio;
+
+   8. política de estorno;
+   9. créditos;
+
+   10. reembolsos;
+
+   11. pagamentos excedentes;
+
+   12. pagamento duplicado;
+
+   13. estoque negativo;
+
+   14. perdas;
+
+   15. avarias;
+
+   16. inventário;
+
+   17. limites de ajustes;
+
+   18. alçadas para estornos;
+
+   19. dupla autorização;
+
+   20. reabertura de operações;
+
+   21. reconhecimento de receita após devolução;
+
+   22. impacto econômico de perdas;
+
+   23. tratamento de doações;
+
+   24. regras de exceção;
+
+   25. retenção histórica;
+
+   26. regras de exclusão física de dados;
+
+   27. integração financeira.
+
+
+
+44. STATUS
+
+O DOC-024 permanece:
+
+CONCEITUAL / EM VALIDAÇÃO
+
+Estão consolidados os princípios estruturais de:
+
+   •   preservação histórica;
+
+   •   cancelamento sem exclusão;
+
+   •   devolução como evento próprio;
+
+   •   estorno como evento próprio;
+
+   •   ajuste auditável;
+
+   •   perda separada de venda;
+
+   •   avaria separada de perda;
+   •   recebimento parcial;
+
+   •   devolução parcial;
+
+   •   estorno parcial;
+
+   •   exceções controladas;
+
+   •   proteção contra alterações silenciosas;
+
+   •   rastreabilidade econômica.
+
+As regras específicas de tratamento financeiro, patrimonial e comercial permanecem
+pendentes.
+
+
+
+45. PRÓXIMA ETAPA DOCUMENTAL
+
+A próxima etapa lógica será:
+
+DOC-025 — Arquitetura de Inventário, Ajustes e Conciliação de Estoque
+
+Esse documento deverá consolidar:
+
+Entrada → Estoque → Comprometimento → Separação → Saída → Devolução → Perda →
+Avaria → Inventário → Ajuste → Conciliação
+
+antes da consolidação final da arquitetura operacional e econômica.
+

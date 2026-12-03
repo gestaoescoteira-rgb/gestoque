@@ -1,0 +1,1370 @@
+DOC-003 — REQUISITOS FUNCIONAIS, REGRAS DE NEGÓCIO E MATRIZ DE
+AUTORIDADE
+
+Versão: 0.1
+Status: Em elaboração / validação
+Fase: Consolidação de requisitos e governança
+Dependências:
+
+    •   DOC-001 — Descoberta e Requisitos
+
+    •   DOC-002 — Mapeamento AS-IS e TO-BE
+
+Produto: Plataforma de Gestão de Produtos, Loja, Pedidos e Estoque
+Nome comercial: A definir
+Modelo: Multiempresa / Multitenant
+Plataforma de desenvolvimento: Lovable
+
+
+
+1. OBJETIVO
+
+Este documento consolida os requisitos funcionais, regras de negócio, papéis de acesso
+e princípios de autoridade identificados até o momento.
+
+Também estabelece a primeira versão formal da Matriz de Autoridade e Governança,
+especialmente em relação a:
+
+    •   Root;
+
+    •   Administrador do Tenant;
+
+    •   usuários do Tenant;
+
+    •   conta de emergência;
+
+    •   isolamento entre tenants;
+
+    •   governança de alterações;
+
+    •   congelamento de estruturas;
+
+    •   auditoria;
+
+    •   controle de mudanças.
+
+O documento deverá servir como referência para a futura arquitetura de segurança,
+autorização, dados e implementação.
+
+
+
+2. PRINCÍPIO FUNDAMENTAL DE GOVERNANÇA
+
+A plataforma deverá possuir uma separação explícita entre:
+
+AUTORIDADE SOBRE A PLATAFORMA
+
+e
+
+AUTORIDADE SOBRE UM TENANT.
+O Root possui autoridade de plataforma.
+
+O administrador do tenant possui autoridade limitada ao seu tenant.
+
+Um usuário operacional possui somente as permissões necessárias às funções que lhe
+forem atribuídas.
+
+Nenhuma permissão deverá ser concedida simplesmente porque determinado usuário
+pertence a um tenant.
+
+
+
+3. HIERARQUIA DE AUTORIDADE
+
+Modelo preliminar:
+
+           PLATAFORMA
+
+             │
+
+             ▼
+           ROOT PRINCIPAL
+
+             │
+
+       ┌─────────┴─────────┐
+
+       │             │
+
+   GOVERNANÇA GLOBAL ADMINISTRAÇÃO GLOBAL
+
+       │             │
+
+       └─────────┬─────────┘
+
+             │
+
+           TODOS OS TENANTS
+
+             │
+
+   ┌───────────────┼───────────────┐
+
+   ▼             ▼           ▼
+  TENANT A           TENANT B     TENANT C
+
+   │         │           │
+
+ Administrador Administrador Administrador
+
+   │         │           │
+
+ Usuários        Usuários        Usuários
+
+
+
+4. ROOT DA PLATAFORMA
+
+4.1 Existência
+Haverá um único Root principal da plataforma.
+
+Não haverá múltiplos usuários Root ordinários.
+
+Isso reduz a superfície de autoridade máxima e facilita:
+
+   •   rastreabilidade;
+
+   •   responsabilização;
+
+   •   auditoria;
+
+   •   controle de alterações;
+
+   •   governança.
+
+
+
+5. CONTA DE EMERGÊNCIA — BREAK-GLASS
+
+Existirá uma conta de emergência separada do Root principal.
+
+Sua finalidade será permitir recuperação ou intervenção em situações excepcionais.
+
+A conta de emergência:
+
+   •   não deverá ser utilizada como conta administrativa cotidiana;
+
+   •   deverá possuir controles reforçados;
+
+   •   deverá ser altamente auditável;
+
+   •   deverá ter seu uso registrado;
+
+   •   deverá ser tratada como mecanismo excepcional.
+
+O mecanismo técnico exato de ativação, credenciais, custódia e recuperação será
+definido na arquitetura de segurança.
+
+
+
+6. PRINCÍPIO DE MENOR PRIVILÉGIO
+
+Mesmo o Root deverá utilizar somente as operações necessárias para cada atividade.
+
+A existência de autoridade global não significa que todas as operações deverão ser
+executadas sem controles.
+
+Operações críticas deverão possuir:
+
+   •   confirmação;
+
+   •   rastreabilidade;
+
+   •   auditoria;
+
+   •   eventualmente dupla autorização.
+
+
+
+7. CAPACIDADES DO ROOT
+O Root poderá:
+
+Gestão de Tenants
+
+   •   visualizar tenants;
+
+   •   criar tenants;
+
+   •   ativar tenants;
+
+   •   inativar tenants;
+
+   •   consultar informações de utilização;
+
+   •   controlar licenças de uso.
+
+Gestão de usuários
+
+   •   visualizar usuários;
+
+   •   administrar usuários conforme autorização;
+
+   •   reenviar e-mail de alteração/redefinição de senha;
+
+   •   administrar administradores de tenants, respeitando dupla autorização.
+
+Administração global
+
+   •   administrar configurações globais;
+
+   •   administrar parâmetros globais;
+
+   •   administrar mecanismos de governança;
+
+   •   administrar estados de congelamento;
+
+   •   acompanhar alterações;
+
+   •   acessar auditoria.
+
+Acesso operacional global
+
+O Root poderá visualizar dados operacionais dos tenants, inclusive dados considerados
+sensíveis no contexto operacional.
+
+Esse acesso deverá ser:
+
+   •   autorizado;
+
+   •   rastreável;
+
+   •   auditável.
+
+
+
+8. CONTROLE DE LICENÇAS
+
+O Root será responsável pelo controle das licenças de uso da plataforma.
+
+O mecanismo deverá permitir futuramente controlar, conforme modelo comercial
+definido:
+   •   tenant;
+
+   •   situação da licença;
+
+   •   modalidade;
+
+   •   período;
+
+   •   vigência;
+
+   •   ativação;
+
+   •   suspensão;
+
+   •   eventual expiração.
+
+O modelo comercial detalhado de licenciamento permanece pendente.
+
+
+
+9. ADMINISTRADOR DO TENANT
+
+O Administrador do Tenant terá autoridade exclusivamente dentro de sua organização.
+
+Poderá, conforme permissões posteriormente definidas:
+
+   •   administrar usuários do próprio tenant;
+
+   •   administrar produtos;
+
+   •   administrar estoque;
+
+   •   administrar pedidos;
+
+   •   administrar configurações próprias;
+
+   •   consultar relatórios;
+
+   •   executar funções administrativas próprias.
+
+Não poderá:
+
+   •   acessar outro tenant;
+
+   •   criar tenant;
+
+   •   administrar licença global;
+
+   •   alterar parâmetros globais;
+
+   •   alterar a estrutura de multitenancy;
+
+   •   alterar o Root;
+
+   •   alterar zonas G0;
+
+   •   alterar mecanismos globais de governança.
+
+
+
+10. DUPLA AUTORIZAÇÃO
+Foi definida como obrigatória a dupla autorização para:
+
+Inclusão ou alteração de Administrador de Tenant.
+
+Conceitualmente:
+
+SOLICITAÇÃO
+
+  ↓
+
+ROOT
+
+  ↓
+
+SEGUNDA AUTORIZAÇÃO
+
+  ↓
+
+EXECUÇÃO
+
+  ↓
+
+AUDITORIA
+
+A forma exata da segunda autorização deverá ser definida posteriormente.
+
+Possibilidades a serem analisadas:
+
+      •   segundo fator;
+
+      •   confirmação independente;
+
+      •   segunda sessão;
+
+      •   mecanismo de aprovação separado.
+
+Nenhuma dessas alternativas está ainda definida.
+
+
+
+11. MATRIZ PRELIMINAR DE AUTORIDADE
+
+                                                          Admin
+Função                            Root                              Usuário Tenant
+                                                          Tenant
+
+Visualizar tenants                ✓                       —         —
+
+Criar tenant                      ✓                       —         —
+
+Ativar tenant                     ✓                       —         —
+
+Inativar tenant                   ✓                       —         —
+
+Controlar licença                 ✓                       —         —
+
+                                                          Próprio   Conforme
+Visualizar usuários               Global
+                                                          tenant    permissão
+                                                     Admin
+Função                            Root                           Usuário Tenant
+                                                     Tenant
+
+Criar usuário                     ✓                  ✓*          —
+
+Administrar usuário               ✓                  ✓*          —
+
+Reenviar e-mail de senha          ✓                  ✓*          —
+
+Administrar configurações
+                                  ✓                  —           —
+globais
+
+Administrar configurações do
+                                  ✓                  ✓           —
+tenant
+
+Administrar parâmetros globais    ✓                  —           —
+
+Administrar governança            ✓                  —           —
+
+Administrar congelamentos         ✓                  —           —
+
+Acessar auditoria global          ✓                  —           —
+
+Acessar auditoria do tenant       ✓                  ✓*          —
+
+Visualizar dados de todos os
+                                  ✓                  —           —
+tenants
+
+Visualizar dados do próprio                                      Conforme
+                                  ✓                  ✓
+tenant                                                           permissão
+
+Assumir contexto de tenant        ✓                  —           —
+
+                                  ✓ + dupla
+Alterar administrador do tenant                      Solicita*   —
+                                  autorização
+
+* dependerá da matriz detalhada de permissões.
+
+
+
+12. ASSUNÇÃO TEMPORÁRIA DO CONTEXTO DO TENANT
+
+O Root poderá assumir temporariamente o contexto de um tenant.
+
+Essa operação deverá ser denominada conceitualmente:
+
+Impersonation / Context Switching Administrativo
+
+Não deverá ser confundida com transferência de identidade.
+
+O sistema deverá preservar:
+
+   •   identidade real do Root;
+
+   •   tenant acessado;
+      •   momento da operação;
+
+      •   motivo;
+
+      •   início;
+
+      •   encerramento;
+
+      •   ações realizadas durante o contexto.
+
+O tenant não deverá perder a rastreabilidade de que a operação foi realizada por Root.
+
+
+
+13. REGRA DE AUDITORIA DO CONTEXTO ASSUMIDO
+
+Quando o Root acessar um tenant em contexto administrativo, a auditoria deverá permitir
+distinguir:
+
+EXECUTOR REAL:
+
+ROOT
+
+
+
+CONTEXTO:
+
+TENANT X
+
+
+
+USUÁRIO ASSUMIDO:
+
+ADMINISTRADOR DO TENANT / CONTEXTO ADMINISTRATIVO
+
+
+
+AÇÃO:
+
+...
+
+
+
+DATA/HORA:
+
+...
+
+
+
+MOTIVO:
+
+...
+
+O sistema não deverá registrar a operação simplesmente como se tivesse sido realizada
+normalmente pelo administrador do tenant.
+
+
+
+14. DADOS OPERACIONAIS SENSÍVEIS
+
+O Root poderá visualizar informações operacionais sensíveis de todos os tenants.
+Entretanto:
+
+A capacidade de visualizar não implica automaticamente capacidade de modificar.
+
+Deveremos separar posteriormente:
+
+   •   visualizar;
+
+   •   criar;
+
+   •   editar;
+
+   •   excluir;
+
+   •   executar;
+
+   •   exportar;
+
+   •   administrar.
+
+Essa separação será importante para reduzir riscos.
+
+
+
+15. PRINCÍPIO DE NÃO EXCLUSÃO IRREVERSÍVEL
+
+Operações críticas de exclusão deverão ser avaliadas para utilização de:
+
+   •   inativação;
+
+   •   arquivamento;
+
+   •   exclusão lógica;
+
+   •   retenção histórica.
+
+A exclusão física definitiva deverá ser tratada como operação excepcional e depender de
+regras específicas.
+
+
+
+16. ZONAS DE GOVERNANÇA
+
+A classificação estabelecida no DOC-002 será formalizada.
+
+G0 — CRÍTICA
+
+Maior nível de proteção.
+
+Abrange:
+
+   •   identidade Root;
+
+   •   mecanismo de autenticação;
+
+   •   autorização central;
+
+   •   multitenancy;
+
+   •   isolamento de dados;
+   •   estrutura de segurança;
+
+   •   auditoria;
+
+   •   mecanismo de governança;
+
+   •   conta break-glass;
+
+   •   mecanismos de proteção de dados;
+
+   •   contratos fundamentais de segurança.
+
+
+
+G1 — ESTRUTURAL
+
+Abrange:
+
+   •   modelo de dados;
+
+   •   contratos;
+
+   •   APIs;
+
+   •   eventos;
+
+   •   relacionamentos fundamentais;
+
+   •   integrações;
+
+   •   serviços centrais;
+
+   •   estrutura de permissões.
+
+
+
+G2 — NEGÓCIO
+
+Abrange:
+
+   •   pedidos;
+
+   •   estoque;
+
+   •   vendas;
+
+   •   custos;
+
+   •   receitas;
+
+   •   pagamentos;
+
+   •   entregas;
+
+   •   regras comerciais.
+
+
+
+G3 — UX/UI
+
+Abrange:
+   •   telas;
+
+   •   navegação;
+
+   •   componentes;
+
+   •   layout;
+
+   •   experiência do usuário.
+
+
+
+G4 — EXPERIMENTAL
+
+Abrange:
+
+   •   protótipos;
+
+   •   experimentações;
+
+   •   componentes temporários;
+
+   •   hipóteses;
+
+   •   funcionalidades em avaliação.
+
+
+
+17. ELEMENTOS DE CONGELAMENTO PERMANENTE
+
+Com base no princípio de governança, os seguintes elementos deverão ser classificados
+como proteção permanente de nível G0, salvo necessidade extraordinária de evolução
+estrutural:
+
+G0.1 — Identidade do Root
+
+A existência do Root único e sua autoridade fundamental.
+
+G0.2 — Multitenancy
+
+A separação estrutural entre tenants.
+
+G0.3 — Isolamento de dados
+
+Mecanismos que impedem acesso indevido entre tenants.
+
+G0.4 — Modelo de autorização
+
+A estrutura central de autenticação e autorização.
+
+G0.5 — Auditoria
+
+A capacidade de rastrear operações críticas.
+
+G0.6 — Break-Glass
+
+A existência e proteção do mecanismo de emergência.
+
+G0.7 — Governança
+
+O próprio mecanismo responsável por controlar alterações.
+G0.8 — Integridade dos registros de auditoria
+
+O mecanismo de auditoria não poderá ser alterado por uma operação comum de negócio.
+
+G0.9 — Identificação do tenant
+
+O vínculo estrutural entre dados e respectivo tenant.
+
+G0.10 — Controle de versão e mudança
+
+O mecanismo que impede alteração silenciosa de estruturas protegidas.
+
+
+
+18. O QUE SIGNIFICA "PERMANENTEMENTE CONGELADO"
+
+Congelado não significa:
+
+"Nunca poderá ser alterado."
+
+Significa:
+
+Não poderá ser alterado pelo fluxo normal de desenvolvimento.
+
+Caso uma mudança estrutural extraordinária seja necessária, deverá existir:
+
+    1. solicitação;
+
+    2. justificativa;
+
+    3. análise de impacto;
+
+    4. avaliação de segurança;
+
+    5. aprovação do Root;
+
+    6. planejamento;
+
+    7. implementação controlada;
+
+    8. testes;
+
+    9. homologação quando aplicável;
+
+    10. nova versão;
+
+    11. novo congelamento.
+
+Assim, até mesmo uma alteração excepcional permanece governada.
+
+
+
+19. ALTERAÇÃO DE ZONA CONGELADA
+
+O mecanismo definitivo ainda está PENDENTE, conforme informado.
+
+Entretanto, o princípio já fica definido:
+
+ELEMENTO CONGELADO
+
+   ↓
+NECESSIDADE DE ALTERAÇÃO
+
+   ↓
+
+SOLICITAÇÃO DE MUDANÇA
+
+   ↓
+
+CLASSIFICAÇÃO DE RISCO
+
+   ↓
+
+ANÁLISE DE IMPACTO
+
+   ↓
+
+AUTORIZAÇÃO DO ROOT
+
+   ↓
+
+IMPLEMENTAÇÃO CONTROLADA
+
+O mecanismo técnico de abertura e aprovação da solicitação será definido
+posteriormente.
+
+
+
+20. ALTERAÇÕES REALIZADAS PELO LOVABLE
+
+O Lovable não terá autoridade autônoma para alterar zonas protegidas.
+
+Toda solicitação ao Lovable deverá respeitar:
+
+DOCUMENTAÇÃO VIGENTE
+
+   ↓
+
+ESCOPO AUTORIZADO
+
+   ↓
+
+ZONA DE GOVERNANÇA
+
+   ↓
+
+RESTRIÇÕES
+
+   ↓
+
+IMPLEMENTAÇÃO
+
+   ↓
+
+TESTES
+
+Caso o Lovable identifique necessidade de modificar algo fora do escopo:
+
+deverá interromper a alteração daquela estrutura e solicitar autorização.
+21. REGRA "NÃO CRIAR ARQUITETURA PARA CORRIGIR UM PROBLEMA LOCAL"
+
+Uma alteração funcional não deverá justificar automaticamente:
+
+   •   nova arquitetura;
+
+   •   novo banco;
+
+   •   novo serviço;
+
+   •   duplicação de regra;
+
+   •   novo mecanismo de autenticação;
+
+   •   novo fluxo paralelo;
+
+   •   substituição de contrato existente.
+
+Antes de qualquer mudança estrutural deverá ser analisado se o problema pode ser
+resolvido dentro da arquitetura vigente.
+
+
+
+22. CLASSIFICAÇÃO DE RISCO DE ALTERAÇÃO
+
+Toda alteração relevante deverá ser classificada preliminarmente.
+
+Risco BAIXO
+
+Exemplos:
+
+   •   ajuste visual;
+
+   •   texto;
+
+   •   pequeno ajuste de UX;
+
+   •   correção sem impacto funcional relevante.
+
+Risco MÉDIO
+
+Exemplos:
+
+   •   alteração de fluxo;
+
+   •   nova regra de negócio;
+
+   •   alteração de comportamento;
+
+   •   alteração de relatório.
+
+Risco ALTO
+
+Exemplos:
+
+   •   alteração de dados;
+
+   •   alteração de permissões;
+
+   •   alteração de estoque;
+     •   alteração financeira;
+
+     •   alteração de workflow crítico;
+
+     •   alteração de integração.
+
+Risco CRÍTICO
+
+Exemplos:
+
+     •   multitenancy;
+
+     •   segurança;
+
+     •   Root;
+
+     •   autorização;
+
+     •   auditoria;
+
+     •   banco estrutural;
+
+     •   isolamento de dados;
+
+     •   mecanismos de governança.
+
+
+
+23. UAT — REGRA DEFINIDA
+
+Nem toda alteração exigirá UAT.
+
+A obrigatoriedade será determinada pela avaliação de impacto e risco.
+
+Modelo:
+
+ALTERAÇÃO
+
+ ↓
+
+CLASSIFICAÇÃO DE RISCO
+
+ ↓
+
+ANÁLISE DE IMPACTO
+
+ ↓
+
+DEFINIR NECESSIDADE DE UAT
+
+Alterações de baixo impacto poderão ser verificadas por testes técnicos sem UAT formal.
+
+Alterações de maior impacto poderão exigir:
+
+     •   UAT;
+
+     •   homologação;
+
+     •   validação funcional;
+
+     •   validação de regressão.
+Regra adicional
+
+Quando houver dúvida razoável sobre a necessidade de UAT, a necessidade deverá ser
+confirmada antes de prosseguir.
+
+Não será presumido automaticamente que toda alteração precisa de UAT.
+
+
+
+24. TESTE DE REGRESSÃO
+
+Independentemente de UAT, alterações deverão ser avaliadas quanto ao risco de
+regressão proporcional ao impacto.
+
+O objetivo será identificar se a mudança:
+
+    •    quebrou funcionalidade existente;
+
+    •    alterou comportamento homologado;
+
+    •    afetou outro módulo;
+
+    •    alterou contratos;
+
+    •    modificou dados;
+
+    •    afetou permissões;
+
+    •    afetou outros tenants;
+
+    •    alterou relatórios;
+
+    •    criou inconsistências.
+
+
+
+25. CRITÉRIO PARA DESCONGELAMENTO
+
+Antes de descongelar um elemento protegido, deverá existir evidência suficiente de que:
+
+    •    a alteração é necessária;
+
+    •    o impacto foi avaliado;
+
+    •    o risco foi classificado;
+
+    •    a autorização foi obtida;
+
+    •    o plano de teste foi definido.
+
+
+
+26. CRITÉRIO PARA NOVO CONGELAMENTO
+
+Após alteração de elemento protegido:
+
+ALTERAÇÃO
+
+↓
+
+TESTES
+↓
+
+ANÁLISE DE REGRESSÃO
+
+↓
+
+UAT — SE APLICÁVEL
+
+↓
+
+HOMOLOGAÇÃO — SE APLICÁVEL
+
+↓
+
+NOVA VERSÃO
+
+↓
+
+CONGELAMENTO
+
+O congelamento somente deverá ocorrer quando os critérios definidos para aquela zona
+tiverem sido satisfeitos.
+
+
+
+27. AMBIENTES
+
+Foi informado que o Lovable dispõe de ambiente separado de homologação.
+
+A arquitetura deverá posteriormente distinguir, no mínimo conceitualmente:
+
+Desenvolvimento
+
+→ implementação e experimentação.
+
+Homologação
+
+→ validação controlada.
+
+Produção
+
+→ operação oficial.
+
+A existência e utilização técnica exata desses ambientes será validada posteriormente.
+
+
+
+28. MATRIZ DE GOVERNANÇA DE ALTERAÇÕES
+
+                                                    Teste de
+Zona Exemplo              Proteção   Autorização                    UAT
+                                                    regressão
+
+G0    Root                Máxima     Root           Obrigatório     Conforme risco
+
+G0    Multitenancy        Máxima     Root           Obrigatório     Conforme impacto
+
+G0    Segurança           Máxima     Root           Obrigatório     Conforme impacto
+
+G0    Auditoria           Máxima     Root           Obrigatório     Conforme impacto
+                                                        Teste de
+Zona Exemplo             Proteção     Autorização                        UAT
+                                                        regressão
+
+      Modelo de
+G1                       Alta         Root              Obrigatório      Conforme risco
+      dados
+
+G1    APIs/contratos     Alta         Root              Obrigatório      Conforme risco
+
+      Regras de
+G2                       Alta         Root/negócio      Obrigatório      Conforme risco
+      negócio
+
+                                      Conforme          Conforme
+G3    UX/UI              Moderada                                        Geralmente não
+                                      escopo            impacto
+
+                                      Conforme                           Não
+G4    Experimental       Controlada                     Conforme risco
+                                      escopo                             necessariamente
+
+
+
+29. REQUISITOS FUNCIONAIS DE GOVERNANÇA
+
+RF-GOV-001 — Root
+
+O sistema deverá possuir um único usuário Root principal.
+
+RF-GOV-002 — Gestão de tenants
+
+O Root deverá poder criar, visualizar, ativar e inativar tenants.
+
+RF-GOV-003 — Licenciamento
+
+O Root deverá poder controlar as licenças de uso.
+
+RF-GOV-004 — Gestão global de usuários
+
+O Root deverá poder visualizar e administrar usuários conforme suas permissões.
+
+RF-GOV-005 — Recuperação de acesso
+
+O Root deverá poder reenviar e-mail relacionado à alteração/redefinição de senha,
+conforme mecanismo de segurança definido.
+
+RF-GOV-006 — Auditoria
+
+O Root deverá ter acesso à auditoria global.
+
+RF-GOV-007 — Contexto de tenant
+
+O Root deverá poder acessar temporariamente o contexto de um tenant.
+
+RF-GOV-008 — Governança
+
+O Root deverá administrar os mecanismos de governança.
+
+RF-GOV-009 — Congelamento
+
+O Root deverá administrar os estados de congelamento.
+RF-GOV-010 — Parâmetros globais
+
+O Root deverá administrar parâmetros globais.
+
+RF-GOV-011 — Dupla autorização
+
+Alteração ou inclusão de administrador de tenant deverá exigir dupla autorização.
+
+RF-GOV-012 — Break-glass
+
+O sistema deverá possuir mecanismo de emergência.
+
+RF-GOV-013 — Rastreabilidade
+
+Operações administrativas críticas deverão ser auditáveis.
+
+
+
+30. REQUISITOS DE SEGURANÇA
+
+RS-GOV-001
+
+Dados deverão ser segregados por tenant.
+
+RS-GOV-002
+
+O contexto do tenant deverá ser validado nas operações.
+
+RS-GOV-003
+
+O Root deverá possuir mecanismo de autenticação compatível com sua criticidade.
+
+RS-GOV-004
+
+A conta break-glass deverá possuir controles específicos.
+
+RS-GOV-005
+
+Operações críticas deverão possuir trilha de auditoria.
+
+RS-GOV-006
+
+A auditoria deverá registrar o executor real da operação.
+
+RS-GOV-007
+
+O sistema deverá impedir que permissões de tenant sejam utilizadas para acesso a outro
+tenant.
+
+
+
+31. REQUISITOS DE NÃO REGRESSÃO
+
+Toda mudança deverá considerar os componentes impactados.
+
+No mínimo, deverão ser avaliados:
+
+   •   funcionalidade alterada;
+
+   •   funcionalidades dependentes;
+   •   dados;
+
+   •   permissões;
+
+   •   integrações;
+
+   •   relatórios;
+
+   •   segurança;
+
+   •   multitenancy;
+
+   •   auditoria.
+
+
+
+32. MATRIZ DE DECISÃO PARA IMPLEMENTAÇÃO
+
+Antes de implementar uma alteração:
+
+Pergunta                      Resultado
+
+O requisito está documentado? Sim/Não
+
+O escopo está definido?       Sim/Não
+
+Qual zona é afetada?          G0/G1/G2/G3/G4
+
+Está congelada?               Sim/Não
+
+Qual o risco?                 Baixo/Médio/Alto/Crítico
+
+Há impacto em dados?          Sim/Não
+
+Há impacto em segurança?      Sim/Não
+
+Há impacto multitenant?       Sim/Não
+
+Há risco de regressão?        Sim/Não
+
+UAT é necessário?             Avaliar/Confirmar
+
+Autorização necessária?       Identificar
+
+Testes definidos?             Sim/Não
+
+
+
+33. REGRA DE GOVERNANÇA PARA O LOVABLE
+
+A futura documentação de implementação deverá estabelecer explicitamente:
+
+O Lovable deverá respeitar integralmente os documentos, contratos, regras, zonas de
+governança e estados de congelamento vigentes.
+O Lovable não deverá interpretar uma necessidade local como autorização para
+modificar arquitetura, modelo de dados, segurança, multitenancy, permissões ou
+qualquer elemento protegido.
+
+Quando uma alteração necessária ultrapassar o escopo autorizado, a
+implementação deverá ser interrompida nesse ponto para avaliação e autorização.
+
+
+
+34. PRINCÍPIO DE PRESERVAÇÃO
+
+A cada evolução deverá ser preservado:
+
+O que já foi validado + o que está congelado + o que não foi autorizado a mudar.
+
+A alteração deverá ser limitada ao escopo aprovado.
+
+
+
+35. REGISTRO DE DECISÕES
+
+ID       Decisão                                                            Status
+
+GOV-
+         Existirá um único Root principal                                   DEFINIDO
+001
+
+GOV-
+         Existirá conta break-glass                                         DEFINIDO
+002
+
+GOV-
+         Root visualizará todos os tenants                                  DEFINIDO
+003
+
+GOV-
+         Root poderá visualizar dados operacionais sensíveis                DEFINIDO
+004
+
+GOV-
+         Root poderá assumir contexto de tenant                             DEFINIDO
+005
+
+GOV-
+         Controle de licenças será responsabilidade do Root                 DEFINIDO
+006
+
+GOV-     Inclusão/alteração de administrador de tenant exige dupla
+                                                                            DEFINIDO
+007      autorização
+
+GOV-
+         Root será responsável pela aprovação de mudanças protegidas        DEFINIDO
+008
+
+GOV-
+         Nem toda alteração exigirá UAT                                     DEFINIDO
+009
+
+GOV-
+         Necessidade de UAT será determinada por risco/impacto              DEFINIDO
+010
+ID        Decisão                                                           Status
+
+GOV-      Teste de regressão será considerado antes de
+                                                                            DEFINIDO
+011       descongelamento/congelamento
+
+GOV-
+          G0 terá elementos permanentemente protegidos                      DEFINIDO
+012
+
+GOV-
+          Lovable não possui autoridade autônoma sobre zonas protegidas     DEFINIDO
+013
+
+GOV-
+          Operações críticas serão auditáveis                               DEFINIDO
+014
+
+
+
+36. PONTOS AINDA PENDENTES
+
+Permanecem para definição:
+
+     1. mecanismo técnico da dupla autorização;
+
+     2. mecanismo de ativação do break-glass;
+
+     3. custódia da conta break-glass;
+
+     4. mecanismo de solicitação de mudança;
+
+     5. mecanismo de aprovação de mudança;
+
+     6. estrutura definitiva de permissões;
+
+     7. política de retenção de auditoria;
+
+     8. política de licenciamento;
+
+     9. detalhes do contexto assumido pelo Root;
+
+     10. critérios objetivos de risco;
+
+     11. critérios objetivos para exigir UAT;
+
+     12. critérios de aprovação para produção;
+
+     13. política de backup e recuperação;
+
+     14. política de recuperação de desastre;
+
+     15. política de alteração excepcional de G0.
+
+
+
+37. PRÓXIMA ETAPA
+
+O próximo documento deverá ser:
+
+DOC-004 — Concepção do Produto e Arquitetura Conceitual
+
+Antes de entrar na arquitetura técnica do Lovable, deverão ser definidos:
+   •   módulos;
+
+   •   domínios;
+
+   •   limites entre módulos;
+
+   •   responsabilidades;
+
+   •   relações;
+
+   •   contexto de plataforma;
+
+   •   contexto de tenant;
+
+   •   contexto Root;
+
+   •   governança;
+
+   •   segurança;
+
+   •   auditoria;
+
+   •   fluxo de dados;
+
+   •   integração futura.
+
+Somente depois disso entraremos no modelo físico/técnico.
+
+
+
+38. STATUS
+
+DOC-003 — V0.1
+
+STATUS: EM VALIDAÇÃO
+
+Este documento consolida as decisões fornecidas até o momento.
+
+As zonas G0, G1, G2, G3 e G4 são classificações de governança preliminares e deverão
+ser refinadas durante a arquitetura.
+
+Nenhuma estrutura técnica deverá ser considerada definitiva antes da conclusão da fase
+de arquitetura e sua respectiva homologação.
+

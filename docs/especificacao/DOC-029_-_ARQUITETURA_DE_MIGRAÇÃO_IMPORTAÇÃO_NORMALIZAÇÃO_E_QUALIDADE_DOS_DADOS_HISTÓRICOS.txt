@@ -1,0 +1,1732 @@
+DOC-029 — ARQUITETURA DE MIGRAÇÃO, IMPORTAÇÃO, NORMALIZAÇÃO E
+QUALIDADE DOS DADOS HISTÓRICOS
+
+Versão: 0.1
+Status: CONCEITUAL / EM VALIDAÇÃO
+Natureza: Arquitetura de dados, migração e qualidade
+Dependências principais: DOC-001, DOC-002, DOC-005, DOC-020, DOC-021, DOC-
+022, DOC-025 e DOC-028
+Próximo documento sugerido: DOC-030 — Arquitetura de Notificações, Comunicações
+e Eventos ao Usuário
+
+
+
+1. OBJETIVO
+
+Este documento estabelece os princípios para migração dos dados atualmente existentes
+nas planilhas utilizadas pelo Grupo Escoteiro para controle de produtos, estoque,
+lançamentos e movimentações.
+
+A migração deverá ser tratada como um processo de transformação controlada de
+dados, e não como simples cópia de planilhas para o novo sistema.
+
+O objetivo é preservar o que possui valor histórico, corrigir inconsistências identificáveis,
+separar fatos de interpretações e impedir que limitações do modelo atual sejam
+incorporadas automaticamente à arquitetura futura.
+
+
+
+2. PRINCÍPIO FUNDAMENTAL
+
+As planilhas existentes representam o AS-IS operacional.
+
+Elas constituem fonte de evidência sobre como o processo atualmente funciona.
+
+Elas não constituem automaticamente o modelo de dados TO-BE.
+
+Portanto:
+
+O sistema novo deverá aprender com os dados existentes sem ficar estruturalmente
+limitado pela estrutura das planilhas.
+
+
+
+3. NATUREZA DOS DADOS EXISTENTES
+
+Os arquivos históricos analisados apresentam informações relacionadas a:
+
+   •   produtos;
+
+   •   tipos de produtos;
+
+   •   grupos/ramos;
+
+   •   custos;
+
+   •   preços de venda;
+
+   •   links de produtos;
+   •   indicação de produto local;
+
+   •   entradas;
+
+   •   saídas;
+
+   •   saldos;
+
+   •   solicitações;
+
+   •   solicitantes;
+
+   •   jovens/escotistas;
+
+   •   datas;
+
+   •   entregas;
+
+   •   lançamentos;
+
+   •   situações pendentes.
+
+Também existem diferenças de preenchimento e qualidade que deverão ser tratadas
+antes de uma carga definitiva.
+
+
+
+4. EVIDÊNCIA AS-IS
+
+A estrutura histórica apresentou, entre outros elementos:
+
+   •   cadastro de produtos;
+
+   •   lançamentos mensais;
+
+   •   controle de estoque;
+
+   •   registros de solicitação;
+
+   •   associação entre solicitante e jovem/associado;
+
+   •   valores;
+
+   •   datas de solicitação;
+
+   •   datas de entrega;
+
+   •   lançamentos de estoque.
+
+Isso confirma uma característica arquitetural já estabelecida:
+
+Solicitante não é necessariamente o Associado que receberá o item.
+
+
+
+5. FONTES HISTÓRICAS
+
+As planilhas utilizadas no levantamento constituem fontes históricas independentes.
+
+O processo de migração deverá registrar, quando aplicável:
+    •   arquivo de origem;
+
+    •   versão do arquivo;
+
+    •   aba;
+
+    •   linha;
+
+    •   coluna relevante;
+
+    •   data da importação;
+
+    •   processo de importação;
+
+    •   resultado;
+
+    •   responsável;
+
+    •   eventual transformação aplicada.
+
+A estrutura técnica definitiva desse registro permanece PENDENTE.
+
+
+
+6. NÃO ALTERAÇÃO DA FONTE ORIGINAL
+
+A migração não deverá modificar silenciosamente as planilhas originais.
+
+Os arquivos originais deverão permanecer preservados como fonte de evidência.
+
+Qualquer tratamento deverá ocorrer no processo de preparação/migração.
+
+
+
+7. CAMADAS DE MIGRAÇÃO
+
+A arquitetura conceitual deverá distinguir:
+
+Camada 1 — Fonte
+
+Planilhas originais.
+
+Camada 2 — Extração
+
+Dados extraídos da fonte.
+
+Camada 3 — Normalização
+
+Correção estrutural e padronização.
+
+Camada 4 — Validação
+
+Verificação de consistência.
+
+Camada 5 — Mapeamento
+
+Correspondência entre campos históricos e entidades do novo sistema.
+
+Camada 6 — Carga
+
+Inserção controlada no sistema.
+Camada 7 — Homologação
+
+Verificação dos dados carregados.
+
+
+
+8. MIGRAÇÃO NÃO É LIMPEZA AUTOMÁTICA
+
+Uma inconsistência não deverá ser automaticamente corrigida apenas porque existe uma
+hipótese plausível.
+
+Exemplo:
+
+“Senior”
+“Sênior”
+
+Pode representar o mesmo grupo, mas a transformação deverá ser fundamentada.
+
+A normalização deverá distinguir:
+
+   •   correção evidente;
+
+   •   padronização segura;
+
+   •   hipótese;
+
+   •   dado desconhecido.
+
+
+
+9. CLASSIFICAÇÃO DA QUALIDADE
+
+Cada registro ou campo relevante poderá ser classificado conceitualmente como:
+
+Q1 — Válido
+
+Informação consistente e utilizável.
+
+Q2 — Normalizável
+
+Informação diferente do padrão, mas com correção segura.
+
+Q3 — Ambíguo
+
+Existe mais de uma interpretação possível.
+
+Q4 — Incompleto
+
+Informação necessária ausente.
+
+Q5 — Inválido
+
+Informação incompatível com o domínio.
+
+Q6 — Não migrável
+
+Informação que não possui correspondência segura no novo modelo.
+
+A estrutura definitiva de classificação permanece PENDENTE.
+10. REGRA DE NÃO INVENÇÃO
+
+A migração não deverá inventar dados ausentes.
+
+Exemplo:
+
+Se a planilha não informa o responsável financeiro, o sistema não deverá deduzi-lo
+automaticamente a partir do solicitante.
+
+Se a data não puder ser validada, deverá ser tratada como dado inconsistente ou
+desconhecido.
+
+
+
+11. DADOS DESCONHECIDOS
+
+Quando um dado histórico não estiver disponível, o modelo deverá permitir representar
+essa ausência sem criar informação fictícia.
+
+Exemplo:
+
+Responsável financeiro: não identificado na fonte histórica.
+
+Isso é preferível a atribuir incorretamente a responsabilidade a outro usuário.
+
+
+
+12. NORMALIZAÇÃO DE NOMES
+
+Nomes de produtos deverão ser tratados cuidadosamente.
+
+Diferenças como:
+
+   •   abreviações;
+
+   •   acentuação;
+
+   •   espaçamento;
+
+   •   caixa;
+
+   •   pequenas variações;
+
+não deverão resultar automaticamente em produtos distintos.
+
+Por outro lado, produtos realmente diferentes não deverão ser fundidos apenas porque
+possuem nomes semelhantes.
+
+
+
+13. NORMALIZAÇÃO DE GRUPOS E RAMOS
+
+Os dados históricos apresentam classificações como:
+
+   •   Chefia;
+
+   •   Escoteiro;
+
+   •   Lobinho;
+    •    Pioneiro;
+
+    •    Sênior;
+
+    •    Todos.
+
+Esses valores deverão ser tratados como evidência de classificação utilizada no processo
+atual.
+
+Eles não deverão ser transformados em estrutura rígida da plataforma.
+
+A arquitetura futura deverá permitir configuração por Tenant dentro das regras globais.
+
+
+
+14. VARIAÇÕES DE GRAFIA
+
+Diferenças como:
+
+Senior
+
+e
+
+Sênior
+
+poderão ser normalizadas para uma forma padronizada, desde que a equivalência seja
+confirmada.
+
+O valor original deverá permanecer disponível quando necessário para rastreabilidade.
+
+
+
+15. DATAS
+
+As datas históricas deverão ser validadas.
+
+O processo deverá distinguir:
+
+    •    data válida;
+
+    •    data ausente;
+
+    •    data em formato incorreto;
+
+    •    data impossível;
+
+    •    data aparentemente placeholder;
+
+    •    data sem significado operacional comprovado.
+
+
+
+16. DATAS PLACEHOLDER
+
+Datas como:
+
+01/01/2000
+
+não deverão ser automaticamente consideradas datas reais do evento.
+Caso exista evidência de que representam valor padrão ou ausência de informação,
+deverão ser classificadas adequadamente.
+
+A transformação deverá preservar a origem e o motivo da correção.
+
+
+
+17. VALORES MONETÁRIOS
+
+Os valores históricos deverão ser tratados preservando:
+
+    •   valor original;
+
+    •   moeda;
+
+    •   precisão disponível;
+
+    •   origem;
+
+    •   contexto.
+
+Não deverão ser recalculados sem regra.
+
+
+
+18. CUSTO DE AQUISIÇÃO
+
+O custo histórico deverá ser preservado individualmente quando disponível.
+
+Isso é necessário porque o mesmo Produto pode ter sido adquirido por valores diferentes
+em períodos diferentes.
+
+Exemplo conceitual:
+
+Aquisição Quantidade Custo unitário
+
+A           20            R$ 30,00
+
+B           30            R$ 35,00
+
+Esses valores não deverão ser substituídos por um único custo histórico.
+
+
+
+19. CUSTO MÉDIO NA MIGRAÇÃO
+
+O novo sistema utilizará Custo Médio como metodologia de valorização de estoque.
+
+Entretanto, isso não significa que a migração deva apagar os custos originais.
+
+A arquitetura deverá preservar:
+
+    •   custo de aquisição conhecido;
+
+    •   quantidade;
+
+    •   entrada;
+
+    •   origem;
+     •   data;
+
+     •   valor histórico;
+
+     •   eventual custo médio calculado posteriormente.
+
+
+
+20. SALDOS HISTÓRICOS
+
+Um saldo encontrado na planilha deverá ser tratado como informação histórica.
+
+Não deverá ser automaticamente interpretado como movimento.
+
+Exemplo:
+
+Saldo = 25 unidades
+
+não significa necessariamente que exista uma entrada de 25 unidades registrada.
+
+O sistema deverá distinguir:
+
+saldo informado
+
+de
+
+saldo calculado a partir de movimentos.
+
+
+
+21. SALDO DE ABERTURA
+
+Quando não for possível reconstruir todos os movimentos históricos, poderá ser
+necessário utilizar saldo de abertura.
+
+Nesse caso, deverá ser identificado explicitamente como:
+
+Saldo inicial migrado
+
+e não como movimento histórico que nunca foi registrado.
+
+
+
+22. MOVIMENTOS HISTÓRICOS
+
+Quando as planilhas permitirem reconstruir entradas e saídas, esses eventos poderão ser
+transformados em movimentos históricos.
+
+A migração deverá validar:
+
+     •   produto;
+
+     •   quantidade;
+
+     •   data;
+
+     •   origem;
+
+     •   saída;
+
+     •   entrada;
+   •   saldo;
+
+   •   consistência.
+
+
+
+23. IMPOSSIBILIDADE DE RECONSTRUÇÃO
+
+Se os dados não permitirem reconstruir com segurança o movimento histórico, não
+deverá ser criada uma sequência artificial.
+
+Poderá ser necessário:
+
+Saldo inicial + informação de origem histórica
+
+em vez de inventar movimentos.
+
+
+
+24. PRODUTO
+
+O cadastro histórico de produtos deverá ser transformado em entidades de Produto
+somente após validação.
+
+Deverão ser analisados:
+
+   •   nome;
+
+   •   tipo;
+
+   •   grupo;
+
+   •   categoria;
+
+   •   custo;
+
+   •   preço;
+
+   •   link;
+
+   •   status;
+
+   •   duplicidade;
+
+   •   variações.
+
+
+
+25. DUPLICIDADE DE PRODUTOS
+
+Produtos aparentemente duplicados deverão ser classificados antes da consolidação.
+
+Possibilidades:
+
+   1. mesmo produto com nomes diferentes;
+
+   2. produtos diferentes com nomes semelhantes;
+
+   3. duplicidade real;
+
+   4. produto histórico descontinuado;
+   5. variação do mesmo produto.
+
+Não deverá haver consolidação automática sem critério.
+
+
+
+26. PRODUTOS DESCONTINUADOS
+
+Produto que deixou de ser comercializado não deverá ser necessariamente excluído.
+
+Poderá ser migrado como:
+
+Produto histórico/inativo
+
+preservando seus pedidos, movimentos e vendas anteriores.
+
+
+
+27. PREÇOS
+
+O preço encontrado na planilha deverá ser tratado conforme seu significado.
+
+Deverá ser possível distinguir:
+
+   •   preço atual registrado;
+
+   •   preço histórico;
+
+   •   preço de venda praticado;
+
+   •   preço de referência.
+
+A arquitetura futura não deverá assumir que todo valor encontrado na coluna de preço
+representa o preço efetivamente cobrado em determinada venda.
+
+
+
+28. PREÇO HISTÓRICO E PREÇO PRATICADO
+
+A migração deverá preservar a diferença estabelecida no DOC-020.
+
+Histórico de preço:
+
+evolução dos preços disponíveis.
+
+Preço praticado:
+
+preço efetivamente aplicado em determinada operação.
+
+Quando a fonte histórica não permitir saber o preço efetivamente praticado, não deverá
+ser inventado.
+
+
+
+29. SOLICITANTES
+
+Os solicitantes históricos deverão ser identificados como pessoas/usuários históricos,
+quando possível.
+Não deverá ser presumido que todo solicitante deve receber uma conta de usuário ativa
+no novo sistema.
+
+A criação de usuário dependerá da necessidade operacional atual.
+
+
+
+30. ASSOCIADOS
+
+A migração deverá procurar identificar o Associado relacionado aos itens.
+
+A relação deverá ser separada do Solicitante.
+
+Exemplo:
+
+Solicitante: Chefe A
+
+Associado: Jovem B
+
+Essa relação deverá ser preservada.
+
+
+
+31. MULTIASSOCIADO
+
+Um solicitante histórico poderá ter realizado solicitações para vários Associados.
+
+Isso não deverá ser convertido em:
+
+um usuário = um Associado.
+
+Essa simplificação quebraria uma regra já estabelecida na arquitetura.
+
+
+
+32. RESPONSABILIDADE FINANCEIRA HISTÓRICA
+
+Os dados históricos poderão não possuir informação suficiente para determinar o
+responsável financeiro de cada Associado.
+
+Nesse caso, o sistema não deverá inferir automaticamente.
+
+A informação deverá ser criada no novo sistema quando o relacionamento atual for
+estabelecido.
+
+
+
+33. PEDIDOS HISTÓRICOS
+
+Os lançamentos existentes deverão ser analisados para verificar se representam:
+
+   •   pedido;
+
+   •   item;
+
+   •   entrega;
+
+   •   venda;
+
+   •   movimento de estoque;
+   •   simples registro administrativo.
+
+Não deverá ser criada uma entidade Pedido apenas porque existe uma linha na planilha.
+
+
+
+34. ITEM HISTÓRICO
+
+Quando uma linha representar efetivamente um item solicitado, deverá ser possível
+relacioná-la a:
+
+   •   pedido;
+
+   •   produto;
+
+   •   Associado;
+
+   •   solicitante;
+
+   •   quantidade;
+
+   •   valor;
+
+   •   data;
+
+   •   entrega;
+
+   •   situação.
+
+Campos não existentes deverão permanecer desconhecidos.
+
+
+
+35. STATUS PENDENTE
+
+A situação:
+
+PENDENTE
+
+encontrada nas informações históricas deverá ser tratada como evidência de uma
+condição operacional, não como texto livre definitivo.
+
+Durante a migração deverá ser investigado o significado de cada ocorrência.
+
+Possibilidades conceituais:
+
+   •   aguardando reposição;
+
+   •   aguardando pagamento;
+
+   •   aguardando entrega;
+
+   •   aguardando análise;
+
+   •   outra situação.
+
+Não deverá haver conversão automática sem evidência.
+
+
+
+36. MAPEAMENTO DE STATUS
+O processo de migração deverá possuir uma tabela de correspondência.
+
+Exemplo:
+
+Origem      TO-BE        Tratamento
+
+PENDENTE A definir       Validar contexto
+
+entregue    Entregue     Confirmado
+
+cancelado Cancelado Confirmado
+
+vazio       —            Sem informação
+
+Essa tabela será construída somente após análise dos dados reais.
+
+
+
+37. MIGRAÇÃO DE ENTREGAS
+
+A existência de data de entrega deverá ser preservada como fato histórico.
+
+Entretanto, uma data de entrega não deverá automaticamente provar que:
+
+   •    pagamento foi realizado;
+
+   •    venda foi reconhecida;
+
+   •    estoque foi baixado;
+
+   •    obrigação foi quitada.
+
+Esses fatos permanecem independentes.
+
+
+
+38. MIGRAÇÃO FINANCEIRA
+
+Os dados históricos não deverão ser artificialmente convertidos em obrigações
+financeiras se não houver evidência suficiente.
+
+A migração financeira deverá distinguir:
+
+   •    valor informado;
+
+   •    valor cobrado;
+
+   •    valor pago;
+
+   •    valor confirmado;
+
+   •    saldo;
+
+   •    informação inexistente.
+
+
+
+39. MIGRAÇÃO DE PAGAMENTOS
+Caso as planilhas não possuam dados suficientes para comprovar pagamentos, não
+deverão ser criados pagamentos históricos fictícios.
+
+Poderá ser preservado:
+
+“Valor registrado na fonte histórica”
+
+sem transformá-lo automaticamente em:
+
+“Pagamento confirmado”.
+
+
+
+40. MIGRAÇÃO DE VENDAS
+
+Uma saída de estoque não deverá ser automaticamente transformada em Venda.
+
+Deverá existir evidência de que a saída correspondeu a uma operação de venda.
+
+Caso contrário, poderá tratar-se de:
+
+   •   entrega;
+
+   •   consumo;
+
+   •   ajuste;
+
+   •   perda;
+
+   •   doação;
+
+   •   outra movimentação.
+
+
+
+41. MIGRAÇÃO DE ESTOQUE
+
+A carga de estoque deverá preservar a diferença entre:
+
+   •   quantidade informada;
+
+   •   quantidade física, se conhecida;
+
+   •   quantidade disponível;
+
+   •   quantidade comprometida;
+
+   •   quantidade histórica;
+
+   •   saldo inicial.
+
+Quando somente o saldo estiver disponível, ele deverá ser tratado como saldo de
+abertura ou informação histórica, conforme validação.
+
+
+
+42. RECONCILIAÇÃO PRÉ-CARGA
+
+Antes da carga definitiva deverá ser realizada reconciliação dos dados.
+
+Deverão ser identificados:
+    •   produtos duplicados;
+
+    •   produtos sem identificação;
+
+    •   saldos negativos;
+
+    •   datas inválidas;
+
+    •   valores inconsistentes;
+
+    •   nomes divergentes;
+
+    •   vínculos incompletos;
+
+    •   linhas duplicadas;
+
+    •   campos obrigatórios ausentes.
+
+
+
+43. REGISTRO DE INCONSISTÊNCIAS
+
+Toda inconsistência relevante deverá possuir registro.
+
+Exemplo:
+
+INC-0001
+
+Produto:
+
+Camiseta X
+
+Problema:
+
+Mesmo produto identificado com dois nomes.
+
+Situação:
+
+Em análise.
+
+Tratamento:
+
+A definir.
+
+
+
+44. NÃO CORRIGIR A FONTE ORIGINAL
+
+Quando uma inconsistência for resolvida no processo de migração, a correção deverá
+ocorrer no modelo de migração.
+
+A planilha original deverá permanecer preservada.
+
+
+
+45. REGRAS DE TRANSFORMAÇÃO
+
+Cada transformação relevante deverá possuir regra documentada.
+
+Exemplo:
+TR-001
+
+Remover espaços excedentes no início/fim do nome.
+
+TR-002
+
+Normalizar grafia “Senior” para “Sênior”, somente após validação de equivalência.
+
+TR-003
+
+Converter data placeholder para ausência de data, somente quando confirmada sua
+natureza.
+
+
+
+46. TRANSFORMAÇÃO REVERSÍVEL
+
+Sempre que possível, a transformação deverá ser rastreável até o valor original.
+
+Exemplo:
+
+Origem:
+
+Senior
+
+TO-BE:
+
+Sênior
+
+O histórico deverá permitir identificar a transformação.
+
+
+
+47. DUPLICIDADE
+
+A duplicidade deverá ser analisada em diferentes níveis:
+
+   •     produto;
+
+   •     pessoa;
+
+   •     associado;
+
+   •     pedido;
+
+   •     item;
+
+   •     movimento;
+
+   •     pagamento.
+
+Não deverá existir uma regra única de “duplicado”.
+
+
+
+48. DUPLICIDADE DE LINHA
+
+Duas linhas idênticas não significam necessariamente duplicidade.
+
+Podem representar:
+    •   duas operações iguais;
+
+    •   dois itens;
+
+    •   duas movimentações;
+
+    •   lançamento repetido;
+
+    •   erro de origem.
+
+A análise deverá considerar contexto.
+
+
+
+49. CONCILIAÇÃO ENTRE MESES
+
+Os arquivos mensais deverão ser comparados para identificar continuidade.
+
+Exemplo:
+
+Abril → Maio → Junho → Julho → Agosto
+
+A análise deverá verificar:
+
+    •   produtos novos;
+
+    •   produtos removidos;
+
+    •   alteração de preços;
+
+    •   alteração de custos;
+
+    •   alteração de saldos;
+
+    •   novos lançamentos;
+
+    •   inconsistências.
+
+
+
+50. EVOLUÇÃO DO CUSTO
+
+Se o mesmo Produto aparecer com custos diferentes em períodos diferentes, isso deverá
+ser tratado como histórico de aquisição/custo, não necessariamente como erro.
+
+Essa característica fundamenta a arquitetura de Custo Médio.
+
+
+
+51. EVOLUÇÃO DO PREÇO
+
+Da mesma forma, alteração de preço não deverá ser tratada automaticamente como
+duplicidade de Produto.
+
+Poderá representar:
+
+    •   alteração comercial;
+
+    •   promoção;
+
+    •   período;
+   •     negociação;
+
+   •     preço específico.
+
+A interpretação definitiva dependerá dos dados disponíveis.
+
+
+
+52. MIGRAÇÃO E CUSTO MÉDIO
+
+Após a carga dos dados históricos válidos, o sistema deverá possuir uma situação inicial
+coerente para o cálculo de Custo Médio.
+
+A estratégia para reconstrução do custo inicial deverá considerar:
+
+   1. movimentos históricos confiáveis;
+
+   2. aquisições conhecidas;
+
+   3. saldo de abertura;
+
+   4. custo conhecido;
+
+   5. dados insuficientes.
+
+O método definitivo de inicialização do Custo Médio permanece PENDENTE.
+
+
+
+53. MIGRAÇÃO E ESTOQUE NEGATIVO
+
+Saldos ou movimentos que produzam estoque negativo deverão ser identificados.
+
+Não deverão ser simplesmente convertidos sem análise.
+
+Possíveis causas:
+
+   •     saída sem entrada registrada;
+
+   •     erro de lançamento;
+
+   •     divergência de inventário;
+
+   •     saldo inicial incorreto;
+
+   •     inconsistência histórica.
+
+
+
+54. MIGRAÇÃO E INVENTÁRIO
+
+Após a carga inicial, deverá ser possível realizar inventário para comparar:
+
+Estoque migrado
+
+versus
+
+Estoque físico atual
+
+A diferença deverá ser tratada pelo DOC-025.
+55. CARGA INCREMENTAL
+
+A estratégia definitiva deverá determinar se os dados serão carregados:
+
+   •   em uma única carga;
+
+   •   por períodos;
+
+   •   por módulos;
+
+   •   por etapas.
+
+A opção definitiva permanece PENDENTE.
+
+
+
+56. CARGA DE HOMOLOGAÇÃO
+
+Antes da carga definitiva deverá existir uma carga em ambiente de homologação.
+
+Essa carga deverá permitir verificar:
+
+   •   integridade;
+
+   •   relacionamentos;
+
+   •   saldos;
+
+   •   produtos;
+
+   •   preços;
+
+   •   associados;
+
+   •   pedidos;
+
+   •   históricos;
+
+   •   relatórios.
+
+
+
+57. CRITÉRIOS DE ACEITE DA MIGRAÇÃO
+
+A migração somente deverá ser considerada homologada quando:
+
+   •   os registros previstos tiverem sido processados;
+
+   •   rejeições estiverem identificadas;
+
+   •   inconsistências críticas estiverem tratadas;
+
+   •   relações essenciais estiverem preservadas;
+
+   •   saldos estiverem conciliados quando possível;
+
+   •   produtos estiverem identificados;
+
+   •   dados históricos relevantes forem recuperáveis;
+   •   auditoria de migração estiver disponível.
+
+
+
+58. REJEIÇÃO DE REGISTROS
+
+Um registro que não possa ser migrado com segurança não deverá ser silenciosamente
+descartado.
+
+Deverá ser colocado em situação de:
+
+Rejeitado / Necessita análise
+
+ou outro estado posteriormente definido.
+
+
+
+59. RELATÓRIO DE MIGRAÇÃO
+
+O processo deverá produzir, conceitualmente:
+
+   •   total de registros encontrados;
+
+   •   total processado;
+
+   •   total migrado;
+
+   •   total normalizado;
+
+   •   total rejeitado;
+
+   •   total pendente;
+
+   •   total duplicado;
+
+   •   inconsistências;
+
+   •   transformações;
+
+   •   exceções.
+
+
+
+60. RASTREABILIDADE DA MIGRAÇÃO
+
+Para cada registro relevante deverá ser possível responder:
+
+De qual fonte veio?
+
+Qual transformação sofreu?
+
+Qual entidade TO-BE recebeu o dado?
+
+Foi validado?
+
+Foi rejeitado?
+
+Por quê?
+
+Quem aprovou a exceção?
+61. AUDITORIA DA MIGRAÇÃO
+
+A migração deverá ser auditável.
+
+A auditoria deverá registrar, conforme aplicável:
+
+   •   processo;
+
+   •   versão;
+
+   •   data;
+
+   •   responsável;
+
+   •   fonte;
+
+   •   quantidade;
+
+   •   resultado;
+
+   •   exceções;
+
+   •   aprovações;
+
+   •   reprocessamentos.
+
+
+
+62. REPROCESSAMENTO
+
+Uma migração poderá precisar ser executada novamente.
+
+O reprocessamento não deverá produzir duplicidade.
+
+Deverá ser possível identificar:
+
+   •   carga original;
+
+   •   carga nova;
+
+   •   versão;
+
+   •   registros já processados;
+
+   •   registros corrigidos;
+
+   •   diferenças.
+
+
+
+63. MIGRAÇÃO NÃO DEVE ALTERAR REGRAS G0
+
+Nenhum processo de migração poderá comprometer:
+
+   •   Tenant;
+
+   •   isolamento;
+
+   •   Root;
+   •   autorização;
+
+   •   auditoria;
+
+   •   governança;
+
+   •   identificadores;
+
+   •   histórico.
+
+A carga de dados é subordinada à arquitetura de segurança e governança.
+
+
+
+64. MIGRAÇÃO MULTITENANT
+
+Embora os dados atuais sejam provenientes do contexto inicial conhecido, a arquitetura
+do produto é multi-tenant.
+
+A migração deverá atribuir explicitamente os dados ao Tenant correto.
+
+Não deverá existir registro operacional sem contexto de Tenant quando o domínio exigir
+esse contexto.
+
+
+
+65. MIGRAÇÃO E USUÁRIOS
+
+Dados históricos de pessoas não deverão necessariamente criar usuários de sistema.
+
+Deverão ser distinguidos:
+
+   •   pessoa histórica;
+
+   •   Associado;
+
+   •   solicitante histórico;
+
+   •   usuário;
+
+   •   responsável financeiro.
+
+A criação de conta deverá ocorrer somente quando necessária.
+
+
+
+66. MIGRAÇÃO E PRIVACIDADE
+
+Somente dados necessários deverão ser migrados.
+
+Dados pessoais sem finalidade operacional ou histórica legítima não deverão ser
+importados indiscriminadamente.
+
+O escopo definitivo de retenção e anonimização permanece PENDENTE.
+
+
+
+67. MIGRAÇÃO E RELATÓRIOS
+Após a carga, relatórios históricos deverão indicar, quando necessário, que determinados
+dados são:
+
+     •   históricos;
+
+     •   migrados;
+
+     •   reconstruídos;
+
+     •   estimados — somente se formalmente permitido;
+
+     •   incompletos.
+
+Não deverá haver falsa aparência de precisão.
+
+
+
+68. MIGRAÇÃO E INDICADORES
+
+Indicadores atuais não deverão ser calculados retroativamente como se todas as
+informações históricas tivessem a mesma qualidade do novo sistema.
+
+Deverá ser possível distinguir:
+
+Dados nativos
+
+de
+
+Dados migrados.
+
+
+
+69. MIGRAÇÃO E HISTÓRICO COMERCIAL
+
+Preços, custos e situações históricas deverão ser preservados sem reinterpretação
+automática.
+
+Especialmente:
+
+preço atual não substitui preço histórico;
+
+custo atual não substitui custo histórico;
+
+saldo atual não substitui saldo histórico.
+
+
+
+70. MIGRAÇÃO E HISTÓRICO OPERACIONAL
+
+Uma operação que já ocorreu não deverá ser alterada simplesmente porque o novo
+processo possui regras diferentes.
+
+Exemplo:
+
+Se o processo antigo permitia registrar uma situação como PENDENTE, o novo sistema
+deverá preservar o fato histórico e, quando possível, mapear seu significado.
+
+Não deverá reescrever o passado para fazê-lo parecer igual ao processo futuro.
+71. REQUISITOS ARQUITETURAIS
+
+MIG-029-001
+
+As fontes históricas originais deverão ser preservadas.
+
+MIG-029-002
+
+A migração deverá ser rastreável.
+
+MIG-029-003
+
+A migração deverá distinguir fonte, transformação e destino.
+
+MIG-029-004
+
+O sistema não deverá inventar dados ausentes.
+
+MIG-029-005
+
+Dados ambíguos deverão ser identificados.
+
+MIG-029-006
+
+Dados inválidos deverão ser identificados.
+
+MIG-029-007
+
+Dados duplicados deverão ser analisados.
+
+MIG-029-008
+
+Produtos deverão possuir identidade própria.
+
+MIG-029-009
+
+Solicitante e Associado deverão permanecer distintos.
+
+MIG-029-010
+
+Custos históricos deverão ser preservados quando disponíveis.
+
+MIG-029-011
+
+Preços históricos deverão ser preservados quando disponíveis.
+
+MIG-029-012
+
+Saldos históricos deverão ser diferenciados de movimentos.
+
+MIG-029-013
+
+Movimentos reconstruídos deverão possuir origem rastreável.
+
+MIG-029-014
+
+A migração deverá suportar saldo inicial quando a reconstrução completa não for
+possível.
+
+MIG-029-015
+Dados migrados deverão permanecer identificáveis.
+
+MIG-029-016
+
+A migração deverá suportar rejeição controlada.
+
+MIG-029-017
+
+A migração deverá suportar reprocessamento.
+
+MIG-029-018
+
+A migração deverá impedir duplicidade causada por reprocessamento.
+
+MIG-029-019
+
+A migração deverá respeitar Tenant.
+
+MIG-029-020
+
+A migração deverá respeitar G0 e os controles de governança.
+
+
+
+72. REGRAS DE NEGÓCIO DA MIGRAÇÃO
+
+RNM-029-001
+
+Planilha histórica é fonte AS-IS, não modelo TO-BE.
+
+RNM-029-002
+
+Ausência de informação não deverá ser convertida em informação inventada.
+
+RNM-029-003
+
+Uma data suspeita não deverá ser tratada como data real sem validação.
+
+RNM-029-004
+
+Uma diferença de grafia não deverá gerar automaticamente novo cadastro.
+
+RNM-029-005
+
+Uma semelhança de nome não deverá justificar automaticamente a fusão de cadastros.
+
+RNM-029-006
+
+Saldo histórico não deverá ser tratado automaticamente como movimento.
+
+RNM-029-007
+
+Saída de estoque não deverá ser tratada automaticamente como venda.
+
+RNM-029-008
+
+Valor registrado não deverá ser tratado automaticamente como pagamento confirmado.
+
+RNM-029-009
+
+PENDENTE histórico deverá ser interpretado conforme contexto.
+RNM-029-010
+
+Produto histórico descontinuado não deverá ser apagado.
+
+RNM-029-011
+
+Alteração futura de preço não deverá modificar preço histórico migrado.
+
+RNM-029-012
+
+Alteração futura de custo não deverá modificar custo histórico migrado.
+
+RNM-029-013
+
+Correções de migração deverão preservar o valor original quando necessário.
+
+RNM-029-014
+
+Registros rejeitados não deverão desaparecer silenciosamente.
+
+
+
+73. DECISÕES ARQUITETURAIS
+
+D029-001
+
+A migração será tratada como processo controlado de transformação de dados.
+
+D029-002
+
+As planilhas são evidência AS-IS e não serão utilizadas como modelo estrutural definitivo.
+
+D029-003
+
+Os dados originais deverão ser preservados.
+
+D029-004
+
+A migração deverá possuir rastreabilidade de origem.
+
+D029-005
+
+A migração não poderá inventar informações ausentes.
+
+D029-006
+
+Normalizações deverão possuir fundamento e, quando necessário, preservar o valor
+original.
+
+D029-007
+
+Solicitante e Associado serão mantidos como conceitos distintos.
+
+D029-008
+
+Produtos duplicados ou semelhantes deverão ser analisados antes da consolidação.
+
+D029-009
+
+Custos históricos deverão ser preservados.
+D029-010
+
+Preços históricos deverão ser preservados.
+
+D029-011
+
+O Custo Médio será utilizado no novo sistema, sem eliminar os custos históricos de
+aquisição.
+
+D029-012
+
+Saldo histórico não será convertido automaticamente em movimento.
+
+D029-013
+
+PENDENTE não será transformado automaticamente em um único estado TO-BE.
+
+D029-014
+
+Registros sem correspondência segura poderão ser rejeitados para análise.
+
+D029-015
+
+A migração deverá ocorrer primeiro em homologação.
+
+D029-016
+
+A carga definitiva deverá ser homologada antes da produção.
+
+
+
+74. PONTOS PENDENTES
+
+Permanecem para definição posterior:
+
+   1. período exato da migração;
+
+   2. arquivos definitivos;
+
+   3. estrutura final de cada fonte;
+
+   4. estratégia de extração;
+
+   5. estratégia de normalização;
+
+   6. regras definitivas de deduplicação;
+
+   7. identificação dos Associados históricos;
+
+   8. identificação dos usuários históricos;
+
+   9. mapeamento definitivo dos ramos;
+
+   10. mapeamento definitivo de categorias;
+
+   11. interpretação dos registros PENDENTE;
+
+   12. tratamento de datas placeholder;
+
+   13. estratégia de saldo inicial;
+   14. reconstrução dos movimentos;
+
+   15. cálculo inicial do Custo Médio;
+
+   16. tratamento de produtos sem custo;
+
+   17. tratamento de produtos sem preço;
+
+   18. tratamento de produtos sem saldo;
+
+   19. tratamento de saldos negativos;
+
+   20. tratamento de registros sem Associado;
+
+   21. tratamento de registros sem Solicitante;
+
+   22. tratamento de lançamentos sem produto;
+
+   23. critérios de rejeição;
+
+   24. critérios de aprovação de exceções;
+
+   25. carga incremental ou única;
+
+   26. estratégia de rollback;
+
+   27. período de congelamento da fonte durante a migração;
+
+   28. conciliação final;
+
+   29. inventário pós-carga;
+
+   30. critérios definitivos de aceite.
+
+
+
+75. CRITÉRIO DE GOVERNANÇA PARA A MIGRAÇÃO
+
+Nenhuma carga definitiva deverá ser realizada enquanto houver dúvida relevante sobre:
+
+   •   identidade dos produtos;
+
+   •   integridade dos saldos;
+
+   •   associação de pessoas;
+
+   •   valores financeiros;
+
+   •   Tenant;
+
+   •   histórico crítico.
+
+Quando uma decisão depender de interpretação e não houver evidência suficiente,
+deverá ser registrada como PENDENTE e submetida à decisão.
+
+A migração não deverá resolver silenciosamente uma questão de negócio.
+
+
+
+76. STATUS DO DOCUMENTO
+O DOC-029 — Arquitetura de Migração, Importação, Normalização e Qualidade dos
+Dados Históricos — V0.1 encontra-se em:
+
+STATUS: CONCEITUAL / EM VALIDAÇÃO
+
+Este documento estabelece a arquitetura e os princípios para transformar os dados
+históricos existentes em dados utilizáveis pelo novo sistema sem perder rastreabilidade
+ou incorporar automaticamente inconsistências do modelo atual.
+
+A definição detalhada das regras de transformação deverá ocorrer somente após o
+inventário definitivo das fontes e a validação dos respectivos significados.
+
+
+
+77. PRÓXIMA ETAPA DOCUMENTAL
+
+O próximo documento recomendado é:
+
+DOC-030 — Arquitetura de Notificações, Comunicações e Eventos ao Usuário
+
+Esse documento deverá tratar da comunicação operacional decorrente de:
+
+   •   criação de pedido;
+
+   •   alteração de item;
+
+   •   aprovação;
+
+   •   aprovação parcial;
+
+   •   aguardando reposição;
+
+   •   cancelamento;
+
+   •   pagamento;
+
+   •   pagamento pendente;
+
+   •   autorização excepcional;
+
+   •   separação;
+
+   •   entrega;
+
+   •   devolução;
+
+   •   estorno;
+
+   •   alterações financeiras;
+
+   •   inconsistências;
+
+   •   integrações;
+
+   •   alertas administrativos;
+
+   •   comunicações de governança.
+A arquitetura deverá manter a distinção entre evento ocorrido, notificação gerada, canal
+utilizado e confirmação de leitura, evitando que uma falha de comunicação seja
+confundida com falha da operação principal.
+

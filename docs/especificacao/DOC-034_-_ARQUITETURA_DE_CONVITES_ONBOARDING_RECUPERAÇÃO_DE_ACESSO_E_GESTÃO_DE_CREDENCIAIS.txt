@@ -1,0 +1,1588 @@
+DOC-034 — ARQUITETURA DE CONVITES, ONBOARDING, RECUPERAÇÃO DE ACESSO
+E GESTÃO DE CREDENCIAIS
+
+Projeto: Plataforma Multitenant de Gestão de Estoque, Loja, Pedidos e Operações para
+Grupos Escoteiros
+Documento: DOC-034
+Versão: V0.1
+Status: CONCEITUAL / EM VALIDAÇÃO
+Natureza: Arquitetura de identidade, autenticação, acesso e segurança
+Dependências principais: DOC-003, DOC-004, DOC-005, DOC-016, DOC-017, DOC-
+019, DOC-033
+Próximo documento sugerido: DOC-035 — Arquitetura de Notificações, Comunicações
+e Eventos ao Usuário
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual para os processos relacionados ao
+ingresso, ativação, autenticação e manutenção do acesso dos usuários na plataforma.
+
+Abrange:
+
+   •   convite;
+
+   •   cadastro;
+
+   •   aceite;
+
+   •   onboarding;
+
+   •   ativação;
+
+   •   primeiro acesso;
+
+   •   credenciais;
+
+   •   recuperação de acesso;
+
+   •   alteração de senha;
+
+   •   troca de e-mail;
+
+   •   sessões;
+
+   •   encerramento de acesso;
+
+   •   suspensão;
+
+   •   reativação;
+
+   •   autenticação adicional;
+
+   •   notificações de segurança;
+
+   •   auditoria;
+
+   •   proteção contra uso indevido.
+O documento não define tecnologia específica de autenticação.
+
+
+
+2. PRINCÍPIO FUNDAMENTAL
+
+A arquitetura mantém a separação:
+
+Identidade ≠ Autenticação ≠ Autorização ≠ Escopo.
+
+A autenticação responde:
+
+Quem está tentando acessar?
+
+A autorização responde:
+
+O que essa identidade pode fazer?
+
+O escopo responde:
+
+Sobre quais dados, Associados, operações ou contexto pode atuar?
+
+O estado operacional responde:
+
+A ação é permitida neste momento?
+
+Portanto:
+
+Autenticar um usuário não significa autorizar qualquer operação.
+
+
+
+3. CICLO CONCEITUAL DE ACESSO
+
+O ciclo pode ser representado:
+
+Convite / Cadastro
+
+↓
+
+Validação
+
+↓
+
+Aceite
+
+↓
+
+Ativação
+
+↓
+
+Primeiro acesso
+
+↓
+
+Autenticação
+
+↓
+
+Sessão ativa
+↓
+
+Operações autorizadas
+
+↓
+
+Alteração / Recuperação / Renovação
+
+↓
+
+Suspensão ou Inativação
+
+↓
+
+Encerramento
+
+Esse fluxo é conceitual.
+
+
+
+4. CONVITE
+
+4.1 Conceito
+
+Convite representa uma solicitação formal para que uma pessoa ingresse em
+determinado contexto de acesso.
+
+O convite não deve, por si só, significar:
+
+    •   usuário ativo;
+
+    •   permissão irrestrita;
+
+    •   acesso ao Tenant;
+
+    •   acesso a Associados;
+
+    •   responsabilidade financeira;
+
+    •   perfil administrativo.
+
+
+
+5. ELEMENTOS DO CONVITE
+
+Conceitualmente, um convite deverá permitir identificar:
+
+    •   quem convidou;
+
+    •   para qual Tenant;
+
+    •   destinatário;
+
+    •   finalidade;
+
+    •   perfil ou função pretendida, quando aplicável;
+
+    •   escopo pretendido, quando aplicável;
+
+    •   data de emissão;
+   •   validade;
+
+   •   situação;
+
+   •   data de aceite;
+
+   •   identidade criada ou associada;
+
+   •   histórico.
+
+O modelo definitivo permanece PENDENTE.
+
+
+
+6. ESTADOS DO CONVITE
+
+Podem existir, conceitualmente:
+
+   1. Rascunho;
+
+   2. Enviado;
+
+   3. Pendente;
+
+   4. Aceito;
+
+   5. Recusado;
+
+   6. Expirado;
+
+   7. Cancelado;
+
+   8. Convertido em acesso ativo.
+
+A máquina definitiva será especificada posteriormente.
+
+
+
+7. VALIDADE DO CONVITE
+
+Convites devem possuir validade controlada.
+
+Um convite expirado não deve ser utilizado indefinidamente.
+
+A duração da validade permanece PENDENTE DE DEFINIÇÃO.
+
+Também permanecem pendentes:
+
+   •   possibilidade de reenvio;
+
+   •   renovação;
+
+   •   limite de reenvios;
+
+   •   cancelamento;
+
+   •   comportamento diante de alteração do perfil antes do aceite.
+
+
+
+8. CONVITE E PERMISSÃO
+O convite pode carregar uma intenção de autorização.
+
+Entretanto:
+
+Convite não substitui autorização efetiva.
+
+O sistema deverá validar, no momento da ativação:
+
+   •   Tenant;
+
+   •   perfil;
+
+   •   permissões;
+
+   •   escopo;
+
+   •   situação da conta;
+
+   •   validade;
+
+   •   eventuais mudanças ocorridas desde o convite.
+
+
+
+9. ALTERAÇÃO DO PERFIL DURANTE O CONVITE
+
+Se o perfil pretendido for alterado antes do aceite, o sistema deverá preservar a
+rastreabilidade.
+
+Deve ser possível identificar:
+
+   •   perfil inicialmente proposto;
+
+   •   novo perfil;
+
+   •   responsável pela alteração;
+
+   •   data/hora;
+
+   •   autorização correspondente.
+
+A mudança não deve ocorrer silenciosamente.
+
+
+
+10. ACEITE DO CONVITE
+
+O aceite representa a confirmação de ingresso no processo.
+
+O aceite não deve ser confundido automaticamente com ativação.
+
+Poderá existir etapa intermediária de:
+
+Aguardando ativação
+
+quando exigida por regra de segurança ou governança.
+
+
+
+11. IDENTIDADE EXISTENTE
+Caso a pessoa já possua identidade na plataforma, o convite poderá futuramente
+representar apenas:
+
+novo vínculo com Tenant ou novo contexto de acesso.
+
+Nesse cenário, não deverá ser criada automaticamente uma segunda identidade sem
+necessidade.
+
+A estratégia definitiva para identidade existente permanece PENDENTE.
+
+
+
+12. DUPLICIDADE DE IDENTIDADE
+
+A plataforma deverá evitar criação inadvertida de múltiplas identidades para a mesma
+pessoa.
+
+Entretanto, o critério definitivo de identificação não será presumido neste documento.
+
+Podem existir diferentes identificadores de contato ou autenticação.
+
+A definição de:
+
+   •   e-mail como identificador;
+
+   •   telefone;
+
+   •   identificador interno;
+
+   •   combinação de atributos;
+
+permanece PENDENTE.
+
+
+
+13. ONBOARDING
+
+13.1 Conceito
+
+Onboarding representa o processo de preparação do usuário para utilizar a plataforma.
+
+Não deve ser confundido com simples criação da conta.
+
+Pode incluir:
+
+   •   confirmação de identidade;
+
+   •   definição de credencial;
+
+   •   confirmação de dados;
+
+   •   aceite de termos;
+
+   •   configuração inicial;
+
+   •   apresentação do contexto;
+
+   •   confirmação de vínculo;
+
+   •   orientação inicial.
+14. ONBOARDING POR PERFIL
+
+O onboarding poderá variar conforme o perfil.
+
+Exemplo conceitual:
+
+Responsável por Associado
+
+Pode precisar confirmar:
+
+   •   dados pessoais;
+
+   •   vínculo;
+
+   •   Associado sob sua responsabilidade.
+
+Chefe de Seção
+
+Pode precisar confirmar:
+
+   •   seção;
+
+   •   escopo de Associados;
+
+   •   função.
+
+Administrador
+
+Pode exigir procedimentos adicionais de segurança.
+
+A diferenciação definitiva permanece PENDENTE.
+
+
+
+15. PRINCÍPIO DO MÍNIMO NECESSÁRIO
+
+O onboarding deve solicitar somente informações necessárias para:
+
+   •   identificação;
+
+   •   segurança;
+
+   •   operação;
+
+   •   autorização;
+
+   •   obrigações aplicáveis.
+
+Não deve haver coleta indiscriminada de dados.
+
+
+
+16. CREDENCIAIS
+
+Credencial é o mecanismo utilizado para autenticar a identidade.
+
+A plataforma deverá manter separação conceitual entre:
+
+   •   identidade;
+   •   credencial;
+
+   •   sessão;
+
+   •   autorização.
+
+Alterar uma senha, por exemplo, não altera:
+
+   •   perfil;
+
+   •   escopo;
+
+   •   Associado;
+
+   •   responsabilidade financeira.
+
+
+
+17. SENHA
+
+Caso a autenticação utilize senha, a plataforma deverá tratar a senha como informação
+de segurança, e não como dado operacional comum.
+
+A implementação deverá observar boas práticas de segurança.
+
+A tecnologia e parâmetros específicos permanecem PENDENTES.
+
+
+
+18. PRIMEIRO ACESSO
+
+O primeiro acesso poderá exigir:
+
+   1. validação do convite;
+
+   2. definição de credencial;
+
+   3. confirmação de identidade;
+
+   4. eventual aceite;
+
+   5. ativação;
+
+   6. criação da primeira sessão.
+
+O fluxo definitivo será especificado posteriormente.
+
+
+
+19. ALTERAÇÃO DE SENHA
+
+A alteração de senha deve:
+
+   •   preservar identidade;
+
+   •   preservar perfil;
+
+   •   preservar escopo;
+
+   •   registrar evento de segurança quando aplicável;
+   •   não criar novo usuário.
+
+Quando realizada por administrador, deve ser distinguida da alteração realizada pelo
+próprio usuário.
+
+
+
+20. RECUPERAÇÃO DE ACESSO
+
+O processo de recuperação deve partir do princípio:
+
+Recuperar acesso não significa conceder nova autorização.
+
+O processo deve somente restabelecer a capacidade de autenticação de uma identidade
+já existente.
+
+Não deve automaticamente:
+
+   •   alterar perfil;
+
+   •   ampliar escopo;
+
+   •   criar vínculo com Associado;
+
+   •   criar responsabilidade financeira.
+
+
+
+21. RECUPERAÇÃO POR ADMINISTRADOR
+
+O administrador poderá possuir mecanismo autorizado para iniciar recuperação ou
+reenviar instruções de alteração de senha.
+
+Essa capacidade deve ser auditada.
+
+O administrador não deve necessariamente conhecer ou visualizar a credencial do
+usuário.
+
+
+
+22. REENVIO DE ALTERAÇÃO DE SENHA
+
+Conforme requisito já estabelecido para a governança da plataforma, deve existir
+capacidade administrativa de:
+
+reenviar e-mail de alteração de senha, quando aplicável.
+
+O reenvio deve:
+
+   •   respeitar identidade correta;
+
+   •   respeitar Tenant;
+
+   •   registrar evento;
+
+   •   não alterar permissões;
+
+   •   não revelar informações indevidas.
+23. EXPIRAÇÃO DE MECANISMOS DE RECUPERAÇÃO
+
+Links, tokens ou mecanismos equivalentes de recuperação devem possuir validade.
+
+O período exato permanece PENDENTE.
+
+Também devem ser definidos posteriormente:
+
+   •   uso único;
+
+   •   invalidação após alteração;
+
+   •   revogação;
+
+   •   reemissão;
+
+   •   tentativa excessiva.
+
+
+
+24. E-MAIL E CONTATO
+
+O e-mail pode exercer funções distintas:
+
+   •   identificação;
+
+   •   comunicação;
+
+   •   recuperação;
+
+   •   convite;
+
+   •   notificação.
+
+Essas funções não devem ser presumidas como equivalentes.
+
+O modelo definitivo permanece PENDENTE.
+
+
+
+25. ALTERAÇÃO DE E-MAIL
+
+A alteração de e-mail deve possuir mecanismo de confirmação.
+
+Deve preservar:
+
+   •   histórico;
+
+   •   identidade;
+
+   •   segurança;
+
+   •   auditoria.
+
+Uma alteração de e-mail não deve criar automaticamente novo usuário.
+
+
+
+26. SESSÃO
+
+Após autenticação, a plataforma cria ou reconhece uma sessão.
+A sessão deve estar vinculada a uma identidade autenticada.
+
+A autorização efetiva deve continuar sendo verificada durante a utilização, especialmente
+em operações sensíveis.
+
+
+
+27. ENCERRAMENTO DA SESSÃO
+
+O usuário deverá possuir mecanismo para encerrar sua sessão.
+
+Também deverão existir regras futuras para:
+
+   •   expiração por inatividade;
+
+   •   encerramento administrativo;
+
+   •   alteração de credencial;
+
+   •   suspensão;
+
+   •   alteração crítica de permissões;
+
+   •   encerramento de todas as sessões.
+
+Os parâmetros permanecem PENDENTES.
+
+
+
+28. SESSÕES MÚLTIPLAS
+
+A possibilidade de múltiplas sessões simultâneas permanece PENDENTE.
+
+Caso permitida, deverão ser considerados:
+
+   •   identificação das sessões;
+
+   •   encerramento individual;
+
+   •   encerramento global;
+
+   •   segurança;
+
+   •   auditoria;
+
+   •   dispositivos.
+
+
+
+29. AUTENTICAÇÃO MULTIFATOR
+
+A adoção de MFA permanece PENDENTE DE DECISÃO.
+
+A arquitetura, entretanto, deve evitar impedir sua futura adoção.
+
+Portanto, não deve ser criada uma estrutura que torne a plataforma dependente
+exclusivamente de uma única forma de autenticação.
+
+
+
+30. AUTENTICAÇÃO E ROOT
+O Root deverá utilizar mecanismo de autenticação compatível com seu nível de privilégio.
+
+A arquitetura deve considerar proteção reforçada para identidades privilegiadas.
+
+Parâmetros específicos permanecem PENDENTES.
+
+
+
+31. BREAK-GLASS E AUTENTICAÇÃO
+
+O mecanismo Break-Glass deverá possuir tratamento próprio.
+
+Seu uso não deve ser confundido com:
+
+   •   recuperação de senha;
+
+   •   login administrativo comum;
+
+   •   alteração de perfil;
+
+   •   acesso ordinário do Root.
+
+A autenticação e a ativação do Break-Glass deverão ser objeto de controle específico.
+
+
+
+32. BLOQUEIO
+
+A plataforma deverá prever conceitualmente mecanismos para impedir ou limitar
+tentativas abusivas de autenticação.
+
+Poderão ser considerados:
+
+   •   excesso de tentativas;
+
+   •   comportamento anômalo;
+
+   •   credencial comprometida;
+
+   •   solicitação administrativa;
+
+   •   suspensão.
+
+Critérios e limites permanecem PENDENTES.
+
+
+
+33. SUSPENSÃO DE CONTA
+
+Quando o usuário for suspenso:
+
+   •   novas autenticações devem ser tratadas conforme a política de segurança;
+
+   •   sessões existentes deverão obedecer à política definida;
+
+   •   histórico permanecerá;
+
+   •   vínculos históricos permanecerão;
+
+   •   operações anteriores não serão apagadas.
+34. REATIVAÇÃO
+
+A reativação deve ser tratada como evento controlado.
+
+Não significa necessariamente que o usuário recuperará automaticamente:
+
+   •   o mesmo perfil;
+
+   •   o mesmo escopo;
+
+   •   os mesmos Associados;
+
+   •   a mesma responsabilidade financeira.
+
+Esses elementos deverão ser reavaliados conforme as regras vigentes.
+
+
+
+35. MUDANÇA DE FUNÇÃO
+
+A alteração de função não deve ser confundida com reautenticação.
+
+Pode exigir:
+
+   •   alteração de perfil;
+
+   •   alteração de permissões;
+
+   •   alteração de escopo;
+
+   •   encerramento de responsabilidades anteriores;
+
+   •   criação de novas responsabilidades.
+
+Essas alterações devem possuir histórico próprio.
+
+
+
+36. MUDANÇA DE TENANT
+
+Se for permitida a existência de usuário associado a múltiplos Tenants, a troca de Tenant
+deverá:
+
+   •   ser explícita;
+
+   •   respeitar autorização;
+
+   •   atualizar o contexto;
+
+   •   não misturar dados;
+
+   •   registrar o contexto efetivo.
+
+A troca de contexto não deve alterar a identidade.
+
+
+
+37. ACESSO A ASSOCIADOS NO ONBOARDING
+O onboarding não deve conceder automaticamente acesso a todos os Associados do
+Tenant.
+
+O vínculo deverá decorrer de:
+
+    •   função;
+
+    •   responsabilidade;
+
+    •   escopo;
+
+    •   regra administrativa.
+
+Isso evita que o simples cadastro de usuário produza exposição indevida.
+
+
+
+38. RESPONSABILIDADE FINANCEIRA NO ONBOARDING
+
+A criação do usuário não cria automaticamente responsabilidade financeira.
+
+A atribuição deve ser formalmente estabelecida.
+
+Exemplo:
+
+Usuário criado
+
+não significa:
+
+Usuário responsável financeiramente por todos os Associados.
+
+
+
+39. PRIMEIRO ACESSO DO RESPONSÁVEL FINANCEIRO
+
+Quando um usuário receber responsabilidade financeira, a plataforma deverá considerar
+separadamente:
+
+    •   identidade;
+
+    •   autenticação;
+
+    •   vínculo;
+
+    •   Associado;
+
+    •   autorização financeira.
+
+O acesso ao pagamento deverá respeitar o escopo financeiro.
+
+
+
+40. AUTENTICAÇÃO NÃO CONCEDE ESCOPO
+
+Regra fundamental:
+
+Autenticar não concede escopo.
+
+Mesmo que o usuário consiga entrar na plataforma, não poderá visualizar ou alterar
+dados para os quais não possui autorização.
+41. AUTORIZAÇÃO NÃO CONCEDE CREDENCIAL
+
+Da mesma forma:
+
+Conceder permissão não autentica o usuário.
+
+Permissão é aplicada a uma identidade já autenticada.
+
+
+
+42. REVOGAÇÃO
+
+Quando uma permissão for revogada:
+
+   •   novas operações deverão obedecer à nova regra;
+
+   •   histórico anterior permanece;
+
+   •   autoria permanece;
+
+   •   registros não são apagados.
+
+
+
+43. ALTERAÇÃO CRÍTICA DE PERMISSÕES
+
+Alterações que elevem significativamente o poder do usuário poderão exigir controle
+reforçado.
+
+Exemplos:
+
+   •   acesso financeiro;
+
+   •   acesso a custos;
+
+   •   administração de usuários;
+
+   •   aprovação de pedidos;
+
+   •   autorização de pagamento posterior;
+
+   •   alteração de estoque;
+
+   •   acesso a dados globais.
+
+O mecanismo exato permanece PENDENTE.
+
+
+
+44. NOTIFICAÇÕES DE SEGURANÇA
+
+Eventos relevantes poderão gerar comunicação ao usuário.
+
+Exemplos:
+
+   •   novo acesso;
+
+   •   alteração de senha;
+   •   alteração de e-mail;
+
+   •   convite;
+
+   •   recuperação;
+
+   •   suspensão;
+
+   •   alteração de permissão;
+
+   •   alteração de responsabilidade.
+
+O catálogo definitivo de notificações será tratado no documento de comunicações.
+
+
+
+45. AUDITORIA
+
+Devem ser considerados eventos auditáveis:
+
+   •   convite;
+
+   •   aceite;
+
+   •   ativação;
+
+   •   primeiro acesso;
+
+   •   autenticação;
+
+   •   falha de autenticação relevante;
+
+   •   recuperação;
+
+   •   alteração de senha;
+
+   •   alteração de e-mail;
+
+   •   alteração de perfil;
+
+   •   alteração de permissão;
+
+   •   alteração de escopo;
+
+   •   suspensão;
+
+   •   reativação;
+
+   •   inativação;
+
+   •   ações privilegiadas.
+
+Não é necessário registrar cada evento com o mesmo nível de criticidade; a classificação
+definitiva será posterior.
+
+
+
+46. DADOS MÍNIMOS DE AUDITORIA
+
+Quando aplicável, devem ser preservados:
+   •   evento;
+
+   •   data/hora;
+
+   •   identidade;
+
+   •   Tenant;
+
+   •   ação;
+
+   •   resultado;
+
+   •   objeto afetado;
+
+   •   estado anterior;
+
+   •   estado posterior;
+
+   •   origem;
+
+   •   contexto;
+
+   •   justificativa;
+
+   •   autorização relacionada.
+
+
+
+47. SEGURANÇA CONTRA ENUMERAÇÃO
+
+A recuperação de acesso e os mecanismos de convite deverão ser desenhados de forma
+a evitar exposição desnecessária sobre:
+
+   •   existência de usuário;
+
+   •   existência de e-mail;
+
+   •   existência de Associado;
+
+   •   situação de conta.
+
+A implementação concreta permanece PENDENTE.
+
+
+
+48. DADOS SENSÍVEIS DE CREDENCIAL
+
+Credenciais e mecanismos equivalentes não devem ser tratados como dados
+operacionais comuns.
+
+A arquitetura deve prever:
+
+   •   proteção;
+
+   •   acesso restrito;
+
+   •   não exposição;
+
+   •   auditoria adequada;
+
+   •   recuperação segura.
+49. NÃO UTILIZAR CREDENCIAL COMO IDENTIDADE OPERACIONAL
+
+Pedidos, pagamentos, estoque e demais operações devem referenciar a identidade do
+usuário, e não a credencial utilizada.
+
+Isso permite:
+
+   •   troca de senha;
+
+   •   alteração de mecanismo de autenticação;
+
+   •   recuperação;
+
+   •   mudança de e-mail;
+
+sem perder a autoria histórica.
+
+
+
+50. PRINCÍPIO DE NÃO RETROATIVIDADE
+
+Alterações atuais de:
+
+   •   senha;
+
+   •   e-mail;
+
+   •   função;
+
+   •   perfil;
+
+   •   escopo;
+
+não devem alterar o significado histórico de operações já realizadas.
+
+
+
+51. OPERAÇÕES PENDENTES
+
+Quando uma conta for suspensa ou encerrada enquanto existirem:
+
+   •   pedidos em análise;
+
+   •   pagamentos pendentes;
+
+   •   autorizações;
+
+   •   separações;
+
+   •   entregas;
+
+   •   inventários;
+
+a plataforma deverá preservar as operações.
+
+O tratamento de transferência dessas responsabilidades permanece PENDENTE.
+52. ADMINISTRADOR DE TENANT
+
+O administrador poderá administrar usuários do próprio Tenant dentro de sua autoridade.
+
+Não deverá poder:
+
+   •   acessar outros Tenants;
+
+   •   modificar Root;
+
+   •   alterar G0;
+
+   •   remover integridade da auditoria;
+
+   •   criar privilégios globais.
+
+Alterações críticas deverão respeitar governança.
+
+
+
+53. ROOT E RECUPERAÇÃO DE USUÁRIOS
+
+O Root poderá possuir recursos globais de suporte, conforme autorização.
+
+Entretanto, a capacidade de suporte não deve significar:
+
+   •   acesso à senha;
+
+   •   acesso irrestrito a credenciais;
+
+   •   alteração silenciosa de autoria;
+
+   •   bypass de auditoria.
+
+
+
+54. PRINCÍPIO DE NÃO BYPASS
+
+Nenhum fluxo de recuperação, convite, onboarding ou suporte poderá ser utilizado para
+contornar:
+
+   •   Tenant;
+
+   •   escopo;
+
+   •   perfil;
+
+   •   permissão;
+
+   •   estado;
+
+   •   auditoria;
+
+   •   G0.
+
+Isso inclui interfaces, APIs, importações, exportações e integrações.
+
+
+
+55. REQUISITOS FUNCIONAIS
+RF-034-001
+
+Permitir convite de usuário conforme autorização.
+
+RF-034-002
+
+Controlar situação do convite.
+
+RF-034-003
+
+Permitir aceite conforme validade e regras.
+
+RF-034-004
+
+Associar convite à identidade correspondente.
+
+RF-034-005
+
+Permitir ativação controlada.
+
+RF-034-006
+
+Permitir primeiro acesso.
+
+RF-034-007
+
+Permitir alteração de credencial conforme política.
+
+RF-034-008
+
+Permitir recuperação de acesso.
+
+RF-034-009
+
+Permitir reenvio de instrução de alteração de senha por autoridade autorizada.
+
+RF-034-010
+
+Permitir alteração de dados de contato conforme política.
+
+RF-034-011
+
+Permitir suspensão.
+
+RF-034-012
+
+Permitir reativação conforme autorização.
+
+RF-034-013
+
+Permitir inativação.
+
+RF-034-014
+
+Registrar eventos críticos.
+
+RF-034-015
+
+Preservar identidade histórica.
+
+RF-034-016
+Impedir autenticação de conta que não esteja autorizada a acessar.
+
+RF-034-017
+
+Aplicar autorização após autenticação.
+
+RF-034-018
+
+Aplicar escopo após autorização.
+
+RF-034-019
+
+Impedir acesso indireto fora do escopo.
+
+RF-034-020
+
+Suportar futura evolução do mecanismo de autenticação.
+
+
+
+56. REQUISITOS DE SEGURANÇA
+
+SEG-034-001
+
+A autenticação deve ser separada da autorização.
+
+SEG-034-002
+
+Credenciais não devem ser expostas a administradores comuns.
+
+SEG-034-003
+
+Recuperação não deve ampliar privilégios.
+
+SEG-034-004
+
+Convite expirado não deve conceder acesso.
+
+SEG-034-005
+
+Usuário suspenso não deve obter acesso ordinário.
+
+SEG-034-006
+
+Alterações críticas devem ser auditadas.
+
+SEG-034-007
+
+Acesso privilegiado deve possuir proteção reforçada.
+
+SEG-034-008
+
+Acesso Root deve preservar identidade real.
+
+SEG-034-009
+
+Break-Glass deve possuir controle separado.
+
+SEG-034-010
+
+Sessões devem obedecer à política de segurança definida.
+SEG-034-011
+
+Recuperação deve impedir uso indevido.
+
+SEG-034-012
+
+A plataforma deve impedir bypass por APIs ou integrações.
+
+
+
+57. REQUISITOS DE GOVERNANÇA
+
+GOV-034-001
+
+Alterações de acesso devem obedecer às zonas de governança.
+
+GOV-034-002
+
+G0 não pode ser alterado por fluxo operacional de usuário.
+
+GOV-034-003
+
+Mudanças críticas devem ser rastreáveis.
+
+GOV-034-004
+
+Alteração de administrador deve observar dupla autorização.
+
+GOV-034-005
+
+A documentação canônica precede mudanças estruturais.
+
+
+
+58. DECISÕES ARQUITETURAIS
+
+D034-001
+
+Identidade, autenticação e autorização são conceitos distintos.
+
+D034-002
+
+Convite não equivale a usuário ativo.
+
+D034-003
+
+Convite não concede autorização irrestrita.
+
+D034-004
+
+Autenticação não concede escopo.
+
+D034-005
+
+Recuperação de acesso não altera permissões.
+
+D034-006
+
+Usuário e credencial são conceitos distintos.
+
+D034-007
+Alteração de senha não altera identidade.
+
+D034-008
+
+Alteração de e-mail não cria automaticamente nova identidade.
+
+D034-009
+
+Inativação preserva histórico.
+
+D034-010
+
+Alterações de perfil e escopo devem ser rastreáveis.
+
+D034-011
+
+O acesso a Associados depende de escopo autorizado.
+
+D034-012
+
+A responsabilidade financeira não nasce automaticamente com a criação do usuário.
+
+D034-013
+
+O Root mantém identidade real.
+
+D034-014
+
+Break-Glass permanece mecanismo separado.
+
+D034-015
+
+Recuperação e suporte não podem constituir mecanismo de bypass.
+
+
+
+59. PONTOS PENDENTES
+
+Permanecem deliberadamente em aberto:
+
+   1. método definitivo de autenticação;
+
+   2. uso de senha;
+
+   3. MFA;
+
+   4. política de sessões;
+
+   5. tempo de expiração;
+
+   6. sessões simultâneas;
+
+   7. encerramento global de sessões;
+
+   8. política de bloqueio;
+
+   9. recuperação;
+
+   10. validade de tokens;
+
+   11. reenvio;
+   12. identidade baseada em e-mail;
+
+   13. identidade baseada em outros identificadores;
+
+   14. múltiplos Tenants por usuário;
+
+   15. aceite de termos;
+
+   16. onboarding obrigatório;
+
+   17. dados mínimos;
+
+   18. perfis;
+
+   19. permissões;
+
+   20. escopos;
+
+   21. delegação;
+
+   22. substituição;
+
+   23. suspensão;
+
+   24. reativação;
+
+   25. tratamento de operações pendentes;
+
+   26. política de notificações;
+
+   27. política de dispositivos;
+
+   28. requisitos de segurança reforçada;
+
+   29. retenção;
+
+   30. regras específicas de Break-Glass.
+
+Nenhum desses pontos deve ser transformado em decisão por inferência durante a
+implementação.
+
+
+
+60. TESTES CONCEITUAIS
+
+A futura especificação deverá contemplar, no mínimo:
+
+T-034-001
+
+Convite válido pode prosseguir.
+
+T-034-002
+
+Convite expirado não pode prosseguir.
+
+T-034-003
+
+Convite cancelado não pode ser aceito.
+
+T-034-004
+Usuário ativo consegue autenticar conforme política.
+
+T-034-005
+
+Usuário suspenso não obtém acesso ordinário.
+
+T-034-006
+
+Recuperação não amplia permissão.
+
+T-034-007
+
+Alteração de senha preserva identidade.
+
+T-034-008
+
+Alteração de perfil preserva histórico.
+
+T-034-009
+
+Alteração de escopo preserva histórico.
+
+T-034-010
+
+Usuário não acessa Associado fora do escopo.
+
+T-034-011
+
+Responsável financeiro não acessa obrigações de Associado não autorizado.
+
+T-034-012
+
+Usuário inativo permanece identificável no histórico.
+
+T-034-013
+
+Root permanece identificado como Root em contexto de Tenant.
+
+T-034-014
+
+Recuperação não contorna autorização.
+
+T-034-015
+
+API não permite bypass de escopo.
+
+
+
+61. RELAÇÃO COM DOC-033
+
+O DOC-033 estabeleceu:
+
+Usuário → Tenant → Perfil → Permissão → Escopo → Associado → Responsabilidade
+
+O DOC-034 acrescenta:
+
+Convite → Identidade → Autenticação → Sessão → Autorização → Operação
+
+A arquitetura completa passa a ser:
+Identidade → Autenticação → Tenant → Perfil → Permissão → Escopo → Estado →
+Operação → Auditoria
+
+
+
+62. GOVERNANÇA DA IMPLEMENTAÇÃO
+
+Nenhuma implementação deve, por iniciativa própria:
+
+   •   escolher mecanismo de autenticação;
+
+   •   definir MFA;
+
+   •   definir perfis;
+
+   •   criar permissões;
+
+   •   estabelecer escopos;
+
+   •   decidir validade de convites;
+
+   •   decidir retenção;
+
+   •   decidir política de sessão;
+
+   •   criar mecanismos de recuperação fora da documentação;
+
+   •   alterar G0.
+
+Essas decisões devem seguir o processo formal de governança.
+
+
+
+63. CRITÉRIO DE EVOLUÇÃO
+
+A evolução deste documento seguirá:
+
+Necessidade → Solicitação de Mudança → Análise de Impacto → Decisão → Atualização
+documental → Implementação → Testes → UAT quando aplicável → Versionamento →
+Congelamento
+
+A necessidade de UAT será avaliada conforme risco e impacto.
+
+Quando houver dúvida sobre a necessidade de UAT:
+
+deve-se confirmar antes de prosseguir.
+
+
+
+64. CONCLUSÃO
+
+A arquitetura de acesso da plataforma passa a reconhecer que o processo de entrada do
+usuário é apenas a primeira camada de um modelo mais amplo.
+
+A sequência fundamental é:
+
+Convite → Identidade → Autenticação → Sessão → Autorização → Escopo → Operação →
+Auditoria
+
+O modelo preserva a separação entre:
+   •   pessoa;
+
+   •   usuário;
+
+   •   credencial;
+
+   •   Tenant;
+
+   •   perfil;
+
+   •   permissão;
+
+   •   escopo;
+
+   •   Associado;
+
+   •   responsabilidade financeira;
+
+   •   operação.
+
+Essa separação é necessária para que a plataforma consiga atender simultaneamente
+usuários com diferentes papéis e níveis de acesso sem criar regras duplicadas ou
+permissões excessivas.
+
+O princípio central deste documento é:
+
+O processo de autenticação deve provar quem está acessando; o modelo de
+autorização deve determinar o que essa identidade pode fazer; o escopo deve
+determinar sobre quais dados pode atuar; e o estado da operação deve determinar se
+aquela ação é válida naquele momento.
+
+Status final: V0.1 — CONCEITUAL / EM VALIDAÇÃO.
+

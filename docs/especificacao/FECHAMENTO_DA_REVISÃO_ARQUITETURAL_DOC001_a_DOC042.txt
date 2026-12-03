@@ -1,0 +1,1535 @@
+FECHAMENTO DA REVISÃO ARQUITETURAL
+
+DOC-001 A DOC-042
+
+Projeto: Plataforma Comercial Multi-Tenant para Grupos Escoteiros
+Escopo: Revisão transversal da arquitetura conceitual
+Abrangência: DOC-001 a DOC-042
+Versão: V0.1
+Status: FECHAMENTO DA REVISÃO — ARQUITETURA CONSOLIDADA
+CONCEITUALMENTE
+Natureza: Registro oficial de consolidação e governança
+
+
+
+1. OBJETIVO
+
+Este documento registra o fechamento da primeira revisão transversal da arquitetura
+conceitual da plataforma, abrangendo os DOC-001 a DOC-042.
+
+A revisão teve como objetivos:
+
+   •   verificar coerência entre os documentos;
+
+   •   identificar conceitos duplicados;
+
+   •   verificar conflitos entre regras;
+
+   •   verificar consistência entre entidades e domínios;
+
+   •   verificar coerência das máquinas de estados;
+
+   •   verificar coerência entre autorização e escopo;
+
+   •   verificar coerência entre operação e financeiro;
+
+   •   verificar coerência entre estoque, venda e resultado;
+
+   •   verificar coerência entre integração e governança;
+
+   •   verificar a preservação da arquitetura multi-tenant;
+
+   •   identificar decisões já consolidadas;
+
+   •   separar decisões confirmadas de pontos ainda pendentes;
+
+   •   identificar pontos que devem ser especificados antes da implementação;
+
+   •   impedir que a fase seguinte introduza arquitetura sem necessidade.
+
+
+
+2. RESULTADO GERAL DA REVISÃO
+
+A revisão confirma que os DOC-001 a DOC-042 formam uma arquitetura conceitual
+integrada e coerente em seus princípios fundamentais.
+
+Não foi identificada, no conjunto consolidado, necessidade de criação imediata de uma
+nova arquitetura para suprir uma lacuna estrutural evidente.
+Entretanto, diversos pontos permanecem deliberadamente em aberto.
+
+Esses pontos não representam necessariamente falhas da arquitetura.
+
+Em grande parte, representam decisões que foram corretamente adiadas para evitar
+antecipação de soluções técnicas ou regras ainda não validadas.
+
+Portanto:
+
+A arquitetura conceitual está suficientemente estruturada para entrar em fase de
+consolidação e especificação, mas ainda não deve ser considerada especificação
+definitiva de implementação.
+
+
+
+3. CLASSIFICAÇÃO ADOTADA
+
+A revisão passa a utilizar quatro categorias:
+
+C — CONFIRMADO
+
+Decisão já estabelecida e que deverá ser preservada na próxima fase.
+
+A — ARQUITETURAL CONSOLIDADO
+
+Princípio estrutural já estabelecido pelos documentos, mesmo que detalhes de
+implementação ainda não estejam definidos.
+
+P — PENDENTE
+
+Questão que ainda exige definição antes de determinada etapa.
+
+E — EXCEÇÃO/VALIDAÇÃO
+
+Ponto que deverá ser validado especificamente antes de ser transformado em regra
+definitiva.
+
+
+
+4. DECISÕES ESTRUTURAIS CONSOLIDADAS
+
+4.1 Multi-Tenant
+
+Status: C / A
+
+A plataforma será multi-tenant.
+
+Tenant constitui limite estrutural de dados, operação, configuração e autorização.
+
+Não será permitido tratar o Tenant apenas como filtro visual.
+
+A separação deverá existir no nível de autorização e controle dos dados.
+
+
+
+4.2 Root
+
+Status: C / A
+
+Existe conceitualmente um único Root da plataforma.
+O Root pertence ao domínio de governança da plataforma, não ao domínio operacional
+ordinário de um Tenant.
+
+O Root poderá atuar em contexto de Tenant quando autorizado, mas:
+
+a identidade real do Root deverá permanecer identificável.
+
+
+
+4.3 Break-Glass
+
+Status: C / A
+
+Existe uma conta/mecanismo separado de emergência.
+
+O break-glass:
+
+   •   não substitui o Root;
+
+   •   não substitui o fluxo normal;
+
+   •   é excepcional;
+
+   •   deve ser controlado;
+
+   •   deve ser auditável.
+
+Detalhes operacionais permanecem pendentes.
+
+
+
+5. GOVERNANÇA G0
+
+Status: C / A
+
+Foram consolidados como candidatos estruturais de proteção máxima:
+
+   •   identidade Root;
+
+   •   multi-tenancy;
+
+   •   isolamento de dados;
+
+   •   modelo fundamental de autorização;
+
+   •   auditoria;
+
+   •   break-glass;
+
+   •   mecanismo de governança;
+
+   •   integridade da auditoria;
+
+   •   identificação do Tenant;
+
+   •   controle de versão/mudança.
+
+Esses elementos não deverão ser alterados por simples solicitação funcional ou
+alteração ordinária no Lovable.
+6. LOVABLE
+
+Status: C / A
+
+Fica consolidado que:
+
+Lovable é executor de implementação, não autoridade de arquitetura ou governança.
+
+O sistema não deverá decidir autonomamente:
+
+   •   o que é G0;
+
+   •   quais regras são obrigatórias;
+
+   •   quais estados existem;
+
+   •   quais permissões devem existir;
+
+   •   quais dados pertencem a qual Tenant;
+
+   •   quais alterações podem ser feitas;
+
+   •   quais regras podem ser removidas.
+
+Essas decisões pertencem à governança do projeto.
+
+
+
+7. PRODUTO NÃO É ESTOQUE
+
+Status: C
+
+Está consolidada a separação entre:
+
+Produto → Preço → Aquisição → Custo → Estoque
+
+Produto representa o cadastro comercial.
+
+Estoque representa a posição física/operacional.
+
+Não deverá existir uma única entidade conceitual representando simultaneamente
+produto e estoque.
+
+
+
+8. CUSTO NÃO É PREÇO DE VENDA
+
+Status: C
+
+Está consolidada a separação:
+
+Custo de aquisição ≠ Preço de venda
+
+O custo deverá preservar histórico.
+
+O preço efetivamente praticado também deverá ser preservado.
+
+
+
+9. CUSTO MÉDIO
+Status: C — DECISÃO CONFIRMADA
+
+A metodologia definida para avaliação do estoque é:
+
+CUSTO MÉDIO
+
+Essa decisão está consolidada no DOC-021 e foi incorporada aos documentos
+posteriores.
+
+Não deverá ser substituída por outra metodologia durante a implementação sem
+processo formal de mudança.
+
+Ainda permanecem pendentes detalhes como:
+
+   •   precisão;
+
+   •   arredondamento;
+
+   •   gatilhos exatos de atualização;
+
+   •   tratamento de devoluções;
+
+   •   perdas;
+
+   •   doações;
+
+   •   ajustes;
+
+   •   situações excepcionais.
+
+Esses detalhes não alteram a decisão central de utilização do Custo Médio.
+
+
+
+10. PREÇO HISTÓRICO E PREÇO EFETIVAMENTE PRATICADO
+
+Status: C — DECISÃO CONFIRMADA
+
+Foi consolidada uma distinção importante:
+
+Preço atual
+
+Preço atualmente vigente no catálogo.
+
+Histórico de preços
+
+Histórico de preços praticados/configurados ao longo do tempo.
+
+Preço aplicado
+
+Preço efetivamente aplicado a determinado item de pedido/venda.
+
+O preço efetivamente aplicado deverá permanecer registrado no próprio contexto da
+operação.
+
+Uma alteração futura de preço não deverá alterar pedidos ou vendas anteriores.
+
+Também permanece permitido, conceitualmente, que existam diferentes preços no
+mesmo período, desde que regras futuras autorizem essa situação.
+11. USUÁRIO NÃO É ASSOCIADO
+
+Status: C
+
+Foi consolidada a separação entre:
+
+   •   User;
+
+   •   Associated;
+
+   •   Requestor;
+
+   •   Financial Responsible;
+
+   •   Approver;
+
+   •   Stock Responsible;
+
+   •   Delivery Responsible.
+
+Uma pessoa poderá desempenhar mais de uma função, mas os conceitos não deverão
+ser fundidos.
+
+
+
+12. SOLICITANTE NÃO É NECESSARIAMENTE O ASSOCIADO
+
+Status: C
+
+A arquitetura preserva expressamente:
+
+quem solicita ≠ quem receberá/está relacionado ao item.
+
+Isso é particularmente importante porque um responsável ou chefe poderá solicitar itens
+para diferentes associados.
+
+
+
+13. PEDIDO COMO AGREGADOR
+
+Status: C
+
+O Pedido é um agregador.
+
+O Item do Pedido possui ciclo próprio.
+
+Consequentemente, um mesmo pedido poderá possuir simultaneamente:
+
+   •   item aprovado;
+
+   •   item aguardando reposição;
+
+   •   item cancelado;
+
+   •   item aguardando pagamento;
+
+   •   item em separação;
+
+   •   item entregue;
+   •   item pendente financeiramente.
+
+Essa é uma das decisões estruturais mais importantes da arquitetura.
+
+
+
+14. APROVAÇÃO PARCIAL
+
+Status: C
+
+A aprovação poderá ocorrer por item.
+
+Um item indisponível não deverá obrigatoriamente cancelar todo o pedido.
+
+Da mesma forma, o cancelamento de um item não cancela automaticamente os demais.
+
+
+
+15. PAGAMENTO
+
+Status: C / A
+
+Foi consolidada a separação entre:
+
+Obrigação → Pagamento informado → Análise → Pagamento confirmado → Saldo →
+Quitação
+
+Pagamento informado não equivale automaticamente a pagamento confirmado.
+
+Pagamento parcial é suportado conceitualmente.
+
+
+
+16. AUTORIZAÇÃO PARA PAGAMENTO POSTERIOR
+
+Status: C / E
+
+Foi consolidado o conceito de:
+
+Autorização de Liberação para Pagamento Posterior
+
+Essa autorização permite que uma operação avance excepcionalmente enquanto
+permanece saldo financeiro pendente.
+
+Importante:
+
+Autorização ≠ Pagamento
+
+Autorização ≠ Quitação
+
+Autorização ≠ Perdão da dívida
+
+Autorização ≠ reconhecimento jurídico automático de operação de crédito
+
+A natureza jurídica/contábil definitiva dessa operação ainda deverá ser validada conforme
+o modelo comercial e jurídico aplicável.
+
+
+
+17. ENTREGA NÃO É NECESSARIAMENTE CONCLUSÃO
+Status: C
+
+Um item poderá ser:
+
+Entregue → Pendente de pagamento → Concluído
+
+quando houver saldo financeiro pendente decorrente de autorização válida.
+
+Portanto:
+
+entrega física e encerramento financeiro não são necessariamente o mesmo evento.
+
+
+
+18. ESTOQUE
+
+Status: C / A
+
+Está consolidada a separação entre:
+
+   •   estoque físico;
+
+   •   estoque disponível;
+
+   •   estoque comprometido;
+
+   •   separação;
+
+   •   separado;
+
+   •   entregue/baixado;
+
+   •   bloqueado;
+
+   •   perdido/danificado;
+
+   •   ajustado.
+
+A arquitetura não deverá transformar todos esses conceitos em um único campo de
+estado quando isso produzir ambiguidade.
+
+
+
+19. INVENTÁRIO
+
+Status: C / A
+
+O inventário deverá comparar:
+
+Estoque registrado ↔ Estoque físico
+
+Divergência não será automaticamente classificada como perda.
+
+Deverá existir análise da causa.
+
+Ajuste será uma nova movimentação, não alteração silenciosa do histórico.
+
+
+
+20. VENDA
+Status: C / A
+
+Está consolidada a distinção:
+
+Pedido ≠ Venda
+
+Um pedido representa intenção/processo comercial.
+
+A venda representa o fato comercial efetivamente realizado.
+
+Nem todo item de pedido necessariamente resultará em venda.
+
+
+
+21. RECEITA
+
+Status: A / P
+
+Está consolidado que:
+
+Pagamento ≠ Receita automaticamente.
+
+A definição definitiva do reconhecimento da receita permanece pendente.
+
+
+
+22. RESULTADO
+
+Status: A / P
+
+Conceitualmente:
+
+Resultado = Receita − Custos
+
+Entretanto, a definição completa depende da definição de:
+
+   •   reconhecimento da receita;
+
+   •   custo aplicável;
+
+   •   devoluções;
+
+   •   estornos;
+
+   •   perdas;
+
+   •   descontos;
+
+   •   ajustes.
+
+Portanto, a fórmula conceitual está estabelecida, mas o reconhecimento econômico
+definitivo permanece pendente.
+
+
+
+23. DEVOLUÇÕES E ESTORNOS
+
+Status: C / A
+
+Foi consolidado o princípio:
+correção não apaga o fato original.
+
+Depois de uma entrega, por exemplo, não se deverá simplesmente editar o estado para
+“cancelado”.
+
+Deverão ser utilizados processos próprios, tais como:
+
+   •   devolução;
+
+   •   reversão;
+
+   •   estorno;
+
+   •   ajuste.
+
+
+
+24. HISTÓRICO
+
+Status: C
+
+Histórico é elemento estrutural.
+
+Não deverá ser apagado silenciosamente.
+
+Correções deverão gerar novos fatos ou registros de correção.
+
+
+
+25. AUDITORIA
+
+Status: C / A
+
+Auditoria é transversal.
+
+Deverá preservar, conforme aplicável:
+
+   •   quem;
+
+   •   quando;
+
+   •   Tenant;
+
+   •   entidade;
+
+   •   ação;
+
+   •   resultado;
+
+   •   estado anterior;
+
+   •   estado novo;
+
+   •   justificativa;
+
+   •   autorização;
+
+   •   contexto especial.
+26. HISTÓRICO ≠ AUDITORIA
+
+Status: C
+
+A revisão confirmou a distinção:
+
+Histórico
+
+Mostra a evolução do objeto.
+
+Auditoria
+
+Mostra quem realizou determinada ação, em qual contexto e sob qual autoridade.
+
+Ambos são necessários.
+
+
+
+27. AUTORIZAÇÃO E ESCOPO
+
+Status: C / A
+
+Foi consolidada a separação:
+
+Identidade ≠ Perfil ≠ Permissão ≠ Escopo ≠ Responsabilidade
+
+Possuir uma permissão não significa possuir acesso irrestrito.
+
+
+
+28. NÍVEIS CONCEITUAIS DE ESCOPO
+
+Foram consolidados os níveis conceituais:
+
+   •   E0 — próprio;
+
+   •   E1 — associados vinculados;
+
+   •   E2 — grupo/seção;
+
+   •   E3 — Tenant;
+
+   •   E4 — plataforma/global.
+
+A matriz definitiva de perfis e permissões ainda deverá ser consolidada posteriormente.
+
+
+
+29. RELATÓRIOS
+
+Status: C / A
+
+Relatórios são consumidores das fontes de verdade.
+
+Não deverão criar uma segunda fonte oficial dos dados.
+
+Acesso aos relatórios deverá considerar:
+
+   •   perfil;
+
+   •   permissão;
+   •   escopo;
+
+   •   sensibilidade;
+
+   •   dados retornados;
+
+   •   detalhamento;
+
+   •   exportação.
+
+
+
+30. EXPORTAÇÃO
+
+Status: C
+
+Exportar não é simplesmente uma função de apresentação.
+
+Exportação representa acesso aos dados.
+
+Portanto:
+
+a autorização para visualizar não implica automaticamente autorização para
+exportar.
+
+
+
+31. BUSCA
+
+Status: C
+
+A busca:
+
+localiza dados que o usuário já está autorizado a acessar.
+
+Busca não concede autorização.
+
+Filtros não podem ampliar escopo.
+
+
+
+32. DASHBOARDS
+
+Status: C / A
+
+Dashboards são camada de apresentação e interpretação.
+
+Não são fonte de verdade.
+
+Não alteram regras de negócio.
+
+Não concedem autorização.
+
+Drill-down deverá revalidar autorização.
+
+
+
+33. NOTIFICAÇÕES
+
+Status: C / A
+Foi consolidado:
+
+Evento ≠ Notificação ≠ Ação do usuário
+
+Uma notificação não muda o estado por si só.
+
+Ler uma notificação não significa confirmar uma operação.
+
+Falha de comunicação não deverá invalidar o fato de negócio.
+
+
+
+34. DOCUMENTOS E COMPROVANTES
+
+Status: C / A
+
+Documento/comprovante é evidência.
+
+Não é automaticamente o fato de negócio.
+
+Exemplos:
+
+   •   comprovante de pagamento não significa pagamento confirmado;
+
+   •   foto de entrega não significa automaticamente entrega registrada;
+
+   •   documento de aquisição não significa automaticamente entrada de estoque.
+
+A operação estruturada continua sendo a fonte de verdade.
+
+
+
+35. INTEGRAÇÕES
+
+Status: C / A
+
+Integração não poderá:
+
+   •   ultrapassar autorização;
+
+   •   quebrar Tenant;
+
+   •   alterar fatos internos sem regra;
+
+   •   criar duplicidade;
+
+   •   substituir a fonte de verdade interna.
+
+Deverão existir referências internas e externas.
+
+
+
+36. IDEMPOTÊNCIA
+
+Status: C / A
+
+Operações críticas deverão possuir mecanismo de prevenção ou tratamento de
+duplicidade.
+
+O mecanismo técnico ainda não foi escolhido.
+A decisão arquitetural, porém, está consolidada.
+
+
+
+37. FALHAS
+
+Status: C / A
+
+Foi consolidado:
+
+falha técnica não significa automaticamente cancelamento do negócio.
+
+Deverá ser possível distinguir:
+
+   •   falha;
+
+   •   resultado desconhecido;
+
+   •   resultado parcial;
+
+   •   resultado completo.
+
+
+
+38. RECUPERAÇÃO
+
+Status: C / A
+
+Backup e recuperação são conceitos distintos.
+
+A existência de backup não comprova capacidade de recuperação.
+
+Recuperações deverão ser:
+
+   •   controladas;
+
+   •   testadas;
+
+   •   rastreáveis;
+
+   •   compatíveis com Tenant;
+
+   •   compatíveis com histórico;
+
+   •   reconciliáveis.
+
+
+
+39. MIGRAÇÃO
+
+Status: C / A
+
+As planilhas existentes são:
+
+evidência AS-IS, não modelo TO-BE.
+
+A migração deverá:
+
+   •   preservar origem;
+
+   •   normalizar;
+   •   validar;
+
+   •   identificar ambiguidades;
+
+   •   rejeitar sem apagar;
+
+   •   evitar invenção de dados;
+
+   •   permitir reconciliação.
+
+
+
+40. DADOS HISTÓRICOS
+
+Status: C
+
+Não deverão ser inventados:
+
+   •   pagamentos;
+
+   •   vendas;
+
+   •   associados;
+
+   •   responsáveis financeiros;
+
+   •   datas;
+
+   •   preços efetivamente praticados;
+
+   •   custos;
+
+   •   estados históricos.
+
+Quando o dado não puder ser comprovado, deverá ser classificado adequadamente.
+
+
+
+41. CONFIGURAÇÃO POR TENANT
+
+Status: C / A
+
+Tenant poderá configurar aspectos operacionais permitidos.
+
+Não poderá configurar livremente:
+
+   •   G0;
+
+   •   Root;
+
+   •   isolamento;
+
+   •   integridade de auditoria;
+
+   •   segurança estrutural;
+
+   •   governança;
+
+   •   arquitetura fundamental.
+42. ESTADOS E MÁQUINAS
+
+A revisão confirmou coerência entre:
+
+   •   Pedido;
+
+   •   Item;
+
+   •   Financeiro;
+
+   •   Estoque;
+
+   •   Autorização.
+
+Também foi confirmada uma decisão importante:
+
+nem todo conceito deve ser transformado em um único campo de estado.
+
+Quando necessário, deverão existir dimensões separadas.
+
+Isso evita explosão combinatória de estados.
+
+
+
+43. PRINCIPAIS PENDÊNCIAS TRANSVERSAIS
+
+A revisão identificou que as pendências existentes se concentram principalmente em
+especificação, e não em ausência de arquitetura.
+
+Entre as principais:
+
+Governança
+
+   •   mecanismo definitivo de dupla autorização;
+
+   •   procedimento break-glass;
+
+   •   retenção de auditoria;
+
+   •   critérios de congelamento.
+
+Usuários
+
+   •   catálogo definitivo de perfis;
+
+   •   permissões;
+
+   •   escopos;
+
+   •   múltiplos Tenants por usuário;
+
+   •   delegações.
+
+Financeiro
+
+   •   unidade definitiva da obrigação;
+
+   •   reconhecimento de receita;
+
+   •   vencimento;
+   •    juros;
+
+   •    créditos;
+
+   •    estornos;
+
+   •    devoluções;
+
+   •    tratamento de pagamento parcial;
+
+   •    comprovação/validação de pagamento.
+
+Comercial
+
+   •    fonte do preço;
+
+   •    promoções;
+
+   •    descontos;
+
+   •    momento de fixação do preço.
+
+Estoque
+
+   •    reserva/comprometimento;
+
+   •    momento da baixa;
+
+   •    estoque negativo;
+
+   •    devoluções;
+
+   •    perdas;
+
+   •    danos;
+
+   •    localização;
+
+   •    variações;
+
+   •    lotes.
+
+Custo
+
+   •    gatilhos exatos do Custo Médio;
+
+   •    precisão;
+
+   •    arredondamento;
+
+   •    perdas;
+
+   •    doações;
+
+   •    devoluções.
+
+Integrações
+
+   •    sistemas externos;
+
+   •    contratos;
+   •   autenticação;
+
+   •   frequência;
+
+   •   eventos;
+
+   •   reconciliação;
+
+   •   contingência.
+
+Recuperação
+
+   •   RPO;
+
+   •   RTO;
+
+   •   retenção;
+
+   •   periodicidade;
+
+   •   estratégia de backup;
+
+   •   testes.
+
+
+
+44. PENDÊNCIAS QUE NÃO DEVEM SER RESOLVIDAS POR HIPÓTESE
+
+A revisão estabelece expressamente que não deverão ser inventados, neste momento:
+
+   •   tecnologia;
+
+   •   banco de dados;
+
+   •   API;
+
+   •   provedor;
+
+   •   infraestrutura;
+
+   •   mecanismo de autenticação;
+
+   •   RPO;
+
+   •   RTO;
+
+   •   regras contábeis;
+
+   •   regras jurídicas de crédito;
+
+   •   políticas financeiras não decididas;
+
+   •   perfis definitivos;
+
+   •   permissões definitivas;
+
+   •   mecanismos técnicos de idempotência;
+
+   •   mecanismo de reserva de estoque.
+
+Esses elementos deverão ser definidos quando houver base suficiente para decisão.
+45. CONFLITOS E DUPLICIDADES IDENTIFICADOS
+
+A revisão não identificou conflito estrutural que exija reescrever a arquitetura inteira.
+
+Foram identificadas áreas que deverão ser consolidadas na fase seguinte para evitar
+múltiplas fontes documentais da mesma regra.
+
+Principalmente:
+
+    1. matriz de autoridade;
+
+    2. matriz de permissões;
+
+    3. matriz de escopos;
+
+    4. matriz de estados;
+
+    5. matriz de eventos;
+
+    6. matriz de regras de negócio;
+
+    7. matriz de entidades;
+
+    8. matriz de requisitos;
+
+    9. matriz de rastreabilidade;
+
+    10. matriz de pendências.
+
+Essas consolidações não constituem novas arquiteturas.
+
+São mecanismos de controle da arquitetura já produzida.
+
+
+
+46. PRINCÍPIO DE SSOT DOCUMENTAL
+
+A partir deste fechamento, deverá ser adotado:
+
+uma regra estrutural deverá possuir uma fonte oficial de verdade documental.
+
+Outros documentos poderão referenciá-la, mas não deverão criar versões paralelas da
+mesma regra.
+
+Isso reduz o risco de:
+
+    •   contradição;
+
+    •   duplicidade;
+
+    •   evolução divergente;
+
+    •   interpretação diferente pelo Lovable;
+
+    •   manutenção documental inconsistente.
+
+
+
+47. DECISÕES CONFIRMADAS QUE NÃO DEVEM SER REABERTAS SEM MOTIVO
+As seguintes decisões passam a ser tratadas como consolidadas:
+
+   1. plataforma multi-tenant;
+
+   2. um Root;
+
+   3. break-glass separado;
+
+   4. Root mantém identidade ao assumir Tenant;
+
+   5. G0 protegido;
+
+   6. Lovable não é autoridade de governança;
+
+   7. User ≠ Associated;
+
+   8. Requestor ≠ Associated;
+
+   9. Financial Responsible é conceito distinto;
+
+   10. Pedido é agregador;
+
+   11. Item possui ciclo próprio;
+
+   12. aprovação parcial;
+
+   13. cancelamento por item;
+
+   14. pagamento parcial;
+
+   15. autorização para pagamento posterior;
+
+   16. autorização ≠ pagamento;
+
+   17. entrega ≠ conclusão financeira;
+
+   18. Produto ≠ Estoque;
+
+   19. Custo ≠ Preço;
+
+   20. preço efetivamente praticado é preservado;
+
+   21. Custo Médio;
+
+   22. venda ≠ pedido;
+
+   23. pagamento ≠ receita;
+
+   24. histórico não é apagado;
+
+   25. auditoria é transversal;
+
+   26. busca não concede acesso;
+
+   27. exportação exige autorização;
+
+   28. integração não ultrapassa governança;
+
+   29. idempotência é requisito;
+
+   30. reconciliação é processo próprio;
+    31. backup ≠ recuperação;
+
+    32. recuperação deve ser testada;
+
+    33. planilhas são AS-IS;
+
+    34. dados históricos não devem ser inventados.
+
+
+
+48. GATE DE ARQUITETURA
+
+Com este fechamento, a arquitetura conceitual passa a ser considerada:
+
+ARQUITETURA CONSOLIDADA PARA ESPECIFICAÇÃO
+
+Isso significa:
+
+    •   a concepção estrutural foi suficientemente desenvolvida;
+
+    •   os principais domínios foram identificados;
+
+    •   as relações entre domínios foram estabelecidas;
+
+    •   os principais fluxos foram definidos;
+
+    •   as máquinas de estado foram estruturadas;
+
+    •   segurança e governança foram incorporadas;
+
+    •   falhas e recuperação foram consideradas;
+
+    •   as principais decisões foram registradas.
+
+Isso não significa:
+
+    •   arquitetura técnica fechada;
+
+    •   banco definido;
+
+    •   código autorizado;
+
+    •   implementação autorizada;
+
+    •   todos os requisitos funcionais detalhados;
+
+    •   todas as regras financeiras fechadas.
+
+
+
+49. GATE PARA A PRÓXIMA FASE
+
+Antes da implementação, deverá ser produzida a consolidação das seguintes matrizes:
+
+M-01 — Entidades e Domínios
+
+Quem é responsável por cada entidade.
+
+M-02 — Autoridade, Perfil, Permissão e Escopo
+
+Quem pode fazer o quê e sobre quais dados.
+M-03 — Estados e Transições
+
+Quais estados existem e quais transições são permitidas.
+
+M-04 — Eventos
+
+Quais eventos existem, sua origem e efeitos.
+
+M-05 — Regras de Negócio
+
+Fonte única das regras.
+
+M-06 — Requisitos
+
+Relação entre requisito, regra, domínio e teste.
+
+M-07 — Rastreabilidade
+
+Relação entre operação, entidade, usuário, evento, auditoria e histórico.
+
+M-08 — Pendências
+
+O que está decidido, pendente ou condicionado.
+
+M-09 — Riscos
+
+Riscos arquiteturais e operacionais.
+
+M-10 — Decisões
+
+Registro das decisões definitivas e sua origem.
+
+
+
+50. CLASSIFICAÇÃO DA DOCUMENTAÇÃO ATUAL
+
+Categoria        Situação
+
+Descoberta       Consolidada conceitualmente
+
+Requisitos       Estruturados
+
+Produto          Estruturado
+
+Domínios         Estruturados
+
+Dados            Estruturados conceitualmente
+
+Processos        Estruturados
+
+Estados          Estruturados conceitualmente
+
+Autorizações     Estruturadas conceitualmente
+
+Segurança        Estruturada conceitualmente
+
+Auditoria        Estruturada conceitualmente
+Categoria        Situação
+
+Relatórios       Estruturados conceitualmente
+
+Configuração     Estruturada conceitualmente
+
+Catálogo         Estruturado conceitualmente
+
+Custos           Estruturados, Custo Médio confirmado
+
+Estoque          Estruturado conceitualmente
+
+Inventário       Estruturado conceitualmente
+
+Migração         Estruturada conceitualmente
+
+Usuários         Estruturados conceitualmente
+
+Notificações     Estruturadas conceitualmente
+
+Busca            Estruturada conceitualmente
+
+Dashboards       Estruturados conceitualmente
+
+Histórico        Estruturado conceitualmente
+
+Documentos       Estruturados conceitualmente
+
+Integrações      Estruturadas conceitualmente
+
+Confiabilidade Estruturada conceitualmente
+
+Recuperação      Estruturada conceitualmente
+
+Implementação Não iniciada
+
+
+
+51. O QUE NÃO DEVE ACONTECER A PARTIR DE AGORA
+
+Não deverá ocorrer:
+
+   •    criação indiscriminada de novos documentos;
+
+   •    criação de nova arquitetura sem lacuna comprovada;
+
+   •    implementação direta em produção;
+
+   •    criação de banco por hipótese;
+
+   •    criação de permissões não validadas;
+
+   •    criação de estados não documentados;
+
+   •    alteração de G0 por conveniência;
+
+   •    duplicação de regras;
+   •   criação de fonte paralela de verdade;
+
+   •   transformação automática das planilhas em modelo definitivo;
+
+   •   inferência de dados históricos;
+
+   •   inclusão automática de funcionalidades apenas porque são tecnicamente fáceis.
+
+
+
+52. CONDIÇÃO PARA IMPLEMENTAÇÃO
+
+A implementação somente deverá avançar depois que os elementos necessários
+estiverem suficientemente especificados para o módulo correspondente.
+
+A implementação deverá ocorrer de forma:
+
+controlada → incremental → testável → homologável → auditável
+
+e não como geração indiscriminada de toda a plataforma de uma única vez.
+
+
+
+53. RELAÇÃO COM UAT
+
+A revisão reafirma:
+
+UAT será determinado por risco e impacto.
+
+Nem toda alteração exige necessariamente UAT formal.
+
+Entretanto, quando houver dúvida relevante sobre a necessidade de UAT:
+
+deverá ser solicitada confirmação antes de prosseguir.
+
+A regressão deverá ser proporcional ao impacto da alteração.
+
+
+
+54. CONGELAMENTO
+
+Após a consolidação definitiva das matrizes, os elementos classificados como G0
+deverão ser formalmente congelados.
+
+Elementos de menor criticidade poderão possuir graus diferentes de congelamento.
+
+Nenhuma área deverá ser considerada congelada simplesmente por convenção informal.
+
+
+
+55. STATUS DE FECHAMENTO
+
+Resultado:
+
+APROVADO PARA CONSOLIDAÇÃO DE ESPECIFICAÇÃO
+
+Não significa:
+
+APROVADO PARA IMPLEMENTAÇÃO IMEDIATA
+
+Significa:
+A fase de arquitetura conceitual dos DOC-001 a DOC-042 atingiu nível suficiente para que
+o próximo trabalho seja de consolidação, especificação e preparação controlada da
+implementação, sem necessidade de continuar criando arquitetura
+indiscriminadamente.
+
+
+
+56. DECISÃO DE GOVERNANÇA DO FECHAMENTO
+
+Fica estabelecido:
+
+DOC-042 encerra a sequência arquitetural inicial.
+
+E:
+
+A partir deste ponto, nenhuma nova arquitetura será criada automaticamente.
+
+Qualquer novo documento deverá ser criado somente se a revisão ou a especificação
+demonstrar uma necessidade concreta.
+
+
+
+57. PRÓXIMA ETAPA
+
+A próxima etapa será:
+
+CONSOLIDAÇÃO ARQUITETURAL E ESPECIFICAÇÃO
+
+A ordem recomendada será:
+
+1. Consolidar entidades e domínios
+↓
+2. Consolidar autoridade, perfis, permissões e escopos
+↓
+3. Consolidar estados e transições
+↓
+4. Consolidar regras de negócio
+↓
+5. Consolidar requisitos
+↓
+6. Consolidar eventos e integrações
+↓
+7. Consolidar rastreabilidade
+↓
+8. Consolidar pendências e decisões
+↓
+9. Consolidar riscos
+↓
+10. Fechar Arquitetura V1.0
+↓
+11. Especificar funcionalmente
+↓
+12. Especificar tecnicamente somente o necessário
+↓
+13. Preparar implementação controlada
+↓
+14. Homologar
+↓
+15. Liberar
+
+
+
+58. ENCERRAMENTO
+
+Os DOC-001 a DOC-042 constituem a primeira grande camada arquitetural do produto.
+
+O conjunto estabelece uma plataforma concebida como:
+
+um sistema comercial, operacional e de gestão de estoque multi-tenant, com
+pedidos, itens, associados, pagamentos, autorizações, estoque, vendas, receitas,
+custos, resultados, relatórios, governança, auditoria, integrações, confiabilidade e
+recuperação, estruturado para futura integração financeira.
+
+A arquitetura preserva como princípios fundamentais:
+
+governança → segurança → Tenant → identidade → autorização → associado → produto →
+estoque → pedido → item → obrigação → pagamento → autorização excepcional →
+separação → entrega → venda → receita → custo → resultado → histórico → auditoria →
+integração → reconciliação → recuperação.
+
+A sequência arquitetural inicial está, portanto, encerrada.
+
+O próximo trabalho deverá ser de consolidação e especificação, e não de expansão
+indiscriminada da arquitetura.
+
+
+
+REGISTRO FINAL
+
+DOC-001 a DOC-042: revisão transversal realizada.
+Arquitetura conceitual: consolidada.
+Custo Médio: confirmado.
+Multi-tenancy: confirmado.
+Governança G0: estabelecida conceitualmente.
+Máquinas de estado: estruturadas.
+Segurança/auditoria: estruturadas.
+Integrações: estruturadas conceitualmente.
+Confiabilidade/recuperação: estruturadas conceitualmente.
+Pendências: identificadas e classificadas.
+Implementação: ainda não iniciada.
+Novos documentos arquiteturais: não autorizados automaticamente.
+Próximo gate: consolidação das matrizes e preparação da Arquitetura V1.0.
+

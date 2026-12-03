@@ -1,0 +1,1695 @@
+DOC-027 — ARQUITETURA DE INTEGRAÇÃO FINANCEIRA EXTERNA E PREPARAÇÃO
+PARA SISTEMA FINANCEIRO
+
+Versão: 0.1
+Status: CONCEITUAL / EM VALIDAÇÃO
+Natureza: Arquitetura de integração e interoperabilidade
+Dependências principais: DOC-005, DOC-012, DOC-014, DOC-016, DOC-017, DOC-
+018, DOC-021, DOC-023, DOC-024, DOC-025 e DOC-026
+Próximo documento sugerido: DOC-028 — Arquitetura de Identificadores, Referências e
+Rastreabilidade entre Sistemas
+
+
+
+1. OBJETIVO
+
+Este documento estabelece os princípios para que o sistema possa futuramente integrar-
+se a um sistema financeiro externo sem comprometer sua arquitetura interna.
+
+A integração deverá ser tratada como uma fronteira entre sistemas, e não como
+transferência indiscriminada de dados.
+
+O objetivo é garantir:
+
+    •   independência entre os domínios;
+
+    •   preservação do histórico;
+
+    •   identificação inequívoca das operações;
+
+    •   segurança;
+
+    •   rastreabilidade;
+
+    •   controle de duplicidade;
+
+    •   idempotência;
+
+    •   tratamento de falhas;
+
+    •   reconciliação;
+
+    •   reprocessamento controlado;
+
+    •   auditoria;
+
+    •   versionamento;
+
+    •   governança da integração.
+
+Nenhum sistema financeiro externo específico é definido neste documento.
+
+
+
+2. PRINCÍPIO DE INDEPENDÊNCIA
+
+O sistema operacional deverá possuir sua própria verdade operacional.
+
+Um sistema financeiro externo poderá possuir sua própria verdade financeira/contábil.
+A integração deverá estabelecer uma relação controlada entre essas duas realidades.
+
+Não deverá existir o princípio:
+
+“O sistema externo passa a ser a fonte de verdade de tudo.”
+
+Da mesma forma, o sistema operacional não deverá assumir automaticamente a função
+de sistema contábil ou financeiro completo.
+
+
+
+3. FRONTEIRA ENTRE DOMÍNIOS
+
+A arquitetura deverá distinguir:
+
+Sistema operacional
+
+Responsável, conforme o escopo definido, por:
+
+   •   produtos;
+
+   •   catálogo;
+
+   •   pedidos;
+
+   •   itens;
+
+   •   associados;
+
+   •   estoque;
+
+   •   separação;
+
+   •   entrega;
+
+   •   vendas;
+
+   •   obrigações operacionais;
+
+   •   pagamentos registrados;
+
+   •   operações de loja;
+
+   •   relatórios operacionais.
+
+Sistema financeiro externo
+
+Poderá futuramente ser responsável por:
+
+   •   contas financeiras;
+
+   •   conciliação bancária;
+
+   •   contas a receber;
+
+   •   contas a pagar;
+
+   •   classificação financeira;
+
+   •   contabilidade;
+   •      fluxo de caixa;
+
+   •      obrigações fiscais;
+
+   •      relatórios financeiros especializados.
+
+O escopo definitivo do sistema externo dependerá da integração escolhida.
+
+
+
+4. INTEGRAÇÃO NÃO É DUPLICAÇÃO DE FONTE DE VERDADE
+
+A integração não deverá criar cópias concorrentes do mesmo fato sem estabelecer
+claramente:
+
+   •      qual sistema originou o fato;
+
+   •      qual sistema recebeu o fato;
+
+   •      qual identificador representa o fato em cada sistema;
+
+   •      qual sistema pode alterá-lo;
+
+   •      como alterações são sincronizadas;
+
+   •      como divergências são tratadas.
+
+
+
+5. SISTEMA DE ORIGEM
+
+Cada informação integrada deverá possuir um conceito de sistema de origem.
+
+Exemplo:
+
+Pedido originado no sistema operacional
+
+→ posteriormente enviado ao sistema financeiro.
+
+Nesse caso, o sistema operacional continua sendo a origem do pedido.
+
+O sistema financeiro não deverá alterar silenciosamente o pedido original.
+
+
+
+6. SISTEMA DE DESTINO
+
+O sistema que recebe a informação deverá manter referência à origem.
+
+Exemplo:
+
+Operacional
+
+Pedido:
+
+PED-000123
+
+→ integração
+
+Financeiro externo
+Documento:
+
+FIN-98765
+
+A relação entre ambos deverá ser preservada.
+
+
+
+7. IDENTIFICAÇÃO INTERNA E EXTERNA
+
+A arquitetura deverá separar:
+
+   •   identificador interno;
+
+   •   identificador externo;
+
+   •   identificador da integração;
+
+   •   identificador do evento;
+
+   •   identificador da tentativa de processamento.
+
+Não se deverá utilizar automaticamente o identificador externo como identificador
+interno.
+
+
+
+8. MAPA DE CORRESPONDÊNCIA
+
+A integração deverá possuir mecanismo conceitual de correspondência entre entidades.
+
+Exemplo:
+
+Sistema operacional Sistema financeiro
+
+Associado A           Cliente 458
+
+Pedido 1001           Documento 7852
+
+Obrigação 3001        Conta a receber 9217
+
+Pagamento 4001        Recebimento 5512
+
+Essa correspondência deverá ser persistida e auditável.
+
+
+
+9. ENTIDADES POTENCIALMENTE INTEGRÁVEIS
+
+Dependendo do escopo futuro, poderão ser integrados:
+
+   •   Tenant;
+
+   •   Associado;
+
+   •   responsável financeiro;
+
+   •   produto;
+
+   •   venda;
+   •   pedido;
+
+   •   item;
+
+   •   obrigação;
+
+   •   pagamento;
+
+   •   crédito;
+
+   •   estorno;
+
+   •   devolução;
+
+   •   receita;
+
+   •   custo;
+
+   •   resultado.
+
+Entretanto, a integração de cada entidade deverá ser decidida individualmente.
+
+Não se presume que todas serão integradas.
+
+
+
+10. EVENTOS DE INTEGRAÇÃO
+
+A arquitetura deverá privilegiar a transmissão de eventos ou fatos relevantes, em vez de
+depender exclusivamente de cópias integrais de registros.
+
+Exemplos conceituais:
+
+   •   obrigação criada;
+
+   •   obrigação alterada;
+
+   •   pagamento confirmado;
+
+   •   pagamento estornado;
+
+   •   crédito criado;
+
+   •   crédito aplicado;
+
+   •   venda reconhecida;
+
+   •   devolução registrada;
+
+   •   operação cancelada.
+
+O conjunto definitivo de eventos permanece PENDENTE.
+
+
+
+11. EVENTO NÃO É ESTADO
+
+Um evento representa algo que aconteceu.
+
+Um estado representa a situação atual de determinada entidade.
+Exemplo:
+
+Evento:
+
+Pagamento confirmado em 25/09/2026.
+
+Estado:
+
+Obrigação = Parcialmente paga.
+
+A integração deverá preservar essa diferença.
+
+
+
+12. IDEMPOTÊNCIA
+
+A integração deverá ser projetada para evitar processamento duplicado.
+
+Exemplo:
+
+O sistema envia:
+
+Pagamento confirmado — Evento EVT-123
+
+O sistema externo recebe e processa.
+
+Por falha de comunicação, o sistema operacional não recebe confirmação e envia
+novamente o mesmo evento.
+
+O sistema externo deverá reconhecer que:
+
+EVT-123 já foi processado.
+
+Não deverá criar um segundo pagamento.
+
+
+
+13. CHAVE DE IDEMPOTÊNCIA
+
+Cada operação integrada deverá possuir uma referência que permita determinar se
+aquela operação já foi processada.
+
+A definição técnica da chave permanece PENDENTE.
+
+Conceitualmente, poderá estar relacionada a:
+
+   •   identificador do evento;
+
+   •   identificador da entidade;
+
+   •   tipo da operação;
+
+   •   versão;
+
+   •   Tenant.
+
+
+
+14. DUPLICIDADE
+
+Duplicidade poderá ocorrer em diferentes níveis:
+14.1 Duplicidade de envio
+
+O mesmo evento é enviado duas vezes.
+
+14.2 Duplicidade de processamento
+
+O evento é recebido e processado duas vezes.
+
+14.3 Duplicidade de entidade
+
+Uma mesma obrigação gera dois registros externos.
+
+14.4 Duplicidade financeira
+
+Um pagamento é registrado duas vezes.
+
+A arquitetura deverá distinguir esses problemas.
+
+
+
+15. CONFIRMAÇÃO DE RECEBIMENTO
+
+O envio de um dado não deverá significar automaticamente que o sistema externo o
+processou.
+
+Deverão ser conceitualmente distintas:
+
+Enviado → Recebido → Processado → Confirmado
+
+A implementação definitiva poderá utilizar menos ou mais etapas, mas não deverá
+assumir equivalência automática.
+
+
+
+16. FALHA DE COMUNICAÇÃO
+
+Caso o sistema externo esteja indisponível, a operação interna não deverá
+necessariamente ser perdida.
+
+A arquitetura deverá permitir:
+
+   •   registrar o fato internamente;
+
+   •   identificar que precisa ser integrado;
+
+   •   tentar novamente;
+
+   •   registrar tentativas;
+
+   •   identificar sucesso;
+
+   •   identificar falha definitiva;
+
+   •   encaminhar para tratamento manual quando necessário.
+
+
+
+17. REPROCESSAMENTO
+
+O reprocessamento deverá ser controlado.
+Não deverá significar:
+
+“Executar novamente sem verificar o que já aconteceu.”
+
+Antes do reprocessamento deverão ser consideradas:
+
+   •   identificação do evento;
+
+   •   estado atual;
+
+   •   histórico de tentativas;
+
+   •   confirmação externa;
+
+   •   idempotência;
+
+   •   eventual processamento parcial.
+
+
+
+18. ERRO TEMPORÁRIO E ERRO DEFINITIVO
+
+A arquitetura deverá distinguir, conceitualmente:
+
+Erro temporário
+
+Exemplos:
+
+   •   indisponibilidade;
+
+   •   timeout;
+
+   •   falha de comunicação;
+
+   •   indisponibilidade momentânea do serviço externo.
+
+Pode permitir nova tentativa.
+
+Erro definitivo
+
+Exemplos:
+
+   •   entidade inválida;
+
+   •   campo obrigatório incompatível;
+
+   •   regra rejeitada pelo sistema externo;
+
+   •   cadastro inexistente;
+
+   •   operação não permitida.
+
+Deverá exigir correção ou decisão antes de novo processamento.
+
+
+
+19. INTEGRAÇÃO PARCIAL
+
+Uma operação poderá ser processada parcialmente.
+
+Exemplo:
+Pedido com três obrigações:
+
+    •   Associado A → integrado;
+
+    •   Associado B → integrado;
+
+    •   Associado C → rejeitado.
+
+O sistema não deverá interpretar automaticamente o resultado como falha integral.
+
+Deverá registrar o resultado por unidade integrada.
+
+
+
+20. CONCILIAÇÃO ENTRE SISTEMAS
+
+A integração deverá permitir comparar:
+
+Sistema operacional
+
+com
+
+Sistema financeiro externo
+
+para identificar:
+
+    •   registros ausentes;
+
+    •   registros duplicados;
+
+    •   valores divergentes;
+
+    •   datas divergentes;
+
+    •   status divergentes;
+
+    •   pagamentos não encontrados;
+
+    •   obrigações não encontradas;
+
+    •   estornos ausentes;
+
+    •   créditos divergentes.
+
+
+
+21. CONCILIAÇÃO NÃO ALTERA AUTOMATICAMENTE OS DADOS
+
+Identificar uma divergência não deverá significar corrigi-la automaticamente.
+
+Exemplo:
+
+Operacional:
+
+R$ 150,00
+
+Financeiro:
+
+R$ 140,00
+
+A arquitetura deverá registrar a divergência e encaminhá-la para tratamento.
+Não deverá escolher automaticamente qual valor é correto sem regra autorizada.
+
+
+
+22. DIVERGÊNCIA DE VALORES
+
+Toda divergência financeira relevante deverá permitir identificar:
+
+   •   valor interno;
+
+   •   valor externo;
+
+   •   diferença;
+
+   •   entidade;
+
+   •   origem;
+
+   •   data;
+
+   •   responsável;
+
+   •   situação;
+
+   •   tratamento aplicado.
+
+
+
+23. DIVERGÊNCIA DE STATUS
+
+Também poderá existir divergência de estado.
+
+Exemplo:
+
+Sistema operacional:
+
+Pagamento confirmado
+
+Sistema externo:
+
+Pagamento pendente
+
+Essa situação deverá ser identificada como divergência, e não resolvida silenciosamente.
+
+
+
+24. RECONCILIAÇÃO MANUAL
+
+A arquitetura deverá admitir tratamento manual de exceções.
+
+O tratamento deverá preservar:
+
+   •   motivo;
+
+   •   responsável;
+
+   •   data;
+
+   •   situação anterior;
+
+   •   decisão;
+    •   eventual autorização;
+
+    •   resultado.
+
+
+
+25. SEGURANÇA DA INTEGRAÇÃO
+
+A integração deverá respeitar:
+
+    •   Tenant;
+
+    •   identidade;
+
+    •   autorização;
+
+    •   escopo;
+
+    •   menor privilégio;
+
+    •   segregação de funções;
+
+    •   auditoria.
+
+Uma integração técnica não deverá criar um caminho alternativo para contornar as regras
+de autorização do sistema.
+
+
+
+26. ISOLAMENTO ENTRE TENANTS
+
+Informações de um Tenant não poderão ser enviadas ao contexto financeiro de outro
+Tenant.
+
+A identificação do Tenant deverá fazer parte do contexto da operação de integração.
+
+Essa regra constitui requisito estrutural.
+
+
+
+27. ROOT E INTEGRAÇÕES
+
+A existência de privilégio Root não deverá eliminar a rastreabilidade da integração.
+
+Uma ação realizada por Root deverá preservar:
+
+    •   identidade real;
+
+    •   Tenant, quando aplicável;
+
+    •   contexto assumido;
+
+    •   ação;
+
+    •   data/hora;
+
+    •   resultado;
+
+    •   justificativa;
+
+    •   autorização, quando necessária.
+28. BREAK-GLASS
+
+O mecanismo break-glass permanece excepcional.
+
+Caso uma ação emergencial provoque ou permita integração financeira, o evento deverá
+ser especialmente auditado.
+
+A integração não deverá utilizar o break-glass como fluxo operacional normal.
+
+
+
+29. ALTERAÇÃO DE DADOS APÓS INTEGRAÇÃO
+
+Uma alteração posterior não deverá simplesmente substituir o valor anterior.
+
+Exemplo:
+
+Obrigação enviada:
+
+R$ 100,00
+
+Posteriormente corrigida para:
+
+R$ 120,00
+
+O histórico deverá permitir identificar:
+
+    •   valor original;
+
+    •   valor corrigido;
+
+    •   motivo;
+
+    •   responsável;
+
+    •   data;
+
+    •   impacto na integração;
+
+    •   situação do registro externo.
+
+
+
+30. VERSIONAMENTO
+
+Informações integradas poderão sofrer evolução.
+
+A arquitetura deverá permitir identificar a versão do fato ou da estrutura transmitida.
+
+Isso evita interpretações ambíguas quando o modelo evoluir.
+
+A estratégia definitiva de versionamento permanece PENDENTE.
+
+
+
+31. COMPATIBILIDADE
+
+Mudanças no modelo interno não deverão automaticamente quebrar integrações
+existentes.
+Deverá existir preocupação com:
+
+      •   compatibilidade;
+
+      •   versionamento;
+
+      •   migração;
+
+      •   período de transição;
+
+      •   manutenção de versões anteriores quando necessário.
+
+
+
+32. INTEGRAÇÃO BIDIRECIONAL
+
+A integração poderá futuramente ser:
+
+Unidirecional
+
+Operacional → Financeiro
+
+ou:
+
+Bidirecional
+
+Operacional ↔ Financeiro
+
+Entretanto, uma integração bidirecional exige definição explícita de:
+
+      •   origem de cada fato;
+
+      •   autoridade de cada sistema;
+
+      •   regras de atualização;
+
+      •   conflitos;
+
+      •   precedência;
+
+      •   reconciliação.
+
+Não deverá existir “sincronização bidirecional” genérica sem essas definições.
+
+
+
+33. SISTEMA EXTERNO NÃO DEVE ALTERAR DIRETAMENTE O DOMÍNIO OPERACIONAL
+
+Caso o sistema financeiro informe:
+
+Pagamento confirmado.
+
+O sistema operacional poderá receber um evento e atualizar seu estado financeiro
+correspondente.
+
+Isso deverá ocorrer através da integração formal.
+
+O sistema financeiro não deverá possuir acesso direto irrestrito às estruturas internas do
+sistema operacional.
+34. PAGAMENTO CONFIRMADO EXTERNAMENTE
+
+Caso futuramente um pagamento seja confirmado no sistema financeiro externo, o fluxo
+conceitual poderá ser:
+
+Sistema financeiro
+
+→ Pagamento confirmado
+
+→ evento de integração
+
+→ sistema operacional
+
+→ identificação da obrigação
+
+→ atualização financeira
+
+→ auditoria
+
+→ eventual atualização do pedido/item.
+
+O processo definitivo dependerá do desenho da integração.
+
+
+
+35. ESTORNO EXTERNO
+
+Caso um pagamento seja estornado externamente:
+
+Estorno externo
+
+→ evento de integração
+
+→ identificação do pagamento original
+
+→ registro do estorno
+
+→ recalculo do saldo
+
+→ eventual alteração do estado financeiro
+
+→ auditoria.
+
+O pagamento original não deverá ser apagado.
+
+
+
+36. CRÉDITOS EXTERNOS
+
+Caso o sistema financeiro seja a origem de um crédito, a integração deverá determinar:
+
+   •   titular;
+
+   •   valor;
+
+   •   origem;
+
+   •   referência;
+
+   •   disponibilidade;
+   •   aplicação;
+
+   •   eventual expiração;
+
+   •   tratamento de divergência.
+
+A regra de crédito externo permanece PENDENTE.
+
+
+
+37. DEVOLUÇÕES
+
+Uma devolução poderá produzir impactos simultâneos em diferentes domínios:
+
+Operacional
+
+   •   item devolvido;
+
+   •   estoque;
+
+   •   venda.
+
+Financeiro
+
+   •   crédito;
+
+   •   estorno;
+
+   •   reembolso;
+
+   •   ajuste da obrigação.
+
+Econômico
+
+   •   receita;
+
+   •   custo;
+
+   •   resultado.
+
+A integração deverá preservar a relação entre esses eventos.
+
+
+
+38. INTEGRAÇÃO DE RECEITA
+
+A integração de receita deverá ser tratada separadamente da integração de pagamento.
+
+Não deverá existir a regra automática:
+
+“Todo pagamento recebido deve ser enviado como receita.”
+
+A definição dependerá do reconhecimento comercial/financeiro estabelecido
+posteriormente.
+
+
+
+39. INTEGRAÇÃO DE CUSTOS
+
+O sistema possui arquitetura baseada em Custo Médio.
+Caso custos sejam enviados ao sistema financeiro externo, deverá ser possível distinguir:
+
+   •   custo de aquisição;
+
+   •   custo médio;
+
+   •   custo atribuído à saída;
+
+   •   custo reconhecido;
+
+   •   eventual ajuste.
+
+Não deverá haver perda da rastreabilidade entre o custo original e o custo utilizado na
+operação.
+
+
+
+40. RELAÇÃO COM O RESULTADO
+
+O resultado econômico poderá futuramente ser utilizado em integração ou relatório
+externo.
+
+Conceitualmente:
+
+Receita reconhecida − Custo reconhecido = Resultado
+
+A integração não deverá antecipar definições contábeis ainda pendentes.
+
+
+
+41. LOG DE INTEGRAÇÃO
+
+Deverá existir conceito de histórico de integração contendo, conforme aplicável:
+
+   •   identificador;
+
+   •   Tenant;
+
+   •   entidade;
+
+   •   evento;
+
+   •   origem;
+
+   •   destino;
+
+   •   data/hora;
+
+   •   versão;
+
+   •   tentativa;
+
+   •   resultado;
+
+   •   erro;
+
+   •   resposta externa;
+
+   •   identificador externo;
+
+   •   status;
+   •   reprocessamento;
+
+   •   responsável por intervenção manual.
+
+
+
+42. AUDITORIA
+
+O log de integração não substitui a auditoria de negócio.
+
+São conceitos diferentes.
+
+Auditoria de negócio
+
+Registra:
+
+“O pagamento foi confirmado.”
+
+Log de integração
+
+Registra:
+
+“O evento de pagamento confirmado foi enviado ao sistema externo, recebido e
+processado.”
+
+Ambos podem ser necessários para reconstrução completa do fato.
+
+
+
+43. NÃO REPUDIAÇÃO OPERACIONAL
+
+A arquitetura deverá permitir demonstrar posteriormente:
+
+   •   qual sistema originou o evento;
+
+   •   qual entidade foi envolvida;
+
+   •   qual usuário provocou o evento;
+
+   •   quando ocorreu;
+
+   •   quando foi enviado;
+
+   •   quando foi recebido;
+
+   •   quando foi processado;
+
+   •   qual resultado ocorreu.
+
+
+
+44. RETRY E REPROCESSAMENTO
+
+A política definitiva de tentativas permanece PENDENTE.
+
+Entretanto, qualquer mecanismo futuro deverá evitar:
+
+   •   duplicidade;
+
+   •   perda de eventos;
+   •   processamento fora de ordem;
+
+   •   alteração silenciosa;
+
+   •   loops de reprocessamento.
+
+
+
+45. ORDEM DOS EVENTOS
+
+Eventos relacionados poderão possuir dependência temporal.
+
+Exemplo:
+
+Obrigação criada
+
+deve existir antes de:
+
+Pagamento confirmado
+
+A arquitetura deverá considerar dependências entre eventos.
+
+Caso um evento seja recebido fora de ordem, deverá existir tratamento controlado.
+
+
+
+46. EVENTOS FORA DE ORDEM
+
+Exemplo:
+
+Recebido primeiro:
+
+Pagamento confirmado
+
+Mas a obrigação ainda não está disponível no sistema externo.
+
+O sistema deverá ser capaz de:
+
+   •   registrar o evento;
+
+   •   identificar dependência;
+
+   •   aguardar;
+
+   •   reprocessar;
+
+   •   encaminhar para conciliação.
+
+Não deverá criar uma obrigação fictícia sem regra autorizada.
+
+
+
+47. INTEGRAÇÃO E ESTADOS INTERNOS
+
+A integração externa não deverá permitir transições internas inválidas.
+
+Exemplo:
+
+Uma mensagem externa não deverá fazer um item:
+
+Aguardando reposição → Entregue
+se essa transição for incompatível com a máquina de estados definida.
+
+O evento recebido deverá ser validado contra as regras internas.
+
+
+
+48. INTEGRAÇÃO E GOVERNANÇA
+
+Toda integração externa deverá possuir:
+
+   •   definição formal;
+
+   •   responsável;
+
+   •   escopo;
+
+   •   documentação;
+
+   •   versão;
+
+   •   critérios de segurança;
+
+   •   regras de erro;
+
+   •   regras de reconciliação;
+
+   •   auditoria;
+
+   •   testes;
+
+   •   UAT quando aplicável;
+
+   •   controle de mudanças.
+
+Uma integração não deverá ser criada apenas porque tecnicamente “é possível”.
+
+
+
+49. NOVA INTEGRAÇÃO
+
+A criação de uma nova integração deverá seguir conceitualmente:
+
+Necessidade → Change Request → Análise de impacto → Classificação de risco →
+Definição arquitetural → Autorização → Implementação controlada → Testes → UAT
+quando aplicável → Homologação → Produção → Monitoramento
+
+Mudanças que afetem G0 deverão seguir o processo específico de governança aplicável.
+
+
+
+50. HOMOLOGAÇÃO
+
+A integração deverá possuir ambiente de homologação antes da utilização produtiva,
+conforme arquitetura de ambientes já estabelecida.
+
+Os testes deverão verificar, conforme risco:
+
+   •   envio;
+
+   •   recebimento;
+   •   processamento;
+
+   •   duplicidade;
+
+   •   falha;
+
+   •   reprocessamento;
+
+   •   divergência;
+
+   •   segurança;
+
+   •   isolamento entre Tenants;
+
+   •   auditoria;
+
+   •   reversão/estorno;
+
+   •   idempotência.
+
+
+
+51. UAT
+
+A necessidade de UAT deverá ser definida segundo risco e impacto.
+
+Mudanças que afetem:
+
+   •   valores;
+
+   •   obrigações;
+
+   •   pagamentos;
+
+   •   saldos;
+
+   •   estornos;
+
+   •   integração de múltiplos Tenants;
+
+   •   segurança;
+
+   •   auditoria;
+
+tendem a exigir maior nível de validação.
+
+Quando houver dúvida sobre a necessidade de UAT, a decisão deverá ser confirmada
+antes do prosseguimento.
+
+
+
+52. REGRESSÃO
+
+Os testes de regressão deverão ser proporcionais ao risco e ao impacto.
+
+Alterações na integração financeira deverão receber atenção especial porque podem
+produzir efeitos simultâneos em:
+
+   •   pedidos;
+
+   •   pagamentos;
+    •   estoque;
+
+    •   vendas;
+
+    •   relatórios;
+
+    •   resultados;
+
+    •   integrações externas.
+
+
+
+53. FALHA TOTAL DO SISTEMA EXTERNO
+
+A indisponibilidade do sistema financeiro externo não deverá necessariamente impedir
+todas as operações internas.
+
+A arquitetura deverá permitir determinar quais operações:
+
+    •   podem continuar;
+
+    •   devem aguardar;
+
+    •   podem ser registradas localmente;
+
+    •   exigem confirmação externa;
+
+    •   não podem prosseguir sem integração.
+
+Essas regras permanecem PENDENTES.
+
+
+
+54. DESACOPLAMENTO
+
+A integração deverá ser desacoplada o suficiente para evitar que uma falha externa
+destrua a operação interna.
+
+Por outro lado, o desacoplamento não poderá produzir inconsistência silenciosa.
+
+Deverá existir equilíbrio entre:
+
+Autonomia operacional
+
+e
+
+Consistência financeira.
+
+
+
+55. DADOS SENSÍVEIS
+
+Somente os dados necessários à integração deverão ser compartilhados.
+
+A arquitetura deverá adotar princípio de minimização.
+
+Não se deverá enviar automaticamente ao sistema externo:
+
+    •   informações sem necessidade funcional;
+
+    •   dados de outros Associados;
+   •   dados de outros Tenants;
+
+   •   dados operacionais não relacionados;
+
+   •   informações administrativas não necessárias.
+
+
+
+56. EXPORTAÇÃO E INTEGRAÇÃO
+
+A autorização para exportar um relatório não significa automaticamente autorização para
+integrar os mesmos dados com sistema externo.
+
+Integração deverá possuir autorização própria e controlada.
+
+
+
+57. MULTITENANCY E SISTEMA EXTERNO
+
+Deverá ser definido posteriormente se cada Tenant possuirá:
+
+   •   sistema financeiro próprio;
+
+   •   conta/empresa própria em sistema compartilhado;
+
+   •   integração centralizada;
+
+   •   múltiplas conexões.
+
+Essa definição permanece PENDENTE.
+
+A arquitetura, entretanto, deverá permitir essas possibilidades sem romper o modelo de
+Tenant.
+
+
+
+58. CONFIGURAÇÃO POR TENANT
+
+Quando permitido pela plataforma, parâmetros da integração poderão ser configuráveis
+por Tenant.
+
+Exemplos conceituais:
+
+   •   integração ativa/inativa;
+
+   •   sistema externo;
+
+   •   identificador externo;
+
+   •   periodicidade;
+
+   •   eventos habilitados;
+
+   •   regras de sincronização.
+
+Entretanto, a configuração do Tenant não poderá alterar:
+
+   •   isolamento;
+
+   •   auditoria;
+   •   G0;
+
+   •   segurança estrutural;
+
+   •   identidade da plataforma.
+
+
+
+59. RELATÓRIOS DE INTEGRAÇÃO
+
+Deverão ser previstos futuramente relatórios ou consultas para:
+
+   •   eventos pendentes;
+
+   •   eventos processados;
+
+   •   eventos rejeitados;
+
+   •   falhas;
+
+   •   reprocessamentos;
+
+   •   divergências;
+
+   •   integrações por período;
+
+   •   integrações por Tenant;
+
+   •   integrações por entidade;
+
+   •   integrações financeiras.
+
+O acesso deverá respeitar a matriz de autorização.
+
+
+
+60. ALERTAS
+
+Poderão futuramente existir alertas para:
+
+   •   integração parada;
+
+   •   falhas repetidas;
+
+   •   divergência de valores;
+
+   •   pagamentos sem correspondência;
+
+   •   eventos não processados;
+
+   •   reprocessamentos excessivos;
+
+   •   divergências entre sistemas.
+
+Os critérios de alerta permanecem PENDENTES.
+
+
+
+61. REQUISITOS ARQUITETURAIS
+
+AIE-027-001
+A integração deverá preservar a independência dos domínios.
+
+AIE-027-002
+
+Cada evento deverá possuir identificação rastreável.
+
+AIE-027-003
+
+O sistema deverá suportar idempotência.
+
+AIE-027-004
+
+O sistema deverá controlar duplicidade.
+
+AIE-027-005
+
+O sistema deverá registrar tentativas de integração.
+
+AIE-027-006
+
+O sistema deverá permitir reprocessamento controlado.
+
+AIE-027-007
+
+O sistema deverá distinguir erro temporário de erro definitivo.
+
+AIE-027-008
+
+O sistema deverá registrar divergências.
+
+AIE-027-009
+
+O sistema não deverá corrigir divergências automaticamente sem regra autorizada.
+
+AIE-027-010
+
+O sistema deverá preservar identificadores internos e externos.
+
+AIE-027-011
+
+O sistema deverá manter rastreabilidade entre registros correspondentes.
+
+AIE-027-012
+
+A integração deverá respeitar o Tenant.
+
+AIE-027-013
+
+A integração deverá respeitar autorização e escopo.
+
+AIE-027-014
+
+A integração não poderá contornar as regras de segurança internas.
+
+AIE-027-015
+
+A integração deverá possuir auditoria própria.
+
+AIE-027-016
+
+A integração deverá permitir tratamento de eventos fora de ordem.
+AIE-027-017
+
+A integração deverá preservar histórico.
+
+AIE-027-018
+
+A integração deverá suportar evolução e versionamento.
+
+AIE-027-019
+
+A integração deverá ser testável em homologação.
+
+AIE-027-020
+
+A integração deverá permitir futura expansão para sistemas financeiros externos distintos.
+
+
+
+62. DECISÕES ARQUITETURAIS
+
+D027-001
+
+A integração financeira externa não será tratada como substituição da arquitetura
+financeira interna.
+
+D027-002
+
+O sistema operacional manterá sua própria fonte de verdade operacional.
+
+D027-003
+
+O sistema financeiro externo poderá manter sua própria fonte de verdade financeira,
+conforme seu escopo.
+
+D027-004
+
+As correspondências entre entidades internas e externas deverão ser preservadas.
+
+D027-005
+
+Identificadores internos e externos serão tratados separadamente.
+
+D027-006
+
+A arquitetura deverá suportar idempotência.
+
+D027-007
+
+A arquitetura deverá suportar reprocessamento controlado.
+
+D027-008
+
+Falhas de comunicação deverão ser tratadas sem perda silenciosa do evento.
+
+D027-009
+
+Divergências não deverão ser corrigidas automaticamente sem regra formal.
+
+D027-010
+
+A integração deverá respeitar isolamento de Tenant.
+D027-011
+
+A integração deverá respeitar o modelo de autorização e escopo.
+
+D027-012
+
+Eventos de integração não substituem a auditoria de negócio.
+
+D027-013
+
+Pagamento confirmado externamente deverá ser incorporado ao sistema interno somente
+mediante mecanismo formal de integração.
+
+D027-014
+
+Estornos deverão preservar os eventos financeiros originais.
+
+D027-015
+
+A arquitetura deverá permanecer preparada para integração com diferentes sistemas
+financeiros.
+
+
+
+63. PONTOS PENDENTES
+
+Permanecem em aberto:
+
+   1. sistema financeiro externo a ser utilizado;
+
+   2. modelo de integração;
+
+   3. API ou outro mecanismo técnico;
+
+   4. integração por eventos, API, arquivos ou combinação;
+
+   5. frequência de sincronização;
+
+   6. eventos obrigatórios;
+
+   7. entidades obrigatórias;
+
+   8. sistema de origem por entidade;
+
+   9. regras de precedência;
+
+   10. identificadores externos;
+
+   11. estratégia definitiva de idempotência;
+
+   12. política de retry;
+
+   13. política de timeout;
+
+   14. fila ou mecanismo equivalente;
+
+   15. tratamento de eventos fora de ordem;
+
+   16. reconciliação automática;
+
+   17. reconciliação manual;
+   18. tratamento de divergências;
+
+   19. integração de pagamentos;
+
+   20. integração de recebimentos;
+
+   21. integração de créditos;
+
+   22. integração de estornos;
+
+   23. integração de vendas;
+
+   24. integração de receitas;
+
+   25. integração de custos;
+
+   26. integração de resultado;
+
+   27. estrutura de Tenant no sistema externo;
+
+   28. autenticação da integração;
+
+   29. gestão de credenciais;
+
+   30. rotação de credenciais;
+
+   31. criptografia;
+
+   32. retenção de logs;
+
+   33. monitoramento;
+
+   34. alertas;
+
+   35. limites de reprocessamento;
+
+   36. intervenção manual;
+
+   37. UAT;
+
+   38. critérios de homologação;
+
+   39. plano de contingência;
+
+   40. política de indisponibilidade externa.
+
+
+
+64. RELAÇÃO COM GOVERNANÇA G0
+
+Nenhuma integração poderá:
+
+   •   quebrar o isolamento de Tenant;
+
+   •   modificar identidade Root;
+
+   •   contornar autorização;
+
+   •   apagar auditoria;
+
+   •   alterar registros históricos sem controle;
+   •   eliminar rastreabilidade;
+
+   •   criar acesso administrativo não autorizado;
+
+   •   alterar silenciosamente regras protegidas.
+
+Esses elementos permanecem subordinados à governança G0.
+
+
+
+65. STATUS
+
+O DOC-027 — Arquitetura de Integração Financeira Externa e Preparação para
+Sistema Financeiro — V0.1 encontra-se em:
+
+STATUS: CONCEITUAL / EM VALIDAÇÃO
+
+O documento define a fronteira arquitetural necessária para permitir futuras integrações
+financeiras sem transformar o sistema externo em dependência estrutural não governada.
+
+Nenhuma tecnologia, fornecedor, API ou mecanismo específico foi assumido.
+
+
+
+66. PRÓXIMA ETAPA DOCUMENTAL
+
+O próximo documento recomendado é:
+
+DOC-028 — Arquitetura de Identificadores, Referências e Rastreabilidade entre
+Sistemas
+
+Esse documento deverá consolidar a arquitetura de:
+
+   •   identificadores internos;
+
+   •   identificadores externos;
+
+   •   IDs de integração;
+
+   •   referências entre entidades;
+
+   •   versionamento;
+
+   •   correlação de eventos;
+
+   •   rastreabilidade ponta a ponta;
+
+   •   idempotência;
+
+   •   correspondência entre registros;
+
+   •   histórico de vínculos;
+
+   •   identificação de origem;
+
+   •   identificação de destino;
+
+   •   tratamento de registros migrados das planilhas;
+
+   •   preservação dos vínculos históricos;
+   •   preparação para futuras integrações.
+
+A definição técnica de UUID, sequência, chave composta, banco de dados ou tecnologia
+equivalente deverá permanecer fora do documento até que seja formalmente decidida.
+

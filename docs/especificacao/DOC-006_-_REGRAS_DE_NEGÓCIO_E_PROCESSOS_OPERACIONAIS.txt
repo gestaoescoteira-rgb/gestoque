@@ -1,0 +1,848 @@
+PRODUTO DIGITAL MULTITENANT PARA GRUPOS ESCOTEIROS
+
+DOC-006 — REGRAS DE NEGÓCIO E PROCESSOS OPERACIONAIS
+
+Versão: 0.2
+Status: Em elaboração / conceitual
+Natureza: Documento oficial de regras e processos
+Dependências: DOC-001 a DOC-005
+Implementação: Não iniciada
+
+
+
+1. FINALIDADE
+
+Este documento estabelece as regras de negócio e processos operacionais conceituais
+do produto.
+
+A versão V0.2 incorpora uma decisão estrutural:
+
+O Pedido é uma unidade comercial agregadora, porém cada Item do Pedido possui
+ciclo de vida operacional próprio.
+
+Essa decisão passa a orientar aprovação, espera, cancelamento, pagamento, separação,
+entrega, venda e relatórios.
+
+
+
+2. PRINCÍPIOS OPERACIONAIS
+
+Mantêm-se os princípios anteriormente definidos:
+
+   1. Cada operação pertence a um Tenant.
+
+   2. Produto não é Estoque.
+
+   3. Produto não é Venda.
+
+   4. Pedido não é Pagamento.
+
+   5. Pedido não é Venda.
+
+   6. Usuário não é necessariamente Associado.
+
+   7. Solicitante não é necessariamente Associado.
+
+   8. Custo não é preço de venda.
+
+   9. Preço vigente não é preço efetivamente praticado.
+
+   10. Operações históricas devem ser preservadas.
+
+   11. Movimentações devem ser rastreáveis.
+
+   12. Processos críticos devem ser auditáveis.
+
+   13. Alterações atuais não devem modificar operações históricas.
+
+   14. O Pedido é agregador.
+
+   15. Cada Item do Pedido possui ciclo de vida próprio.
+    16. Itens diferentes do mesmo Pedido podem seguir caminhos diferentes.
+
+    17. Relatórios devem respeitar níveis de autorização.
+
+
+
+3. ESTRUTURA OPERACIONAL DO PEDIDO
+
+O processo passa a considerar:
+
+PEDIDO
+
+    •    Item A
+
+    •    Item B
+
+    •    Item C
+
+    •    Item D
+
+Cada Item poderá possuir situação própria.
+
+Exemplo:
+
+Item Situação
+
+A       Aprovado
+
+B       Aguardando reposição
+
+C       Cancelado
+
+D       Aprovado
+
+Nesse cenário, o Pedido permanece ativo para os itens que podem prosseguir.
+
+
+
+4. PROCESSO DE ANÁLISE DO PEDIDO
+
+A análise deverá ocorrer no nível do Pedido e dos respectivos Itens.
+
+O responsável deverá avaliar individualmente:
+
+    •    produto;
+
+    •    quantidade;
+
+    •    disponibilidade;
+
+    •    situação do produto;
+
+    •    possibilidade de reposição;
+
+    •    condições comerciais;
+
+    •    demais regras aplicáveis.
+5. PROCESSO DE APROVAÇÃO
+
+5.1 Aprovação por Item
+
+A aprovação deverá poder ocorrer individualmente.
+
+O responsável poderá:
+
+   •   aprovar um Item;
+
+   •   aprovar vários Itens;
+
+   •   colocar Item em espera;
+
+   •   cancelar Item;
+
+   •   manter Item pendente.
+
+5.2 Aprovação parcial
+
+Um Pedido será considerado parcialmente aprovado quando pelo menos um Item estiver
+aprovado e outro Item permanecer:
+
+   •   pendente;
+
+   •   aguardando reposição;
+
+   •   ou cancelado.
+
+5.3 Regra
+
+A indisponibilidade de um Item não deverá impedir automaticamente a aprovação dos
+demais.
+
+
+
+6. PROCESSO DE ESPERA
+
+Um Item poderá ser colocado em espera.
+
+Motivos possíveis:
+
+   •   falta temporária de estoque;
+
+   •   reposição prevista;
+
+   •   análise adicional;
+
+   •   outra condição operacional autorizada.
+
+A espera deverá ser registrada no Item.
+
+
+
+7. PROCESSO DE REPOSIÇÃO
+
+Quando a reposição ocorrer:
+
+Item em espera → nova análise → aprovado ou cancelado
+A reposição física do estoque não deverá alterar automaticamente o estado do Item sem
+que as regras do processo sejam satisfeitas.
+
+
+
+8. PRODUTO DESATIVADO OU SEM REPOSIÇÃO
+
+Quando um produto estiver:
+
+   •   desativado;
+
+   •   descontinuado;
+
+   •   sem possibilidade de aquisição;
+
+   •   ou definitivamente indisponível,
+
+o Item correspondente poderá ser cancelado.
+
+Isso não deverá obrigatoriamente cancelar o Pedido inteiro.
+
+
+
+9. CANCELAMENTO DE ITEM
+
+O cancelamento individual deverá preservar:
+
+   •   Item;
+
+   •   Pedido;
+
+   •   produto;
+
+   •   situação anterior;
+
+   •   nova situação;
+
+   •   motivo;
+
+   •   responsável;
+
+   •   data/hora.
+
+O cancelamento de um Item não deverá produzir cancelamento automático dos demais.
+
+
+
+10. CANCELAMENTO INTEGRAL DO PEDIDO
+
+O Pedido poderá ser integralmente cancelado quando:
+
+   •   todos os Itens estiverem cancelados; ou
+
+   •   nenhuma parte do Pedido puder mais prosseguir; ou
+
+   •   outra condição formal de cancelamento estiver definida.
+
+O simples cancelamento de um Item não constitui, isoladamente, cancelamento do
+Pedido.
+11. REANÁLISE DE ITEM
+
+Itens em espera deverão poder ser reavaliados.
+
+Exemplo:
+
+Aguardando reposição → Disponível → Aprovado
+
+ou:
+
+Aguardando reposição → Sem reposição → Cancelado
+
+A reanálise deverá preservar histórico.
+
+
+
+12. PAGAMENTO
+
+O pagamento deverá considerar a composição efetivamente aprovada.
+
+Em pedidos parcialmente aprovados, permanece pendente a definição sobre pagamento:
+
+      •   apenas dos itens aprovados;
+
+      •   do conjunto aprovado em determinado momento;
+
+      •   do pedido completo;
+
+      •   por etapas.
+
+O sistema, entretanto, deverá possuir estrutura compatível com essas alternativas.
+
+
+
+13. SEPARAÇÃO
+
+Somente itens elegíveis deverão ser encaminhados para separação.
+
+Itens:
+
+      •   cancelados;
+
+      •   ainda em espera;
+
+      •   não aprovados;
+
+não deverão ser tratados como itens liberados para separação.
+
+
+
+14. ENTREGA
+
+A entrega poderá ocorrer parcialmente.
+
+Exemplo:
+
+      •   Item A entregue;
+
+      •   Item B aguardando reposição;
+
+      •   Item C cancelado.
+Nesse caso, o Pedido não deverá ser tratado como integralmente entregue.
+
+
+
+15. BAIXA DO ESTOQUE
+
+A baixa deverá ocorrer somente em relação aos itens que efetivamente produzirem saída
+de estoque.
+
+Itens cancelados ou em espera não deverão gerar baixa fictícia.
+
+A definição exata do momento da baixa permanece pendente.
+
+
+
+16. VENDA
+
+A venda deverá representar somente os itens efetivamente comercializados.
+
+Assim, um Pedido com:
+
+   •   3 itens aprovados;
+
+   •   1 item em espera;
+
+   •   1 item cancelado;
+
+não poderá registrar automaticamente os 5 itens como vendidos.
+
+A venda deverá refletir apenas aquilo que efetivamente foi comercializado.
+
+
+
+17. RECEITA
+
+A receita deverá refletir as operações efetivamente reconhecidas conforme a regra
+financeira estabelecida.
+
+Itens cancelados ou ainda em espera não devem ser tratados como receita realizada
+simplesmente por terem existido no Pedido.
+
+
+
+18. CUSTO
+
+O custo deverá ser associado aos produtos efetivamente comercializados segundo o
+método que vier a ser definido.
+
+Itens cancelados não deverão ser considerados vendidos.
+
+
+
+19. SITUAÇÃO GERAL DO PEDIDO
+
+A situação geral do Pedido deverá considerar as situações dos seus Itens.
+
+Exemplos conceituais:
+
+Todos aprovados
+Pedido aprovado
+
+Parte aprovada + parte em espera
+
+Pedido parcialmente aprovado / aguardando
+
+Parte aprovada + parte cancelada
+
+Pedido parcialmente atendido
+
+Todos cancelados
+
+Pedido cancelado
+
+Parte entregue + parte em espera
+
+Pedido parcialmente entregue
+
+Todos concluídos
+
+Pedido concluído
+
+Os nomes definitivos serão estabelecidos na máquina de estados.
+
+
+
+20. PRINCÍPIO DE NÃO UNIFORMIDADE
+
+O sistema não deverá exigir que todos os Itens de um Pedido avancem simultaneamente.
+
+Esta é uma regra estrutural.
+
+O fluxo poderá ser:
+
+Item A
+Aprovado → Pago → Separado → Entregue → Concluído
+
+Enquanto:
+
+Item B
+Aguardando reposição
+
+E:
+
+Item C
+Cancelado
+
+Os três podem coexistir dentro do mesmo Pedido.
+
+
+
+21. PREÇOS
+
+Mantêm-se as regras:
+
+     •   preço vigente é distinto do preço histórico;
+
+     •   cada operação preserva preço efetivo;
+
+     •   alteração futura não modifica histórico;
+    •   preços diferentes podem ser praticados quando autorizados.
+
+
+
+22. RELATÓRIOS
+
+22.1 Princípio
+
+Relatórios devem respeitar o nível de autorização do usuário.
+
+O sistema não deverá considerar todos os relatórios igualmente acessíveis.
+
+22.2 Níveis conceituais
+
+Sem ainda definir perfis definitivos, poderá existir distinção entre:
+
+Operacional
+
+    •   produtos;
+
+    •   estoque;
+
+    •   pedidos;
+
+    •   movimentações;
+
+    •   entregas.
+
+Comercial
+
+    •   vendas;
+
+    •   preços;
+
+    •   pedidos;
+
+    •   desempenho comercial.
+
+Econômico
+
+    •   custos;
+
+    •   receitas;
+
+    •   margem;
+
+    •   resultado.
+
+Governança
+
+    •   auditoria;
+
+    •   alterações;
+
+    •   eventos administrativos.
+
+A matriz definitiva será definida no documento funcional e de autorização.
+
+22.3 Regra
+
+A autorização deve controlar:
+    •    acesso ao relatório;
+
+    •    escopo dos dados;
+
+    •    detalhamento;
+
+    •    exportação, quando aplicável.
+
+Ocultar o menu não é suficiente.
+
+
+
+23. RELATÓRIOS E PEDIDOS PARCIAIS
+
+Os relatórios de pedidos deverão ser capazes de apresentar a composição dos Itens.
+
+Exemplo:
+
+Item        Situação
+
+Produto A Aprovado
+
+Produto B Aguardando
+
+Produto C Cancelado
+
+Relatórios não deverão apresentar o Pedido simplesmente como “aprovado” se isso
+ocultar uma situação operacional relevante dos Itens.
+
+
+
+24. RELATÓRIOS DE VENDAS
+
+Deverão considerar somente itens efetivamente vendidos.
+
+Itens:
+
+    •    cancelados;
+
+    •    em espera;
+
+    •    não aprovados;
+
+não devem aparecer como vendas realizadas.
+
+
+
+25. RELATÓRIOS ECONÔMICOS
+
+Custos, receitas, margem e resultado deverão possuir controles de acesso apropriados.
+
+O usuário que possui autorização para consultar estoque não deverá automaticamente
+receber acesso a:
+
+    •    custo;
+
+    •    margem;
+
+    •    resultado;
+   •   informações financeiras sensíveis.
+
+
+
+26. AUDITORIA
+
+As decisões sobre cada Item deverão ser auditáveis.
+
+Especialmente:
+
+   •   aprovação;
+
+   •   espera;
+
+   •   cancelamento;
+
+   •   reanálise;
+
+   •   pagamento;
+
+   •   separação;
+
+   •   entrega;
+
+   •   conclusão.
+
+
+
+27. HISTÓRICO
+
+O histórico deverá permitir reconstruir o caminho de cada Item.
+
+Exemplo:
+
+Pendente
+
+→ Aguardando reposição
+
+→ Reavaliado
+
+→ Aprovado
+
+→ Pagamento confirmado
+
+→ Separado
+
+→ Entregue
+
+→ Concluído
+
+
+
+28. REGRAS CONSOLIDADAS DE ITEM
+
+RN-ITEM-001
+
+Cada Item do Pedido possui ciclo de vida próprio.
+
+RN-ITEM-002
+
+Itens diferentes do mesmo Pedido podem possuir estados diferentes.
+RN-ITEM-003
+
+A aprovação pode ser parcial.
+
+RN-ITEM-004
+
+Um Item pode permanecer em espera.
+
+RN-ITEM-005
+
+Um Item pode ser cancelado individualmente.
+
+RN-ITEM-006
+
+Cancelamento de Item não cancela automaticamente os demais.
+
+RN-ITEM-007
+
+Item cancelado não gera venda.
+
+RN-ITEM-008
+
+Item em espera não gera venda enquanto não for efetivamente comercializado.
+
+RN-ITEM-009
+
+Somente Item liberado deve prosseguir para separação.
+
+RN-ITEM-010
+
+A baixa de estoque deverá corresponder aos itens efetivamente retirados do estoque.
+
+RN-ITEM-011
+
+A entrega poderá ser parcial.
+
+RN-ITEM-012
+
+A situação geral do Pedido deverá considerar seus Itens.
+
+
+
+29. REGRAS CONSOLIDADAS DE RELATÓRIOS
+
+RN-REPORT-001
+
+Todo relatório está sujeito a autorização.
+
+RN-REPORT-002
+
+A autorização deverá considerar o Tenant.
+
+RN-REPORT-003
+
+A autorização deverá considerar o usuário/perfil/permissão.
+
+RN-REPORT-004
+
+O acesso a um relatório não implica acesso irrestrito aos dados.
+
+RN-REPORT-005
+Informações econômicas poderão possuir restrição superior às operacionais.
+
+RN-REPORT-006
+
+Exportações devem respeitar as mesmas regras de autorização.
+
+RN-REPORT-007
+
+Relatórios de pedidos devem representar adequadamente situações distintas dos Itens.
+
+
+
+30. IMPACTOS SOBRE PROCESSOS EXISTENTES
+
+A nova regra de Item independente afeta:
+
+Processo       Impacto
+
+Pedido         Alto
+
+Aprovação      Alto
+
+Reposição      Alto
+
+Cancelamento Alto
+
+Pagamento      Alto
+
+Separação      Alto
+
+Entrega        Alto
+
+Estoque        Médio/Alto
+
+Venda          Alto
+
+Receita        Médio/Alto
+
+Custos         Médio
+
+Relatórios     Alto
+
+Auditoria      Alto
+
+Essa classificação é de impacto documental/funcional preliminar e não constitui
+classificação formal de risco de mudança da plataforma.
+
+
+
+31. PONTOS AINDA PENDENTES
+
+Continuam pendentes:
+
+   1. método de pagamento de pedido parcialmente aprovado;
+
+   2. se itens aprovados podem ser pagos separadamente;
+   3. momento exato de fixação do preço;
+
+   4. reserva de estoque;
+
+   5. momento exato da baixa;
+
+   6. método de custo;
+
+   7. regras de devolução;
+
+   8. regras de estorno;
+
+   9. máquina definitiva de estados;
+
+   10. critérios definitivos de situação geral do Pedido;
+
+   11. regras de entrega parcial;
+
+   12. matriz definitiva de acesso aos relatórios;
+
+   13. regras de exportação;
+
+   14. comprovante de pagamento.
+
+Esses pontos permanecem abertos e não devem ser inventados durante a
+implementação.
+
+
+
+32. DECISÕES CONSOLIDADAS NA V0.2
+
+Código    Decisão
+
+D006-
+          Produto e estoque são conceitos distintos.
+001
+
+D006-
+          Pedido e venda são conceitos distintos.
+002
+
+D006-
+          Pedido e pagamento são conceitos distintos.
+003
+
+D006-
+          Solicitante e associado podem ser pessoas diferentes.
+004
+
+D006-
+          Custo de aquisição possui histórico.
+005
+
+D006-
+          Preço vigente e preço efetivamente praticado são distintos.
+006
+
+D006-
+          Cada operação comercial preserva seu preço efetivo.
+007
+
+D006-
+          Alteração futura de preço não altera histórico.
+008
+Código   Decisão
+
+D006-
+         Diferentes preços podem ser praticados quando autorizados.
+009
+
+D006-
+         Movimentações de estoque possuem origem identificável.
+010
+
+D006-
+         Cancelamento não implica exclusão do histórico.
+011
+
+D006-
+         Integração financeira futura deve ser suportada conceitualmente.
+012
+
+D006-
+         Regras não decididas permanecem PENDENTES.
+013
+
+D006-
+         UAT será determinado por risco e impacto.
+014
+
+D006-
+         Dúvida sobre necessidade de UAT deve ser confirmada antes da alteração.
+015
+
+D006-
+         O Item do Pedido possui ciclo de vida próprio.
+016
+
+D006-
+         A aprovação poderá ocorrer parcialmente por Item.
+017
+
+D006-    Itens em espera não impedem automaticamente o processamento dos
+018      demais.
+
+D006-
+         Cancelamento individual não implica cancelamento integral.
+019
+
+D006-    Pedido poderá permanecer ativo com itens aprovados, em espera e
+020      cancelados.
+
+D006-    Venda e baixa devem considerar somente os itens efetivamente
+021      processados.
+
+D006-
+         Relatórios deverão respeitar níveis de autorização.
+022
+
+D006-
+         Relatórios deverão respeitar também o escopo de dados autorizado.
+023
+
+
+
+33. STATUS
+
+DOC-006 — Regras de Negócio e Processos Operacionais
+Versão: V0.2
+Status: Conceitual — sujeito à validação
+Alteração principal: incorporação do ciclo de vida independente dos Itens do Pedido e
+controle de acesso por nível de autorização nos relatórios.
+
+Próxima etapa documental: DOC-008 — UX/UI e Arquitetura de Experiência.
+

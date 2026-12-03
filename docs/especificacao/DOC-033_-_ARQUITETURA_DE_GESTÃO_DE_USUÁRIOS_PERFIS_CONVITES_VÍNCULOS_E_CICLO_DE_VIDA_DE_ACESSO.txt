@@ -1,0 +1,1994 @@
+DOC-033 — ARQUITETURA DE GESTÃO DE USUÁRIOS, PERFIS, CONVITES, VÍNCULOS
+E CICLO DE VIDA DE ACESSO
+
+Projeto: Plataforma Multitenant de Gestão de Estoque, Loja, Pedidos e Operações para
+Grupos Escoteiros
+Documento: DOC-033
+Versão: V0.1
+Status: CONCEITUAL / EM VALIDAÇÃO
+Natureza: Arquitetura de negócio, governança, segurança e operação
+Dependências principais: DOC-003, DOC-004, DOC-005, DOC-016, DOC-017, DOC-
+019, DOC-032
+Próximo documento sugerido: DOC-034 — Arquitetura de Convites, Onboarding,
+Recuperação de Acesso e Gestão de Credenciais
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual para a gestão do ciclo de vida dos
+usuários da plataforma, abrangendo:
+
+   •   criação e identificação de usuários;
+
+   •   convite e ingresso na plataforma;
+
+   •   ativação e desativação;
+
+   •   perfis e permissões;
+
+   •   vínculos com Tenant;
+
+   •   vínculos funcionais e operacionais;
+
+   •   escopos de acesso;
+
+   •   relacionamento com Associados;
+
+   •   responsabilidade financeira;
+
+   •   alteração de função ou escopo;
+
+   •   suspensão;
+
+   •   encerramento de acesso;
+
+   •   recuperação e alteração de credenciais;
+
+   •   auditoria;
+
+   •   preservação histórica;
+
+   •   segregação entre identidade, autorização e escopo.
+
+O objetivo é impedir que a gestão de usuários seja tratada apenas como um cadastro de
+login.
+O usuário é uma identidade operacional dentro de um contexto de Tenant e, a partir dessa
+identidade, podem decorrer diferentes autorizações, vínculos, responsabilidades e
+escopos.
+
+
+
+2. PRINCÍPIO FUNDAMENTAL
+
+A arquitetura adota a seguinte separação:
+
+Identidade ≠ Perfil ≠ Permissão ≠ Vínculo ≠ Escopo ≠ Responsabilidade.
+
+Esses elementos podem se relacionar, mas não devem ser tratados como uma única
+informação.
+
+Um usuário pode:
+
+   •   possuir uma identidade;
+
+   •   estar vinculado a um ou mais Tenants, conforme o modelo comercial aprovado;
+
+   •   exercer determinada função;
+
+   •   possuir determinadas permissões;
+
+   •   ter acesso somente a determinado conjunto de Associados;
+
+   •   possuir responsabilidade financeira sobre determinados Associados;
+
+   •   ter acesso operacional mais amplo que seu acesso financeiro;
+
+   •   perder uma função sem que sua identidade seja apagada;
+
+   •   ser suspenso sem que seu histórico seja eliminado.
+
+
+
+3. IDENTIDADE DO USUÁRIO
+
+3.1 Conceito
+
+O Usuário representa a identidade autenticável de uma pessoa ou identidade autorizada
+pela plataforma.
+
+A identidade deve ser estável durante seu ciclo de vida.
+
+Alterações de:
+
+   •   nome;
+
+   •   e-mail;
+
+   •   telefone;
+
+   •   função;
+
+   •   seção;
+
+   •   escopo;
+   •   responsabilidade;
+
+   •   permissões;
+
+não devem criar automaticamente uma nova identidade.
+
+
+
+3.2 Identidade e histórico
+
+A alteração dos atributos atuais do usuário não deve apagar sua situação histórica.
+
+Quando necessário, devem ser preservados:
+
+   •   valor anterior;
+
+   •   valor posterior;
+
+   •   data/hora;
+
+   •   responsável pela alteração;
+
+   •   Tenant;
+
+   •   motivo, quando exigido;
+
+   •   autorização, quando aplicável.
+
+Assim, a plataforma deve conseguir responder historicamente:
+
+Quem era o usuário?
+
+Qual função possuía naquele momento?
+
+Qual era seu escopo naquele momento?
+
+Qual autorização possuía quando realizou determinada operação?
+
+
+
+4. USUÁRIO E TENANT
+
+4.1 Princípio multitenant
+
+A plataforma é obrigatoriamente multitenant.
+
+O acesso operacional deve ocorrer dentro de um contexto de Tenant.
+
+Um usuário não deve obter acesso a dados de outro Tenant simplesmente por possuir
+uma identidade válida na plataforma.
+
+
+
+4.2 Vínculo do usuário com Tenant
+
+O vínculo entre Usuário e Tenant deve ser tratado explicitamente.
+
+Conceitualmente, esse vínculo deve permitir representar:
+
+   •   Tenant;
+   •   usuário;
+
+   •   situação do vínculo;
+
+   •   data de início;
+
+   •   data de término, quando aplicável;
+
+   •   função ou contexto;
+
+   •   escopo;
+
+   •   permissões;
+
+   •   responsável pela concessão;
+
+   •   histórico de alterações.
+
+
+
+4.3 Usuário vinculado a mais de um Tenant
+
+A possibilidade de um mesmo usuário possuir vínculos com mais de um Tenant
+permanece PENDENTE DE DEFINIÇÃO.
+
+Caso venha a ser permitida, a troca de contexto deverá:
+
+   •   ser explícita;
+
+   •   respeitar autorização;
+
+   •   não misturar dados entre Tenants;
+
+   •   registrar o Tenant efetivamente utilizado;
+
+   •   preservar a identidade real do usuário;
+
+   •   ser auditável.
+
+A existência de múltiplos vínculos não deve significar acesso global automático.
+
+
+
+5. ROOT
+
+5.1 Natureza
+
+O Root pertence ao domínio de governança da plataforma, e não ao domínio operacional
+ordinário de um Tenant.
+
+Permanece como premissa arquitetural:
+
+Existe um único principal Root.
+
+O Root possui capacidades globais definidas pela arquitetura de governança.
+
+
+
+5.2 Capacidades conceituais do Root
+
+Entre as capacidades já estabelecidas estão:
+      •   gestão de Tenants;
+
+      •   licenciamento;
+
+      •   ativação e inativação de Tenants;
+
+      •   parâmetros globais;
+
+      •   governança;
+
+      •   zonas de congelamento;
+
+      •   auditoria;
+
+      •   gestão autorizada de usuários;
+
+      •   acompanhamento de utilização;
+
+      •   gestão de configurações globais;
+
+      •   acesso controlado ao contexto de Tenant;
+
+      •   administração de mecanismos de governança.
+
+A existência de acesso Root não elimina:
+
+      •   auditoria;
+
+      •   rastreabilidade;
+
+      •   segregação;
+
+      •   registro de contexto;
+
+      •   controles de segurança.
+
+
+
+6. CONTEXTO ASSUMIDO PELO ROOT
+
+Quando o Root acessar um Tenant para uma atividade operacional ou administrativa
+autorizada, devem ser preservados dois elementos:
+
+Identidade real:
+
+Root
+
+Contexto assumido:
+
+Tenant X
+
+A auditoria deve permitir distinguir:
+
+quem realmente executou a operação
+
+de:
+
+em qual contexto a operação foi realizada.
+
+Não deve existir “disfarce” da identidade Root como se fosse um usuário ordinário do
+Tenant.
+7. BREAK-GLASS
+
+O mecanismo de emergência permanece conceitualmente separado do Root.
+
+O Break-Glass representa uma capacidade excepcional para situações em que o
+procedimento operacional normal não seja suficiente.
+
+Seu uso deve ser:
+
+   •   excepcional;
+
+   •   controlado;
+
+   •   auditado;
+
+   •   justificável;
+
+   •   rastreável;
+
+   •   limitado ao objetivo necessário.
+
+A definição de:
+
+   •   custódia;
+
+   •   ativação;
+
+   •   dupla autorização;
+
+   •   validade;
+
+   •   escopo;
+
+   •   encerramento;
+
+   •   revisão posterior;
+
+permanece PENDENTE DE ESPECIFICAÇÃO.
+
+
+
+8. TENANT ADMINISTRATOR
+
+O administrador do Tenant atua dentro dos limites do próprio Tenant.
+
+Não deve possuir automaticamente:
+
+   •   acesso a outros Tenants;
+
+   •   capacidade de alterar governança global;
+
+   •   capacidade de modificar G0;
+
+   •   capacidade de alterar o Root;
+
+   •   capacidade de modificar integridade da auditoria;
+
+   •   capacidade de alterar mecanismos estruturais da plataforma.
+9. CRIAÇÃO DE USUÁRIO
+
+A criação de usuário deve ser considerada uma operação controlada.
+
+Conceitualmente, pode ocorrer por:
+
+   1. convite;
+
+   2. criação administrativa;
+
+   3. cadastro autorizado;
+
+   4. mecanismo futuro de integração.
+
+O método definitivo permanece PENDENTE.
+
+Independentemente do método, a criação deve estabelecer:
+
+   •   identidade;
+
+   •   situação inicial;
+
+   •   vínculo com Tenant, quando aplicável;
+
+   •   origem da criação;
+
+   •   responsável;
+
+   •   data/hora;
+
+   •   eventuais permissões iniciais;
+
+   •   eventual necessidade de ativação.
+
+
+
+10. CONVITE
+
+O convite deve ser tratado como uma etapa anterior à concessão efetiva de acesso,
+quando esse modelo for adotado.
+
+O convite não deve ser confundido com:
+
+   •   usuário ativo;
+
+   •   autenticação;
+
+   •   autorização;
+
+   •   vínculo financeiro;
+
+   •   associação a um Associado.
+
+Um convite pode representar:
+
+“Esta pessoa foi autorizada a ingressar em determinado contexto.”
+
+Mas somente após o processo definido poderá representar:
+“Esta identidade possui acesso efetivo.”
+
+
+
+11. ESTADOS DO CICLO DE VIDA DO USUÁRIO
+
+Conceitualmente, o ciclo de vida poderá conter estados como:
+
+    1. Pré-cadastro
+
+    2. Convite enviado
+
+    3. Convite pendente
+
+    4. Convite aceito
+
+    5. Aguardando ativação
+
+    6. Ativo
+
+    7. Suspenso
+
+    8. Inativo
+
+    9. Encerrado
+
+Esses estados são CONCEITUAIS e ainda não constituem uma máquina definitiva.
+
+
+
+12. USUÁRIO ATIVO
+
+Usuário ativo não significa acesso irrestrito.
+
+Um usuário ativo ainda deve estar sujeito a:
+
+    •   Tenant;
+
+    •   perfil;
+
+    •   permissões;
+
+    •   escopo;
+
+    •   estado da operação;
+
+    •   situação do vínculo;
+
+    •   autorização específica;
+
+    •   regras de segurança.
+
+Portanto:
+
+Ativo ≠ autorizado para tudo.
+
+
+
+13. SUSPENSÃO
+
+A suspensão representa uma interrupção temporária ou preventiva do acesso.
+Pode ocorrer, conforme regras futuras, por:
+
+   •   decisão administrativa;
+
+   •   segurança;
+
+   •   desligamento temporário;
+
+   •   inconsistência cadastral;
+
+   •   necessidade de revisão;
+
+   •   outro motivo formal.
+
+A suspensão deve preservar:
+
+   •   identidade;
+
+   •   histórico;
+
+   •   vínculos históricos;
+
+   •   auditoria;
+
+   •   operações anteriores.
+
+A suspensão não deve apagar o passado.
+
+
+
+14. INATIVAÇÃO E ENCERRAMENTO
+
+A inativação deve ser preferida à exclusão física quando houver histórico associado.
+
+Um usuário que tenha realizado:
+
+   •   pedidos;
+
+   •   pagamentos;
+
+   •   aprovações;
+
+   •   separações;
+
+   •   entregas;
+
+   •   alterações;
+
+   •   movimentações de estoque;
+
+   •   operações administrativas;
+
+não deve desaparecer do histórico porque deixou de ter acesso.
+
+A plataforma deve manter a referência histórica da identidade.
+
+
+
+15. EXCLUSÃO FÍSICA
+A exclusão física de usuários com histórico operacional relevante deve ser considerada
+excepcional.
+
+O princípio arquitetural é:
+
+Desativar o acesso não significa apagar a identidade histórica.
+
+Eventual exclusão deverá observar:
+
+    •   retenção;
+
+    •   obrigações legais;
+
+    •   integridade referencial;
+
+    •   auditoria;
+
+    •   segurança;
+
+    •   necessidade histórica;
+
+    •   regras da plataforma.
+
+Esses critérios permanecem PENDENTES DE DEFINIÇÃO.
+
+
+
+16. PERFIL
+
+Perfil representa uma classificação funcional de acesso.
+
+Exemplos conceituais poderão incluir:
+
+    •   usuário solicitante;
+
+    •   responsável financeiro;
+
+    •   chefe de seção;
+
+    •   dirigente;
+
+    •   responsável por estoque;
+
+    •   administrador do Tenant;
+
+    •   perfil de consulta;
+
+    •   perfil de auditoria;
+
+    •   outros perfis futuros.
+
+Os nomes definitivos ainda não devem ser considerados fechados.
+
+
+
+17. PERFIL NÃO É PERMISSÃO
+
+Um perfil pode agrupar permissões, mas a arquitetura não deve depender exclusivamente
+do nome do perfil.
+
+Exemplo:
+Um usuário classificado como “Chefe de Seção” poderá ter:
+
+   •   permissão para solicitar;
+
+   •   acesso a vários Associados da seção;
+
+   •   acesso operacional aos respectivos pedidos;
+
+mas não necessariamente terá:
+
+   •   acesso a custos;
+
+   •   acesso a resultado;
+
+   •   autorização para confirmar pagamentos;
+
+   •   autorização para alterar estoque;
+
+   •   autorização para conceder liberação excepcional.
+
+Portanto:
+
+Perfil é uma abstração de autorização; não é autorização absoluta.
+
+
+
+18. PERMISSÃO
+
+Permissão representa uma capacidade específica.
+
+Exemplos conceituais:
+
+   •   visualizar produto;
+
+   •   criar pedido;
+
+   •   alterar pedido;
+
+   •   solicitar para determinado Associado;
+
+   •   analisar pedido;
+
+   •   aprovar item;
+
+   •   cancelar item;
+
+   •   confirmar pagamento;
+
+   •   registrar pagamento;
+
+   •   separar item;
+
+   •   registrar entrega;
+
+   •   movimentar estoque;
+
+   •   autorizar pagamento posterior;
+
+   •   consultar custo;
+
+   •   consultar margem;
+    •   consultar resultado;
+
+    •   exportar relatório.
+
+A lista definitiva de permissões será consolidada posteriormente.
+
+
+
+19. ESCOPO
+
+A permissão determina o que o usuário pode fazer.
+
+O escopo determina sobre quais dados ou objetos ele pode fazer.
+
+Exemplo:
+
+Permissão: criar pedido.
+
+não significa:
+
+Pode criar pedido para qualquer Associado.
+
+Pode significar:
+
+Pode criar pedido somente para Associados vinculados ao seu escopo.
+
+
+
+20. REGRA DE ESCOPO DO SOLICITANTE
+
+Permanece como regra arquitetural:
+
+Permissão para solicitar não significa permissão para solicitar para qualquer
+Associado.
+
+O sistema deve validar o escopo no momento da operação.
+
+Isso deve ocorrer não apenas na interface, mas também na camada de autorização
+efetiva.
+
+
+
+21. ESCOPOS CONCEITUAIS
+
+Mantém-se a estrutura conceitual anteriormente estabelecida:
+
+E0 — Próprio
+
+Dados diretamente pertencentes ao usuário.
+
+E1 — Associados vinculados
+
+Associados aos quais o usuário possui vínculo ou responsabilidade autorizada.
+
+E2 — Grupo/Seção
+
+Conjunto de Associados dentro de uma seção ou unidade operacional.
+
+E3 — Tenant
+
+Escopo operacional do Tenant.
+E4 — Plataforma
+
+Escopo global de governança.
+
+Os níveis são arquiteturais e não significam que todo perfil poderá utilizá-los.
+
+
+
+22. EXEMPLO — RESPONSÁVEL POR UM ASSOCIADO
+
+Um responsável por determinado Associado poderá possuir:
+
+   •   acesso ao cadastro do Associado;
+
+   •   visualização de seus pedidos;
+
+   •   visualização das obrigações financeiras correspondentes;
+
+   •   realização ou informação de pagamento dentro do escopo autorizado.
+
+Isso não implica automaticamente acesso a:
+
+   •   outros Associados;
+
+   •   custos globais;
+
+   •   margem;
+
+   •   resultado do Tenant;
+
+   •   estoque administrativo;
+
+   •   outros pedidos sem vínculo.
+
+
+
+23. EXEMPLO — CHEFE DE SEÇÃO
+
+Um chefe de seção poderá possuir escopo sobre vários Associados.
+
+Assim, poderá:
+
+   •   criar um único pedido;
+
+   •   inserir itens destinados a diferentes Associados;
+
+   •   acompanhar os respectivos itens;
+
+   •   atuar sobre os pedidos dentro de sua autorização.
+
+Isso não significa que o chefe de seção seja necessariamente:
+
+   •   responsável financeiro;
+
+   •   pagador;
+
+   •   aprovador financeiro;
+
+   •   administrador do Tenant.
+24. PEDIDO MULTIASSOCIADO
+
+A arquitetura deve permitir:
+
+Um único Pedido contendo itens destinados a diferentes Associados.
+
+Exemplo:
+
+Item Associado Situação
+
+A       Associado A Aprovado
+
+B       Associado A Aguardando pagamento
+
+C       Associado B Em separação
+
+D       Associado C Cancelado
+
+O Pedido permanece como agregador.
+
+Cada Item mantém:
+
+    •    seu Associado;
+
+    •    seu ciclo de vida;
+
+    •    seu valor;
+
+    •    sua situação financeira;
+
+    •    suas autorizações;
+
+    •    seus eventos operacionais.
+
+
+
+25. RESPONSABILIDADE FINANCEIRA
+
+Permanece a arquitetura:
+
+Quem solicita não é necessariamente quem paga.
+
+Devem ser diferenciados:
+
+    •    Solicitante;
+
+    •    Associado;
+
+    •    Responsável financeiro;
+
+    •    Aprovador;
+
+    •    Responsável pelo estoque;
+
+    •    Responsável pela separação;
+
+    •    Responsável pela entrega;
+
+    •    Administrador.
+Uma mesma pessoa poderá exercer mais de uma função quando autorizado, mas a
+arquitetura deve permitir separá-las.
+
+
+
+26. ESCOPO FINANCEIRO
+
+O acesso financeiro deve ser validado independentemente do acesso operacional.
+
+Um usuário poderá:
+
+   •   ter acesso operacional a determinado pedido;
+
+sem possuir:
+
+   •   acesso ao valor de outros Associados;
+
+   •   acesso às obrigações financeiras de outros Associados;
+
+   •   autorização para pagar em nome de terceiros.
+
+
+
+27. PAGAMENTO POR ASSOCIADO
+
+Quando um Pedido possuir vários Associados, as obrigações financeiras devem
+permanecer individualizadas.
+
+Exemplo:
+
+Pedido 1001
+
+   •   Associado A → R$ 100
+
+   •   Associado B → R$ 75
+
+   •   Associado C → R$ 50
+
+O pagamento do Associado A não deve automaticamente liquidar:
+
+   •   Associado B;
+
+   •   Associado C.
+
+A plataforma deve preservar a rastreabilidade:
+
+Associado → Obrigação → Item → Pedido → Pagamento → Saldo → Quitação
+
+
+
+28. ACESSO DO RESPONSÁVEL FINANCEIRO
+
+O responsável financeiro deverá acessar o sistema dentro do escopo financeiro
+autorizado.
+
+A arquitetura deve permitir que o sistema determine:
+
+   •   quais Associados estão sob sua responsabilidade;
+
+   •   quais obrigações estão relacionadas;
+   •     quais pagamentos podem ser informados;
+
+   •     quais pagamentos estão aguardando confirmação;
+
+   •     quais saldos permanecem pendentes.
+
+O responsável financeiro não deve obter acesso automático ao restante da operação do
+Tenant.
+
+
+
+29. ALTERAÇÃO DE FUNÇÃO
+
+A alteração da função do usuário não deve apagar a função anterior.
+
+Exemplo:
+
+01/01: Chefe de Seção
+01/07: Diretor
+01/10: Usuário somente consulta
+
+A auditoria deve permitir identificar qual era a função vigente em cada período.
+
+
+
+30. ALTERAÇÃO DE ESCOPO
+
+A alteração de escopo deve ser tratada como evento de autorização.
+
+Exemplo:
+
+Antes:
+
+Associados A, B e C.
+
+Depois:
+
+Associados A, B, C, D e E.
+
+A expansão não deve ocorrer simplesmente pela alteração textual do cadastro.
+
+Deve haver registro de:
+
+   •     escopo anterior;
+
+   •     novo escopo;
+
+   •     responsável;
+
+   •     data/hora;
+
+   •     motivo quando exigido;
+
+   •     autorização aplicável.
+
+
+
+31. REVOGAÇÃO DE ACESSO
+
+Quando uma autorização for revogada:
+   •   novas operações devem respeitar a nova situação;
+
+   •   o histórico anterior deve permanecer;
+
+   •   operações já concluídas não devem ser apagadas;
+
+   •   referências históricas devem permanecer vinculadas ao usuário que executou a
+       operação.
+
+A revogação de acesso não deve retroativamente invalidar a autoria histórica.
+
+
+
+32. USUÁRIO E OPERAÇÕES EM ANDAMENTO
+
+Quando um usuário for desativado enquanto possuir operações pendentes, a plataforma
+deverá preservar essas operações.
+
+O tratamento operacional específico permanece PENDENTE.
+
+Deve ser definido futuramente se:
+
+   •   operações permanecem aguardando substituição;
+
+   •   são transferidas para outro responsável;
+
+   •   exigem intervenção administrativa;
+
+   •   determinadas ações continuam disponíveis a outro usuário autorizado.
+
+
+
+33. CONVITE E VÍNCULO COM ASSOCIADO
+
+O convite para acesso não deve automaticamente criar vínculo com Associado.
+
+São processos distintos:
+
+Pessoa → Usuário → Vínculo → Escopo → Associado
+
+O vínculo com Associado somente deve existir quando houver fundamento administrativo
+ou operacional definido.
+
+
+
+34. USUÁRIO NÃO É ASSOCIADO
+
+A arquitetura mantém explicitamente:
+
+Usuário ≠ Associado.
+
+Um Associado pode existir independentemente de possuir conta de acesso.
+
+Um usuário pode possuir acesso a um ou vários Associados.
+
+Isso é fundamental para representar:
+
+   •   pais/responsáveis;
+
+   •   chefes;
+   •   dirigentes;
+
+   •   responsáveis financeiros;
+
+   •   usuários administrativos.
+
+
+
+35. RELACIONAMENTO HISTÓRICO
+
+Quando a relação entre usuário e Associado mudar, o sistema deve preservar a história.
+
+Exemplo:
+
+Usuário X era responsável financeiro pelo Associado A até 30/06.
+
+A partir de 01/07:
+
+Usuário Y assume a responsabilidade.
+
+O histórico anterior não deve ser reescrito.
+
+
+
+36. ALTERAÇÃO DE E-MAIL
+
+A alteração de e-mail deve ser tratada como alteração de identidade de contato, e não
+como criação automática de novo usuário.
+
+O mecanismo de confirmação da alteração permanece PENDENTE.
+
+Deve ser considerado, posteriormente:
+
+   •   confirmação do novo endereço;
+
+   •   segurança;
+
+   •   sessão ativa;
+
+   •   recuperação de acesso;
+
+   •   auditoria;
+
+   •   notificações.
+
+
+
+37. ALTERAÇÃO DE CREDENCIAIS
+
+Alteração de senha ou mecanismo equivalente deve ser separada da alteração de
+permissões.
+
+Uma mudança de credencial não deve alterar:
+
+   •   perfil;
+
+   •   escopo;
+
+   •   vínculo;
+
+   •   responsabilidade financeira.
+38. PRIMEIRO ACESSO
+
+O primeiro acesso deve ser tratado como evento específico.
+
+Poderá envolver:
+
+   •   convite;
+
+   •   ativação;
+
+   •   definição de credencial;
+
+   •   aceite de termos;
+
+   •   confirmação de identidade;
+
+   •   configuração inicial.
+
+Os elementos definitivos permanecem PENDENTES.
+
+
+
+39. RECUPERAÇÃO DE ACESSO
+
+A recuperação de acesso deve:
+
+   •   confirmar a identidade de forma segura;
+
+   •   não conceder permissões adicionais;
+
+   •   não alterar escopo;
+
+   •   não criar novo vínculo automaticamente;
+
+   •   registrar eventos relevantes.
+
+O procedimento técnico permanece PENDENTE DE DEFINIÇÃO.
+
+
+
+40. ALTERAÇÃO DE USUÁRIO PELO ROOT
+
+O Root poderá administrar usuários dentro de suas competências de governança.
+
+Entretanto, alterações administrativas críticas devem continuar sendo auditadas.
+
+Especialmente:
+
+   •   alteração de administrador;
+
+   •   alteração de privilégios elevados;
+
+   •   criação de usuário privilegiado;
+
+   •   mudança de escopo amplo;
+
+   •   concessão de acesso econômico;
+
+   •   alteração de governança.
+41. DUPLA AUTORIZAÇÃO
+
+Permanece como princípio já definido:
+
+Adicionar ou alterar administrador de Tenant exige dupla autorização.
+
+O mecanismo concreto ainda permanece PENDENTE.
+
+A mesma lógica poderá ser aplicada futuramente a operações de alto risco.
+
+
+
+42. SEGREGAÇÃO DE FUNÇÕES
+
+A arquitetura deve evitar concentração desnecessária de poderes.
+
+Exemplo conceitual:
+
+Solicitar → Analisar → Aprovar → Autorizar exceção → Pagar → Confirmar → Separar →
+Entregar
+
+Não significa que cada etapa obrigatoriamente precise de uma pessoa diferente.
+
+Significa que a arquitetura deve permitir:
+
+   •   separar funções;
+
+   •   limitar acúmulo de poderes;
+
+   •   aplicar dupla autorização quando necessário;
+
+   •   auditar exceções.
+
+
+
+43. PRINCÍPIO DO MENOR PRIVILÉGIO
+
+Cada usuário deve possuir somente os acessos necessários à sua função e escopo.
+
+A autorização deve considerar:
+
+Quem
++
+Onde
++
+O quê
++
+Sobre qual dado
++
+Em qual estado
++
+Sob qual condição
+
+
+
+44. AUTORIZAÇÃO DEPENDENTE DO ESTADO
+Mesmo que o usuário possua uma permissão, determinada ação pode não ser permitida
+porque o objeto está em estado incompatível.
+
+Exemplo:
+
+Um usuário pode ter permissão para “separar pedido”.
+
+Isso não significa que possa separar:
+
+   •   item cancelado;
+
+   •   item aguardando reposição;
+
+   •   item sem aprovação;
+
+   •   item sem pagamento quando não houver autorização excepcional;
+
+   •   item bloqueado por outra regra.
+
+Portanto:
+
+Permissão + Escopo + Estado + Condições = autorização efetiva.
+
+
+
+45. AUTORIZAÇÃO PARA PAGAMENTO POSTERIOR
+
+A autorização criada nos documentos anteriores permanece separada do usuário e da
+permissão comum.
+
+O usuário que possui capacidade de solicitar uma autorização não necessariamente
+pode:
+
+   •   aprová-la;
+
+   •   utilizá-la;
+
+   •   revogá-la;
+
+   •   liquidar o saldo.
+
+A autorização deve possuir:
+
+   •   responsável;
+
+   •   escopo;
+
+   •   itens;
+
+   •   valor;
+
+   •   validade;
+
+   •   situação;
+
+   •   histórico.
+
+
+
+46. ACESSO A DADOS ECONÔMICOS
+O acesso a:
+
+   •   custo;
+
+   •   margem;
+
+   •   resultado;
+
+   •   custo médio;
+
+   •   preço de aquisição;
+
+   •   indicadores econômicos;
+
+deve possuir controle específico.
+
+Ter acesso ao pedido não significa automaticamente ter acesso ao custo.
+
+Ter acesso ao estoque não significa automaticamente ter acesso ao resultado.
+
+
+
+47. EXPORTAÇÃO
+
+Exportação deve ser considerada parte do controle de acesso.
+
+Um usuário autorizado a visualizar determinado relatório pode não possuir autorização
+para:
+
+   •   exportá-lo;
+
+   •   exportar dados detalhados;
+
+   •   exportar dados financeiros;
+
+   •   exportar dados de outros Associados.
+
+Portanto:
+
+Visualizar ≠ Exportar.
+
+
+
+48. ACESSO INDIRETO
+
+A proteção deve ocorrer também contra acesso indireto.
+
+Não basta esconder um Associado da interface.
+
+O sistema deve impedir acesso indevido por:
+
+   •   alteração de URL;
+
+   •   identificador manual;
+
+   •   filtros;
+
+   •   consultas;
+
+   •   exportação;
+   •   APIs;
+
+   •   operações em lote;
+
+   •   importações;
+
+   •   integrações.
+
+A autorização deve ser efetiva no backend.
+
+
+
+49. USUÁRIO E OPERAÇÕES EM LOTE
+
+Operações em lote devem respeitar a autorização individual de cada registro.
+
+Exemplo:
+
+Um usuário possui acesso aos Associados A, B e C, mas não D.
+
+Uma operação em lote contendo A, B, C e D não deve resultar em acesso automático a D.
+
+O processamento deve:
+
+   •   validar cada objeto;
+
+   •   respeitar escopo;
+
+   •   registrar resultados;
+
+   •   impedir bypass.
+
+
+
+50. AUDITORIA DO CICLO DE VIDA
+
+Devem ser auditados, conforme criticidade:
+
+   •   criação;
+
+   •   convite;
+
+   •   aceite;
+
+   •   ativação;
+
+   •   suspensão;
+
+   •   reativação;
+
+   •   inativação;
+
+   •   alteração de função;
+
+   •   alteração de perfil;
+
+   •   alteração de permissão;
+
+   •   alteração de escopo;
+
+   •   alteração de vínculo;
+   •   concessão de responsabilidade financeira;
+
+   •   revogação;
+
+   •   alteração administrativa;
+
+   •   ações privilegiadas.
+
+
+
+51. INTEGRIDADE DA AUTORIA
+
+Uma operação histórica deve manter o usuário que efetivamente a executou.
+
+Não deve ser possível alterar posteriormente o usuário histórico simplesmente porque:
+
+   •   deixou a instituição;
+
+   •   perdeu o acesso;
+
+   •   mudou de função;
+
+   •   foi inativado.
+
+A autoria histórica é parte da rastreabilidade.
+
+
+
+52. USUÁRIO EXCLUÍDO OU INATIVO E AUDITORIA
+
+Mesmo que um usuário não esteja mais ativo, registros históricos devem continuar
+identificando a identidade responsável.
+
+A apresentação futura poderá indicar:
+
+Usuário inativo
+
+sem perder:
+
+identidade histórica.
+
+
+
+53. GOVERNANÇA E ZONAS DE CONGELAMENTO
+
+A gestão de usuários está sujeita às zonas de governança definidas anteriormente.
+
+Nenhuma alteração de usuário deve permitir alteração indireta de:
+
+   •   G0;
+
+   •   isolamento multitenant;
+
+   •   integridade da auditoria;
+
+   •   Root;
+
+   •   Break-Glass;
+
+   •   modelo estrutural de autorização;
+    •    mecanismos fundamentais de segurança.
+
+
+
+54. CONFIGURAÇÃO PELO TENANT
+
+O Tenant poderá, dentro dos limites definidos pela plataforma, parametrizar elementos
+operacionais.
+
+Poderão futuramente ser configuráveis:
+
+    •    funções institucionais;
+
+    •    grupos;
+
+    •    seções;
+
+    •    vínculos;
+
+    •    escopos suportados;
+
+    •    parâmetros operacionais.
+
+Entretanto, o Tenant não poderá criar uma configuração que:
+
+    •    atravesse outro Tenant;
+
+    •    elimine auditoria;
+
+    •    conceda acesso global indevido;
+
+    •    altere G0;
+
+    •    permita bypass de autorização;
+
+    •    corrompa histórico.
+
+
+
+55. CICLO DE VIDA CONCEITUAL
+
+O ciclo de vida completo pode ser representado:
+
+Convite
+
+↓
+
+Aceite
+
+↓
+
+Ativação
+
+↓
+
+Usuário Ativo
+
+↓
+
+Alterações de função / escopo / vínculo
+↓
+
+Suspensão ou manutenção
+
+↓
+
+Inativação
+
+↓
+
+Encerramento
+
+O histórico deve permanecer disponível conforme as regras de retenção.
+
+
+
+56. MODELO CONCEITUAL DE RELACIONAMENTOS
+
+USUÁRIO
+
+    │
+
+    ├── Vínculo com TENANT
+
+    │   │
+
+    │   ├── Perfil
+
+    │   ├── Permissões
+
+    │   └── Escopos
+
+    │
+
+    ├── Vínculos funcionais
+
+    │
+
+    ├── Vínculos com ASSOCIADOS
+
+    │
+
+    ├── Responsabilidades financeiras
+
+    │
+
+    └── Histórico / Auditoria
+
+A estrutura não deve ser interpretada como modelo físico de banco de dados.
+
+
+
+57. REGRAS DE NEGÓCIO
+
+RN-033-001 — Identidade
+
+Cada usuário representa uma identidade estável durante seu ciclo de vida.
+
+RN-033-002 — Tenant
+
+Toda operação tenantizada deve ocorrer em contexto de Tenant válido.
+RN-033-003 — Isolamento
+
+Usuário de um Tenant não possui acesso automático a outro Tenant.
+
+RN-033-004 — Perfil
+
+Perfil não representa autorização irrestrita.
+
+RN-033-005 — Escopo
+
+Toda operação deve respeitar o escopo aplicável.
+
+RN-033-006 — Associado
+
+Usuário não se confunde com Associado.
+
+RN-033-007 — Solicitante
+
+Solicitante não se confunde necessariamente com Associado.
+
+RN-033-008 — Responsabilidade financeira
+
+Responsável financeiro não se confunde necessariamente com Solicitante.
+
+RN-033-009 — Multiassociado
+
+Um pedido pode conter itens destinados a diferentes Associados, conforme autorização.
+
+RN-033-010 — Financeiro
+
+Obrigações financeiras devem permanecer vinculadas ao Associado correspondente.
+
+RN-033-011 — Pagamento
+
+Pagamento de um Associado não liquida automaticamente obrigação de outro.
+
+RN-033-012 — Histórico
+
+Alterações de função, escopo e vínculo não devem apagar histórico.
+
+RN-033-013 — Inativação
+
+Inativação de usuário não elimina sua autoria histórica.
+
+RN-033-014 — Estado
+
+Permissão não permite operação incompatível com o estado do objeto.
+
+RN-033-015 — Exportação
+
+Exportação está sujeita a autorização específica.
+
+RN-033-016 — Acesso indireto
+
+Não é permitido obter dados não autorizados por mecanismos indiretos.
+
+RN-033-017 — Root
+
+O Root mantém sua identidade real durante acesso em contexto de Tenant.
+
+RN-033-018 — Break-Glass
+Uso de Break-Glass deve ser excepcional e auditado.
+
+RN-033-019 — Administrador
+
+Alteração de administrador de Tenant deve observar dupla autorização.
+
+RN-033-020 — G0
+
+Gestão ordinária de usuários não pode alterar elementos protegidos de G0.
+
+
+
+58. REQUISITOS ARQUITETURAIS
+
+ARQ-033-001
+
+A plataforma deve manter identidade de usuário distinta de perfil, permissão e escopo.
+
+ARQ-033-002
+
+A plataforma deve suportar ciclo de vida do usuário.
+
+ARQ-033-003
+
+A plataforma deve preservar histórico de alterações relevantes.
+
+ARQ-033-004
+
+A autorização deve considerar Tenant.
+
+ARQ-033-005
+
+A autorização deve considerar escopo.
+
+ARQ-033-006
+
+A autorização deve considerar estado do objeto.
+
+ARQ-033-007
+
+A plataforma deve suportar usuários com acesso a múltiplos Associados quando
+autorizado.
+
+ARQ-033-008
+
+A plataforma deve suportar pedidos multiassociado.
+
+ARQ-033-009
+
+A plataforma deve permitir individualização financeira por Associado.
+
+ARQ-033-010
+
+A plataforma deve impedir liquidação cruzada não autorizada entre Associados.
+
+ARQ-033-011
+
+A plataforma deve manter autoria histórica.
+
+ARQ-033-012
+A plataforma deve controlar acesso a dados econômicos.
+
+ARQ-033-013
+
+A plataforma deve controlar exportações.
+
+ARQ-033-014
+
+A plataforma deve registrar eventos críticos do ciclo de vida do usuário.
+
+ARQ-033-015
+
+A plataforma deve impedir bypass de autorização por acesso indireto.
+
+ARQ-033-016
+
+A plataforma deve preservar a identidade Root em contexto assumido.
+
+ARQ-033-017
+
+A plataforma deve preservar integridade das zonas G0.
+
+ARQ-033-018
+
+A plataforma deve permitir evolução futura dos perfis sem alterar o princípio estrutural de
+autorização.
+
+
+
+59. REQUISITOS DE SEGURANÇA
+
+SEG-033-001
+
+Credencial não deve determinar autorização por si só.
+
+SEG-033-002
+
+Usuário ativo não deve possuir acesso irrestrito.
+
+SEG-033-003
+
+Acesso a Associado deve ser validado por escopo.
+
+SEG-033-004
+
+Acesso financeiro deve ser validado separadamente do acesso operacional.
+
+SEG-033-005
+
+Ações críticas devem possuir rastreabilidade.
+
+SEG-033-006
+
+Alterações privilegiadas devem possuir controle reforçado.
+
+SEG-033-007
+
+Acesso Root deve ser auditável.
+
+SEG-033-008
+Break-Glass deve ser auditável.
+
+SEG-033-009
+
+Exportações devem respeitar autorização.
+
+SEG-033-010
+
+Integrações futuras não poderão ignorar o modelo de autorização.
+
+
+
+60. DECISÕES ARQUITETURAIS
+
+D033-001
+
+Usuário, Perfil, Permissão e Escopo são conceitos distintos.
+
+D033-002
+
+Usuário e Associado são entidades conceitualmente distintas.
+
+D033-003
+
+Solicitante e Associado são distintos.
+
+D033-004
+
+Solicitante e Responsável Financeiro são distintos.
+
+D033-005
+
+Um único Pedido poderá conter itens de diferentes Associados.
+
+D033-006
+
+A obrigação financeira será individualizada por Associado.
+
+D033-007
+
+Pagamento de um Associado não liquida automaticamente outro.
+
+D033-008
+
+O acesso ao Associado será condicionado ao escopo autorizado.
+
+D033-009
+
+O escopo deve ser validado no backend e não apenas na interface.
+
+D033-010
+
+A alteração de função ou escopo não elimina histórico.
+
+D033-011
+
+Inativação não equivale à exclusão histórica.
+
+D033-012
+
+Root mantém sua identidade real durante contexto assumido.
+D033-013
+
+Break-Glass permanece separado do Root ordinário.
+
+D033-014
+
+Alteração de administrador de Tenant exige dupla autorização.
+
+D033-015
+
+Dados econômicos possuem controle de acesso próprio.
+
+D033-016
+
+Exportação é uma operação sujeita a autorização.
+
+
+
+61. PONTOS AINDA PENDENTES
+
+Este documento não fecha prematuramente os seguintes pontos:
+
+   1. modelo definitivo de convite;
+
+   2. mecanismo de ativação;
+
+   3. recuperação de senha;
+
+   4. autenticação multifator;
+
+   5. política de sessão;
+
+   6. possibilidade de usuário em múltiplos Tenants;
+
+   7. perfis definitivos;
+
+   8. catálogo definitivo de permissões;
+
+   9. escopos definitivos;
+
+   10. relação formal entre usuário e Associado;
+
+   11. relação formal de responsável financeiro;
+
+   12. regras de transferência de responsabilidade;
+
+   13. regras de suspensão;
+
+   14. regras de reativação;
+
+   15. regras de encerramento;
+
+   16. retenção histórica;
+
+   17. exclusão física;
+
+   18. dupla autorização;
+
+   19. gestão de administradores;
+
+   20. notificações;
+   21. recuperação de conta;
+
+   22. autenticação e política de credenciais;
+
+   23. MFA;
+
+   24. dispositivos e sessões;
+
+   25. política de expiração;
+
+   26. política de bloqueio;
+
+   27. tratamento de usuário com operações pendentes;
+
+   28. acesso temporário;
+
+   29. delegação;
+
+   30. substituição temporária;
+
+   31. auditoria detalhada do ciclo de vida.
+
+Esses itens deverão ser definidos em documentos próprios ou decisões posteriores.
+
+
+
+62. IMPACTOS SOBRE DOCUMENTOS ANTERIORES
+
+Este documento reforça e detalha conceitos já presentes em:
+
+   •   DOC-003 — Requisitos Funcionais, Regras de Negócio e Matriz de Autoridade;
+
+   •   DOC-005 — Modelo de Dados Conceitual;
+
+   •   DOC-016 — Arquitetura de Autorizações, Escopos e Responsabilidades;
+
+   •   DOC-017 — Segurança, Auditoria e Rastreabilidade;
+
+   •   DOC-018 — Relatórios e Acesso à Informação;
+
+   •   DOC-019 — Configuração por Tenant;
+
+   •   DOC-032 — Experiência Operacional e Fluxos.
+
+Não deve ser interpretado como autorização para modificar esses documentos
+automaticamente.
+
+Eventuais conflitos deverão ser tratados por controle formal de mudança.
+
+
+
+63. GOVERNANÇA DO DOCUMENTO
+
+Este documento encontra-se em:
+
+V0.1 — CONCEITUAL / EM VALIDAÇÃO
+
+Não deve ser tratado como especificação técnica definitiva.
+
+Nenhuma implementação deve:
+   •   transformar automaticamente pendências em decisões;
+
+   •   criar perfis não aprovados;
+
+   •   criar permissões não aprovadas;
+
+   •   estabelecer escopos não aprovados;
+
+   •   modificar G0;
+
+   •   alterar o modelo de Tenant;
+
+   •   eliminar auditoria;
+
+   •   criar exceções não documentadas.
+
+
+
+64. CRITÉRIO DE EVOLUÇÃO
+
+A evolução deste documento deverá seguir:
+
+Necessidade → Solicitação de Mudança → Análise de Impacto → Decisão → Atualização
+documental → Implementação controlada → Testes → Homologação quando aplicável
+→ Versionamento → Congelamento
+
+A documentação canônica deve permanecer à frente da implementação.
+
+
+
+65. CONCLUSÃO
+
+A gestão de usuários da plataforma não deve ser reduzida a um cadastro de login e senha.
+
+A arquitetura estabelecida neste documento considera o usuário como parte de uma
+estrutura maior:
+
+Identidade → Tenant → Função → Permissão → Escopo → Associado → Responsabilidade
+→ Operação → Auditoria
+
+Essa estrutura permite suportar simultaneamente:
+
+   •   pais ou responsáveis com acesso restrito;
+
+   •   chefes de seção com múltiplos Associados;
+
+   •   dirigentes com escopo ampliado;
+
+   •   responsáveis financeiros;
+
+   •   administradores de Tenant;
+
+   •   Root;
+
+   •   Break-Glass;
+
+   •   operações multiassociado;
+
+   •   obrigações financeiras individualizadas;
+   •   segregação de funções;
+
+   •   controle de dados econômicos;
+
+   •   histórico;
+
+   •   auditoria;
+
+   •   evolução futura da plataforma.
+
+O princípio central permanece:
+
+A existência de um usuário não determina, por si só, o que ele pode fazer, sobre quais
+dados pode atuar ou quais responsabilidades possui.
+
+Essas capacidades devem resultar da combinação controlada entre identidade, Tenant,
+perfil, permissão, escopo, estado da operação e responsabilidades formalmente
+atribuídas.
+
+Status final: V0.1 — CONCEITUAL / EM VALIDAÇÃO.
+

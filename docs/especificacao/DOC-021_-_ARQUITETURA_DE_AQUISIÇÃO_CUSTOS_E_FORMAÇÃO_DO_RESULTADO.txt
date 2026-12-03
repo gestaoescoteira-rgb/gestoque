@@ -1,0 +1,1089 @@
+DOC-021 — ARQUITETURA DE AQUISIÇÃO, CUSTOS E FORMAÇÃO DO RESULTADO
+
+Versão: V0.2
+Status: CONCEITUAL / EM VALIDAÇÃO
+Classificação: Documento Oficial de Arquitetura
+Domínio: Aquisições, Custos, Estoque, Vendas, Receita e Resultado
+Dependências: DOC-005, DOC-006, DOC-011, DOC-014, DOC-015, DOC-018, DOC-019
+e DOC-020
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual para o tratamento de:
+
+   •   aquisição de produtos;
+
+   •   custo de aquisição;
+
+   •   recebimento;
+
+   •   entrada em estoque;
+
+   •   valorização do estoque;
+
+   •   custo médio;
+
+   •   custo associado às vendas;
+
+   •   receita;
+
+   •   margem;
+
+   •   resultado;
+
+   •   devoluções;
+
+   •   perdas e ajustes;
+
+   •   futura integração financeira.
+
+O objetivo principal é preservar a separação entre os diferentes eventos econômicos e
+operacionais.
+
+A arquitetura deverá impedir que:
+
+aquisição = estoque = venda = pagamento = receita = resultado
+
+sejam tratados como um único evento.
+
+
+
+2. PRINCÍPIO ECONÔMICO FUNDAMENTAL
+
+O fluxo econômico conceitual é:
+
+Aquisição → Custo → Estoque → Venda → Receita → Resultado
+
+Esse fluxo não significa que todos os eventos ocorram simultaneamente.
+Cada etapa possui:
+
+   •   fato próprio;
+
+   •   momento próprio;
+
+   •   valor próprio;
+
+   •   responsável próprio;
+
+   •   registro próprio;
+
+   •   regras próprias;
+
+   •   histórico próprio.
+
+
+
+3. AQUISIÇÃO
+
+3.1 Conceito
+
+Aquisição representa a obtenção de Produtos pelo Tenant para posterior utilização,
+armazenamento, distribuição ou comercialização.
+
+A aquisição pode resultar em entrada física no estoque, mas a existência de uma
+aquisição não deve ser confundida automaticamente com a existência de estoque
+disponível.
+
+
+
+3.2 Dados conceituais
+
+Uma aquisição poderá compreender:
+
+   •   identificação;
+
+   •   fornecedor, quando aplicável;
+
+   •   data;
+
+   •   Produto;
+
+   •   quantidade;
+
+   •   custo unitário;
+
+   •   custo total;
+
+   •   documentos de referência;
+
+   •   condições da aquisição;
+
+   •   responsável;
+
+   •   situação;
+
+   •   vínculo com entrada de estoque.
+
+A estrutura definitiva permanece em validação.
+4. CUSTO DE AQUISIÇÃO
+
+O custo de aquisição representa o valor atribuído ao Produto no contexto da aquisição.
+
+O sistema deverá preservar o custo efetivamente registrado para aquela aquisição.
+
+Exemplo:
+
+Aquisição Produto Quantidade Custo unitário
+
+A001        Camiseta 20            R$ 30,00
+
+A002        Camiseta 30            R$ 35,00
+
+A aquisição posterior a R$ 35,00 não deverá apagar o custo histórico de R$ 30,00.
+
+
+
+5. CUSTO HISTÓRICO
+
+O custo histórico deve ser preservado porque poderá ser necessário para:
+
+   •   análise econômica;
+
+   •   formação do custo médio;
+
+   •   margem;
+
+   •   resultado;
+
+   •   auditoria;
+
+   •   relatórios;
+
+   •   conciliação;
+
+   •   futura integração financeira.
+
+O custo médio utilizado para valorização não elimina a necessidade de preservar os
+custos efetivamente registrados nas aquisições.
+
+
+
+6. PRODUTO COM DIFERENTES CUSTOS
+
+Um mesmo Produto poderá possuir custos diferentes em períodos diferentes.
+
+Exemplo:
+
+Produto X
+
+   •   aquisição 1: R$ 10,00;
+
+   •   aquisição 2: R$ 12,00;
+
+   •   aquisição 3: R$ 14,00.
+
+Esses custos individuais deverão permanecer historicamente registrados.
+A valorização do estoque, entretanto, será realizada pelo método de Custo Médio,
+conforme decisão D021-004.
+
+
+
+7. ENTRADA NO ESTOQUE
+
+A entrada física deve ser registrada como movimentação de estoque.
+
+Conceitualmente:
+
+Aquisição → Recebimento → Entrada de Estoque
+
+As regras definitivas deverão permitir distinguir situações como:
+
+   •   aquisição registrada;
+
+   •   recebimento pendente;
+
+   •   recebimento parcial;
+
+   •   recebimento confirmado;
+
+   •   divergência;
+
+   •   entrada efetiva;
+
+   •   devolução ao fornecedor.
+
+Esses estados ainda serão detalhados no documento específico de aquisição e
+recebimento.
+
+
+
+8. RECEBIMENTO PARCIAL
+
+A arquitetura deverá admitir, se confirmado no processo definitivo, que uma aquisição
+possa ser recebida parcialmente.
+
+Exemplo:
+
+Aquisição:
+
+   •   100 unidades.
+
+Recebimento:
+
+   •   60 unidades.
+
+Saldo pendente:
+
+   •   40 unidades.
+
+Não se deve registrar automaticamente as 100 unidades como estoque disponível se
+somente 60 foram efetivamente recebidas.
+
+
+
+9. ESTOQUE E CUSTO
+O estoque representa quantidade física/operacional.
+
+O custo representa valor econômico.
+
+Portanto:
+
+Quantidade ≠ Valor de estoque
+
+A valorização econômica do estoque será realizada pelo método de Custo Médio.
+
+
+
+10. METODOLOGIA DE VALORIZAÇÃO — CUSTO MÉDIO
+
+10.1 Decisão
+
+Fica formalmente estabelecido que a metodologia de valorização do estoque será:
+
+CUSTO MÉDIO
+
+Esta decisão substitui a situação anteriormente pendente registrada no DOC-021 V0.1.
+
+
+
+10.2 Princípio
+
+O custo médio representa o custo unitário médio atribuído ao estoque disponível,
+considerando as entradas de estoque e os respectivos custos, conforme as regras
+operacionais que serão detalhadas.
+
+Conceitualmente:
+
+Custo Médio Unitário = Valor do Estoque ÷ Quantidade do Estoque
+
+
+
+10.3 Exemplo conceitual
+
+Entrada 1:
+
+   •   20 unidades;
+
+   •   R$ 30,00 por unidade;
+
+   •   valor: R$ 600,00.
+
+Entrada 2:
+
+   •   30 unidades;
+
+   •   R$ 35,00 por unidade;
+
+   •   valor: R$ 1.050,00.
+
+Após as duas entradas:
+
+   •   quantidade: 50 unidades;
+
+   •   valor: R$ 1.650,00.
+
+Custo médio:
+R$ 1.650,00 ÷ 50 = R$ 33,00 por unidade.
+
+O custo médio passa, conceitualmente, a ser R$ 33,00 por unidade para a valorização do
+estoque naquele momento.
+
+
+
+10.4 Nova aquisição
+
+Se posteriormente forem adquiridas:
+
+   •   10 unidades;
+
+   •   custo unitário de R$ 40,00;
+
+o novo valor será:
+
+   •   estoque anterior: R$ 1.650,00;
+
+   •   nova entrada: R$ 400,00;
+
+   •   quantidade total: 60 unidades;
+
+   •   valor total: R$ 2.050,00.
+
+Novo custo médio:
+
+R$ 2.050,00 ÷ 60 = R$ 34,1667 por unidade.
+
+O sistema deverá manter precisão interna suficiente para evitar distorções decorrentes de
+arredondamentos.
+
+A regra definitiva de apresentação e arredondamento permanece a ser especificada.
+
+
+
+11. CUSTO MÉDIO E SAÍDA DE ESTOQUE
+
+Quando ocorrer uma saída que reduza o estoque valorizado pelo Custo Médio, o custo
+correspondente deverá ser determinado segundo o custo médio aplicável no momento da
+saída, respeitando as regras operacionais definitivas.
+
+Conceitualmente:
+
+Quantidade da saída × Custo Médio aplicável = Custo atribuído à saída
+
+Exemplo:
+
+   •   quantidade: 2 unidades;
+
+   •   custo médio: R$ 34,1667.
+
+Custo atribuído:
+
+2 × R$ 34,1667 = R$ 68,3334
+
+A forma de arredondamento contábil/financeiro será definida posteriormente.
+12. CUSTO MÉDIO E VENDA
+
+O custo da mercadoria/produto vendido deverá utilizar o Custo Médio definido para o
+estoque.
+
+Assim, o custo utilizado na análise econômica da venda não será simplesmente:
+
+   •   último custo de aquisição;
+
+   •   primeiro custo de aquisição;
+
+   •   custo cadastrado no Produto.
+
+Será utilizado o custo médio aplicável conforme a movimentação de estoque.
+
+
+
+13. HISTÓRICO DE CUSTOS
+
+A adoção do Custo Médio não elimina o histórico dos custos de aquisição.
+
+O sistema deverá manter:
+
+   •   custo individual da aquisição;
+
+   •   quantidade adquirida;
+
+   •   data;
+
+   •   movimentação correspondente;
+
+   •   custo médio resultante;
+
+   •   demais informações necessárias à rastreabilidade.
+
+Isso permite reconstruir a formação do custo médio e auditar seus efeitos.
+
+
+
+14. CUSTO MÉDIO E MOVIMENTAÇÕES
+
+O cálculo do custo médio deverá considerar as movimentações que efetivamente alterem
+a quantidade e o valor econômico do estoque.
+
+A classificação definitiva de cada tipo de movimento deverá ser especificada no
+documento de Máquina de Estados e Movimentações de Estoque.
+
+Exemplos de eventos que exigirão regra própria:
+
+   •   aquisição;
+
+   •   devolução de cliente;
+
+   •   devolução ao fornecedor;
+
+   •   perda;
+
+   •   dano;
+
+   •   ajuste positivo;
+   •   ajuste negativo;
+
+   •   transferência;
+
+   •   doação;
+
+   •   outras entradas ou saídas.
+
+Não se deve presumir que todos esses eventos tenham o mesmo tratamento no cálculo.
+
+
+
+15. ESTOQUE NEGATIVO
+
+A adoção do Custo Médio exige tratamento específico para eventual estoque negativo.
+
+A regra arquitetural preferencial é que o sistema não permita que movimentações
+normais produzam estoque negativo sem uma regra formal que autorize e trate essa
+situação.
+
+A política definitiva de estoque negativo permanece pendente.
+
+
+
+16. PRECISÃO E ARREDONDAMENTO
+
+O cálculo do Custo Médio poderá gerar valores com mais casas decimais do que aquelas
+apresentadas ao usuário.
+
+A arquitetura deverá distinguir:
+
+   •   precisão interna;
+
+   •   valor apresentado;
+
+   •   valor utilizado nos cálculos;
+
+   •   arredondamento financeiro.
+
+A quantidade de casas decimais e o momento do arredondamento permanecem
+pendentes de definição.
+
+Não se deve arredondar prematuramente o custo médio se isso puder gerar distorções
+acumuladas.
+
+
+
+17. AQUISIÇÃO E CUSTO MÉDIO
+
+A aquisição deverá registrar seu custo próprio.
+
+O sistema deverá então utilizar essa entrada para atualização do estoque valorizado pelo
+Custo Médio.
+
+Portanto:
+
+Custo da aquisição → Entrada de estoque → Reprocessamento do custo médio
+aplicável
+
+A implementação deverá preservar o histórico de cada etapa.
+18. VENDA
+
+A venda representa o fato comercial de transferência do Produto ao
+comprador/destinatário dentro das regras definidas pelo Tenant.
+
+A venda deverá preservar, quando aplicável:
+
+   •   Produto;
+
+   •   quantidade;
+
+   •   preço efetivamente praticado;
+
+   •   valor bruto;
+
+   •   desconto;
+
+   •   valor líquido;
+
+   •   Associado;
+
+   •   Pedido de origem;
+
+   •   datas relevantes;
+
+   •   situação;
+
+   •   custo atribuído;
+
+   •   informações necessárias à auditoria.
+
+
+
+19. PREÇO DE VENDA
+
+O preço de venda é definido no domínio comercial.
+
+O custo é determinado pelo domínio de aquisição/estoque segundo a metodologia de
+Custo Médio.
+
+Portanto:
+
+Preço de venda ≠ Custo Médio
+
+Exemplo:
+
+   •   custo médio: R$ 34,17;
+
+   •   preço de venda: R$ 50,00.
+
+A diferença não deve ser automaticamente denominada “resultado líquido”.
+
+
+
+20. RECEITA
+
+Receita não deve ser considerada automaticamente equivalente ao pagamento.
+
+O sistema deve manter separados:
+   •     valor da venda;
+
+   •     obrigação financeira;
+
+   •     pagamento;
+
+   •     receita reconhecida.
+
+A regra definitiva de reconhecimento de receita ainda está pendente.
+
+
+
+21. PAGAMENTO
+
+Pagamento representa a liquidação financeira, total ou parcial, de uma obrigação.
+
+Conforme DOC-014:
+
+Saldo = Valor devido − Pagamentos válidos
+
+Um pagamento parcial não deve ser tratado como quitação total.
+
+
+
+22. RECEITA E PAGAMENTO
+
+Exemplo conceitual:
+
+Venda:
+
+R$ 100,00
+
+Pagamento:
+
+R$ 40,00
+
+Saldo:
+
+R$ 60,00
+
+O sistema deve ser capaz de representar separadamente:
+
+   •     venda de R$ 100,00;
+
+   •     pagamento de R$ 40,00;
+
+   •     saldo de R$ 60,00.
+
+A regra definitiva de reconhecimento da receita permanece pendente.
+
+
+
+23. RESULTADO
+
+O resultado econômico poderá ser representado conceitualmente por:
+
+Resultado = Receita − Custos
+
+Entretanto, esta fórmula é apenas uma representação conceitual inicial.
+
+O resultado definitivo dependerá da definição de:
+   •   receita reconhecida;
+
+   •   custo da venda;
+
+   •   devoluções;
+
+   •   descontos;
+
+   •   perdas;
+
+   •   ajustes;
+
+   •   despesas, caso integrem o modelo futuro.
+
+A adoção do Custo Médio resolve a metodologia de valorização do estoque, mas não
+define, isoladamente, todas as regras de resultado.
+
+
+
+24. MARGEM
+
+A margem poderá ser calculada a partir da relação entre valor de venda e custo médio
+correspondente.
+
+Exemplo conceitual:
+
+   •   venda: R$ 100,00;
+
+   •   custo médio atribuído: R$ 60,00;
+
+   •   margem bruta: R$ 40,00.
+
+A margem bruta não deve ser confundida automaticamente com resultado líquido.
+
+
+
+25. CUSTO DA VENDA
+
+O custo associado à venda deverá ser obtido com base no Custo Médio aplicável ao
+momento definido para a saída correspondente.
+
+Essa regra deverá permanecer sincronizada com a Máquina de Estados de Estoque.
+
+O sistema não deverá utilizar simplesmente o custo mais recente de aquisição.
+
+
+
+26. PEDIDO, VENDA E PAGAMENTO
+
+Esses três conceitos permanecem separados:
+
+Pedido
+Representa a solicitação/negociação operacional.
+
+Venda
+Representa o fato comercial efetivamente realizado.
+
+Pagamento
+Representa a liquidação financeira da obrigação.
+Não se deve presumir que:
+
+Pedido = Venda = Pagamento.
+
+
+
+27. PEDIDO PARCIAL
+
+Um Pedido poderá conter diferentes Itens com situações diferentes.
+
+Exemplo:
+
+Item Associado Situação
+
+A       Associado 1 Vendido
+
+B       Associado 1 Aguardando reposição
+
+C       Associado 2 Cancelado
+
+A venda deverá considerar somente os itens efetivamente vendidos.
+
+O item aguardando reposição não deve gerar venda simplesmente por existir no Pedido.
+
+
+
+28. VENDA PARCIAL
+
+A arquitetura deve suportar venda parcial de um Pedido.
+
+Exemplo:
+
+Pedido:
+
+    •     Item A — vendido;
+
+    •     Item B — aguardando reposição;
+
+    •     Item C — cancelado.
+
+Nesse caso:
+
+    •     Item A poderá gerar venda;
+
+    •     Item B permanece operacionalmente pendente;
+
+    •     Item C não gera venda.
+
+O custo da venda do Item A será determinado pelo Custo Médio aplicável à saída
+correspondente.
+
+
+
+29. ASSOCIAÇÃO FINANCEIRA
+
+Conforme DOC-014 e DOC-016, o Associado constitui unidade importante para
+consolidação financeira.
+
+Uma única operação poderá gerar obrigações distintas.
+Exemplo:
+
+Item Associado Valor
+
+A       Associado 1 R$ 50
+
+B       Associado 2 R$ 30
+
+C       Associado 1 R$ 20
+
+Consolidação:
+
+    •    Associado 1: R$ 70;
+
+    •    Associado 2: R$ 30.
+
+O pagamento realizado para o Associado 1 não deve automaticamente quitar a obrigação
+do Associado 2.
+
+
+
+30. RESPONSÁVEL FINANCEIRO
+
+O responsável financeiro pode ser diferente de:
+
+    •    solicitante;
+
+    •    Associado;
+
+    •    chefe de seção;
+
+    •    responsável pela aprovação;
+
+    •    responsável pela separação;
+
+    •    responsável pela entrega.
+
+O modelo deverá preservar essa distinção.
+
+
+
+31. PAGAMENTO POR ASSOCIADO
+
+O responsável financeiro deverá acessar somente as obrigações para as quais possua
+autorização dentro do escopo correspondente.
+
+A autorização de pagamento deve respeitar:
+
+    •    Tenant;
+
+    •    Associado;
+
+    •    vínculo;
+
+    •    perfil;
+
+    •    escopo;
+
+    •    situação da obrigação.
+O acesso a uma obrigação financeira não implica automaticamente acesso irrestrito aos
+demais dados operacionais do sistema.
+
+
+
+32. AUTORIZAÇÃO PARA PAGAMENTO POSTERIOR
+
+Conforme DOC-010, DOC-011 e DOC-014, poderá existir autorização operacional que
+permita o avanço de uma operação antes da liquidação financeira integral.
+
+Essa autorização:
+
+   •   não constitui pagamento;
+
+   •   não reduz o saldo;
+
+   •   não elimina a obrigação;
+
+   •   não transforma a operação em quitada;
+
+   •   não altera o custo;
+
+   •   não altera o preço.
+
+Ela apenas autoriza determinado avanço operacional dentro de seu escopo.
+
+
+
+33. ENTREGA COM SALDO PENDENTE
+
+A arquitetura deve admitir a situação:
+
+Produto entregue + obrigação financeira pendente
+
+desde que exista fundamento operacional válido, como a autorização definida nos
+documentos anteriores.
+
+Nesse cenário:
+
+   •   estoque pode já ter sido baixado;
+
+   •   operação pode já ter sido entregue;
+
+   •   obrigação financeira continua existente;
+
+   •   saldo permanece pendente;
+
+   •   conclusão financeira ocorre somente após as condições correspondentes.
+
+
+
+34. DEVOLUÇÃO
+
+A devolução deverá ser tratada como novo evento operacional e econômico.
+
+Não se deve simplesmente apagar a venda original.
+
+Uma devolução poderá gerar:
+
+   •   retorno de estoque;
+   •   ajuste de quantidade;
+
+   •   ajuste do custo médio, conforme regra aplicável;
+
+   •   estorno ou ajuste financeiro;
+
+   •   alteração da receita reconhecida, quando aplicável;
+
+   •   histórico de devolução.
+
+O tratamento específico do custo médio em devoluções permanece pendente de
+detalhamento.
+
+
+
+35. ESTORNO
+
+O estorno não deve apagar o evento original.
+
+Deverá representar uma nova ocorrência relacionada ao evento anterior.
+
+Isso preserva:
+
+   •   fato original;
+
+   •   motivo;
+
+   •   responsável;
+
+   •   data;
+
+   •   consequência;
+
+   •   histórico.
+
+
+
+36. PERDAS E AJUSTES
+
+O estoque poderá sofrer:
+
+   •   perda;
+
+   •   dano;
+
+   •   extravio;
+
+   •   divergência;
+
+   •   ajuste autorizado.
+
+Esses eventos não devem ser tratados como venda.
+
+Devem possuir movimentação própria e justificativa quando exigida.
+
+O efeito definitivo desses eventos sobre o Custo Médio e o resultado será detalhado nas
+regras de estoque.
+
+
+
+37. PRODUTO DOADO
+O sistema poderá futuramente receber Produtos provenientes de doação.
+
+Nesse caso, a entrada física poderá ocorrer sem uma aquisição comercial tradicional.
+
+A forma de atribuição de custo ou valor econômico para Produtos recebidos por doação
+ainda não está definida.
+
+Portanto, não deve ser presumida uma regra financeira neste documento.
+
+
+
+38. RELAÇÃO ENTRE CUSTO E ESTOQUE
+
+A entrada de Produto no estoque deverá manter rastreabilidade suficiente para
+determinar:
+
+   •   origem;
+
+   •   quantidade;
+
+   •   custo registrado;
+
+   •   custo médio resultante;
+
+   •   data;
+
+   •   responsável;
+
+   •   movimentação correspondente.
+
+Essa rastreabilidade será fundamental para auditoria do Custo Médio.
+
+
+
+39. RELAÇÃO ENTRE ESTOQUE E VENDA
+
+A venda deverá possuir vínculo rastreável com a movimentação de estoque
+correspondente quando houver saída física.
+
+A regra exata sobre o momento da baixa permanece pendente.
+
+Possibilidades conceituais incluem:
+
+   •   na separação;
+
+   •   na entrega;
+
+   •   na confirmação da venda;
+
+   •   em outro momento definido pela política operacional.
+
+O Custo Médio aplicável deverá ser determinado em função do evento de saída
+efetivamente definido.
+
+
+
+40. RELAÇÃO ENTRE VENDA E RECEITA
+
+Uma venda constitui informação comercial.
+A receita constitui informação econômica/financeira.
+
+A relação entre ambas deverá ser formalmente definida antes da implementação do
+reconhecimento de receita.
+
+
+
+41. RELAÇÃO ENTRE RECEITA E RESULTADO
+
+O resultado não deve ser calculado simplesmente pela diferença entre:
+
+valor recebido − valor pago na aquisição
+
+Esse cálculo poderia misturar eventos de períodos diferentes e produzir interpretação
+incorreta.
+
+O modelo deverá utilizar as regras formais de reconhecimento de receita e custo médio
+da venda quando estas forem definidas.
+
+
+
+42. PERÍODOS E DATAS
+
+O sistema deverá preservar datas distintas quando aplicáveis:
+
+   •   solicitação;
+
+   •   aprovação;
+
+   •   aquisição;
+
+   •   recebimento;
+
+   •   entrada de estoque;
+
+   •   venda;
+
+   •   pagamento;
+
+   •   confirmação do pagamento;
+
+   •   separação;
+
+   •   entrega;
+
+   •   reconhecimento da receita;
+
+   •   reconhecimento do custo;
+
+   •   devolução;
+
+   •   estorno.
+
+Não se deve utilizar uma única “data da operação” para representar todos esses eventos.
+
+
+
+43. HISTÓRICO ECONÔMICO
+
+A informação econômica histórica deverá permanecer reproduzível.
+Quando um relatório histórico for solicitado, alterações atuais de:
+
+   •   preço;
+
+   •   custo;
+
+   •   configuração;
+
+   •   produto;
+
+   •   categoria;
+
+   •   grupo;
+
+   •   regras comerciais;
+
+não devem modificar silenciosamente o significado de operações já realizadas.
+
+O custo médio histórico utilizado em determinada saída deve permanecer rastreável.
+
+
+
+44. RELATÓRIOS ECONÔMICOS
+
+Os relatórios econômicos deverão poder apresentar, conforme autorização:
+
+   •   vendas;
+
+   •   valores vendidos;
+
+   •   pagamentos;
+
+   •   valores pendentes;
+
+   •   custos;
+
+   •   custo médio;
+
+   •   margem;
+
+   •   resultado;
+
+   •   consolidação por Associado;
+
+   •   consolidação por período;
+
+   •   consolidação por Produto;
+
+   •   outras dimensões posteriormente definidas.
+
+Os relatórios devem utilizar os registros oficiais dos domínios de origem.
+
+
+
+45. ACESSO À INFORMAÇÃO ECONÔMICA
+
+Informações econômicas possuem maior sensibilidade operacional que informações
+meramente cadastrais.
+
+O acesso deverá respeitar:
+   •   perfil;
+
+   •   função;
+
+   •   Tenant;
+
+   •   Associado;
+
+   •   escopo;
+
+   •   tipo de relatório;
+
+   •   nível de detalhe;
+
+   •   possibilidade de exportação.
+
+A matriz definitiva de acesso permanece pendente.
+

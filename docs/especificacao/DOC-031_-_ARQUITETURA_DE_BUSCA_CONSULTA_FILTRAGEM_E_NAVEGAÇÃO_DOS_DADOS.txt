@@ -1,0 +1,2466 @@
+DOC-031 — ARQUITETURA DE BUSCA, CONSULTA, FILTRAGEM E NAVEGAÇÃO DOS
+DADOS
+
+Versão: V0.1
+Status: Conceitual / Em validação
+Classificação: Documento Oficial de Arquitetura
+Domínio: Consulta, Busca, Navegação e Recuperação de Informação
+Dependências: DOC-004, DOC-005, DOC-016, DOC-017, DOC-018, DOC-019, DOC-
+020, DOC-023, DOC-028, DOC-030
+Próximo documento sugerido: DOC-032 — Arquitetura de Experiência Operacional e
+Fluxos de Trabalho
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual para busca, consulta, filtragem,
+ordenação e navegação dos dados da plataforma.
+
+O objetivo é garantir que o usuário consiga localizar e compreender informações
+necessárias à sua atividade sem que os mecanismos de consulta:
+
+   •     ultrapassem seu escopo de autorização;
+
+   •     revelem informações de outros Associados;
+
+   •     atravessem indevidamente o isolamento entre Tenants;
+
+   •     confundam dados atuais com históricos;
+
+   •     substituam as fontes oficiais de informação;
+
+   •     criem cópias divergentes dos dados;
+
+   •     permitam acesso indireto a informações protegidas;
+
+   •     alterem dados apenas por meio de mecanismos de consulta;
+
+   •     comprometam desempenho ou integridade da plataforma.
+
+Este documento é conceitual e não define tecnologia específica de pesquisa, indexação,
+banco de dados ou mecanismo de consulta.
+
+
+
+2. PRINCÍPIO FUNDAMENTAL
+
+A busca deve ser entendida como um mecanismo de localização de informação, e não
+como uma nova fonte de verdade.
+
+O princípio é:
+
+Fonte oficial → Consulta → Resultado autorizado
+
+e não:
+
+Fonte oficial → Cópia independente → Consulta
+A consulta deve refletir os dados oficiais existentes no sistema.
+
+
+
+3. BUSCA NÃO É AUTORIZAÇÃO
+
+A possibilidade de localizar determinado registro não significa que o usuário tenha
+autorização para visualizá-lo.
+
+Da mesma forma:
+
+possuir um identificador não concede acesso ao registro.
+
+Exemplo:
+
+Um usuário pode conhecer o número de um pedido de outro Associado.
+
+Isso não deve permitir que consulte o pedido.
+
+A autorização deve ser aplicada antes da apresentação dos dados.
+
+
+
+4. PRINCÍPIO DO CONTROLE NO BACKEND
+
+As restrições de consulta não devem existir apenas na interface.
+
+O controle deve ser aplicado no nível responsável pela autorização e recuperação dos
+dados.
+
+Assim:
+
+   •     esconder um menu não é suficiente;
+
+   •     desabilitar um botão não é suficiente;
+
+   •     remover um filtro não é suficiente;
+
+   •     ocultar uma coluna depois da consulta não é suficiente.
+
+O conjunto de dados retornado já deve respeitar:
+
+   •     Tenant;
+
+   •     usuário;
+
+   •     perfil;
+
+   •     permissão;
+
+   •     escopo;
+
+   •     Associado;
+
+   •     função;
+
+   •     situação da entidade;
+
+   •     nível de informação.
+5. CONTEXTO DE TENANT
+
+Toda consulta de dados de Tenant deve preservar o contexto do Tenant.
+
+O usuário de um Tenant não deve consultar dados de outro Tenant por meio de:
+
+   •   busca;
+
+   •   URL;
+
+   •   identificador;
+
+   •   filtro;
+
+   •   exportação;
+
+   •   ordenação;
+
+   •   relatório;
+
+   •   referência cruzada;
+
+   •   integração.
+
+O isolamento entre Tenants é requisito estrutural e integra G0.
+
+
+
+6. ROOT E CONSULTAS MULTITENANT
+
+O Root possui autoridade de plataforma e poderá consultar dados de diferentes Tenants
+conforme as regras de governança.
+
+Entretanto:
+
+a capacidade de visualizar múltiplos Tenants não deve eliminar a necessidade de registrar
+o contexto efetivamente consultado.
+
+Quando o Root estiver em contexto de Tenant, devem ser preservados:
+
+   •   identidade real do Root;
+
+   •   Tenant acessado;
+
+   •   contexto assumido;
+
+   •   operação realizada;
+
+   •   data/hora;
+
+   •   eventual justificativa;
+
+   •   eventual autorização especial.
+
+O Root não deve ser transformado em um usuário genérico do Tenant.
+
+
+
+7. NÍVEIS CONCEITUAIS DE CONSULTA
+
+As consultas poderão ser classificadas, conceitualmente, em:
+C1 — Consulta operacional
+
+Destinada à execução das atividades rotineiras.
+
+Exemplos:
+
+   •   pedidos;
+
+   •   itens;
+
+   •   estoque;
+
+   •   produtos;
+
+   •   entregas.
+
+C2 — Consulta administrativa
+
+Destinada à gestão do Tenant.
+
+Exemplos:
+
+   •   usuários;
+
+   •   associados;
+
+   •   configurações;
+
+   •   movimentações.
+
+C3 — Consulta financeira
+
+Destinada a obrigações e pagamentos.
+
+Exemplos:
+
+   •   valores devidos;
+
+   •   pagamentos;
+
+   •   saldos;
+
+   •   quitações.
+
+C4 — Consulta econômica
+
+Destinada a informações como:
+
+   •   custos;
+
+   •   receita;
+
+   •   margem;
+
+   •   resultado;
+
+   •   Custo Médio.
+
+C5 — Consulta de governança
+
+Destinada a:
+   •   auditoria;
+
+   •   alterações;
+
+   •   licenças;
+
+   •   configurações críticas;
+
+   •   controles de segurança;
+
+   •   governança.
+
+Esses níveis são conceituais. A matriz definitiva de autorização permanece pendente.
+
+
+
+8. BUSCA POR ENTIDADE
+
+A arquitetura deverá permitir, conforme autorização, consultas por entidades relevantes.
+
+Entre elas:
+
+   •   Tenant;
+
+   •   usuário;
+
+   •   Associado;
+
+   •   seção/ramo;
+
+   •   produto;
+
+   •   categoria;
+
+   •   preço;
+
+   •   aquisição;
+
+   •   estoque;
+
+   •   movimento de estoque;
+
+   •   pedido;
+
+   •   item do pedido;
+
+   •   obrigação financeira;
+
+   •   pagamento;
+
+   •   autorização;
+
+   •   separação;
+
+   •   entrega;
+
+   •   venda;
+
+   •   receita;
+
+   •   custo;
+   •   resultado;
+
+   •   devolução;
+
+   •   cancelamento;
+
+   •   estorno;
+
+   •   ajuste;
+
+   •   inventário;
+
+   •   evento de auditoria.
+
+Nem toda entidade necessariamente estará disponível para todos os perfis.
+
+
+
+9. BUSCA POR ASSOCIADO
+
+A consulta por Associado deve respeitar o escopo definido no DOC-016.
+
+Um usuário poderá possuir:
+
+   •   acesso a um único Associado;
+
+   •   acesso a vários Associados;
+
+   •   acesso a uma seção;
+
+   •   acesso administrativo mais amplo;
+
+   •   acesso global dentro do Tenant, conforme autorização.
+
+A busca deve aplicar esse escopo automaticamente.
+
+
+
+10. REGRA DE ESCOPO DO SOLICITANTE
+
+Permanece válida a regra:
+
+Permissão para solicitar não significa permissão para solicitar para qualquer Associado.
+
+Da mesma forma:
+
+Permissão para consultar pedidos não significa permissão para consultar pedidos de
+qualquer Associado.
+
+Exemplo:
+
+Um responsável vinculado ao Associado A não deverá localizar:
+
+   •   obrigações do Associado B;
+
+   •   pedidos do Associado B;
+
+   •   pagamentos do Associado B;
+
+   •   valores econômicos do Associado B,
+quando tais informações estiverem fora de seu escopo.
+
+
+
+11. USUÁRIO COM MÚLTIPLOS ASSOCIADOS
+
+Um chefe de seção ou usuário autorizado poderá possuir acesso a diversos Associados.
+
+Nesse caso, a consulta poderá permitir seleção de múltiplos Associados.
+
+Exemplo:
+
+Associados autorizados:
+
+   •   A;
+
+   •   B;
+
+   •   C;
+
+   •   D.
+
+O usuário poderá consultar:
+
+Pedidos dos Associados A, B, C e D.
+
+Isso não significa acesso automático aos demais Associados do Tenant.
+
+
+
+12. CONSULTA DE PEDIDOS MULTIASSOCIADO
+
+Um pedido poderá conter itens relacionados a diferentes Associados.
+
+Portanto, a consulta do pedido deverá respeitar o escopo de cada informação.
+
+Exemplo:
+
+Pedido 1000
+
+   •   Item A → Associado A;
+
+   •   Item B → Associado B;
+
+   •   Item C → Associado C.
+
+Um usuário autorizado apenas para o Associado A poderá visualizar apenas as
+informações que seu escopo permitir.
+
+Um usuário com escopo administrativo suficiente poderá visualizar o pedido completo.
+
+O mecanismo de consulta não deve pressupor que:
+
+acesso a um item = acesso automático a todos os itens do pedido.
+
+
+
+13. CONSULTA FINANCEIRA
+
+A consulta financeira deverá considerar:
+   •      Associado;
+
+   •      responsável financeiro;
+
+   •      obrigação;
+
+   •      item;
+
+   •      pedido;
+
+   •      pagamento;
+
+   •      saldo;
+
+   •      situação financeira;
+
+   •      histórico.
+
+A unidade de consolidação financeira definida conceitualmente é o Associado.
+
+Portanto, consultas financeiras poderão ser agrupadas por Associado.
+
+
+
+14. REGRA DE NÃO CONTAMINAÇÃO FINANCEIRA
+
+Uma consulta financeira de um Associado não deve incluir automaticamente valores
+pertencentes a outro Associado.
+
+Exemplo:
+
+Pedido:
+
+   •      Associado A: R$ 100,00;
+
+   •      Associado B: R$ 150,00.
+
+Consulta autorizada para A:
+
+Valor devido: R$ 100,00
+
+Não:
+
+Valor devido do pedido: R$ 250,00
+
+quando o usuário não possuir autorização para visualizar B.
+
+
+
+15. CONSULTA DO RESPONSÁVEL FINANCEIRO
+
+O responsável financeiro deverá consultar somente as obrigações que estejam dentro do
+seu escopo.
+
+A consulta deverá permitir, conforme regras futuras:
+
+   •      visualizar obrigação;
+
+   •      visualizar itens correspondentes;
+
+   •      consultar valores;
+   •   informar pagamento;
+
+   •   acompanhar confirmação;
+
+   •   verificar saldo;
+
+   •   acompanhar quitação.
+
+A autorização para pagamento não deve ser inferida apenas da capacidade de visualizar.
+
+
+
+16. CONSULTA DE PEDIDO
+
+A consulta de pedido deverá distinguir:
+
+   •   pedido;
+
+   •   itens;
+
+   •   solicitante;
+
+   •   Associado;
+
+   •   status de cada item;
+
+   •   situação financeira;
+
+   •   separação;
+
+   •   entrega;
+
+   •   venda;
+
+   •   eventuais exceções.
+
+O estado global do pedido não deve substituir os estados individuais dos itens.
+
+
+
+17. CONSULTA DE ITEM
+
+Como cada item possui ciclo próprio, deverá ser possível consultar o item
+individualmente.
+
+A consulta poderá apresentar:
+
+   •   produto;
+
+   •   quantidade;
+
+   •   preço aplicado;
+
+   •   Associado;
+
+   •   status operacional;
+
+   •   status financeiro;
+
+   •   aprovação;
+   •     reposição;
+
+   •     cancelamento;
+
+   •     separação;
+
+   •     entrega;
+
+   •     venda;
+
+   •     histórico de transições.
+
+O nível de detalhe depende da autorização.
+
+
+
+18. HISTÓRICO DE ESTADOS
+
+Quando autorizado, o usuário poderá consultar o histórico de evolução de um item.
+
+Exemplo:
+
+Item A
+
+Rascunho
+↓
+Solicitado
+↓
+Em análise
+↓
+Aprovado
+↓
+Aguardando pagamento
+↓
+Pagamento confirmado
+↓
+Em separação
+↓
+Separado
+↓
+Em entrega
+↓
+Entregue
+↓
+Concluído
+
+O histórico deverá preservar os eventos anteriores, mesmo após mudanças posteriores.
+
+
+
+19. CONSULTA DE ESTOQUE
+
+A consulta de estoque deve distinguir:
+
+   •     quantidade física;
+   •   quantidade disponível;
+
+   •   quantidade comprometida, quando aplicável;
+
+   •   quantidade em separação;
+
+   •   quantidade entregue/baixada;
+
+   •   quantidade bloqueada;
+
+   •   quantidade perdida/danificada;
+
+   •   ajustes.
+
+Apenas apresentar um único campo “saldo” pode ocultar informações importantes.
+
+
+
+20. PRODUTO X ESTOQUE
+
+A consulta de produto não deve ser confundida com consulta de estoque.
+
+Um produto pode:
+
+   •   existir no catálogo;
+
+   •   estar ativo;
+
+   •   não possuir estoque;
+
+   •   possuir estoque;
+
+   •   estar descontinuado;
+
+   •   possuir histórico de preços;
+
+   •   possuir histórico de aquisição.
+
+Da mesma forma, o estoque representa a situação física/operacional no Tenant.
+
+
+
+21. CONSULTA DE PREÇO
+
+A consulta deverá distinguir:
+
+   •   preço atual;
+
+   •   preço histórico;
+
+   •   preço efetivamente aplicado no pedido;
+
+   •   preço efetivamente praticado na venda.
+
+Esses conceitos não devem ser misturados.
+
+
+
+22. HISTÓRICO DE PREÇO
+
+A busca por preço histórico deverá permitir identificar, quando aplicável:
+   •   produto;
+
+   •   período;
+
+   •   preço;
+
+   •   contexto;
+
+   •   eventual origem;
+
+   •   vigência;
+
+   •   histórico de alterações.
+
+O preço atual não deve reescrever o preço histórico.
+
+
+
+23. PREÇO EFETIVAMENTE PRATICADO
+
+Para pedidos e vendas, a consulta deve priorizar o valor efetivamente registrado na
+operação.
+
+Exemplo:
+
+Preço atual do produto:
+
+R$ 50,00
+
+Venda histórica:
+
+R$ 45,00
+
+A consulta histórica deve continuar apresentando:
+
+R$ 45,00
+
+A alteração posterior do preço não deve alterar a venda histórica.
+
+
+
+24. CONSULTA DE CUSTO
+
+As informações de custo possuem nível de acesso superior em relação a determinadas
+informações operacionais.
+
+A consulta de custo poderá envolver:
+
+   •   custo de aquisição;
+
+   •   histórico de aquisição;
+
+   •   Custo Médio;
+
+   •   custo atribuído à saída;
+
+   •   custo associado à venda;
+
+   •   impactos de ajustes.
+
+O acesso deve respeitar autorização econômica.
+25. CUSTO MÉDIO
+
+A consulta do Custo Médio deverá refletir a metodologia definida no DOC-021.
+
+A informação deve ser calculada ou obtida a partir da fonte oficial correspondente.
+
+Não deverá existir uma cópia independente de Custo Médio mantida exclusivamente para
+fins de consulta.
+
+
+
+26. CONSULTA DE VENDAS
+
+A consulta de venda deverá distinguir:
+
+   •   pedido;
+
+   •   item;
+
+   •   preço efetivo;
+
+   •   quantidade;
+
+   •   custo aplicável;
+
+   •   receita;
+
+   •   resultado, quando autorizado.
+
+A existência de pedido não significa automaticamente existência de venda.
+
+
+
+27. CONSULTA DE RECEITA
+
+A consulta de receita deve respeitar a definição oficial de reconhecimento que ainda será
+formalizada.
+
+Até essa definição:
+
+pagamento, venda e receita não devem ser tratados como sinônimos.
+
+
+
+28. CONSULTA DE RESULTADO
+
+O resultado econômico deverá seguir as regras definidas no domínio econômico.
+
+Conceitualmente:
+
+Resultado = Receita − Custos
+
+Entretanto, a forma definitiva de reconhecimento permanece pendente.
+
+A consulta não deverá inventar uma regra de reconhecimento diferente da regra oficial.
+
+
+
+29. FILTROS
+A arquitetura deverá suportar filtros conceituais como:
+
+   •   período;
+
+   •   status;
+
+   •   Associado;
+
+   •   solicitante;
+
+   •   responsável financeiro;
+
+   •   seção;
+
+   •   produto;
+
+   •   categoria;
+
+   •   pedido;
+
+   •   pagamento;
+
+   •   situação de estoque;
+
+   •   entrega;
+
+   •   venda;
+
+   •   Tenant, para escopos autorizados.
+
+Os filtros disponíveis deverão depender do contexto e da autorização.
+
+
+
+30. FILTROS NÃO PODEM AMPLIAR ESCOPO
+
+O filtro é um mecanismo de restrição, não de ampliação.
+
+Exemplo:
+
+Se o usuário possui acesso apenas aos Associados A e B, não deverá conseguir
+selecionar:
+
+Associado C
+
+simplesmente digitando seu identificador.
+
+O conjunto possível de filtros deve nascer do escopo autorizado.
+
+
+
+31. BUSCA TEXTUAL
+
+A busca textual poderá utilizar atributos como:
+
+   •   nome do produto;
+
+   •   código;
+
+   •   descrição;
+   •   nome do Associado;
+
+   •   identificação do pedido;
+
+   •   referência funcional;
+
+   •   outros campos autorizados.
+
+Entretanto, o mecanismo deve aplicar as mesmas regras de autorização.
+
+Não deverá existir:
+
+“Busca global sem filtro de segurança.”
+
+
+
+32. BUSCA POR IDENTIFICADOR
+
+A consulta por identificador deverá validar:
+
+   1. existência;
+
+   2. Tenant;
+
+   3. autorização;
+
+   4. escopo;
+
+   5. situação do registro.
+
+Não deve ocorrer:
+
+ID válido → acesso automático.
+
+
+
+33. BUSCA POR REFERÊNCIA HISTÓRICA
+
+Identificadores antigos provenientes das planilhas ou de sistemas anteriores poderão ser
+preservados como referências históricas.
+
+A busca poderá permitir localização por essas referências quando:
+
+   •   estiverem registradas;
+
+   •   forem consideradas válidas;
+
+   •   não houver risco de ambiguidade;
+
+   •   o usuário possuir autorização.
+
+
+
+34. NAVEGAÇÃO ENTRE ENTIDADES
+
+A plataforma poderá permitir navegação contextual.
+
+Exemplo:
+
+Produto → Estoque → Movimentos
+ou:
+
+Pedido → Item → Associado → Obrigação → Pagamento
+
+ou:
+
+Pedido → Item → Separação → Entrega → Venda
+
+Cada salto deve validar novamente a autorização.
+
+
+
+35. NAVEGAÇÃO NÃO CONCEDE ACESSO
+
+O fato de o usuário poder visualizar uma entidade não significa que possa visualizar todas
+as entidades relacionadas.
+
+Exemplo:
+
+O usuário pode visualizar um produto.
+
+Isso não significa automaticamente que possa visualizar:
+
+      •   custo de aquisição;
+
+      •   margem;
+
+      •   resultado;
+
+      •   fornecedor;
+
+      •   dados econômicos.
+
+
+
+36. CONSULTA DE DADOS RELACIONADOS
+
+Quando uma tela ou consulta exibir dados relacionados, devem ser aplicadas as regras
+de cada domínio.
+
+Exemplo:
+
+Um pedido pode possuir:
+
+      •   produto;
+
+      •   Associado;
+
+      •   pagamento;
+
+      •   custo;
+
+      •   venda.
+
+O fato de todos estarem relacionados não significa que todos possuam o mesmo nível de
+acesso.
+
+
+
+37. CONSULTAS AGREGADAS
+Consultas agregadas podem apresentar:
+
+   •   quantidade de pedidos;
+
+   •   quantidade de itens;
+
+   •   total de vendas;
+
+   •   total de estoque;
+
+   •   valores financeiros;
+
+   •   indicadores.
+
+Mesmo agregados devem respeitar o escopo.
+
+
+
+38. RISCO DE REIDENTIFICAÇÃO
+
+Uma informação aparentemente agregada pode revelar dados protegidos.
+
+Exemplo:
+
+Se um usuário possui acesso a apenas um Associado e o relatório apresentar:
+
+“Total da seção: R$ 100,00”
+
+e a seção possuir somente esse Associado, o dado poderá revelar indiretamente sua
+informação financeira.
+
+A arquitetura deverá considerar esse risco.
+
+
+
+39. CONSULTA DE MULTIASSOCIADOS
+
+Para usuários autorizados a múltiplos Associados, a plataforma poderá permitir:
+
+   •   visão consolidada;
+
+   •   visão individual;
+
+   •   comparação;
+
+   •   agrupamento por Associado;
+
+   •   filtro por seção;
+
+   •   detalhamento por item.
+
+A possibilidade e o nível de detalhamento dependem da autorização.
+
+
+
+40. ORDENAÇÃO
+
+Os resultados poderão ser ordenados por atributos permitidos.
+
+Exemplos:
+   •   data;
+
+   •   nome;
+
+   •   status;
+
+   •   valor;
+
+   •   quantidade;
+
+   •   produto;
+
+   •   Associado;
+
+   •   pedido.
+
+A ordenação não pode alterar o conteúdo autorizado.
+
+
+
+41. PAGINAÇÃO
+
+Consultas com grande quantidade de registros deverão permitir mecanismos de
+apresentação controlada.
+
+A definição técnica de paginação permanece pendente.
+
+O mecanismo escolhido não deve:
+
+   •   duplicar registros;
+
+   •   omitir registros;
+
+   •   alterar o escopo;
+
+   •   causar inconsistência em consultas históricas.
+
+
+
+42. EXPORTAÇÃO
+
+A exportação é uma forma de acesso à informação e deve seguir as mesmas regras de
+autorização.
+
+Portanto:
+
+Se o usuário não pode visualizar um dado, não poderá exportá-lo.
+
+A exportação também deverá respeitar:
+
+   •   Tenant;
+
+   •   Associado;
+
+   •   escopo;
+
+   •   nível econômico;
+
+   •   campos autorizados;
+
+   •   filtros;
+   •   período;
+
+   •   formato permitido.
+
+
+
+43. EXPORTAÇÃO DE PEDIDO MULTIASSOCIADO
+
+Caso um usuário tenha acesso somente a determinados Associados, uma exportação de
+pedido multiassociado deverá conter somente as informações autorizadas.
+
+Não deve ocorrer:
+
+visualizar parcialmente → exportar integralmente.
+
+
+
+44. CONSULTA E AUDITORIA
+
+Consultas comuns não necessariamente precisam gerar um registro de auditoria
+individual.
+
+Entretanto, consultas de natureza sensível poderão exigir rastreabilidade específica.
+
+Exemplos:
+
+   •   consulta de dados econômicos sensíveis;
+
+   •   acesso a auditoria;
+
+   •   acesso Root;
+
+   •   break-glass;
+
+   •   consulta administrativa excepcional;
+
+   •   exportação de grande volume;
+
+   •   acesso extraordinário.
+
+A matriz definitiva permanece pendente.
+
+
+
+45. CONSULTA DE AUDITORIA
+
+A consulta aos registros de auditoria deve possuir proteção própria.
+
+Um usuário que possa consultar pedidos não deve automaticamente consultar:
+
+   •   eventos de segurança;
+
+   •   alterações de permissões;
+
+   •   ações de Root;
+
+   •   break-glass;
+
+   •   informações internas de governança.
+46. CONSULTA DE CONFIGURAÇÕES
+
+As configurações deverão possuir níveis de acesso.
+
+Exemplos:
+
+      •   preferências pessoais;
+
+      •   parâmetros operacionais;
+
+      •   configurações comerciais;
+
+      •   configurações financeiras;
+
+      •   configurações de governança;
+
+      •   configurações críticas.
+
+A consulta não implica autorização para alteração.
+
+
+
+47. CONSULTA DE HISTÓRICO
+
+A plataforma deverá distinguir:
+
+estado atual
+
+de:
+
+histórico de estados e eventos.
+
+Exemplo:
+
+Produto atualmente:
+
+Ativo
+
+Histórico:
+
+      •   criado;
+
+      •   preço alterado;
+
+      •   desativado;
+
+      •   reativado.
+
+O estado atual não elimina o histórico.
+
+
+
+48. CONSULTA DE REGISTROS INATIVOS
+
+Registros inativos, cancelados ou descontinuados poderão continuar sendo consultáveis
+conforme autorização.
+
+A desativação não deve ser interpretada automaticamente como exclusão.
+
+Isso é particularmente importante para:
+   •   produtos;
+
+   •   usuários;
+
+   •   Associados;
+
+   •   pedidos;
+
+   •   preços;
+
+   •   configurações.
+
+
+
+49. CONSULTA DE CANCELADOS
+
+Itens cancelados deverão permanecer identificáveis quando a rastreabilidade exigir.
+
+Uma busca por pedidos poderá permitir filtro:
+
+Status = Cancelado
+
+conforme autorização.
+
+O cancelamento não deve apagar o histórico.
+
+
+
+50. CONSULTA DE DEVOLUÇÕES E ESTORNOS
+
+Devoluções e estornos deverão ser consultáveis separadamente dos registros originais.
+
+A consulta deverá permitir compreender:
+
+Operação original → evento de reversão → situação atual
+
+sem apagar o evento original.
+
+
+
+51. CONSULTA DE INVENTÁRIO
+
+O inventário deverá permitir, conforme autorização:
+
+   •   consultar inventários;
+
+   •   visualizar escopo;
+
+   •   visualizar contagens;
+
+   •   identificar divergências;
+
+   •   acompanhar reconciliação;
+
+   •   consultar ajustes;
+
+   •   visualizar resultado.
+
+O inventário não deverá alterar silenciosamente o histórico de estoque.
+52. CONSULTA DE MOVIMENTAÇÃO DE ESTOQUE
+
+A consulta deve permitir rastrear:
+
+Produto → Movimento → Origem → Quantidade → Responsável → Data → Saldo
+resultante
+
+Esse princípio já está estabelecido no DOC-017.
+
+
+
+53. CONSULTA FINANCEIRA POR ASSOCIADO
+
+A arquitetura deverá permitir que o responsável financeiro consulte, dentro de seu
+escopo:
+
+   •   obrigações;
+
+   •   pagamentos;
+
+   •   saldos;
+
+   •   situações;
+
+   •   histórico.
+
+A consolidação deverá permitir identificação clara de qual Associado está relacionado à
+obrigação.
+
+
+
+54. CONSULTA POR RESPONSÁVEL FINANCEIRO
+
+Usuários autorizados administrativamente poderão consultar obrigações agrupadas por
+responsável financeiro.
+
+Essa consulta não deve substituir a unidade de consolidação por Associado.
+
+O relacionamento deve permanecer:
+
+Associado → Responsável financeiro → Obrigações
+
+com histórico.
+
+
+
+55. CONSULTA POR SOLICITANTE
+
+A consulta por solicitante deverá permitir identificar pedidos ou solicitações realizadas
+por determinado usuário, quando autorizado.
+
+Entretanto:
+
+solicitante não é equivalente a responsável financeiro.
+
+A consulta deve preservar essa distinção.
+
+
+
+56. CONSULTA POR SEÇÃO/RAMO
+As categorias ou agrupamentos utilizados pela organização devem permanecer
+configuráveis conforme DOC-019.
+
+Valores observados nas planilhas, como:
+
+   •   Chefia;
+
+   •   Lobinho;
+
+   •   Escoteiro;
+
+   •   Sênior;
+
+   •   Pioneiro;
+
+   •   Todos;
+
+não devem ser tratados como estrutura universal imutável da plataforma.
+
+
+
+57. BUSCA E DADOS MIGRADOS
+
+Dados provenientes da migração devem continuar consultáveis conforme sua
+classificação e qualidade.
+
+Registros com problemas históricos não devem simplesmente desaparecer.
+
+Quando um dado estiver:
+
+   •   normalizado;
+
+   •   pendente;
+
+   •   ambíguo;
+
+   •   incompleto;
+
+   •   rejeitado;
+
+a consulta poderá precisar apresentar essa condição aos usuários autorizados.
+
+
+
+58. BUSCA DE DADOS AMBÍGUOS
+
+Dados históricos classificados como ambíguos não devem ser automaticamente
+vinculados a uma entidade atual sem validação.
+
+Exemplo:
+
+Dois produtos históricos possuem nomes semelhantes.
+
+A busca não deve assumir que são o mesmo produto sem regra ou validação
+correspondente.
+
+
+
+59. BUSCA E QUALIDADE DOS DADOS
+Os resultados de consulta devem refletir a qualidade efetiva dos dados.
+
+A arquitetura não deve “corrigir” silenciosamente um dado somente para torná-lo
+apresentável.
+
+Quando uma inconsistência relevante existir, deverá haver tratamento formal.
+
+
+
+60. CONSULTA EM TEMPO REAL
+
+A atualização dos resultados poderá ser:
+
+   •   imediata;
+
+   •   periódica;
+
+   •   sob atualização;
+
+   •   baseada em processamento assíncrono.
+
+A definição depende da arquitetura técnica futura.
+
+Nenhuma periodicidade específica é aprovada neste documento.
+
+
+
+61. CONSISTÊNCIA
+
+A consulta deve deixar claro, quando necessário, o momento ou referência temporal dos
+dados.
+
+Especialmente em:
+
+   •   estoque;
+
+   •   pagamentos;
+
+   •   saldo;
+
+   •   indicadores;
+
+   •   relatórios;
+
+   •   consultas econômicas.
+
+Um resultado pode mudar depois de uma nova operação.
+
+Isso não significa que o resultado anterior estivesse incorreto no momento em que foi
+obtido.
+
+
+
+62. DATA E PERÍODO
+
+As consultas devem distinguir as diferentes datas operacionais.
+
+Conforme os documentos anteriores, podem existir:
+
+   •   data da solicitação;
+   •   aprovação;
+
+   •   pagamento;
+
+   •   confirmação;
+
+   •   separação;
+
+   •   entrega;
+
+   •   venda;
+
+   •   receita;
+
+   •   movimento de estoque;
+
+   •   ajuste;
+
+   •   devolução;
+
+   •   cancelamento.
+
+Não se deve assumir que “data do pedido” representa todas essas datas.
+
+
+
+63. CONSULTA HISTÓRICA
+
+Uma consulta histórica deve utilizar a data relacionada ao evento pesquisado.
+
+Exemplo:
+
+Vendas em agosto
+
+não significa necessariamente:
+
+Pedidos criados em agosto.
+
+A definição do indicador ou consulta deverá identificar a dimensão temporal utilizada.
+
+
+
+64. CONSULTAS E INDICADORES
+
+Quando uma consulta representar um indicador, deverá existir definição formal contendo,
+quando aplicável:
+
+   •   nome;
+
+   •   objetivo;
+
+   •   fonte;
+
+   •   fórmula;
+
+   •   período;
+
+   •   dimensões;
+
+   •   filtros;
+   •     unidade;
+
+   •     atualização;
+
+   •     acesso;
+
+   •     limitações;
+
+   •     versão.
+
+Isso segue o princípio estabelecido no DOC-018.
+
+
+
+65. CONSULTA E DUPLICIDADE
+
+A consulta não deve apresentar o mesmo registro várias vezes sem razão semântica.
+
+Particular atenção deve ser dada a:
+
+   •     pedidos com múltiplos itens;
+
+   •     itens com múltiplos movimentos;
+
+   •     pagamentos parciais;
+
+   •     múltiplas tentativas de comunicação;
+
+   •     eventos de auditoria;
+
+   •     devoluções;
+
+   •     estornos.
+
+A modelagem de consulta deverá respeitar a cardinalidade real das entidades.
+
+
+
+66. CONSULTA E AGREGAÇÃO DE PAGAMENTOS
+
+Uma obrigação pode possuir múltiplos pagamentos.
+
+Exemplo:
+
+Obrigação: R$ 300,00
+
+   •     Pagamento 1: R$ 100,00
+
+   •     Pagamento 2: R$ 100,00
+
+Saldo:
+
+R$ 100,00
+
+A consulta não deve apresentar:
+
+Obrigação = R$ 200,00
+
+apenas porque houve R$ 200,00 em pagamentos.
+
+Obrigação, pagamento acumulado e saldo são informações diferentes.
+67. CONSULTA DE PAGAMENTO NÃO CONFIRMADO
+
+A consulta deve distinguir:
+
+   •   pagamento informado;
+
+   •   pagamento em análise;
+
+   •   pagamento confirmado;
+
+   •   pagamento recusado;
+
+   •   pagamento estornado.
+
+Um pagamento informado pelo usuário não deve automaticamente aparecer como
+quitado.
+
+
+
+68. CONSULTA E AUTORIZAÇÃO EXCEPCIONAL
+
+A consulta de um item que avançou mediante autorização excepcional deverá permitir,
+quando autorizado, compreender:
+
+   •   existência da autorização;
+
+   •   situação;
+
+   •   responsável;
+
+   •   data;
+
+   •   escopo;
+
+   •   validade;
+
+   •   relação com o item;
+
+   •   eventual saldo financeiro.
+
+A autorização não deve desaparecer da consulta apenas porque o item avançou de etapa.
+
+
+
+69. CONSULTA DE PRODUTOS DESCONTINUADOS
+
+Produtos descontinuados poderão continuar aparecendo em consultas históricas.
+
+Exemplo:
+
+Produto:
+
+Lenço modelo X — Descontinuado
+
+Pode existir em:
+
+   •   pedidos antigos;
+
+   •   vendas;
+   •   movimentos;
+
+   •   inventários.
+
+A descontinuação não deve quebrar a rastreabilidade histórica.
+
+
+
+70. CONSULTA DE USUÁRIOS
+
+A consulta de usuários deverá respeitar:
+
+   •   perfil;
+
+   •   função;
+
+   •   Tenant;
+
+   •   status;
+
+   •   escopo;
+
+   •   informações protegidas.
+
+Senha, credenciais ou informações equivalentes nunca devem ser expostas em consultas
+administrativas comuns.
+
+
+
+71. CONSULTA DE PERMISSÕES
+
+A consulta de permissões deve distinguir:
+
+   •   identidade;
+
+   •   perfil;
+
+   •   permissão;
+
+   •   escopo;
+
+   •   autorização excepcional.
+
+O simples fato de um usuário possuir determinado perfil não significa necessariamente
+que possua acesso irrestrito a todas as entidades.
+
+
+
+72. CONSULTA E PRINCÍPIO DO MENOR PRIVILÉGIO
+
+A busca deverá retornar somente a informação necessária e autorizada.
+
+Esse princípio deverá ser aplicado também a:
+
+   •   colunas;
+
+   •   detalhes;
+
+   •   totais;
+
+   •   filtros;
+   •   exportações;
+
+   •   relações;
+
+   •   históricos.
+
+
+
+73. CONSULTA E PRIVACIDADE
+
+A arquitetura deverá evitar exposição desnecessária de:
+
+   •   dados pessoais;
+
+   •   informações financeiras;
+
+   •   informações administrativas;
+
+   •   dados de outros Associados;
+
+   •   dados de outros Tenants;
+
+   •   informações de segurança;
+
+   •   dados de auditoria.
+
+A definição de requisitos legais específicos permanece pendente.
+
+
+
+74. CONSULTA EM TELAS OPERACIONAIS
+
+A interface poderá apresentar consultas específicas para cada atividade.
+
+Exemplos:
+
+Meus pedidos
+
+Pedidos para análise
+
+Itens aguardando reposição
+
+Pagamentos pendentes
+
+Itens para separação
+
+Entregas pendentes
+
+Estoque abaixo do parâmetro
+
+Essas visões são consultas derivadas e não devem constituir novas fontes de verdade.
+
+
+
+75. CONSULTAS SALVAS
+
+Poderá existir futuramente mecanismo para salvar filtros ou consultas.
+
+Caso implementado, uma consulta salva deverá armazenar:
+
+   •   definição do filtro;
+   •   usuário;
+
+   •   Tenant;
+
+   •   data;
+
+   •   eventual escopo;
+
+   •   versão relevante das regras.
+
+Uma consulta salva não deve armazenar uma cópia independente dos dados, salvo
+decisão arquitetural específica.
+
+
+
+76. COMPARTILHAMENTO DE CONSULTAS
+
+O compartilhamento de uma consulta não deve automaticamente compartilhar os dados.
+
+O destinatário deverá possuir autorização própria.
+
+Exemplo:
+
+Usuário A salva uma consulta financeira.
+
+Usuário B recebe o link.
+
+Se B não possui autorização financeira, não poderá visualizar os dados.
+
+
+
+77. CONSULTAS POR LINK
+
+Links para consultas ou registros deverão ser considerados apenas referências.
+
+Ao acessar:
+
+   1. autenticar;
+
+   2. validar Tenant;
+
+   3. validar permissão;
+
+   4. validar escopo;
+
+   5. validar estado;
+
+   6. retornar somente os dados autorizados.
+
+
+
+78. CONSULTA POR CÓDIGO QR OU REFERÊNCIA FUTURA
+
+Caso futuramente sejam utilizados QR Codes ou códigos de referência, eles deverão ser
+tratados como identificadores ou referências, não como mecanismos de autorização.
+
+A leitura de um código não deverá conceder acesso indevido.
+
+
+
+79. CONSULTA E INTEGRAÇÕES
+Dados recebidos de sistemas externos deverão ser identificados conforme DOC-028.
+
+A busca poderá utilizar:
+
+   •   identificador interno;
+
+   •   identificador funcional;
+
+   •   identificador externo;
+
+   •   referência de integração.
+
+A identidade externa não substitui a identidade interna.
+
+
+
+80. CONSULTA E EVENTOS
+
+Eventos poderão ser utilizados como referência de pesquisa quando houver necessidade
+de rastreabilidade.
+
+Exemplo:
+
+Pedido → Evento de aprovação → Usuário → Data
+
+O evento continua sendo histórico; a consulta não deve transformá-lo em novo estado.
+
+
+
+81. CONSULTA E AUDITORIA DE ALTERAÇÕES
+
+Quando necessário, poderá ser possível consultar:
+
+   •   quem alterou;
+
+   •   quando;
+
+   •   antes;
+
+   •   depois;
+
+   •   motivo;
+
+   •   autorização.
+
+Essa capacidade deve possuir controle próprio.
+
+
+
+82. CONSULTA E GOVERNANÇA
+
+Consultas relacionadas a:
+
+   •   G0;
+
+   •   Root;
+
+   •   break-glass;
+
+   •   licenciamento;
+   •   congelamento;
+
+   •   mudança;
+
+   •   auditoria;
+
+   •   autorização crítica
+
+deverão receber tratamento diferenciado.
+
+O acesso a essas consultas não deve ser incluído automaticamente em perfis
+administrativos comuns.
+
+
+
+83. REQUISITOS FUNCIONAIS CONCEITUAIS
+
+BUS-031-001
+
+O sistema deve permitir localizar registros autorizados.
+
+BUS-031-002
+
+O sistema deve aplicar Tenant antes da apresentação dos resultados.
+
+BUS-031-003
+
+O sistema deve aplicar autorização e escopo nas consultas.
+
+BUS-031-004
+
+O sistema deve impedir acesso indireto por identificador.
+
+BUS-031-005
+
+O sistema deve permitir consulta por Associado conforme escopo.
+
+BUS-031-006
+
+O sistema deve suportar usuários com acesso a múltiplos Associados.
+
+BUS-031-007
+
+O sistema deve distinguir solicitante, Associado e responsável financeiro.
+
+BUS-031-008
+
+O sistema deve permitir consulta de itens individualmente.
+
+BUS-031-009
+
+O sistema deve preservar o histórico dos estados.
+
+BUS-031-010
+
+O sistema deve distinguir preço atual, histórico e efetivamente praticado.
+
+BUS-031-011
+
+O sistema deve distinguir custo, receita, pagamento e resultado.
+BUS-031-012
+
+O sistema deve permitir filtros autorizados.
+
+BUS-031-013
+
+O sistema deve impedir que filtros ampliem escopo.
+
+BUS-031-014
+
+O sistema deve permitir ordenação autorizada.
+
+BUS-031-015
+
+O sistema deve permitir navegação contextual entre entidades.
+
+BUS-031-016
+
+O sistema deve revalidar autorização em navegações relacionadas.
+
+BUS-031-017
+
+O sistema deve aplicar autorização às exportações.
+
+BUS-031-018
+
+O sistema deve permitir consulta de registros históricos quando autorizado.
+
+BUS-031-019
+
+O sistema deve preservar referências históricas provenientes da migração.
+
+BUS-031-020
+
+O sistema deve tratar dados ambíguos sem inferência automática indevida.
+
+BUS-031-021
+
+O sistema deve permitir consultas financeiras por Associado.
+
+BUS-031-022
+
+O sistema deve impedir consolidação financeira indevida entre Associados.
+
+BUS-031-023
+
+O sistema deve permitir consulta de estoque e seus movimentos.
+
+BUS-031-024
+
+O sistema deve permitir consulta de inventários e ajustes conforme autorização.
+
+BUS-031-025
+
+O sistema deve preservar a distinção entre estado atual e histórico.
+
+BUS-031-026
+
+O sistema deve respeitar níveis de acesso para informações econômicas.
+
+BUS-031-027
+O sistema deve controlar acesso às informações de auditoria.
+
+BUS-031-028
+
+O sistema deve permitir consultas agregadas dentro do escopo.
+
+BUS-031-029
+
+O sistema deve considerar risco de reidentificação em agregações.
+
+BUS-031-030
+
+O sistema deve permitir identificar a referência temporal da consulta quando necessária.
+
+
+
+84. REGRAS DE NEGÓCIO
+
+RN-BUS-001
+
+Busca é mecanismo de localização, não fonte de verdade.
+
+RN-BUS-002
+
+Identificador não concede autorização.
+
+RN-BUS-003
+
+Filtro não pode ampliar escopo.
+
+RN-BUS-004
+
+Usuário somente consulta dados dentro de seu Tenant e escopo.
+
+RN-BUS-005
+
+Acesso a um item não concede automaticamente acesso a todos os itens do pedido.
+
+RN-BUS-006
+
+Acesso a um Associado não concede acesso a outro Associado.
+
+RN-BUS-007
+
+Responsabilidade financeira deve ser preservada por Associado.
+
+RN-BUS-008
+
+Solicitante não é automaticamente responsável financeiro.
+
+RN-BUS-009
+
+Consulta financeira deve separar obrigação, pagamento e saldo.
+
+RN-BUS-010
+
+Consulta operacional não concede acesso econômico.
+
+RN-BUS-011
+
+Consulta econômica deve respeitar autorização superior quando aplicável.
+RN-BUS-012
+
+Preço atual não substitui preço histórico.
+
+RN-BUS-013
+
+Preço praticado em operação não deve ser recalculado com preço atual.
+
+RN-BUS-014
+
+Custo Médio deve seguir a regra oficial de formação.
+
+RN-BUS-015
+
+Venda não deve ser inferida somente pela existência de pedido.
+
+RN-BUS-016
+
+Receita não deve ser inferida automaticamente apenas por pagamento.
+
+RN-BUS-017
+
+Histórico não deve ser apagado por alteração posterior.
+
+RN-BUS-018
+
+Registros inativos podem permanecer consultáveis.
+
+RN-BUS-019
+
+Cancelamento não implica exclusão.
+
+RN-BUS-020
+
+Devolução e estorno devem permanecer rastreáveis.
+
+RN-BUS-021
+
+Consulta de dados relacionados deve respeitar o nível de acesso de cada informação.
+
+RN-BUS-022
+
+Exportação é forma de acesso e está sujeita às mesmas regras de autorização.
+
+RN-BUS-023
+
+Links e referências devem revalidar autorização.
+
+RN-BUS-024
+
+Consulta de auditoria possui autorização própria.
+
+RN-BUS-025
+
+Dados históricos migrados não devem ser transformados automaticamente em novos
+eventos.
+
+RN-BUS-026
+
+Dados ambíguos não devem ser vinculados por inferência sem regra formal.
+RN-BUS-027
+
+Agregações não podem permitir exposição indireta de dados protegidos.
+
+RN-BUS-028
+
+A consulta não pode modificar o estado operacional, salvo ação explicitamente
+autorizada e tratada como operação distinta.
+
+RN-BUS-029
+
+Root deve manter sua identidade real e o contexto de Tenant nas consultas.
+
+RN-BUS-030
+
+Break-glass deve possuir rastreabilidade compatível com seu caráter excepcional.
+
+
+
+85. REQUISITOS DE SEGURANÇA
+
+SEG-BUS-001
+
+Toda consulta de Tenant deve possuir contexto de Tenant.
+
+SEG-BUS-002
+
+A autorização deve ser aplicada antes da apresentação dos dados.
+
+SEG-BUS-003
+
+O sistema deve impedir acesso cruzado entre Tenants.
+
+SEG-BUS-004
+
+O sistema deve impedir acesso cruzado entre Associados fora do escopo.
+
+SEG-BUS-005
+
+O sistema deve proteger informações econômicas.
+
+SEG-BUS-006
+
+O sistema deve proteger informações de auditoria.
+
+SEG-BUS-007
+
+O sistema deve proteger identificadores sensíveis.
+
+SEG-BUS-008
+
+O sistema deve aplicar as mesmas regras às exportações.
+
+SEG-BUS-009
+
+O sistema deve impedir bypass por URL, identificador, filtro ou referência.
+
+SEG-BUS-010
+
+Consultas privilegiadas devem possuir rastreabilidade quando definidas como críticas.
+86. PONTOS PENDENTES DE DEFINIÇÃO
+
+Permanecem em aberto:
+
+   1. mecanismo técnico de busca;
+
+   2. mecanismo de indexação;
+
+   3. paginação;
+
+   4. limites de resultados;
+
+   5. busca textual;
+
+   6. busca aproximada;
+
+   7. normalização de termos;
+
+   8. pesquisa por sinônimos;
+
+   9. pesquisa por código;
+
+   10. pesquisa por identificador externo;
+
+   11. política de ordenação;
+
+   12. política de consultas salvas;
+
+   13. compartilhamento de consultas;
+
+   14. auditoria de consultas sensíveis;
+
+   15. auditoria de exportações;
+
+   16. limites de exportação;
+
+   17. formatos de exportação;
+
+   18. proteção contra reidentificação;
+
+   19. atualização dos resultados;
+
+   20. cache, caso aplicável;
+
+   21. política de dados históricos;
+
+   22. política de registros arquivados;
+
+   23. catálogo definitivo de filtros;
+
+   24. matriz definitiva de acesso por entidade;
+
+   25. matriz de acesso por campo;
+
+   26. matriz de acesso econômico;
+
+   27. consultas de Root;
+
+   28. consultas de break-glass;
+   29. consulta durante indisponibilidade parcial;
+
+   30. política de busca sobre dados migrados;
+
+   31. política de busca de registros ambíguos;
+
+   32. política de retenção dos índices, caso existam;
+
+   33. requisitos de desempenho;
+
+   34. limites de consultas;
+
+   35. proteção contra consultas abusivas;
+
+   36. política de consultas em lote.
+
+Nenhum desses pontos deverá ser definido por inferência.
+
+
+
+87. RISCOS
+
+R-031-001 — Vazamento entre Tenants
+
+Consulta incorretamente filtrada pode revelar dados de outro Tenant.
+
+R-031-002 — Vazamento entre Associados
+
+Consultas multiassociado podem expor dados fora do escopo.
+
+R-031-003 — Elevação indireta de privilégio
+
+Referências, links ou identificadores podem ser utilizados para tentar acessar registros
+protegidos.
+
+R-031-004 — Exposição econômica
+
+Agregações podem revelar custos, margens ou resultados indevidos.
+
+R-031-005 — Reidentificação
+
+Dados agregados podem permitir inferir informações individuais.
+
+R-031-006 — Histórico incorreto
+
+Alterações atuais podem ser apresentadas como se fossem históricas.
+
+R-031-007 — Duplicidade
+
+Relacionamentos 1:N podem produzir resultados duplicados.
+
+R-031-008 — Consulta desatualizada
+
+Resultados podem não refletir imediatamente operações recentes.
+
+R-031-009 — Inferência sobre dados históricos
+
+Dados migrados podem ser interpretados indevidamente.
+
+R-031-010 — Consulta privilegiada sem rastreabilidade
+Acesso administrativo ou de auditoria pode ocorrer sem registro suficiente.
+
+
+
+88. CRITÉRIOS CONCEITUAIS DE QUALIDADE
+
+A arquitetura será considerada consistente quando:
+
+   •   consultas respeitarem Tenant;
+
+   •   escopos forem aplicados antes da apresentação;
+
+   •   Associados forem tratados individualmente;
+
+   •   pedidos multiassociado forem corretamente particionados quando necessário;
+
+   •   informações financeiras forem protegidas;
+
+   •   exportações respeitarem as mesmas regras da consulta;
+
+   •   histórico for preservado;
+
+   •   filtros não ampliarem privilégios;
+
+   •   navegação relacionada revalide autorização;
+
+   •   consultas agregadas não provoquem exposição indireta;
+
+   •   dados históricos não sejam reinterpretados sem regra;
+
+   •   auditoria e consultas privilegiadas tenham proteção adequada;
+
+   •   nenhuma consulta viole G0.
+
+
+
+89. DECISÕES DESTE DOCUMENTO
+
+D031-001
+
+Busca e consulta não constituem fonte de verdade.
+
+D031-002
+
+Toda consulta deverá respeitar Tenant.
+
+D031-003
+
+Toda consulta deverá respeitar autorização e escopo.
+
+D031-004
+
+O identificador de uma entidade não concede acesso à entidade.
+
+D031-005
+
+Filtros não poderão ampliar escopo.
+
+D031-006
+
+Um usuário poderá possuir acesso a múltiplos Associados conforme seu escopo.
+D031-007
+
+Um pedido multiassociado não implica acesso automático a todos os seus itens.
+
+D031-008
+
+Informações financeiras deverão respeitar o escopo do Associado.
+
+D031-009
+
+Solicitante e responsável financeiro permanecerão conceitualmente distintos.
+
+D031-010
+
+Preço atual, histórico e preço efetivamente praticado permanecerão distintos.
+
+D031-011
+
+Custo, pagamento, venda, receita e resultado permanecerão distintos.
+
+D031-012
+
+Exportação será tratada como forma de acesso à informação.
+
+D031-013
+
+Navegação entre entidades deverá respeitar novamente as autorizações.
+
+D031-014
+
+Registros cancelados ou inativos poderão permanecer consultáveis conforme
+autorização.
+
+D031-015
+
+Dados históricos migrados não deverão gerar novos eventos apenas por serem
+consultados ou importados.
+
+
+
+90. STATUS
+
+Este documento permanece:
+
+V0.1 — CONCEITUAL / EM VALIDAÇÃO
+
+A arquitetura de busca ainda não constitui especificação técnica definitiva.
+
+Não estão definidos neste documento:
+
+   •   banco de dados;
+
+   •   mecanismo de indexação;
+
+   •   tecnologia de pesquisa;
+
+   •   algoritmo de busca;
+
+   •   infraestrutura de cache;
+
+   •   mecanismo de paginação;
+   •   provedor;
+
+   •   arquitetura técnica de consultas.
+
+Essas decisões somente deverão ser tomadas posteriormente, quando houver requisitos
+suficientes para justificá-las.
+
+
+
+91. PRÓXIMO DOCUMENTO
+
+O próximo documento sugerido é:
+
+DOC-032 — Arquitetura de Experiência Operacional e Fluxos de Trabalho
+
+Esse documento deverá consolidar, em perspectiva operacional, como os usuários
+executarão suas atividades na plataforma, sem ainda definir a implementação visual
+definitiva.
+
+Deverá considerar especialmente:
+
+   •   entrada do usuário;
+
+   •   contexto de atuação;
+
+   •   seleção de Associado;
+
+   •   criação de pedido;
+
+   •   pedidos multiassociado;
+
+   •   análise;
+
+   •   aprovação parcial;
+
+   •   reposição;
+
+   •   cancelamento de item;
+
+   •   pagamento;
+
+   •   autorização excepcional;
+
+   •   separação;
+
+   •   entrega;
+
+   •   conclusão;
+
+   •   devolução;
+
+   •   exceções;
+
+   •   consultas;
+
+   •   responsabilidades;
+
+   •   segregação de funções;
+
+   •   mensagens e notificações;
+•   pontos de decisão;
+
+•   tratamento de situações pendentes;
+
+•   preservação do contexto e da rastreabilidade.
+

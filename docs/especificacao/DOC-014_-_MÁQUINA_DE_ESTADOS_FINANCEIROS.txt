@@ -1,0 +1,1091 @@
+DOC-014 — MÁQUINA DE ESTADOS FINANCEIROS
+
+Versão: V0.1
+Status: Em validação conceitual
+Natureza: Documento de arquitetura conceitual
+Dependências: DOC-005, DOC-006, DOC-007, DOC-010, DOC-011, DOC-012 e DOC-
+013
+
+
+
+1. Objetivo
+
+Este documento define a arquitetura conceitual do ciclo financeiro das operações
+realizadas no sistema.
+
+O objetivo é estabelecer a separação entre:
+
+   •   valor do Item;
+
+   •   obrigação financeira;
+
+   •   Associado;
+
+   •   Responsável Financeiro;
+
+   •   pagamento;
+
+   •   saldo;
+
+   •   autorização para pagamento posterior;
+
+   •   conclusão financeira;
+
+   •   consolidação financeira.
+
+A máquina financeira deverá coexistir com a máquina operacional definida no DOC-013.
+
+A situação operacional de um Item não deverá ser confundida com sua situação
+financeira.
+
+
+
+2. Princípio fundamental
+
+O sistema deverá adotar o seguinte princípio:
+
+Operação, obrigação financeira e pagamento são conceitos distintos.
+
+Consequentemente:
+
+Item operacional
+↓
+Valor devido
+↓
+Obrigação financeira vinculada ao Associado
+↓
+Pagamento
+↓
+Saldo
+↓
+Quitação
+
+O fato de um Item estar:
+
+   •   aprovado;
+
+   •   separado;
+
+   •   entregue;
+
+não significa, necessariamente, que sua obrigação financeira esteja quitada.
+
+Da mesma forma, o pagamento de uma obrigação financeira não altera automaticamente
+o estado operacional do Item sem que as respectivas regras permitam essa transição.
+
+
+
+3. Separação entre Pedido, Item e obrigação financeira
+
+O Pedido continua sendo o agrupador operacional.
+
+Entretanto, o sistema deverá preservar a individualização financeira dos Itens por
+Associado.
+
+Exemplo:
+
+Pedido Item    Associado Valor
+
+P-001 Item A Associado A R$ 100,00
+
+P-001 Item B Associado A R$ 50,00
+
+P-001 Item C Associado B R$ 80,00
+
+P-001 Item D Associado C R$ 120,00
+
+O sistema deverá conseguir determinar:
+
+Associado A
+
+R$ 150,00
+
+Associado B
+
+R$ 80,00
+
+Associado C
+
+R$ 120,00
+
+O Pedido, portanto, possui valor total de R$ 350,00, mas esse valor não constitui
+necessariamente uma única obrigação financeira indivisível.
+
+
+
+4. Unidade de consolidação financeira
+A arquitetura deverá reconhecer o Associado como unidade de consolidação
+financeira.
+
+Isso significa que o sistema deverá ser capaz de consolidar obrigações originadas por:
+
+   •   diferentes Pedidos;
+
+   •   diferentes Solicitantes;
+
+   •   diferentes Itens;
+
+   •   diferentes datas;
+
+   •   diferentes condições comerciais.
+
+Exemplo:
+
+Pedido Item        Associado Valor
+
+P-001 Camiseta Associado A R$ 100,00
+
+P-002 Distintivo Associado A R$ 20,00
+
+P-005 Lenço        Associado A R$ 40,00
+
+A posição financeira do Associado A deverá poder apresentar:
+
+Total devido: R$ 160,00
+
+Isso não significa que os três Itens perderão sua individualização histórica.
+
+
+
+5. Responsável Financeiro
+
+O Responsável Financeiro é o usuário autorizado a atuar sobre as obrigações financeiras
+de determinado Associado dentro do escopo que lhe foi atribuído.
+
+Ele poderá ser diferente do:
+
+   •   Solicitante;
+
+   •   Chefe de Seção;
+
+   •   usuário que aprovou o Item;
+
+   •   responsável pela separação;
+
+   •   responsável pela entrega.
+
+Exemplo:
+
+Chefe de Seção A registra um Pedido para Associados A, B e C.
+
+O sistema poderá gerar obrigações financeiras individualizadas para:
+
+   •   Associado A → Responsável Financeiro A;
+
+   •   Associado B → Responsável Financeiro B;
+   •   Associado C → Responsável Financeiro C.
+
+Cada Responsável Financeiro deverá acessar somente as informações financeiras
+abrangidas pelo seu escopo de autorização.
+
+
+
+6. Escopo financeiro
+
+O acesso financeiro deverá respeitar o princípio:
+
+O usuário somente poderá visualizar e operar as obrigações financeiras para as quais
+possui autorização.
+
+Portanto:
+
+Chefe de Seção
+
+Pode possuir acesso operacional a:
+
+Associados A, B, C, D e E.
+
+Mas isso não significa automaticamente que possa:
+
+visualizar ou operar as obrigações financeiras de A, B, C, D e E.
+
+O escopo operacional e o escopo financeiro poderão ser diferentes.
+
+
+
+7. Estados financeiros conceituais
+
+A máquina financeira deverá considerar, conceitualmente, os seguintes estados:
+
+   1. Sem obrigação financeira
+
+   2. Obrigação gerada
+
+   3. Aguardando pagamento
+
+   4. Parcialmente pago
+
+   5. Pago
+
+   6. Pagamento em análise
+
+   7. Pagamento recusado/não confirmado
+
+   8. Pendente por autorização
+
+   9. Vencido, quando existir regra de vencimento
+
+   10. Quitado
+
+   11. Cancelado
+
+   12. Estornado, quando aplicável
+
+Esses estados são conceituais e ainda deverão ser validados contra as regras definitivas
+de pagamento, vencimento, cancelamento, estorno e reconhecimento financeiro.
+8. Estado "Obrigação gerada"
+
+A obrigação financeira passa a existir quando houver uma condição formal que determine
+que determinado valor deve ser atribuído ao Associado.
+
+A origem poderá estar relacionada a um ou mais Itens do Pedido.
+
+Deverá ser preservada a rastreabilidade:
+
+Obrigação → Associado → Item → Pedido.
+
+O sistema não deverá criar obrigações financeiras sem uma origem operacional ou
+comercial identificável.
+
+
+
+9. Estado "Aguardando pagamento"
+
+Representa uma obrigação existente para a qual não houve pagamento confirmado.
+
+Exemplo:
+
+Associado A
+Total devido: R$ 150,00
+Pago: R$ 0,00
+Saldo: R$ 150,00
+
+O Responsável Financeiro deverá poder visualizar a obrigação dentro de seu escopo
+autorizado.
+
+
+
+10. Estado "Parcialmente pago"
+
+Uma obrigação poderá receber pagamentos parciais.
+
+Exemplo:
+
+Total devido: R$ 150,00
+Pagamento 1: R$ 100,00
+Saldo: R$ 50,00
+
+Nesse caso:
+
+Situação financeira: Parcialmente pago.
+
+O sistema deverá preservar individualmente os pagamentos realizados.
+
+Não deverá substituir o valor original da obrigação pelo valor já pago.
+
+
+
+11. Cálculo conceitual do saldo
+
+O saldo financeiro deverá ser determinado conceitualmente por:
+
+Saldo = Valor devido − Pagamentos válidos
+Exemplo:
+
+Valor devido: R$ 200,00
+
+Pagamentos:
+
+      •   R$ 80,00
+
+      •   R$ 50,00
+
+Total pago:
+
+R$ 130,00
+
+Saldo:
+
+R$ 70,00
+
+Pagamentos não confirmados, recusados, cancelados ou estornados não deverão ser
+considerados como quitação definitiva.
+
+
+
+12. Estado "Pago"
+
+O estado Pago representa que o valor devido foi integralmente coberto por pagamentos
+válidos segundo as regras estabelecidas.
+
+Contudo, deverá ser feita distinção entre:
+
+Pagamento informado
+
+e
+
+Pagamento confirmado.
+
+O simples registro de uma intenção ou informação de pagamento não deverá
+necessariamente gerar a quitação.
+
+O mecanismo de confirmação ainda permanece pendente de definição.
+
+
+
+13. Estado "Pagamento em análise"
+
+Quando o pagamento depender de conferência, validação ou análise, a obrigação poderá
+permanecer em estado intermediário.
+
+Exemplo:
+
+Responsável Financeiro informa pagamento via PIX e apresenta comprovante.
+
+O sistema poderá registrar:
+
+Pagamento informado → Pagamento em análise → Pagamento confirmado
+
+ou:
+
+Pagamento informado → Pagamento recusado/não confirmado
+O fluxo definitivo dependerá da definição do mecanismo de confirmação.
+
+
+
+14. Pagamento não confirmado
+
+Um pagamento informado que não seja validado não deverá ser considerado quitado.
+
+Deverá existir distinção entre:
+
+     •   valor informado;
+
+     •   valor em análise;
+
+     •   valor confirmado;
+
+     •   valor recusado;
+
+     •   valor cancelado;
+
+     •   valor estornado.
+
+Isso evita que o sistema apresente como recebido um valor cuja confirmação ainda não
+ocorreu.
+
+
+
+15. Autorização para pagamento posterior
+
+A arquitetura deverá incorporar a Autorização de Liberação para Pagamento Posterior,
+definida no DOC-010.
+
+Essa autorização não deverá alterar o valor da obrigação.
+
+Ela também não deverá:
+
+     •   registrar pagamento;
+
+     •   reduzir saldo;
+
+     •   gerar quitação;
+
+     •   eliminar dívida;
+
+     •   transformar obrigação em paga.
+
+Sua função é permitir que determinada operação avance mesmo existindo saldo
+financeiro pendente, dentro das condições autorizadas.
+
+Assim:
+
+Autorização ≠ Pagamento
+
+e:
+
+Autorização ≠ Quitação
+
+
+
+16. Relação entre autorização e estado financeiro
+Exemplo:
+
+Valor devido:
+
+R$ 200,00
+
+Valor pago:
+
+R$ 0,00
+
+Saldo:
+
+R$ 200,00
+
+Foi concedida autorização para liberação posterior.
+
+O estado financeiro continua:
+
+Aguardando pagamento
+
+ou outro estado financeiro equivalente que venha a ser definido.
+
+O que muda é a condição operacional de liberação do Item.
+
+Portanto:
+
+Financeiro
+
+R$ 200,00 pendentes.
+
+Operacional
+
+Item autorizado excepcionalmente para avanço.
+
+As duas informações deverão coexistir.
+
+
+
+17. Entrega com saldo pendente
+
+Um Item poderá, quando autorizado pelas regras operacionais, chegar à situação:
+
+Entregue
+
+enquanto sua situação financeira permanecer:
+
+Pendente de pagamento.
+
+Portanto:
+
+Entregue ≠ Pago
+
+e:
+
+Entregue ≠ Quitado
+
+Essa distinção é fundamental para evitar que a conclusão física da operação produza
+automaticamente a conclusão financeira.
+18. Quitação
+
+A obrigação somente deverá ser considerada Quitada quando todas as condições
+financeiras aplicáveis forem satisfeitas.
+
+Conceitualmente:
+
+Valor devido − pagamentos válidos = R$ 0,00
+
+e não houver pendência financeira que impeça a quitação.
+
+A definição definitiva deverá considerar posteriormente:
+
+      •   estornos;
+
+      •   devoluções;
+
+      •   descontos;
+
+      •   créditos;
+
+      •   ajustes;
+
+      •   pagamentos duplicados;
+
+      •   cancelamentos;
+
+      •   eventuais juros/multas;
+
+      •   regras de arredondamento.
+
+Esses elementos ainda não estão definidos.
+
+
+
+19. Cancelamento
+
+O cancelamento de um Item não deverá automaticamente ser confundido com
+cancelamento financeiro.
+
+Quando um Item que originou obrigação financeira for cancelado, o sistema deverá
+determinar o tratamento correspondente.
+
+Conceitualmente, poderá ocorrer:
+
+Obrigação ainda não gerada
+
+→ nenhuma obrigação financeira.
+
+ou:
+
+Obrigação já gerada
+
+→ necessidade de cancelamento, reversão ou ajuste financeiro.
+
+ou:
+
+Pagamento já realizado
+
+→ necessidade de tratamento de devolução, crédito ou estorno, conforme regras futuras.
+O comportamento definitivo permanece pendente.
+
+
+
+20. Estorno
+
+O estorno deverá ser tratado como evento financeiro próprio.
+
+Um pagamento anteriormente confirmado não deverá simplesmente desaparecer do
+histórico.
+
+Deverá ser preservado:
+
+    •   pagamento original;
+
+    •   data;
+
+    •   valor;
+
+    •   responsável;
+
+    •   motivo;
+
+    •   autorização;
+
+    •   estorno;
+
+    •   impacto no saldo.
+
+O histórico financeiro deverá permanecer auditável.
+
+
+
+21. Obrigações de diferentes Associados no mesmo Pedido
+
+Um mesmo Pedido poderá produzir múltiplas posições financeiras.
+
+Exemplo:
+
+Associado Devido       Pago       Saldo     Situação
+
+A             R$ 150,00 R$ 150,00 R$ 0,00   Quitado
+
+B             R$ 80,00 R$ 30,00 R$ 50,00 Parcialmente pago
+
+C             R$ 120,00 R$ 0,00   R$ 120,00 Aguardando pagamento
+
+O Pedido como um todo não deverá esconder essas diferenças.
+
+O sistema deverá ser capaz de apresentar:
+
+Total do Pedido
+
+    •   Devido: R$ 350,00
+
+    •   Pago: R$ 180,00
+
+    •   Saldo: R$ 170,00
+
+e, simultaneamente:
+Posição individual por Associado
+
+      •   Associado A: quitado;
+
+      •   Associado B: parcial;
+
+      •   Associado C: pendente.
+
+
+
+22. Consolidação financeira histórica
+
+A posição financeira de um Associado deverá poder ser consolidada a partir de diferentes
+operações.
+
+Exemplo:
+
+Pedido Associado Valor            Situação
+
+P-001 A               R$ 100,00 Quitado
+
+P-005 A               R$ 80,00 Parcial
+
+P-009 A               R$ 50,00 Pendente
+
+O sistema deverá permitir determinar a posição financeira consolidada do Associado,
+sem perder a origem de cada obrigação.
+
+
+
+23. Separação entre valor comercial e pagamento
+
+O sistema deverá distinguir:
+
+Preço aplicado ao Item
+
+de:
+
+Valor devido
+
+de:
+
+Valor pago
+
+de:
+
+Saldo
+
+e, posteriormente, quando aplicável:
+
+Receita reconhecida.
+
+Esses conceitos não deverão ser tratados como sinônimos.
+
+
+
+24. Relação com Receita e Resultado
+
+A existência de pagamento não deverá determinar automaticamente o reconhecimento
+da Receita.
+Da mesma forma:
+
+Receita ≠ pagamento
+
+e:
+
+Resultado ≠ saldo financeiro.
+
+O modelo econômico deverá permanecer separado do fluxo de recebimento.
+
+A definição do momento de reconhecimento de receita e do método de apuração de
+resultado será tratada nos documentos econômicos específicos.
+
+
+
+25. Máquina financeira conceitual
+
+O fluxo normal poderá ser representado como:
+
+Obrigação gerada
+
+↓
+
+Aguardando pagamento
+
+↓
+
+Pagamento informado
+
+↓
+
+Pagamento em análise
+
+↓
+
+Pagamento confirmado
+
+↓
+
+Pago
+
+↓
+
+Quitado
+
+Quando houver pagamento parcial:
+
+Aguardando pagamento
+
+↓
+
+Pagamento parcial confirmado
+
+↓
+
+Parcialmente pago
+
+↓
+
+Novo pagamento
+↓
+
+Pago
+
+↓
+
+Quitado
+
+
+
+26. Fluxo com autorização de pagamento posterior
+
+Fluxo conceitual:
+
+Obrigação gerada
+
+↓
+
+Aguardando pagamento
+
+↓
+
+Autorização de liberação posterior
+
+↓
+
+Operação pode avançar
+
+↓
+
+Saldo permanece pendente
+
+↓
+
+Pagamento
+
+↓
+
+Confirmação
+
+↓
+
+Quitado
+
+A autorização não altera a obrigação financeira.
+
+
+
+27. Relação com a máquina operacional
+
+A arquitetura deverá manter duas dimensões relacionadas, porém independentes.
+
+Dimensão operacional
+
+Exemplo:
+
+Aprovado → Em separação → Separado → Em entrega → Entregue
+
+Dimensão financeira
+
+Exemplo:
+Aguardando pagamento → Parcialmente pago → Pago → Quitado
+
+Assim, uma combinação legítima poderá ser:
+
+Item: Entregue
+Financeiro: Aguardando pagamento
+
+ou:
+
+Item: Em separação
+Financeiro: Aguardando pagamento
+Autorização: Liberado excepcionalmente
+
+Essa separação evita a criação de uma quantidade excessiva de estados combinados.
+
+
+
+28. Responsabilidade financeira por Associado
+
+A arquitetura deverá permitir a seguinte estrutura:
+
+Solicitante
+→ cria Pedido
+
+Pedido
+→ contém Itens
+
+Item
+→ pertence a Associado
+
+Associado
+→ possui posição financeira
+
+Responsável Financeiro
+→ acessa a posição do Associado dentro do escopo autorizado
+
+Pagamento
+→ reduz a obrigação correspondente
+
+Saldo
+→ representa o valor ainda pendente
+
+Essa cadeia deverá ser preservada na arquitetura de dados e na auditoria.
+
+
+
+29. Controle de acesso
+
+O acesso financeiro deverá observar, no mínimo:
+
+      •   Tenant;
+
+      •   usuário;
+
+      •   perfil;
+
+      •   função;
+
+      •   vínculo com Associado;
+   •   escopo autorizado;
+
+   •   operação permitida;
+
+   •   dados financeiros permitidos;
+
+   •   histórico permitido.
+
+A interface não deverá ser considerada mecanismo suficiente de segurança.
+
+A autorização deverá ser efetiva sobre os dados e operações.
+
+
+
+30. Auditoria financeira
+
+Eventos financeiros relevantes deverão ser auditáveis.
+
+Entre eles:
+
+   •   geração da obrigação;
+
+   •   alteração do valor;
+
+   •   registro de pagamento;
+
+   •   confirmação;
+
+   •   recusa;
+
+   •   cancelamento;
+
+   •   estorno;
+
+   •   alteração de responsável;
+
+   •   autorização de pagamento posterior;
+
+   •   revogação de autorização;
+
+   •   quitação;
+
+   •   reabertura excepcional;
+
+   •   ajustes financeiros.
+
+A auditoria deverá registrar, conforme o modelo geral de governança:
+
+   •   Tenant;
+
+   •   usuário;
+
+   •   data/hora;
+
+   •   operação;
+
+   •   objeto afetado;
+
+   •   valor anterior, quando aplicável;
+
+   •   valor posterior;
+   •     motivo;
+
+   •     autorização correspondente, quando aplicável.
+
+
+
+31. Regras fundamentais
+
+RF-001
+
+Toda obrigação financeira deverá possuir Associado identificável.
+
+RF-002
+
+Toda obrigação deverá possuir origem rastreável.
+
+RF-003
+
+O Solicitante não será automaticamente o Responsável Financeiro.
+
+RF-004
+
+O Responsável Financeiro somente poderá atuar dentro de seu escopo autorizado.
+
+RF-005
+
+Um Pedido poderá conter obrigações financeiras de vários Associados.
+
+RF-006
+
+O pagamento de um Associado não deverá quitar automaticamente obrigações de outro
+Associado.
+
+RF-007
+
+Pagamento informado não equivale necessariamente a pagamento confirmado.
+
+RF-008
+
+Pagamento confirmado não deverá ser apagado do histórico.
+
+RF-009
+
+Autorização para pagamento posterior não equivale a pagamento.
+
+RF-010
+
+Autorização para pagamento posterior não reduz o saldo.
+
+RF-011
+
+Entrega não equivale a quitação.
+
+RF-012
+
+Saldo deverá ser calculável a partir da obrigação e dos pagamentos válidos.
+
+RF-013
+
+Cancelamentos e estornos deverão preservar histórico.
+RF-014
+
+A situação financeira do Pedido deverá ser derivada das obrigações correspondentes,
+sem substituir a posição financeira individual dos Associados.
+
+RF-015
+
+Relatórios financeiros deverão respeitar o escopo de autorização do usuário.
+
+
+
+32. Decisões arquiteturais consolidadas
+
+D014-001 — O Pedido não será considerado uma única obrigação financeira indivisível.
+
+D014-002 — O Associado será unidade de consolidação financeira.
+
+D014-003 — O Item deverá permanecer como origem rastreável do valor.
+
+D014-004 — Solicitante e Responsável Financeiro são papéis distintos.
+
+D014-005 — O escopo operacional do Solicitante não implica automaticamente escopo
+financeiro.
+
+D014-006 — O pagamento será individualizável por obrigação/Associado.
+
+D014-007 — Pagamentos parciais serão suportados conceitualmente.
+
+D014-008 — Autorização de pagamento posterior não equivale a pagamento.
+
+D014-009 — Entrega poderá ocorrer com saldo financeiro pendente quando houver
+autorização aplicável.
+
+D014-010 — Histórico financeiro deverá ser preservado.
+
+D014-011 — Receita e pagamento permanecerão conceitualmente separados.
+
+D014-012 — Resultado econômico permanecerá separado do saldo financeiro.
+
+
+
+33. Pontos ainda pendentes de decisão
+
+Permanecem deliberadamente em aberto:
+
+   1. Qual será a unidade física definitiva da obrigação financeira;
+
+   2. Se uma obrigação será criada por Item ou consolidada por Associado/Pedido;
+
+   3. Quando exatamente a obrigação financeira nasce;
+
+   4. Momento de fixação definitiva do preço;
+
+   5. Regras para descontos;
+
+   6. Regras para pagamento parcial;
+
+   7. Métodos de confirmação de pagamento;
+
+   8. Necessidade e tratamento de comprovante;
+   9. Vencimento;
+
+   10. Juros e multas;
+
+   11. Crédito prévio;
+
+   12. Devoluções;
+
+   13. Estornos;
+
+   14. Cancelamentos após pagamento;
+
+   15. Reembolsos;
+
+   16. Tratamento de pagamentos excedentes;
+
+   17. Regras de conciliação;
+
+   18. Reconhecimento de receita;
+
+   19. Método de apuração de custo;
+
+   20. Regras definitivas para autorização de pagamento posterior.
+
+Esses pontos não deverão ser inventados ou definidos prematuramente.
+
+
+
+34. Relação com documentos anteriores
+
+O presente documento consolida e detalha os seguintes princípios já estabelecidos:
+
+   •   DOC-005: distinção entre Pedido, Item, Associado, Pagamento, Receita e
+       Resultado;
+
+   •   DOC-006: processamento independente dos Itens;
+
+   •   DOC-007: pagamento e processamento parcial;
+
+   •   DOC-010: autorização para liberação com pagamento posterior;
+
+   •   DOC-011: separação dos domínios operacionais e econômicos;
+
+   •   DOC-012: integração entre os domínios;
+
+   •   DOC-013: máquina de estados operacional do Pedido e do Item.
+
+Eventuais ajustes necessários deverão ser realizados de forma controlada, preservando a
+rastreabilidade das decisões e evitando duplicação ou conflito de regras.
+
+
+
+35. Status do documento
+
+DOC-014 encontra-se em validação conceitual.
+
+A arquitetura financeira aqui definida estabelece os princípios estruturais, mas não
+constitui ainda uma especificação física de banco de dados, implementação ou definição
+contábil.
+Antes da implementação deverão ser validados, especialmente:
+
+   •   obrigação financeira;
+
+   •   pagamento;
+
+   •   saldo;
+
+   •   responsável financeiro;
+
+   •   autorização de pagamento posterior;
+
+   •   cancelamento;
+
+   •   estorno;
+
+   •   reconhecimento de receita;
+
+   •   integração futura com sistema financeiro.
+
+Próximo documento previsto: DOC-015 — Máquina de Estados de Estoque.
+

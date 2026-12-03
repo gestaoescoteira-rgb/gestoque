@@ -1,0 +1,1808 @@
+DOC-041 — ARQUITETURA DE CONFIABILIDADE, IDEMPOTÊNCIA, FALHAS,
+RETENTATIVAS E RECONCILIAÇÃO
+
+Projeto: Plataforma Comercial Multi-Tenant para Grupos Escoteiros
+Documento: DOC-041
+Título: Arquitetura de Confiabilidade, Idempotência, Falhas, Retentativas e Reconciliação
+Versão: V0.1
+Status: CONCEITUAL / EM VALIDAÇÃO
+Natureza: Documento oficial de arquitetura
+Dependências principais: DOC-012, DOC-017, DOC-023, DOC-024, DOC-025, DOC-
+028, DOC-029, DOC-038, DOC-040
+Próximo documento: DOC-042 — Arquitetura de Backup, Recuperação, Continuidade e
+Resiliência
+
+
+
+1. OBJETIVO
+
+Este documento estabelece os princípios e requisitos conceituais para garantir que a
+plataforma permaneça confiável, consistente, rastreável e recuperável diante de
+falhas operacionais, técnicas, duplicidades, interrupções, retentativas, eventos fora
+de ordem e divergências entre domínios ou sistemas integrados.
+
+O documento não define tecnologia, banco de dados, infraestrutura, fornecedor,
+protocolo ou mecanismo técnico específico.
+
+Seu objetivo é estabelecer o comportamento que a arquitetura deverá garantir,
+independentemente da solução técnica posteriormente adotada.
+
+
+
+2. ESCOPO
+
+A arquitetura de confiabilidade abrange:
+
+   •   operações internas;
+
+   •   operações de usuários;
+
+   •   alterações de estado;
+
+   •   movimentações de estoque;
+
+   •   pagamentos;
+
+   •   autorizações;
+
+   •   separações;
+
+   •   entregas;
+
+   •   vendas;
+
+   •   receitas;
+
+   •   custos;
+   •   resultados;
+
+   •   inventários;
+
+   •   ajustes;
+
+   •   cancelamentos;
+
+   •   devoluções;
+
+   •   estornos;
+
+   •   integrações externas;
+
+   •   importações e migrações;
+
+   •   notificações;
+
+   •   eventos;
+
+   •   retentativas;
+
+   •   processamento duplicado;
+
+   •   eventos fora de ordem;
+
+   •   falhas parciais;
+
+   •   reconciliação;
+
+   •   auditoria;
+
+   •   recuperação lógica de inconsistências.
+
+Não faz parte deste documento definir o mecanismo físico de backup e recuperação de
+infraestrutura, que será tratado no DOC-042.
+
+
+
+3. PRINCÍPIO CENTRAL
+
+A plataforma deverá ser projetada de forma que:
+
+uma falha técnica ou operacional não produza silenciosamente um fato comercial,
+financeiro, patrimonial ou de governança incorreto.
+
+Quando uma operação não puder ser concluída com segurança, a arquitetura deverá
+privilegiar:
+
+   1. preservação do estado conhecido;
+
+   2. identificação da operação;
+
+   3. registro da tentativa;
+
+   4. prevenção de duplicidade;
+
+   5. possibilidade de retentativa controlada;
+
+   6. identificação de divergências;
+   7. reconciliação;
+
+   8. rastreabilidade;
+
+   9. intervenção autorizada quando necessária.
+
+Não se deve considerar que uma operação foi concluída apenas porque uma interface
+informou sucesso, uma comunicação foi enviada ou um processamento técnico foi
+iniciado.
+
+
+
+4. PRINCÍPIOS ARQUITETURAIS
+
+4.1 Confiabilidade
+
+Uma operação confiável é aquela cujo resultado pode ser identificado, rastreado e
+reconciliado.
+
+A confiabilidade não significa que todas as operações necessariamente serão concluídas
+sem falhas.
+
+Significa que uma falha não deverá produzir uma situação silenciosa, ambígua ou
+impossível de rastrear.
+
+
+
+4.2 Idempotência
+
+Operações críticas deverão possuir comportamento idempotente sempre que
+tecnicamente aplicável.
+
+Uma mesma solicitação processada mais de uma vez não poderá produzir múltiplos
+efeitos indevidos.
+
+Exemplos:
+
+   •   não registrar duas vezes o mesmo pagamento;
+
+   •   não gerar duas saídas de estoque para uma única operação;
+
+   •   não criar duas vendas para o mesmo evento;
+
+   •   não aplicar duas vezes o mesmo ajuste;
+
+   •   não criar duas vezes o mesmo vínculo de integração;
+
+   •   não duplicar uma movimentação decorrente de retentativa.
+
+A definição do mecanismo técnico de idempotência permanece pendente.
+
+
+
+4.3 Identidade da operação
+
+Operações relevantes deverão possuir uma identificação própria ou referência suficiente
+para permitir:
+
+   •   identificação;
+   •   correlação;
+
+   •   rastreamento;
+
+   •   detecção de duplicidade;
+
+   •   retentativa;
+
+   •   reconciliação.
+
+A identidade da operação não deverá ser confundida com:
+
+   •   usuário;
+
+   •   entidade de negócio;
+
+   •   pedido;
+
+   •   item;
+
+   •   pagamento;
+
+   •   evento;
+
+   •   identificador externo.
+
+A arquitetura de identificadores estabelecida no DOC-028 permanece como referência.
+
+
+
+4.4 Falha não significa cancelamento automático
+
+Uma falha técnica não deverá automaticamente significar:
+
+   •   cancelamento do pedido;
+
+   •   cancelamento do item;
+
+   •   estorno financeiro;
+
+   •   devolução;
+
+   •   baixa de estoque;
+
+   •   exclusão de registro;
+
+   •   perda da operação;
+
+   •   reversão de uma operação já concluída.
+
+O efeito de uma falha dependerá do ponto em que a operação se encontrava e das regras
+do domínio correspondente.
+
+
+
+5. TIPOS CONCEITUAIS DE FALHA
+
+A plataforma deverá reconhecer, conceitualmente, diferentes tipos de falha.
+
+5.1 Falha de entrada
+Ocorre quando os dados fornecidos não satisfazem as condições necessárias para
+processamento.
+
+Exemplos:
+
+   •   informação obrigatória ausente;
+
+   •   valor inválido;
+
+   •   produto inexistente;
+
+   •   associado fora do escopo;
+
+   •   estado incompatível;
+
+   •   autorização inexistente;
+
+   •   operação não permitida.
+
+Nesse caso, a operação deve ser rejeitada antes de produzir efeito indevido.
+
+
+
+5.2 Falha de autorização
+
+Ocorre quando o usuário ou processo não possui autorização suficiente.
+
+Exemplos:
+
+   •   usuário sem permissão;
+
+   •   usuário fora do Tenant;
+
+   •   associado fora do escopo;
+
+   •   tentativa de acessar informação financeira sem autorização;
+
+   •   tentativa de modificar estoque sem autorização;
+
+   •   tentativa de executar operação administrativa restrita.
+
+A falha de autorização não deverá ser tratada como erro técnico simples.
+
+Ela representa uma tentativa de operação não autorizada e deverá ser tratada conforme
+as regras de segurança e auditoria.
+
+
+
+5.3 Falha de estado
+
+Ocorre quando uma operação é solicitada em estado incompatível.
+
+Exemplo:
+
+um item já cancelado não poderá ser novamente enviado para separação apenas porque
+uma solicitação antiga foi repetida.
+
+Outro exemplo:
+
+um item concluído não deverá retornar silenciosamente para uma etapa anterior.
+A arquitetura deverá validar o estado atual antes de executar transições.
+
+
+
+5.4 Falha de processamento
+
+Ocorre quando o sistema inicia uma operação, mas não consegue concluí-la.
+
+Nesse cenário deverá ser possível identificar:
+
+   •   qual operação foi iniciada;
+
+   •   em que etapa estava;
+
+   •   qual resultado foi obtido;
+
+   •   qual resultado não foi obtido;
+
+   •   se houve alteração parcial;
+
+   •   se é possível retentar;
+
+   •   se é necessária reconciliação.
+
+
+
+5.5 Falha de integração
+
+Ocorre quando uma operação depende de outro sistema ou serviço e a comunicação:
+
+   •   não ocorre;
+
+   •   ocorre parcialmente;
+
+   •   retorna erro;
+
+   •   retorna resultado desconhecido;
+
+   •   ocorre mais de uma vez;
+
+   •   retorna fora de ordem.
+
+Uma falha de integração não deverá automaticamente alterar o estado comercial interno
+sem regra explícita.
+
+
+
+5.6 Falha de comunicação
+
+A comunicação ao usuário pode falhar sem que a operação de negócio tenha falhado.
+
+Exemplo:
+
+um pedido foi efetivamente aprovado, mas a notificação por e-mail não foi entregue.
+
+Nesse caso:
+
+falha de notificação ≠ falha do pedido.
+
+O estado do pedido deverá continuar sendo determinado pelo domínio do pedido.
+6. OPERAÇÕES CRÍTICAS
+
+São consideradas operações conceitualmente críticas aquelas capazes de alterar
+significativamente:
+
+   •   patrimônio;
+
+   •   estoque;
+
+   •   obrigação financeira;
+
+   •   pagamento;
+
+   •   venda;
+
+   •   receita;
+
+   •   custo;
+
+   •   resultado;
+
+   •   autorização;
+
+   •   segurança;
+
+   •   governança;
+
+   •   histórico;
+
+   •   dados de Tenant.
+
+Entre outras, incluem-se:
+
+   •   aprovação de item;
+
+   •   cancelamento;
+
+   •   confirmação de pagamento;
+
+   •   estorno;
+
+   •   baixa de estoque;
+
+   •   ajuste de estoque;
+
+   •   autorização excepcional;
+
+   •   conclusão;
+
+   •   reabertura;
+
+   •   alteração de configuração crítica;
+
+   •   alterações de usuários privilegiados;
+
+   •   operações de integração com efeito comercial;
+
+   •   importações que alterem dados históricos.
+Essas operações deverão possuir maior controle de consistência, rastreabilidade e
+auditoria.
+
+
+
+7. RETENTATIVAS
+
+7.1 Princípio
+
+Uma operação que falhou poderá ser novamente executada quando houver condições
+para isso.
+
+Entretanto:
+
+retentar não significa repetir cegamente a operação.
+
+Antes de uma nova tentativa deverá ser possível determinar se a operação anterior:
+
+   •   não produziu efeito;
+
+   •   produziu efeito parcial;
+
+   •   produziu efeito completo;
+
+   •   produziu resultado desconhecido.
+
+
+
+7.2 Retentativa segura
+
+A retentativa deverá preservar:
+
+   •   identidade da operação;
+
+   •   contexto;
+
+   •   Tenant;
+
+   •   usuário ou identidade técnica;
+
+   •   objeto envolvido;
+
+   •   tentativa anterior;
+
+   •   resultado anterior;
+
+   •   nova tentativa;
+
+   •   resultado da nova tentativa.
+
+
+
+7.3 Limites de retentativa
+
+A arquitetura deverá permitir que determinadas operações possuam limites de
+retentativa.
+
+Os critérios concretos permanecem pendentes.
+
+Podem existir diferenças entre:
+   •   operação operacional;
+
+   •   integração;
+
+   •   comunicação;
+
+   •   pagamento;
+
+   •   processamento administrativo;
+
+   •   migração.
+
+
+
+7.4 Retentativa após resultado desconhecido
+
+Situação especialmente crítica:
+
+   1. o sistema envia uma operação;
+
+   2. não recebe confirmação;
+
+   3. não sabe se o destinatário processou ou não;
+
+   4. a operação é novamente enviada.
+
+Nesse cenário, a arquitetura deverá buscar primeiro identificar a operação anterior por
+meio de sua referência/correlação antes de produzir novo efeito.
+
+
+
+8. DUPLICIDADE
+
+8.1 Princípio
+
+A plataforma deverá prevenir ou detectar operações duplicadas.
+
+Duplicidade poderá ocorrer por:
+
+   •   duplo clique;
+
+   •   atualização da página;
+
+   •   repetição de requisição;
+
+   •   timeout;
+
+   •   retentativa;
+
+   •   integração;
+
+   •   importação;
+
+   •   processamento concorrente;
+
+   •   reenvio de evento;
+
+   •   reprocessamento administrativo.
+8.2 Duplicidade não intencional
+
+Quando uma operação idêntica for identificada como repetição da anterior, a plataforma
+não deverá produzir novo efeito indevido.
+
+Deverá ser possível determinar:
+
+   •   operação original;
+
+   •   operação repetida;
+
+   •   resultado original;
+
+   •   tratamento da repetição.
+
+
+
+8.3 Duplicidade aparente
+
+Duas operações semelhantes não deverão ser consideradas duplicadas apenas porque
+possuem os mesmos valores.
+
+Por exemplo, dois pagamentos de mesmo valor podem ser:
+
+   •   duplicidade;
+
+   •   pagamentos distintos;
+
+   •   pagamentos parciais;
+
+   •   pagamentos referentes a obrigações diferentes.
+
+A identificação de duplicidade deverá considerar o contexto da operação.
+
+
+
+9. CONCORRÊNCIA
+
+A arquitetura deverá considerar situações em que dois ou mais usuários/processos
+tentem alterar o mesmo objeto simultaneamente.
+
+Exemplos:
+
+   •   dois usuários aprovando o mesmo item;
+
+   •   duas pessoas tentando reservar o mesmo estoque;
+
+   •   duas operações realizando ajuste sobre o mesmo saldo;
+
+   •   duas tentativas de confirmar o mesmo pagamento;
+
+   •   duas ações sobre o mesmo pedido.
+
+A plataforma deverá evitar que concorrência gere:
+
+   •   saldo incorreto;
+
+   •   dupla aprovação;
+
+   •   dupla baixa;
+   •   pagamento duplicado;
+
+   •   transição inválida;
+
+   •   perda de histórico.
+
+O mecanismo técnico específico permanece pendente.
+
+
+
+10. EVENTOS FORA DE ORDEM
+
+Eventos poderão eventualmente chegar em ordem diferente daquela em que foram
+originados.
+
+Exemplo conceitual:
+
+   1. evento de entrega;
+
+   2. evento de separação.
+
+A existência de um evento posterior não deverá automaticamente obrigar o sistema a
+aceitar uma sequência impossível.
+
+A arquitetura deverá:
+
+   •   identificar o evento;
+
+   •   preservar seu momento de origem;
+
+   •   identificar a ordem de processamento;
+
+   •   verificar compatibilidade com o estado atual;
+
+   •   rejeitar, aguardar ou encaminhar para reconciliação quando necessário.
+
+O evento de processamento não substitui o momento do fato de negócio.
+
+
+
+11. PROCESSAMENTO PARCIAL
+
+A plataforma suporta operações parciais, especialmente:
+
+   •   aprovação parcial de pedido;
+
+   •   pagamento parcial;
+
+   •   separação parcial;
+
+   •   entrega parcial;
+
+   •   venda parcial;
+
+   •   devolução parcial;
+
+   •   recebimento parcial;
+
+   •   processamento parcial de itens.
+
+Portanto, uma falha em um item não deverá necessariamente invalidar os demais.
+Exemplo:
+
+Item Situação
+
+A       Aprovado
+
+B       Aguardando reposição
+
+C       Cancelado
+
+D       Aprovado
+
+Uma falha relacionada ao item B não deverá automaticamente cancelar A ou D.
+
+
+
+12. FALHA PARCIAL EM PEDIDOS
+
+O pedido é um agregador.
+
+Cada item possui ciclo próprio.
+
+Consequentemente, a arquitetura deverá permitir que:
+
+    •    um item avance;
+
+    •    outro aguarde;
+
+    •    outro seja cancelado;
+
+    •    outro permaneça pendente financeiramente.
+
+A situação global do pedido deverá ser derivada das situações dos itens e das condições
+financeiras/operacionais aplicáveis.
+
+Não deverá existir uma regra genérica de:
+
+“qualquer falha de item cancela o pedido inteiro”.
+
+
+
+13. FALHAS FINANCEIRAS
+
+A arquitetura deverá distinguir:
+
+    •    obrigação financeira;
+
+    •    pagamento informado;
+
+    •    comprovante;
+
+    •    análise;
+
+    •    pagamento confirmado;
+
+    •    pagamento parcial;
+
+    •    saldo;
+
+    •    quitação;
+   •   estorno.
+
+Uma falha de comunicação ou confirmação não deverá transformar automaticamente:
+
+pagamento informado → pagamento confirmado.
+
+Da mesma forma:
+
+pagamento recusado → pagamento quitado
+
+não poderá ocorrer por simples retentativa ou atualização da interface.
+
+
+
+14. FALHAS DE ESTOQUE
+
+Uma falha de estoque deverá preservar a distinção entre:
+
+   •   estoque registrado;
+
+   •   estoque físico;
+
+   •   estoque disponível;
+
+   •   estoque comprometido;
+
+   •   estoque em separação;
+
+   •   estoque separado;
+
+   •   estoque baixado;
+
+   •   estoque bloqueado;
+
+   •   perda/dano;
+
+   •   ajuste.
+
+Não deverá ser permitido corrigir uma divergência simplesmente sobrescrevendo o saldo.
+
+O ajuste deverá preservar:
+
+   •   saldo anterior;
+
+   •   motivo;
+
+   •   responsável;
+
+   •   data/hora;
+
+   •   quantidade ajustada;
+
+   •   novo saldo;
+
+   •   eventual autorização.
+
+
+
+15. FALHAS EM VENDA, ENTREGA E BAIXA
+
+Os eventos de:
+   •   separação;
+
+   •   entrega;
+
+   •   baixa;
+
+   •   venda;
+
+   •   receita;
+
+permanecem conceitualmente distintos.
+
+Uma falha em um desses eventos não deverá provocar automaticamente os demais.
+
+Por exemplo:
+
+falha na comunicação da entrega ≠ entrega não realizada.
+
+Da mesma forma:
+
+falha no registro da venda ≠ devolução automática do estoque.
+
+Será necessária reconciliação quando não for possível determinar com segurança qual
+fato efetivamente ocorreu.
+
+
+
+16. FALHAS DE NOTIFICAÇÃO
+
+As notificações são derivadas dos eventos operacionais.
+
+Portanto:
+
+a falha da notificação não deverá reverter ou invalidar a operação de origem.
+
+Exemplo:
+
+Pedido aprovado → evento registrado → notificação não entregue.
+
+O pedido permanece aprovado.
+
+A notificação deverá poder ser:
+
+   •   reprocessada;
+
+   •   reenviada;
+
+   •   marcada como falha;
+
+   •   reconciliada.
+
+A solução técnica específica permanece pendente.
+
+
+
+17. INTEGRAÇÕES EXTERNAS
+
+Conforme DOC-040, integração não deverá ser considerada extensão automática da
+autoridade interna.
+
+Uma integração deverá possuir, conceitualmente:
+   •   identificação;
+
+   •   origem;
+
+   •   destino;
+
+   •   operação;
+
+   •   referência externa;
+
+   •   referência interna;
+
+   •   correlação;
+
+   •   versão do contrato;
+
+   •   estado da integração;
+
+   •   resultado;
+
+   •   tentativas;
+
+   •   erros;
+
+   •   eventual reconciliação.
+
+
+
+18. ESTADO DA INTEGRAÇÃO
+
+O estado de uma integração deverá ser separado do estado do objeto de negócio.
+
+Exemplo:
+
+Pedido = Aprovado
+
+Integração = Falha de comunicação
+
+Isso não significa automaticamente:
+
+Pedido = Cancelado.
+
+O domínio do pedido continua sendo a fonte de verdade sobre o pedido.
+
+
+
+19. RECONCILIAÇÃO
+
+19.1 Conceito
+
+Reconciliação é o processo de comparar fatos, registros ou resultados para determinar se
+eles permanecem consistentes.
+
+Ela poderá ser necessária:
+
+   •   internamente;
+
+   •   entre módulos;
+
+   •   entre sistema e operação física;
+   •   entre sistema e sistema externo;
+
+   •   após falha;
+
+   •   após retentativa;
+
+   •   após processamento parcial;
+
+   •   após importação;
+
+   •   após inventário;
+
+   •   após estorno;
+
+   •   após retorno.
+
+
+
+19.2 Reconciliação não é correção silenciosa
+
+A reconciliação deverá identificar a divergência.
+
+A correção deverá ser uma operação própria, quando necessária.
+
+Não se deverá simplesmente alterar o valor atual para fazê-lo coincidir com outro valor
+sem registrar como e por que isso ocorreu.
+
+
+
+20. FLUXO CONCEITUAL DE RECONCILIAÇÃO
+
+O fluxo geral poderá ser representado como:
+
+Detecção da divergência
+↓
+Identificação da operação
+↓
+Identificação das fontes envolvidas
+↓
+Comparação dos fatos
+↓
+Classificação da divergência
+↓
+Determinação da causa conhecida ou desconhecida
+↓
+Definição do tratamento autorizado
+↓
+Correção/ajuste/reprocessamento, quando aplicável
+↓
+Validação do resultado
+↓
+Registro da reconciliação
+↓
+Encerramento
+21. RECONCILIAÇÃO DE ESTOQUE
+
+Deverá estar integrada ao modelo definido no DOC-025.
+
+Exemplo:
+
+Estoque registrado: 100
+Contagem física: 97
+Divergência: -3
+
+A plataforma não deverá imediatamente registrar “perda de 3”.
+
+Deverá permitir análise de possíveis causas:
+
+   •   movimentação não registrada;
+
+   •   duplicidade;
+
+   •   baixa incorreta;
+
+   •   entrada não registrada;
+
+   •   devolução não registrada;
+
+   •   erro de contagem;
+
+   •   perda;
+
+   •   dano;
+
+   •   extravio;
+
+   •   outra causa.
+
+Somente após classificação e autorização aplicável deverá ser realizado o ajuste
+correspondente.
+
+
+
+22. RECONCILIAÇÃO FINANCEIRA
+
+A reconciliação financeira deverá preservar a cadeia:
+
+Associated → Obrigação → Item → Pedido → Pagamento → Saldo → Quitação/Estorno
+
+Deverá ser possível identificar:
+
+   •   obrigação existente;
+
+   •   pagamento informado;
+
+   •   pagamento confirmado;
+
+   •   valor;
+
+   •   saldo;
+
+   •   eventual divergência;
+
+   •   eventual estorno;
+   •   responsável;
+
+   •   histórico.
+
+Um pagamento não identificado não deverá ser automaticamente atribuído a uma
+obrigação apenas por coincidência de valor.
+
+
+
+23. RECONCILIAÇÃO DE INTEGRAÇÕES
+
+Quando houver integração externa, deverão ser comparados, quando aplicável:
+
+   •   operação interna;
+
+   •   evento enviado;
+
+   •   evento recebido;
+
+   •   resposta externa;
+
+   •   identificador externo;
+
+   •   resultado;
+
+   •   estado interno;
+
+   •   estado externo;
+
+   •   data/hora;
+
+   •   tentativas.
+
+A divergência poderá ser:
+
+   •   técnica;
+
+   •   temporal;
+
+   •   cadastral;
+
+   •   financeira;
+
+   •   operacional;
+
+   •   de identificação;
+
+   •   de estado.
+
+
+
+24. RECONCILIAÇÃO DE MIGRAÇÃO
+
+A migração definida no DOC-029 deverá possuir mecanismos de reconciliação.
+
+Deverá ser possível identificar:
+
+   •   registros encontrados na origem;
+
+   •   registros processados;
+   •   registros migrados;
+
+   •   registros normalizados;
+
+   •   registros rejeitados;
+
+   •   registros pendentes;
+
+   •   duplicidades;
+
+   •   divergências;
+
+   •   transformações realizadas;
+
+   •   exceções.
+
+Nenhum registro rejeitado deverá desaparecer silenciosamente.
+
+
+
+25. RECONCILIAÇÃO E AUDITORIA
+
+A reconciliação deverá gerar rastreabilidade suficiente para determinar:
+
+   •   o que estava divergente;
+
+   •   quando foi identificado;
+
+   •   quem identificou;
+
+   •   qual fonte foi comparada;
+
+   •   qual análise foi realizada;
+
+   •   qual decisão foi tomada;
+
+   •   quem autorizou;
+
+   •   qual correção ocorreu;
+
+   •   qual resultado foi obtido.
+
+A reconciliação não substitui a auditoria.
+
+
+
+26. CORREÇÃO DE DIVERGÊNCIAS
+
+A correção deverá utilizar o mecanismo apropriado ao domínio.
+
+Pode ser:
+
+   •   ajuste;
+
+   •   estorno;
+
+   •   devolução;
+
+   •   cancelamento;
+
+   •   reprocessamento;
+   •   nova movimentação;
+
+   •   correção cadastral;
+
+   •   reconciliação;
+
+   •   intervenção autorizada.
+
+Não deverá ser utilizada alteração direta e silenciosa de histórico para corrigir uma
+divergência.
+
+
+
+27. OPERAÇÕES IRREVERSÍVEIS
+
+Operações com efeitos potencialmente irreversíveis ou de alto impacto deverão possuir
+maior controle.
+
+Exemplos:
+
+   •   exclusão excepcional;
+
+   •   estorno financeiro;
+
+   •   ajuste patrimonial relevante;
+
+   •   alteração de configuração crítica;
+
+   •   alteração de administrador;
+
+   •   alteração de governança;
+
+   •   encerramento de Tenant;
+
+   •   operações de break-glass.
+
+Essas operações deverão preservar histórico e autorização correspondente.
+
+
+
+28. SEGURANÇA E CONFIABILIDADE
+
+A confiabilidade não poderá ser utilizada como justificativa para contornar segurança.
+
+Por exemplo, uma falha não deverá levar o sistema a:
+
+   •   liberar acesso;
+
+   •   ampliar escopo;
+
+   •   ignorar permissão;
+
+   •   aceitar usuário fora do Tenant;
+
+   •   permitir operação sem autorização;
+
+   •   permitir alteração de G0.
+
+A regra permanece:
+em caso de incerteza de autorização, a operação não deve ser liberada
+automaticamente.
+
+
+
+29. ROOT E BREAK-GLASS
+
+O Root permanece como identidade própria da plataforma.
+
+Quando atuar dentro de um Tenant, deverão permanecer identificáveis:
+
+   •   identidade real do Root;
+
+   •   Tenant em contexto;
+
+   •   operação realizada;
+
+   •   data/hora;
+
+   •   justificativa quando aplicável.
+
+O mecanismo break-glass deverá permanecer excepcional.
+
+Uma falha operacional não poderá transformar uma conta comum em Root ou conceder
+privilégios administrativos automaticamente.
+
+
+
+30. INTEGRAÇÕES E IDEMPOTÊNCIA
+
+Integrações deverão considerar, conceitualmente:
+
+   •   identificação da mensagem/evento;
+
+   •   identificação da operação;
+
+   •   correlação;
+
+   •   repetição;
+
+   •   confirmação;
+
+   •   falha;
+
+   •   reprocessamento;
+
+   •   resultado;
+
+   •   reconciliação.
+
+Uma mesma mensagem recebida duas vezes não deverá gerar dois efeitos comerciais
+quando representar o mesmo evento.
+
+
+
+31. EVENTOS E NOTIFICAÇÕES
+
+Deverá existir distinção entre:
+
+Fato de negócio → Evento → Processamento → Notificação
+A notificação não deverá ser considerada fonte de verdade.
+
+Exemplo:
+
+Pagamento confirmado
+→ evento financeiro
+→ atualização do domínio financeiro
+→ geração de notificação.
+
+Se a notificação falhar, o pagamento confirmado não deverá ser revertido por esse motivo.
+
+
+
+32. OBSERVAÇÃO SOBRE CONSISTÊNCIA
+
+A arquitetura deverá buscar consistência adequada ao domínio.
+
+Entretanto, não deverá ser criada uma regra genérica de que todos os módulos devem
+obrigatoriamente ser atualizados de forma simultânea.
+
+Em determinados processos poderá existir processamento em etapas.
+
+O requisito fundamental é que:
+
+   •   o estado intermediário seja identificável;
+
+   •   a operação seja rastreável;
+
+   •   falhas possam ser tratadas;
+
+   •   divergências possam ser reconciliadas;
+
+   •   nenhum efeito definitivo seja atribuído sem base suficiente.
+
+
+
+33. REQUISITOS ARQUITETURAIS
+
+ARQ-041-001 — Idempotência
+
+Operações críticas deverão possuir mecanismo conceitual de prevenção de efeitos
+duplicados.
+
+ARQ-041-002 — Identificação
+
+Operações críticas deverão ser identificáveis e correlacionáveis.
+
+ARQ-041-003 — Retentativa
+
+Operações elegíveis deverão permitir retentativa controlada.
+
+ARQ-041-004 — Estado
+
+Toda retentativa deverá considerar o estado atual do objeto.
+
+ARQ-041-005 — Falha parcial
+
+A arquitetura deverá suportar falhas parciais.
+
+ARQ-041-006 — Concorrência
+Operações concorrentes não poderão produzir efeitos inconsistentes.
+
+ARQ-041-007 — Eventos fora de ordem
+
+Eventos deverão ser validados quanto à sequência e contexto.
+
+ARQ-041-008 — Integração
+
+Falhas de integração não deverão alterar indevidamente o estado interno.
+
+ARQ-041-009 — Reconciliação
+
+Divergências deverão ser identificáveis e reconciliáveis.
+
+ARQ-041-010 — Auditoria
+
+Operações críticas e reconciliações deverão ser rastreáveis.
+
+ARQ-041-011 — Histórico
+
+Correções não deverão apagar fatos históricos.
+
+ARQ-041-012 — Estoque
+
+Divergências de estoque deverão ser tratadas por análise e ajuste controlado.
+
+ARQ-041-013 — Financeiro
+
+Divergências financeiras deverão preservar obrigação, pagamento, saldo e quitação.
+
+ARQ-041-014 — Migração
+
+A migração deverá permitir reconciliação entre origem e destino.
+
+ARQ-041-015 — Notificações
+
+Falha de comunicação não deverá invalidar o fato de negócio.
+
+ARQ-041-016 — Segurança
+
+Falhas não poderão ampliar privilégios ou escopos.
+
+ARQ-041-017 — Tenant
+
+Falhas não poderão permitir vazamento ou mistura de dados entre Tenants.
+
+ARQ-041-018 — Integração externa
+
+Identificadores internos e externos deverão permanecer correlacionáveis.
+
+ARQ-041-019 — Reprocessamento
+
+Reprocessamentos deverão ser identificáveis.
+
+ARQ-041-020 — Reconciliação final
+
+Operações críticas em situação inconclusiva deverão poder ser direcionadas para
+reconciliação.
+34. REGRAS DE NEGÓCIO E OPERACIONAIS
+
+RN-041-001
+
+Uma falha técnica não significa automaticamente cancelamento do negócio.
+
+RN-041-002
+
+Uma retentativa não poderá produzir efeito duplicado indevido.
+
+RN-041-003
+
+A situação atual deverá ser verificada antes de uma transição.
+
+RN-041-004
+
+Um item poderá permanecer em situação intermediária enquanto outro item do mesmo
+pedido avança.
+
+RN-041-005
+
+Uma falha de um item não cancela automaticamente os demais.
+
+RN-041-006
+
+Pagamento informado não equivale a pagamento confirmado.
+
+RN-041-007
+
+Pagamento confirmado não deverá ser duplicado por retentativa.
+
+RN-041-008
+
+Uma divergência de estoque não deverá ser classificada automaticamente como perda.
+
+RN-041-009
+
+Ajustes não deverão apagar movimentos anteriores.
+
+RN-041-010
+
+Uma notificação não constitui fonte de verdade do domínio.
+
+RN-041-011
+
+Uma integração não poderá alterar um domínio interno sem validação e regra
+correspondente.
+
+RN-041-012
+
+Eventos fora de ordem deverão ser tratados de acordo com sua origem e contexto.
+
+RN-041-013
+
+Resultado desconhecido deverá ser distinguido de resultado negativo.
+
+RN-041-014
+
+Reconciliação deverá preservar a situação encontrada.
+
+RN-041-015
+Correção deverá gerar rastreabilidade própria.
+
+RN-041-016
+
+A identidade do responsável deverá ser preservada nas operações críticas.
+
+RN-041-017
+
+A identidade Root deverá permanecer identificável mesmo em contexto de Tenant.
+
+RN-041-018
+
+Break-glass deverá permanecer excepcional e auditável.
+
+RN-041-019
+
+Falhas não poderão quebrar isolamento entre Tenants.
+
+RN-041-020
+
+Uma operação concluída não poderá ser reprocessada como se estivesse pendente sem
+regra de reabertura/reversão.
+
+
+
+35. INTEGRAÇÃO COM DOCUMENTOS ANTERIORES
+
+O DOC-041 consolida princípios já estabelecidos:
+
+Documento Relação
+
+DOC-012      Eventos e integração entre domínios
+
+DOC-017      Segurança, auditoria e rastreabilidade
+
+DOC-023      Venda, entrega, baixa e reconhecimento
+
+DOC-024      Cancelamentos, estornos, ajustes e exceções
+
+DOC-025      Inventário e conciliação de estoque
+
+DOC-028      Identificadores e correlação
+
+DOC-029      Migração e reconciliação de dados
+
+DOC-038      Histórico e linha do tempo
+
+DOC-039      Evidências e documentos
+
+DOC-040      Integrações externas
+
+O DOC-041 não substitui esses documentos.
+
+Ele estabelece a camada transversal de confiabilidade que os conecta.
+
+
+
+36. MATRIZ CONCEITUAL DE FALHAS
+Situação                              Resultado esperado
+
+Duplo envio da mesma operação         Não produzir duplicidade
+
+Timeout com resultado desconhecido Identificar/reconciliar antes de repetir
+
+Notificação falhou                    Operação permanece conforme domínio
+
+Integração indisponível               Preservar estado interno conhecido
+
+Pagamento duplicado                   Detectar/reconciliar
+
+Ajuste de estoque duplicado           Impedir ou identificar duplicidade
+
+Evento fora de ordem                  Validar sequência/contexto
+
+Falha em um item                      Não cancelar automaticamente os demais
+
+Divergência de inventário             Analisar antes de ajustar
+
+Registro histórico incorreto          Corrigir por operação rastreável
+
+Falha de autorização                  Não liberar operação
+
+Falha de Tenant                       Não permitir acesso cruzado
+
+Falha de processamento                Identificar ponto da operação
+
+Reprocessamento                       Manter correlação com operação original
+
+
+
+37. TESTES CONCEITUAIS
+
+Antes da implementação definitiva, deverão ser considerados, no mínimo:
+
+TEST-041-001
+
+Repetição da mesma operação não produz duplicidade.
+
+TEST-041-002
+
+Timeout não provoca automaticamente segunda operação efetiva.
+
+TEST-041-003
+
+Pagamento repetido é identificado.
+
+TEST-041-004
+
+Baixa de estoque repetida é impedida ou identificada.
+
+TEST-041-005
+
+Dois usuários não conseguem produzir transições incompatíveis no mesmo item.
+
+TEST-041-006
+Evento fora de ordem é tratado corretamente.
+
+TEST-041-007
+
+Falha de notificação não altera o estado do negócio.
+
+TEST-041-008
+
+Falha de integração não altera indevidamente o estado interno.
+
+TEST-041-009
+
+Falha em um item não altera indevidamente os demais.
+
+TEST-041-010
+
+Divergência de inventário pode ser reconciliada.
+
+TEST-041-011
+
+Ajuste preserva histórico anterior.
+
+TEST-041-012
+
+Pagamento parcial preserva saldo.
+
+TEST-041-013
+
+Resultado desconhecido pode ser localizado.
+
+TEST-041-014
+
+Reprocessamento mantém correlação.
+
+TEST-041-015
+
+Operação não autorizada não é liberada por mecanismo de retentativa.
+
+TEST-041-016
+
+Dados de Tenant não são misturados durante falhas.
+
+TEST-041-017
+
+Integração duplicada não produz efeito comercial duplicado.
+
+TEST-041-018
+
+Migração permite comparação entre origem e destino.
+
+
+
+38. PONTOS AINDA PENDENTES
+
+Este documento não fecha tecnicamente os seguintes pontos:
+
+   1. mecanismo específico de idempotência;
+
+   2. formato de chave de idempotência;
+
+   3. período de retenção das chaves;
+   4. política de concorrência;
+
+   5. mecanismo de controle de transações;
+
+   6. política de retentativas;
+
+   7. número máximo de tentativas;
+
+   8. intervalo entre tentativas;
+
+   9. tratamento de resultados desconhecidos;
+
+   10. mecanismos de fila/processamento assíncrono, se necessários;
+
+   11. política de eventos fora de ordem;
+
+   12. mecanismo de reconciliação automática;
+
+   13. mecanismo de reconciliação manual;
+
+   14. responsabilidades pela reconciliação;
+
+   15. níveis de criticidade;
+
+   16. critérios de escalonamento;
+
+   17. limites de intervenção manual;
+
+   18. política de operações irreversíveis;
+
+   19. política de falha de integração;
+
+   20. mecanismos de monitoramento;
+
+   21. política de alertas;
+
+   22. requisitos de disponibilidade;
+
+   23. mecanismos de recuperação;
+
+   24. política de backup;
+
+   25. recuperação de desastre;
+
+   26. continuidade operacional.
+
+Os itens 20 a 26 possuem relação direta com o DOC-042 e não deverão ser artificialmente
+detalhados neste documento.
+
+
+
+39. DECISÕES ARQUITETURAIS
+
+D041-001
+
+A confiabilidade será tratada como requisito transversal da plataforma.
+
+D041-002
+
+Operações críticas deverão possuir identificação e rastreabilidade.
+D041-003
+
+Idempotência é requisito conceitual para operações em que duplicidade possa produzir
+efeito indevido.
+
+D041-004
+
+Retentativas deverão considerar o resultado da tentativa anterior.
+
+D041-005
+
+Falha técnica não implica automaticamente cancelamento do negócio.
+
+D041-006
+
+O estado do domínio permanece separado do estado de comunicação ou integração.
+
+D041-007
+
+O pedido continua sendo agregador e os itens continuam possuindo ciclo próprio.
+
+D041-008
+
+Falha em um item não implica cancelamento automático dos demais.
+
+D041-009
+
+Reconciliação será tratada como processo próprio.
+
+D041-010
+
+Correções não deverão apagar fatos históricos.
+
+D041-011
+
+Divergências de estoque deverão ser analisadas antes da classificação definitiva.
+
+D041-012
+
+Pagamento informado e pagamento confirmado permanecem distintos.
+
+D041-013
+
+Integrações externas não poderão ultrapassar as regras internas de autorização e
+governança.
+
+D041-014
+
+Falhas não poderão romper o isolamento entre Tenants.
+
+D041-015
+
+A identidade Root deverá permanecer preservada durante operações em contexto de
+Tenant.
+
+D041-016
+
+O mecanismo break-glass permanece excepcional e auditável.
+
+D041-017
+O DOC-041 não define tecnologia de implementação.
+
+D041-018
+
+Os mecanismos de backup, recuperação, continuidade e resiliência serão tratados no
+DOC-042.
+
+
+
+40. RELAÇÃO COM A GOVERNANÇA
+
+A arquitetura de confiabilidade não poderá ser utilizada para contornar as zonas de
+governança.
+
+Nenhuma falha ou mecanismo automático de recuperação poderá:
+
+   •   modificar G0 sem autorização;
+
+   •   alterar Root;
+
+   •   criar privilégios administrativos;
+
+   •   quebrar isolamento de Tenant;
+
+   •   apagar auditoria;
+
+   •   alterar histórico crítico;
+
+   •   ignorar autorização;
+
+   •   modificar contratos congelados.
+
+Processos excepcionais deverão seguir a governança de mudanças definida
+anteriormente.
+
+
+
+41. STATUS DO DOCUMENTO
+
+Status: CONCEITUAL / EM VALIDAÇÃO.
+
+Este documento estabelece a arquitetura conceitual de confiabilidade, mas não constitui
+ainda especificação técnica de implementação.
+
+Os pontos pendentes deverão ser resolvidos somente após a consolidação da arquitetura
+e conforme sua relevância.
+
+
+
+42. PRÓXIMO DOCUMENTO
+
+O próximo e último documento previsto para esta sequência arquitetural é:
+
+DOC-042 — Arquitetura de Backup, Recuperação, Continuidade e Resiliência
+
+O DOC-042 deverá tratar da preservação e recuperação da plataforma diante de:
+
+   •   perda de dados;
+
+   •   falhas de infraestrutura;
+   •   indisponibilidade;
+
+   •   corrupção;
+
+   •   incidentes;
+
+   •   recuperação;
+
+   •   continuidade;
+
+   •   contingência;
+
+   •   restauração;
+
+   •   testes de recuperação;
+
+   •   objetivos de recuperação;
+
+   •   responsabilidades;
+
+   •   governança da recuperação.
+
+Após o DOC-042, a sequência deverá ser interrompida para revisão e consolidação,
+sem criação automática de DOC-043 ou posteriores.
+

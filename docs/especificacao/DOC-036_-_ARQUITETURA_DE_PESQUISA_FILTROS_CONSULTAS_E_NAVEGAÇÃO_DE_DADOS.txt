@@ -1,0 +1,1842 @@
+DOC-036 — ARQUITETURA DE PESQUISA, FILTROS, CONSULTAS E NAVEGAÇÃO DE
+DADOS
+
+Versão: 0.1
+Status: Conceitual / Em validação
+Classificação: Documento Oficial de Arquitetura
+Domínio: Experiência Operacional, Dados, Segurança e Governança
+Dependências principais: DOC-016, DOC-017, DOC-018, DOC-019, DOC-028, DOC-
+032, DOC-033, DOC-035
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual para pesquisa, filtros, consultas,
+ordenação, navegação, visualização e localização de informações dentro da
+plataforma.
+
+O objetivo é permitir que usuários encontrem informações de forma rápida e controlada,
+sem transformar mecanismos de pesquisa ou navegação em meios de contornar:
+
+   •   autorização;
+
+   •   escopo de acesso;
+
+   •   isolamento entre Tenants;
+
+   •   regras de negócio;
+
+   •   estados operacionais;
+
+   •   proteção de informações financeiras;
+
+   •   proteção de informações econômicas;
+
+   •   auditoria;
+
+   •   governança.
+
+A pesquisa deve ser entendida como mecanismo de localização de informações às
+quais o usuário já possui autorização de acesso, e não como mecanismo de concessão
+de acesso.
+
+
+
+2. PRINCÍPIOS FUNDAMENTAIS
+
+2.1 Pesquisa não concede autorização
+
+A existência de um registro no sistema não significa que ele possa ser encontrado por
+qualquer usuário.
+
+O mecanismo de pesquisa deve aplicar as mesmas regras de autorização utilizadas para
+o acesso direto ao registro.
+
+Portanto:
+
+Não existe pesquisa acima da autorização.
+2.2 Filtro não reduz uma autorização inexistente
+
+Um filtro deve restringir um conjunto que o usuário já poderia consultar.
+
+Não é permitido utilizar um filtro como mecanismo para justificar acesso a informações
+originalmente fora do escopo.
+
+
+
+2.3 Interface não é mecanismo de segurança
+
+Ocultar um registro, botão, filtro ou campo na interface não é suficiente para proteger
+informação.
+
+As restrições devem ser aplicadas no mecanismo responsável pelo fornecimento dos
+dados.
+
+Essa regra também se aplica a:
+
+   •   URL;
+
+   •   API;
+
+   •   consultas;
+
+   •   exportações;
+
+   •   relatórios;
+
+   •   pesquisas globais;
+
+   •   filtros avançados;
+
+   •   operações em lote;
+
+   •   integrações.
+
+
+
+2.4 Tenant é limite estrutural
+
+Consultas operacionais devem respeitar o Tenant do contexto ativo.
+
+Uma consulta de usuário de determinado Tenant não deve retornar registros de outro
+Tenant simplesmente porque:
+
+   •   possuem o mesmo nome;
+
+   •   possuem o mesmo código;
+
+   •   correspondem ao mesmo produto;
+
+   •   possuem o mesmo e-mail;
+
+   •   possuem o mesmo Associado;
+
+   •   possuem valores semelhantes.
+2.5 Root é exceção governada
+
+O Root poderá consultar informações de diferentes Tenants dentro de sua autoridade
+institucional.
+
+Quando estiver utilizando contexto de determinado Tenant, deve permanecer registrada a
+distinção entre:
+
+    •   identidade real do Root;
+
+    •   contexto do Tenant assumido;
+
+    •   operação realizada.
+
+A consulta realizada pelo Root não deve apagar ou substituir a identidade real.
+
+
+
+3. CONCEITOS
+
+3.1 Pesquisa
+
+Localização de registros a partir de um ou mais critérios.
+
+Exemplos:
+
+    •   nome do produto;
+
+    •   código;
+
+    •   número do pedido;
+
+    •   nome do Associado;
+
+    •   solicitante;
+
+    •   período;
+
+    •   status.
+
+
+
+3.2 Filtro
+
+Critério utilizado para reduzir o conjunto de resultados.
+
+Exemplos:
+
+    •   somente pedidos pendentes;
+
+    •   somente determinado período;
+
+    •   somente determinado Ramo;
+
+    •   somente determinado Associado;
+
+    •   somente produtos ativos.
+3.3 Consulta
+
+Operação destinada a recuperar informações estruturadas para determinado objetivo.
+
+Uma consulta pode possuir:
+
+      •   critérios;
+
+      •   filtros;
+
+      •   ordenação;
+
+      •   agrupamentos;
+
+      •   paginação;
+
+      •   escopo;
+
+      •   nível de detalhe.
+
+
+
+3.4 Ordenação
+
+Definição da sequência em que os registros autorizados serão apresentados.
+
+Exemplos:
+
+      •   mais recentes;
+
+      •   mais antigos;
+
+      •   maior valor;
+
+      •   menor valor;
+
+      •   ordem alfabética;
+
+      •   maior saldo;
+
+      •   menor saldo.
+
+A ordenação não altera os dados.
+
+
+
+3.5 Navegação
+
+Movimentação entre conjuntos e registros relacionados.
+
+Exemplos:
+
+Pedido → Item → Associado → Obrigação financeira → Pagamento
+
+ou:
+
+Produto → Estoque → Movimentações → Aquisições → Custo Médio
+
+A navegação deve respeitar as autorizações existentes em cada etapa.
+4. RELAÇÃO ENTRE IDENTIDADE, ESCOPO E PESQUISA
+
+A capacidade de pesquisar deve ser determinada pelo conjunto:
+
+Identidade + Tenant + Perfil/Função + Permissão + Escopo + Estado do registro
+
+Não basta verificar apenas se o usuário possui uma determinada permissão.
+
+
+
+4.1 Exemplo — Solicitante com um Associado
+
+Um responsável que possui acesso somente ao Associado A poderá pesquisar:
+
+   •   pedidos relacionados ao Associado A;
+
+   •   itens do Associado A;
+
+   •   obrigações financeiras do Associado A;
+
+   •   pagamentos relacionados ao Associado A, quando autorizado.
+
+Não deverá localizar:
+
+   •   pedidos do Associado B;
+
+   •   obrigações do Associado B;
+
+   •   pagamentos do Associado B;
+
+mesmo que conheça:
+
+   •   nome;
+
+   •   número do pedido;
+
+   •   código;
+
+   •   valor;
+
+   •   nome do produto.
+
+
+
+4.2 Exemplo — Chefe de Seção
+
+Um Chefe de Seção poderá possuir escopo sobre diversos Associados.
+
+Nesse caso, sua pesquisa poderá retornar informações referentes aos Associados dentro
+de seu escopo autorizado.
+
+Isso não significa necessariamente acesso:
+
+   •   ao custo de aquisição;
+
+   •   à margem;
+
+   •   ao resultado;
+
+   •   a informações administrativas;
+    •   a dados financeiros fora de sua responsabilidade.
+
+
+
+4.3 Pesquisa por pedido multiassociado
+
+Um pedido pode conter itens vinculados a diferentes Associados.
+
+Nesse caso, a pesquisa deve respeitar o escopo de cada usuário sobre os itens.
+
+Não se deve presumir:
+
+acesso ao pedido = acesso irrestrito a todos os itens do pedido.
+
+Quando necessário, o sistema deverá aplicar controle no nível do item.
+
+
+
+5. PESQUISA POR ENTIDADE
+
+A plataforma deverá conceitualmente suportar pesquisa sobre diferentes domínios.
+
+5.1 Usuários
+
+Possíveis critérios:
+
+    •   nome;
+
+    •   identificador;
+
+    •   e-mail;
+
+    •   status;
+
+    •   perfil;
+
+    •   função;
+
+    •   Tenant;
+
+    •   situação do acesso.
+
+O resultado deve respeitar as permissões administrativas do usuário que realiza a
+pesquisa.
+
+
+
+5.2 Associados
+
+Possíveis critérios:
+
+    •   nome;
+
+    •   identificador;
+
+    •   Ramo/Seção;
+
+    •   situação;
+
+    •   vínculo;
+    •   responsável.
+
+O acesso deve respeitar o escopo do usuário.
+
+
+
+5.3 Produtos
+
+Possíveis critérios:
+
+    •   nome;
+
+    •   código;
+
+    •   categoria;
+
+    •   Ramo aplicável;
+
+    •   situação;
+
+    •   disponibilidade;
+
+    •   faixa de preço;
+
+    •   fornecedor, quando aplicável.
+
+Produto ativo, inativo ou descontinuado pode possuir histórico consultável conforme
+autorização.
+
+
+
+5.4 Pedidos
+
+Possíveis critérios:
+
+    •   número;
+
+    •   período;
+
+    •   solicitante;
+
+    •   Associado;
+
+    •   status;
+
+    •   item;
+
+    •   produto;
+
+    •   situação financeira;
+
+    •   situação operacional.
+
+A pesquisa deve considerar que o pedido é um agregador e seus itens podem estar em
+situações diferentes.
+
+
+
+5.5 Itens do Pedido
+
+A pesquisa deve permitir, quando autorizado, localizar itens por:
+    •   produto;
+
+    •   Associado;
+
+    •   pedido;
+
+    •   estado;
+
+    •   situação financeira;
+
+    •   situação operacional;
+
+    •   solicitante;
+
+    •   período.
+
+O resultado não deve transformar o item em substituto do pedido.
+
+
+
+5.6 Pagamentos
+
+Possíveis critérios:
+
+    •   Associado;
+
+    •   obrigação;
+
+    •   pedido;
+
+    •   item;
+
+    •   período;
+
+    •   situação;
+
+    •   valor;
+
+    •   responsável financeiro.
+
+Informações financeiras devem possuir nível de acesso compatível com sua
+sensibilidade.
+
+
+
+5.7 Estoque
+
+Possíveis critérios:
+
+    •   produto;
+
+    •   categoria;
+
+    •   situação;
+
+    •   quantidade;
+
+    •   disponibilidade;
+
+    •   período;
+   •     movimentação;
+
+   •     inventário.
+
+A consulta deve distinguir:
+
+   •     quantidade física;
+
+   •     quantidade comprometida;
+
+   •     quantidade disponível;
+
+   •     quantidade em separação;
+
+   •     quantidade bloqueada;
+
+   •     outras classificações posteriormente definidas.
+
+
+
+5.8 Movimentações de estoque
+
+A pesquisa deve permitir localizar:
+
+   •     entradas;
+
+   •     saídas;
+
+   •     ajustes;
+
+   •     perdas;
+
+   •     danos;
+
+   •     devoluções;
+
+   •     inventários;
+
+   •     outras movimentações formalmente definidas.
+
+Cada movimentação deve manter sua rastreabilidade.
+
+
+
+6. PESQUISA GLOBAL
+
+A existência de uma pesquisa global não significa que o usuário possa pesquisar toda a
+base.
+
+Uma pesquisa global deverá funcionar como um agregador de resultados autorizados.
+
+Exemplo conceitual:
+
+Usuário pesquisa:
+
+“João”
+
+O sistema poderá localizar:
+
+   •     Associados autorizados;
+   •   pedidos autorizados;
+
+   •   produtos cujo nome contenha João, caso aplicável;
+
+   •   outros registros autorizados.
+
+Não deverá retornar informações simplesmente porque a palavra pesquisada existe em
+algum registro protegido.
+
+
+
+7. PESQUISA POR TEXTO
+
+A pesquisa textual poderá utilizar:
+
+   •   correspondência exata;
+
+   •   correspondência parcial;
+
+   •   prefixo;
+
+   •   termos;
+
+   •   código;
+
+   •   identificador;
+
+   •   outros mecanismos posteriormente definidos.
+
+O comportamento definitivo do mecanismo de pesquisa permanece PENDENTE.
+
+Não deve ser assumida determinada tecnologia de busca nesta fase.
+
+
+
+8. FILTROS COMBINADOS
+
+A plataforma deverá permitir a combinação de critérios quando funcionalmente aplicável.
+
+Exemplo:
+
+Pedidos
+
+   •   período: determinado intervalo;
+
+   •   Associado: determinado conjunto;
+
+   •   status: aguardando pagamento;
+
+   •   solicitante: determinado usuário.
+
+O resultado deve representar a interseção dos critérios aplicáveis.
+
+
+
+9. FILTROS E ESCOPO
+
+Os filtros disponíveis ao usuário não devem ampliar seu escopo.
+
+Exemplo:
+Um usuário possui acesso aos Associados A e B.
+
+Mesmo que informe no filtro:
+
+Associado = C
+
+o sistema não deve retornar informações do Associado C.
+
+Isso vale também quando o critério é informado indiretamente.
+
+
+
+10. FILTROS SOBRE INFORMAÇÕES FINANCEIRAS
+
+Informações como:
+
+   •   valor devido;
+
+   •   valor pago;
+
+   •   saldo;
+
+   •   custo;
+
+   •   margem;
+
+   •   resultado;
+
+   •   receita;
+
+   •   custo médio;
+
+devem estar sujeitas às respectivas autorizações.
+
+O fato de o usuário possuir acesso ao pedido não implica automaticamente acesso a
+todos os dados econômicos relacionados.
+
+
+
+11. FILTROS SOBRE CUSTO E RESULTADO
+
+O acesso a:
+
+Produto → Custo → Venda → Resultado
+
+deve respeitar as autorizações específicas.
+
+Por exemplo, um usuário operacional poderá visualizar:
+
+   •   produto;
+
+   •   preço de venda;
+
+   •   disponibilidade;
+
+sem necessariamente visualizar:
+
+   •   custo de aquisição;
+
+   •   Custo Médio;
+    •   margem;
+
+    •   resultado.
+
+A matriz definitiva de acesso permanece PENDENTE.
+
+
+
+12. PESQUISA HISTÓRICA
+
+A pesquisa deve permitir localizar informações históricas quando o usuário possuir
+autorização para isso.
+
+Isso inclui registros:
+
+    •   cancelados;
+
+    •   inativos;
+
+    •   encerrados;
+
+    •   estornados;
+
+    •   substituídos;
+
+    •   ajustados;
+
+    •   devolvidos.
+
+O registro histórico não deve desaparecer apenas porque deixou de ser operacionalmente
+ativo.
+
+
+
+13. HISTÓRICO DE PREÇOS
+
+A pesquisa de preços deverá distinguir:
+
+    1. preço atual;
+
+    2. preço histórico;
+
+    3. preço efetivamente praticado em determinada operação.
+
+Essa distinção é obrigatória para preservar a integridade histórica definida no DOC-020.
+
+Uma alteração posterior de preço não deve alterar o preço efetivamente praticado em
+uma venda ou item de pedido já registrado.
+
+
+
+14. PESQUISA POR PERÍODO
+
+Datas diferentes representam eventos diferentes.
+
+A plataforma deve evitar tratar todas as datas como uma única dimensão.
+
+Podem existir, por exemplo:
+
+    •   data do pedido;
+   •   data da aprovação;
+
+   •   data da obrigação;
+
+   •   data do pagamento informado;
+
+   •   data da confirmação;
+
+   •   data da separação;
+
+   •   data da entrega;
+
+   •   data da movimentação de estoque;
+
+   •   data da venda;
+
+   •   data do reconhecimento de receita.
+
+O usuário deverá poder selecionar a dimensão temporal adequada quando a consulta
+exigir essa distinção.
+
+
+
+15. ORDENAÇÃO
+
+A ordenação deve ser aplicada somente sobre registros autorizados.
+
+Critérios possíveis:
+
+   •   crescente;
+
+   •   decrescente;
+
+   •   alfabético;
+
+   •   cronológico;
+
+   •   valor;
+
+   •   quantidade;
+
+   •   saldo;
+
+   •   status;
+
+   •   prioridade.
+
+A lista definitiva de ordenações disponíveis por módulo permanece PENDENTE.
+
+
+
+16. PAGINAÇÃO
+
+Consultas com grande quantidade de registros deverão possuir mecanismo de paginação
+ou equivalente.
+
+A paginação não deve alterar:
+
+   •   autorização;
+
+   •   escopo;
+   •   resultado lógico da consulta;
+
+   •   histórico.
+
+O mecanismo técnico definitivo permanece PENDENTE.
+
+
+
+17. RESULTADOS AGREGADOS
+
+Agregações devem respeitar o mesmo escopo aplicado aos registros individuais.
+
+Exemplo:
+
+Um usuário não pode obter:
+
+“Total vendido pelo grupo”
+
+se a agregação incluir registros que ele não poderia consultar individualmente.
+
+Portanto:
+
+Agregação não pode funcionar como mecanismo de vazamento de informação.
+
+
+
+18. RISCO DE REIDENTIFICAÇÃO
+
+Mesmo informações agregadas podem revelar dados protegidos quando o conjunto for
+pequeno.
+
+Exemplo conceitual:
+
+Se uma seção possui apenas um Associado e o usuário recebe um total financeiro
+daquela seção, esse total pode revelar indiretamente informação financeira individual.
+
+As regras específicas de agregação e proteção contra reidentificação permanecem
+PENDENTES.
+
+
+
+19. EXPORTAÇÃO A PARTIR DE CONSULTAS
+
+A exportação deve utilizar exatamente o conjunto de dados autorizado para aquele
+usuário.
+
+Não é permitido:
+
+   1. aplicar autorização somente na tela;
+
+   2. gerar uma consulta ampliada;
+
+   3. exportar dados fora do escopo.
+
+A exportação deve respeitar:
+
+   •   Tenant;
+
+   •   usuário;
+      •   perfil;
+
+      •   permissão;
+
+      •   escopo;
+
+      •   sensibilidade;
+
+      •   domínio;
+
+      •   filtros;
+
+      •   campos autorizados.
+
+A matriz definitiva de exportação permanece PENDENTE.
+
+
+
+20. NAVEGAÇÃO ENTRE REGISTROS
+
+A navegação entre entidades relacionadas deverá validar autorização em cada etapa.
+
+Exemplo:
+
+Pedido → Associado
+
+O usuário somente poderá abrir o Associado se possuir autorização para acessar aquele
+Associado.
+
+Da mesma forma:
+
+Pedido → Pagamento
+
+não deve automaticamente conceder acesso ao pagamento.
+
+
+
+21. NAVEGAÇÃO REVERSA
+
+Quando permitido, a plataforma poderá oferecer navegação reversa.
+
+Exemplo:
+
+Associado → Pedidos → Itens → Obrigações → Pagamentos
+
+ou:
+
+Produto → Pedidos → Vendas → Movimentações → Custos
+
+A autorização deve ser recalculada em cada domínio.
+
+
+
+22. NAVEGAÇÃO EM PEDIDOS MULTIASSOCIADO
+
+Este é um ponto crítico.
+
+Um pedido pode conter:
+
+      •   Item A → Associado A;
+   •   Item B → Associado B;
+
+   •   Item C → Associado C.
+
+Um usuário autorizado somente para o Associado A poderá acessar o Item A, mas não
+deverá receber automaticamente os detalhes dos demais itens.
+
+A experiência deverá evitar exposição indevida de:
+
+   •   nomes;
+
+   •   valores;
+
+   •   quantidades;
+
+   •   produtos;
+
+   •   obrigações;
+
+   •   pagamentos;
+
+   •   informações financeiras.
+
+A regra deve ser aplicada também em:
+
+   •   listas;
+
+   •   detalhes;
+
+   •   pesquisas;
+
+   •   notificações;
+
+   •   relatórios;
+
+   •   exportações.
+
+
+
+23. PESQUISA POR IDENTIFICADOR
+
+A busca por identificador deve obedecer às mesmas regras de autorização.
+
+Conhecer um identificador não constitui autorização.
+
+Exemplo:
+
+Pedido nº 000123
+
+A informação do número do pedido não deve permitir acesso caso o pedido esteja fora do
+escopo do usuário.
+
+Isso é particularmente importante contra acesso indireto por URL ou consultas
+manipuladas.
+
+
+
+24. PESQUISA POR NOME
+
+Nomes podem aparecer em diferentes entidades.
+O mecanismo deve evitar revelar a existência de registros protegidos.
+
+Quando necessário, a plataforma deverá apresentar somente registros que o usuário
+esteja autorizado a conhecer.
+
+
+
+25. PESQUISA DE USUÁRIOS
+
+A pesquisa de usuários deverá possuir proteção adicional.
+
+Informações como:
+
+   •   e-mail;
+
+   •   perfil;
+
+   •   função;
+
+   •   vínculo;
+
+   •   status;
+
+   •   Tenant;
+
+   •   permissões;
+
+não devem ser universalmente pesquisáveis.
+
+A visibilidade dependerá do nível administrativo.
+
+
+
+26. PESQUISA DE AUDITORIA
+
+A pesquisa de auditoria deve ser tratada como domínio de governança.
+
+Poderá considerar:
+
+   •   usuário;
+
+   •   Tenant;
+
+   •   evento;
+
+   •   entidade;
+
+   •   período;
+
+   •   ação;
+
+   •   resultado;
+
+   •   autorização;
+
+   •   estado anterior;
+
+   •   estado posterior;
+
+   •   contexto especial.
+O acesso aos registros de auditoria deve possuir autorização própria.
+
+
+
+27. PESQUISA DE CONFIGURAÇÕES
+
+Configurações também devem possuir controle de acesso.
+
+O usuário não deve localizar ou modificar configurações somente porque consegue
+pesquisar a entidade correspondente.
+
+Deve haver distinção entre:
+
+    •    consulta;
+
+    •    visualização;
+
+    •    alteração;
+
+    •    aprovação;
+
+    •    publicação;
+
+    •    ativação.
+
+
+
+28. PESQUISA POR STATUS
+
+Os estados utilizados nos filtros devem respeitar a máquina de estados oficial.
+
+Não devem ser criados filtros com estados inexistentes apenas para facilitar a interface.
+
+Além disso, quando uma informação foi deliberadamente modelada como atributo
+separado do estado, o filtro deve respeitar essa distinção.
+
+Exemplo:
+
+Estado operacional ≠ situação financeira
+
+Não se deve criar uma falsa combinação de estados apenas para simplificar uma
+pesquisa.
+
+
+
+29. PESQUISA DE ITENS PARCIALMENTE PROCESSADOS
+
+O mecanismo deverá suportar consultas nas quais um mesmo pedido contenha itens em
+situações diferentes.
+
+Exemplo:
+
+Item Associado Situação
+
+A       Associado A Em separação
+
+B       Associado A Aguardando reposição
+Item Associado Situação
+
+C       Associado B Cancelado
+
+D       Associado C Pendente de pagamento
+
+A pesquisa deve preservar a individualidade dos itens.
+
+
+
+30. CONSULTAS SALVAS
+
+A possibilidade de salvar consultas ou filtros é conceitualmente prevista, mas permanece
+PENDENTE.
+
+Caso seja implementada, uma consulta salva deverá preservar:
+
+    •    proprietário;
+
+    •    Tenant;
+
+    •    critérios;
+
+    •    filtros;
+
+    •    escopo;
+
+    •    versão das regras relevantes;
+
+    •    data de criação;
+
+    •    data de alteração.
+
+Uma consulta salva não deve congelar uma autorização antiga.
+
+Quando executada, a autorização deve ser novamente validada.
+
+
+
+31. FAVORITOS E ATALHOS
+
+Favoritos e atalhos poderão facilitar a navegação.
+
+Entretanto:
+
+Favoritar um registro não cria direito de acesso permanente.
+
+Caso o escopo do usuário seja alterado, o acesso ao registro deverá ser novamente
+validado.
+
+
+
+32. CONSULTAS AUTOMATIZADAS
+
+Consultas utilizadas por:
+
+    •    dashboards;
+
+    •    relatórios;
+   •   notificações;
+
+   •   indicadores;
+
+   •   alertas;
+
+   •   integrações;
+
+também deverão respeitar as regras de autorização e governança aplicáveis.
+
+Nenhum mecanismo automatizado deverá receber privilégios superiores aos necessários
+para sua finalidade.
+
+
+
+33. PESQUISA E NOTIFICAÇÕES
+
+Uma notificação pode conter referência a um registro.
+
+Essa referência não deve garantir acesso automático.
+
+Ao clicar na notificação, o sistema deverá revalidar:
+
+   •   identidade;
+
+   •   Tenant;
+
+   •   permissão;
+
+   •   escopo;
+
+   •   estado atual.
+
+Isso mantém a coerência com o DOC-035.
+
+
+
+34. PESQUISA E IMPORTAÇÃO
+
+Dados importados não devem se tornar automaticamente pesquisáveis por todos os
+usuários.
+
+Após a importação, os registros devem assumir:
+
+   •   Tenant correto;
+
+   •   classificação correta;
+
+   •   vínculos corretos;
+
+   •   permissões aplicáveis;
+
+   •   histórico de origem.
+
+A pesquisa deve respeitar essas estruturas.
+
+
+
+35. PESQUISA E INTEGRAÇÕES
+
+Integrações futuras não devem utilizar a pesquisa para contornar autorização.
+Toda consulta externa deverá possuir:
+
+   •   identidade da integração;
+
+   •   contexto;
+
+   •   finalidade;
+
+   •   escopo;
+
+   •   autorização;
+
+   •   rastreabilidade.
+
+Os detalhes técnicos da autenticação e integração permanecem PENDENTES.
+
+
+
+36. PERFORMANCE
+
+A arquitetura deverá buscar consultas suficientemente eficientes para uso operacional.
+
+Entretanto, desempenho não pode ser obtido sacrificando:
+
+   •   isolamento entre Tenants;
+
+   •   autorização;
+
+   •   auditoria;
+
+   •   consistência;
+
+   •   histórico;
+
+   •   integridade.
+
+Qualquer otimização futura deverá ser avaliada quanto ao risco de introduzir uma
+segunda fonte de verdade ou contornar controles.
+
+
+
+37. CACHE E DADOS PESQUISÁVEIS
+
+O uso futuro de mecanismos de cache ou indexação é possível, porém deve respeitar:
+
+   •   Tenant;
+
+   •   autorização;
+
+   •   atualização dos dados;
+
+   •   invalidação;
+
+   •   histórico;
+
+   •   sensibilidade.
+
+Não deve ser definido nesta fase nenhum mecanismo tecnológico específico.
+38. PESQUISA COMO FONTE DE VERDADE
+
+A pesquisa não é fonte de verdade.
+
+Ela é uma forma de consulta às fontes de verdade dos respectivos domínios.
+
+Exemplo:
+
+   •   Produto → Catálogo;
+
+   •   Estoque → Movimentações de estoque;
+
+   •   Pedido → Pedido/Itens;
+
+   •   Pagamento → Pagamentos;
+
+   •   Obrigação → Obrigações financeiras;
+
+   •   Venda → Venda;
+
+   •   Receita → Reconhecimento definido;
+
+   •   Custo → Aquisições/Custo Médio;
+
+   •   Auditoria → Eventos de auditoria.
+
+
+
+39. REGRAS DE NEGÓCIO
+
+RN-036-001 — Pesquisa subordinada à autorização
+
+Nenhuma pesquisa pode retornar dados fora do escopo autorizado.
+
+RN-036-002 — Tenant obrigatório
+
+Toda consulta tenantizada deve respeitar o Tenant do contexto.
+
+RN-036-003 — Conhecimento do identificador não concede acesso
+
+Conhecer código ou identificador não constitui autorização.
+
+RN-036-004 — Filtro não amplia escopo
+
+Filtros somente reduzem o conjunto autorizado.
+
+RN-036-005 — Agregação não pode vazar informação
+
+Valores agregados devem respeitar o mesmo escopo de proteção.
+
+RN-036-006 — Item possui controle próprio
+
+Em pedidos multiassociado, o acesso aos itens deve ser individualmente validado.
+
+RN-036-007 — Navegação revalida autorização
+
+Cada mudança de contexto ou entidade deve validar o acesso correspondente.
+
+RN-036-008 — Exportação segue consulta autorizada
+
+Exportações não podem ampliar o resultado permitido.
+RN-036-009 — Histórico preservado
+
+Registros históricos permanecem pesquisáveis conforme autorização.
+
+RN-036-010 — Estado oficial
+
+Filtros de estado devem utilizar somente estados oficialmente definidos.
+
+RN-036-011 — Dados financeiros protegidos
+
+Acesso operacional não implica acesso econômico ou financeiro.
+
+RN-036-012 — Pesquisa global é limitada
+
+Pesquisa global somente agrega resultados que o usuário pode conhecer.
+
+RN-036-013 — Notificação não concede acesso
+
+A existência de uma notificação não cria autorização.
+
+RN-036-014 — Consulta salva não congela autorização
+
+A autorização deve ser revalidada na execução.
+
+RN-036-015 — Identidade histórica preservada
+
+Consultas de auditoria devem preservar a identidade que originou o evento.
+
+RN-036-016 — Root mantém identidade
+
+O Root permanece identificado como Root mesmo em contexto assumido de Tenant.
+
+RN-036-017 — Integração não contorna autorização
+
+Integrações devem obedecer aos mesmos princípios de segurança.
+
+RN-036-018 — Correção histórica não apaga pesquisa
+
+Correções devem preservar rastreabilidade do fato original.
+
+RN-036-019 — Dados agregados permanecem protegidos
+
+Agregações que permitam inferência indevida devem ser controladas conforme regra
+futura.
+
+RN-036-020 — Pesquisa não altera estado
+
+A consulta não deve modificar dados ou estados operacionais.
+
+
+
+40. REQUISITOS ARQUITETURAIS
+
+ARQ-036-001
+
+A arquitetura deve suportar pesquisa por entidades relevantes.
+
+ARQ-036-002
+
+A arquitetura deve suportar filtros combinados.
+ARQ-036-003
+
+A arquitetura deve suportar ordenação.
+
+ARQ-036-004
+
+A arquitetura deve suportar paginação ou mecanismo equivalente.
+
+ARQ-036-005
+
+A arquitetura deve aplicar Tenant em consultas tenantizadas.
+
+ARQ-036-006
+
+A arquitetura deve aplicar autorização no acesso aos dados.
+
+ARQ-036-007
+
+A arquitetura deve aplicar escopo no nível de Associado quando necessário.
+
+ARQ-036-008
+
+A arquitetura deve suportar pedidos com múltiplos Associados.
+
+ARQ-036-009
+
+A arquitetura deve permitir consulta por item.
+
+ARQ-036-010
+
+A arquitetura deve preservar histórico consultável.
+
+ARQ-036-011
+
+A arquitetura deve suportar consultas financeiras protegidas.
+
+ARQ-036-012
+
+A arquitetura deve suportar consultas de estoque e movimentações.
+
+ARQ-036-013
+
+A arquitetura deve permitir consultas temporais por diferentes dimensões de data.
+
+ARQ-036-014
+
+A arquitetura deve proteger agregações contra exposição indevida.
+
+ARQ-036-015
+
+A arquitetura deve impedir que exportações ultrapassem o escopo autorizado.
+
+ARQ-036-016
+
+A arquitetura deve permitir auditoria das consultas sensíveis quando essa exigência for
+definida.
+
+ARQ-036-017
+
+A arquitetura deve suportar pesquisa a partir de notificações sem bypass de autorização.
+ARQ-036-018
+
+A arquitetura deve suportar futuras integrações sem quebrar as regras de autorização.
+
+ARQ-036-019
+
+A arquitetura deve evitar que mecanismos de pesquisa se tornem fonte de verdade
+duplicada.
+
+ARQ-036-020
+
+A arquitetura deve preservar compatibilidade com o modelo multi-tenant.
+
+
+
+41. SEGURANÇA
+
+SEG-036-001
+
+A autorização deve ser aplicada no backend ou mecanismo equivalente de proteção dos
+dados.
+
+SEG-036-002
+
+A interface não pode ser o único mecanismo de restrição.
+
+SEG-036-003
+
+URL direta não pode contornar autorização.
+
+SEG-036-004
+
+API não pode contornar autorização.
+
+SEG-036-005
+
+Exportação não pode contornar autorização.
+
+SEG-036-006
+
+Pesquisa global não pode contornar autorização.
+
+SEG-036-007
+
+Operações em lote devem aplicar autorização individualmente quando necessário.
+
+SEG-036-008
+
+Consultas de dados financeiros devem respeitar autorização econômica.
+
+SEG-036-009
+
+Consultas de auditoria devem possuir controle específico.
+
+SEG-036-010
+
+Consultas Root devem preservar identidade e contexto assumido.
+
+
+
+42. AUDITORIA
+Dependendo do risco e da definição futura de governança, poderão ser auditados:
+
+   •   pesquisa de informações sensíveis;
+
+   •   consultas de auditoria;
+
+   •   consultas administrativas;
+
+   •   exportações;
+
+   •   consultas financeiras;
+
+   •   alterações de filtros salvos;
+
+   •   consultas realizadas por Root;
+
+   •   consultas realizadas em break-glass;
+
+   •   acesso a registros protegidos.
+
+O conjunto definitivo de eventos auditáveis permanece PENDENTE.
+
+
+
+43. MATRIZ CONCEITUAL DE ACESSO
+
+                      Solicitante
+Operação                               Chefe de Seção    Administração   Root
+                      restrito
+
+Pesquisar próprio
+                      Sim              Sim               Sim             Sim
+contexto
+
+Pesquisar
+                      Conforme                           Conforme
+Associados do                          Conforme escopo                   Sim
+                      vínculo                            autorização
+escopo
+
+Pesquisar todos os
+                                       Não             Conforme
+Associados do      Não                                                   Sim
+                                       necessariamente autorização
+Tenant
+
+                      Conforme         Conforme          Conforme
+Consultar custos                                                         Sim
+                      autorização      autorização       autorização
+
+                      Conforme         Conforme          Conforme
+Consultar resultado                                                      Sim
+                      autorização      autorização       autorização
+
+                                       Conforme          Conforme
+Consultar auditoria Não                                                  Sim
+                                       autorização       autorização
+
+Consultar outro                                                          Conforme
+                      Não              Não               Não
+Tenant                                                                   governança
+
+                      Conforme         Conforme          Conforme        Conforme
+Exportar dados
+                      autorização      autorização       autorização     governança
+Observação: esta tabela é conceitual e não constitui ainda a matriz definitiva de
+permissões.
+
+
+
+44. CRITÉRIOS DE QUALIDADE DA PESQUISA
+
+Uma consulta deverá ser avaliada, conceitualmente, por:
+
+   1. correção;
+
+   2. completude dentro do escopo;
+
+   3. ausência de registros fora do escopo;
+
+   4. consistência;
+
+   5. preservação histórica;
+
+   6. rastreabilidade;
+
+   7. desempenho;
+
+   8. previsibilidade;
+
+   9. segurança;
+
+   10. compatibilidade com multi-tenant.
+
+
+
+45. TESTES CONCEITUAIS
+
+TEST-036-001
+
+Usuário somente do Associado A pesquisa pelo nome do Associado B.
+
+Resultado esperado: nenhum dado de B deve ser disponibilizado.
+
+TEST-036-002
+
+Usuário informa diretamente o identificador de pedido fora de seu escopo.
+
+Resultado esperado: acesso negado.
+
+TEST-036-003
+
+Usuário autorizado ao Associado A consulta pedido com A e B.
+
+Resultado esperado: somente informações autorizadas devem ser disponibilizadas.
+
+TEST-036-004
+
+Usuário operacional pesquisa custo.
+
+Resultado esperado: acesso condicionado à autorização econômica.
+
+TEST-036-005
+
+Usuário tenta exportar resultado ampliado.
+Resultado esperado: exportação limitada ao escopo autorizado.
+
+TEST-036-006
+
+Usuário recebe notificação de registro que posteriormente deixa de estar em seu escopo.
+
+Resultado esperado: abertura deve revalidar autorização.
+
+TEST-036-007
+
+Usuário utiliza consulta salva após mudança de perfil.
+
+Resultado esperado: nova execução respeita o escopo atual.
+
+TEST-036-008
+
+Root consulta Tenant em contexto assumido.
+
+Resultado esperado: identidade Root e contexto do Tenant permanecem rastreáveis.
+
+TEST-036-009
+
+Agregação financeira de pequeno grupo poderia revelar valor individual.
+
+Resultado esperado: comportamento deverá obedecer à futura política de proteção
+contra reidentificação.
+
+
+
+46. PONTOS A VALIDAR
+
+Permanecem em aberto:
+
+   1. mecanismo definitivo de pesquisa textual;
+
+   2. pesquisa global;
+
+   3. lista definitiva de entidades pesquisáveis;
+
+   4. critérios de correspondência;
+
+   5. pesquisa aproximada;
+
+   6. pesquisa por código;
+
+   7. paginação;
+
+   8. ordenação por módulo;
+
+   9. filtros padrão;
+
+   10. filtros avançados;
+
+   11. consultas salvas;
+
+   12. favoritos;
+
+   13. histórico de pesquisas;
+
+   14. auditoria de consultas;
+   15. regras de agregação;
+
+   16. proteção contra reidentificação;
+
+   17. campos financeiros pesquisáveis;
+
+   18. campos econômicos pesquisáveis;
+
+   19. exportações;
+
+   20. formato das exportações;
+
+   21. limites de consulta;
+
+   22. desempenho;
+
+   23. indexação;
+
+   24. cache;
+
+   25. pesquisa em arquivos/documentos;
+
+   26. pesquisa entre Tenants pelo Root;
+
+   27. consultas de break-glass;
+
+   28. pesquisa por notificações;
+
+   29. integração com relatórios;
+
+   30. integração com dashboards.
+
+
+
+47. DECISÕES REGISTRADAS
+
+D036-001
+
+Pesquisa não concede autorização.
+
+D036-002
+
+Filtros não ampliam escopo.
+
+D036-003
+
+Conhecer identificador não concede acesso.
+
+D036-004
+
+Pedidos multiassociado exigem controle de acesso no nível do item quando necessário.
+
+D036-005
+
+Informações financeiras e econômicas permanecem sujeitas a autorização própria.
+
+D036-006
+
+Exportação deve respeitar o mesmo escopo da consulta.
+
+D036-007
+Agregações não podem ser utilizadas para contornar restrições de acesso.
+
+D036-008
+
+Navegação entre entidades deve revalidar autorização.
+
+D036-009
+
+Consultas salvas, se implementadas, não congelarão autorização.
+
+D036-010
+
+Pesquisa não será considerada fonte de verdade.
+
+D036-011
+
+Pesquisa histórica deverá preservar fatos registrados conforme autorização.
+
+D036-012
+
+O mecanismo deverá permanecer compatível com a arquitetura multi-tenant.
+
+D036-013
+
+Nenhuma tecnologia específica de busca será definida nesta fase.
+
+D036-014
+
+O Root manterá sua identidade real durante o acesso em contexto de Tenant.
+
+D036-015
+
+O documento permanece conceitual e não autoriza implementação técnica específica.
+
+
+
+48. RELAÇÃO COM DOCUMENTOS ANTERIORES
+
+Este documento complementa especialmente:
+
+   •   DOC-016 — Arquitetura de Autorizações, Escopos e Responsabilidades;
+
+   •   DOC-017 — Arquitetura de Segurança, Auditoria e Rastreabilidade;
+
+   •   DOC-018 — Arquitetura de Relatórios, Indicadores e Acesso à Informação;
+
+   •   DOC-019 — Arquitetura de Configuração e Parametrização;
+
+   •   DOC-028 — Arquitetura de Identificadores e Rastreabilidade;
+
+   •   DOC-032 — Arquitetura de Experiência Operacional;
+
+   •   DOC-033 — Gestão de Usuários e Ciclo de Vida de Acesso;
+
+   •   DOC-035 — Notificações, Comunicações e Eventos ao Usuário.
+
+O DOC-036 não substitui as regras de autorização desses documentos.
+
+
+
+49. STATUS
+DOC-036 — Arquitetura de Pesquisa, Filtros, Consultas e Navegação de Dados
+
+Status: CONCEITUAL / EM VALIDAÇÃO.
+
+Este documento estabelece princípios e arquitetura conceitual.
+
+Não define:
+
+   •   tecnologia de pesquisa;
+
+   •   banco de dados;
+
+   •   mecanismo de indexação;
+
+   •   API;
+
+   •   framework;
+
+   •   componentes visuais;
+
+   •   estrutura física de tabelas;
+
+   •   algoritmo específico;
+
+   •   matriz definitiva de permissões;
+
+   •   política definitiva de exportação.
+
+Nenhuma implementação deve interpretar este documento como autorização para
+alterar as zonas de governança ou congelamento definidas anteriormente.
+
+
+
+50. PRÓXIMO DOCUMENTO
+
+O próximo documento recomendado é:
+
+DOC-037 — Arquitetura de Dashboards, Painéis Operacionais, Indicadores e Visões
+por Perfil
+
+Esse documento deverá consolidar a apresentação operacional das informações já
+definidas nos domínios, sem criar uma nova fonte de verdade e mantendo separação
+entre:
+
+operação → gestão → financeiro → econômico → governança.
+

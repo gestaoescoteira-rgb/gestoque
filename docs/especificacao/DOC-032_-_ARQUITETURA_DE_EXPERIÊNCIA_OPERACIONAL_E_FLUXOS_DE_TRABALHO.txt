@@ -1,0 +1,2548 @@
+DOC-032 — ARQUITETURA DE EXPERIÊNCIA OPERACIONAL E FLUXOS DE TRABALHO
+
+Versão: V0.1
+Status: Conceitual / Em validação
+Classificação: Documento Oficial de Arquitetura
+Domínio: Experiência Operacional, Jornadas e Workflows
+Dependências: DOC-004, DOC-006, DOC-007, DOC-010, DOC-013, DOC-014, DOC-
+015, DOC-016, DOC-018, DOC-019, DOC-023, DOC-024, DOC-025, DOC-030, DOC-031
+Próximo documento sugerido: DOC-033 — Arquitetura de Gestão de Usuários, Perfis,
+Convites, Vínculos e Ciclo de Vida de Acesso
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual da experiência operacional dos
+usuários e dos principais fluxos de trabalho da plataforma.
+
+O objetivo não é definir telas finais ou elementos visuais específicos, mas estabelecer:
+
+   •   como as atividades serão organizadas;
+
+   •   quais decisões o usuário deverá tomar;
+
+   •   quais informações serão necessárias em cada etapa;
+
+   •   quais responsabilidades pertencem a cada perfil;
+
+   •   como o contexto do Associado será preservado;
+
+   •   como pedidos multiassociado serão tratados;
+
+   •   como exceções serão apresentadas;
+
+   •   como o sistema deverá impedir operações incompatíveis;
+
+   •   como o usuário poderá acompanhar operações pendentes;
+
+   •   como os fluxos se relacionam com as máquinas de estados;
+
+   •   como a experiência deverá respeitar autorização, escopo e governança.
+
+A experiência operacional deverá ser consequência da arquitetura de negócio e não o
+contrário.
+
+
+
+2. PRINCÍPIO FUNDAMENTAL
+
+A interface não define a regra de negócio.
+
+A regra de negócio define o que pode acontecer.
+
+A experiência deve tornar essa regra:
+
+   •   compreensível;
+
+   •   executável;
+   •   rastreável;
+
+   •   segura;
+
+   •   previsível.
+
+Portanto:
+
+Uma operação não deve ser permitida apenas porque existe um botão para executá-la.
+
+A disponibilidade da ação deverá depender de:
+
+   •   estado atual;
+
+   •   autorização;
+
+   •   escopo;
+
+   •   contexto;
+
+   •   pré-condições;
+
+   •   responsabilidades;
+
+   •   eventuais autorizações adicionais.
+
+
+
+3. EXPERIÊNCIA ORIENTADA AO CONTEXTO
+
+O sistema deverá reconhecer que um mesmo usuário pode exercer diferentes funções.
+
+Exemplo:
+
+Um chefe de seção pode:
+
+   •   solicitar itens;
+
+   •   atuar para diversos Associados;
+
+   •   analisar determinadas operações;
+
+   •   acompanhar pedidos;
+
+   •   possuir alguma responsabilidade operacional.
+
+Entretanto, isso não significa que todas as suas funções concedam acesso irrestrito às
+informações financeiras.
+
+A experiência deverá apresentar somente as ações compatíveis com o contexto atual.
+
+
+
+4. CONTEXTO DE ATUAÇÃO
+
+Antes de determinadas operações, o sistema deverá identificar conceitualmente:
+
+   •   quem é o usuário;
+
+   •   em qual Tenant está;
+   •   qual função está exercendo;
+
+   •   quais Associados estão dentro do escopo;
+
+   •   qual operação está sendo realizada;
+
+   •   qual nível de autorização é necessário.
+
+O usuário não deverá precisar compreender toda a arquitetura interna para operar o
+sistema, mas a arquitetura deverá garantir que o contexto correto seja aplicado.
+
+
+
+5. PRINCÍPIO DA TRANSPARÊNCIA OPERACIONAL
+
+O usuário deverá conseguir compreender:
+
+   1. o que está acontecendo;
+
+   2. por que está acontecendo;
+
+   3. o que pode fazer;
+
+   4. o que não pode fazer;
+
+   5. o que depende de outra pessoa;
+
+   6. o que está pendente;
+
+   7. qual é o próximo passo.
+
+A experiência não deve apresentar apenas mensagens genéricas como:
+
+“Operação inválida.”
+
+Quando possível, deverá indicar:
+
+   •   motivo;
+
+   •   condição faltante;
+
+   •   responsável pela próxima ação;
+
+   •   consequência.
+
+
+
+6. JORNADAS PRINCIPAIS
+
+São identificadas, conceitualmente, as seguintes jornadas:
+
+   1. acesso à plataforma;
+
+   2. seleção/contexto de atuação;
+
+   3. consulta de Associados;
+
+   4. criação de pedido;
+
+   5. seleção de produtos;
+   6. associação de cada item ao Associado;
+
+   7. envio do pedido;
+
+   8. análise do pedido;
+
+   9. aprovação parcial;
+
+   10. aguardando reposição;
+
+   11. cancelamento de item;
+
+   12. geração da obrigação financeira;
+
+   13. pagamento;
+
+   14. confirmação do pagamento;
+
+   15. autorização excepcional;
+
+   16. separação;
+
+   17. entrega;
+
+   18. conclusão;
+
+   19. devolução;
+
+   20. estorno;
+
+   21. consulta de histórico;
+
+   22. acompanhamento de pendências;
+
+   23. gestão de estoque;
+
+   24. inventário;
+
+   25. gestão administrativa.
+
+
+
+7. JORNADA DO SOLICITANTE
+
+O solicitante deverá poder:
+
+   1. autenticar-se;
+
+   2. acessar o Tenant autorizado;
+
+   3. visualizar os Associados dentro de seu escopo;
+
+   4. selecionar produtos;
+
+   5. associar cada item ao respectivo Associado;
+
+   6. revisar o pedido;
+
+   7. enviar;
+
+   8. acompanhar o processamento;
+   9. acompanhar situações individuais;
+
+   10. receber comunicações;
+
+   11. consultar o histórico autorizado.
+
+O solicitante não deverá necessariamente possuir capacidade para:
+
+   •   aprovar;
+
+   •   confirmar pagamento;
+
+   •   alterar estoque;
+
+   •   autorizar pagamento posterior;
+
+   •   concluir entrega;
+
+   •   visualizar custos;
+
+   •   visualizar resultado.
+
+Essas capacidades dependerão do modelo de autorização.
+
+
+
+8. SELEÇÃO DO ASSOCIADO
+
+A seleção do Associado é etapa estrutural do pedido.
+
+O sistema deverá impedir que o usuário selecione Associado fora de seu escopo.
+
+A experiência deverá tornar evidente:
+
+“Para quem este item está sendo solicitado?”
+
+Essa informação deverá permanecer associada ao item.
+
+
+
+9. PEDIDO COM MÚLTIPLOS ASSOCIADOS
+
+O sistema deverá permitir que um único pedido contenha itens de diferentes Associados
+quando o solicitante possuir escopo suficiente.
+
+Exemplo:
+
+Pedido 100
+
+   •   Camiseta → Associado A;
+
+   •   Distintivo → Associado B;
+
+   •   Lenço → Associado A;
+
+   •   Arganel → Associado C.
+
+O pedido é único.
+
+As responsabilidades financeiras permanecem individualizadas por Associado.
+10. REGRA DE CONFIRMAÇÃO DO ASSOCIADO
+
+Antes do envio do pedido, a experiência deverá permitir verificar:
+
+    •   produto;
+
+    •   quantidade;
+
+    •   Associado;
+
+    •   preço aplicável;
+
+    •   eventual informação relevante.
+
+Isso reduz o risco de:
+
+produto correto + Associado incorreto.
+
+A alteração posterior do Associado deverá obedecer às regras de estado e autorização.
+
+
+
+11. PEDIDO COMO AGREGADOR
+
+O usuário deve compreender que um pedido pode possuir itens em situações diferentes.
+
+Exemplo:
+
+Pedido 100
+
+Item       Associado Situação
+
+Camiseta A               Aprovado
+
+Distintivo A             Aguardando pagamento
+
+Lenço      B             Aguardando reposição
+
+Arganel    C             Cancelado
+
+O pedido não deve ser representado de forma que esconda essas diferenças.
+
+
+
+12. CRIAÇÃO DO PEDIDO
+
+Fluxo conceitual:
+
+Selecionar produto
+
+↓
+
+Definir quantidade
+
+↓
+
+Selecionar Associado
+↓
+
+Validar escopo
+
+↓
+
+Revisar item
+
+↓
+
+Adicionar outro item
+
+↓
+
+Revisar pedido
+
+↓
+
+Enviar
+
+
+
+13. VALIDAÇÕES ANTES DO ENVIO
+
+Antes do envio, deverão ser verificadas, conceitualmente:
+
+    •    usuário autenticado;
+
+    •    Tenant;
+
+    •    Associado autorizado;
+
+    •    produto válido;
+
+    •    produto disponível para solicitação;
+
+    •    quantidade válida;
+
+    •    preço aplicável;
+
+    •    informações obrigatórias;
+
+    •    consistência do pedido.
+
+A indisponibilidade de um item não deve necessariamente impedir o pedido inteiro,
+conforme regras futuras de negócio.
+
+
+
+14. ANÁLISE DO PEDIDO
+
+Após o envio, o pedido poderá entrar em:
+
+Em análise
+
+A análise deve ocorrer no nível necessário.
+
+Como cada item possui ciclo próprio, o responsável poderá analisar:
+
+    •    item A;
+   •   item B;
+
+   •   item C.
+
+Não é necessário que todos os itens recebam a mesma decisão.
+
+
+
+15. APROVAÇÃO PARCIAL
+
+A experiência deverá permitir aprovação por item.
+
+Exemplo:
+
+Pedido 200
+
+   •   Item A → aprovado;
+
+   •   Item B → aguardando reposição;
+
+   •   Item C → cancelado;
+
+   •   Item D → aprovado.
+
+A ação de aprovação não deve exigir que todos os itens sejam aprovados
+simultaneamente.
+
+
+
+16. AGUARDANDO REPOSIÇÃO
+
+Quando o produto não estiver disponível, o item poderá permanecer:
+
+Aguardando reposição
+
+O usuário deverá conseguir identificar:
+
+   •   qual item;
+
+   •   qual produto;
+
+   •   qual Associado;
+
+   •   por que está aguardando;
+
+   •   quem deverá agir;
+
+   •   se existe previsão, quando houver;
+
+   •   qual será a próxima decisão.
+
+Não deverá ser inventada previsão de reposição.
+
+
+
+17. CANCELAMENTO DE ITEM
+
+O cancelamento deverá ocorrer no nível do item quando essa for a decisão aplicável.
+
+Ao cancelar:
+   •   item passa para situação de cancelado;
+
+   •   demais itens permanecem independentes;
+
+   •   histórico é preservado;
+
+   •   eventual impacto financeiro deve ser tratado conforme o estado financeiro.
+
+O sistema não deve cancelar automaticamente todo o pedido apenas porque um item foi
+cancelado.
+
+
+
+18. CANCELAMENTO DO PEDIDO
+
+O pedido somente deverá ser cancelado integralmente quando as condições formais
+permitirem.
+
+Exemplos conceituais:
+
+   •   todos os itens foram cancelados;
+
+   •   nenhuma parte do pedido pode prosseguir;
+
+   •   outra condição formal definida futuramente.
+
+O simples cancelamento de um item não constitui condição suficiente.
+
+
+
+19. ACOMPANHAMENTO PELO SOLICITANTE
+
+A consulta do pedido deverá mostrar:
+
+   •   situação geral;
+
+   •   situação de cada item;
+
+   •   Associado;
+
+   •   valores autorizados;
+
+   •   situação financeira conforme escopo;
+
+   •   reposição;
+
+   •   separação;
+
+   •   entrega;
+
+   •   pendências.
+
+O usuário não deve precisar interpretar apenas um status global.
+
+
+
+20. VISÃO DE PENDÊNCIAS
+
+A experiência deverá privilegiar ações pendentes.
+
+Exemplos:
+Para o solicitante
+
+   •   itens aguardando reposição;
+
+   •   itens aguardando pagamento;
+
+   •   pedidos aguardando informação.
+
+Para o responsável financeiro
+
+   •   obrigações pendentes;
+
+   •   pagamentos em análise;
+
+   •   saldos.
+
+Para o responsável de estoque
+
+   •   pedidos para análise;
+
+   •   itens para separação;
+
+   •   reposições;
+
+   •   inventários;
+
+   •   divergências.
+
+Para administradores
+
+   •   usuários pendentes;
+
+   •   autorizações;
+
+   •   exceções;
+
+   •   configurações.
+
+
+
+21. PAGAMENTO
+
+A jornada financeira deverá distinguir:
+
+Obrigação → Pagamento informado → Confirmação → Saldo → Quitação
+
+O usuário não deverá receber indicação de quitação apenas porque iniciou o pagamento.
+
+
+
+22. PAGAMENTO POR ASSOCIADO
+
+Quando um pedido contiver múltiplos Associados, a experiência financeira deverá
+individualizar as obrigações.
+
+Exemplo:
+
+Pedido 300
+
+   •   Associado A: R$ 100,00;
+   •     Associado B: R$ 150,00.
+
+O responsável pelo Associado A deverá atuar sobre:
+
+R$ 100,00
+
+e não sobre a obrigação do Associado B.
+
+
+
+23. RESPONSÁVEL FINANCEIRO
+
+O responsável financeiro poderá ser:
+
+   •     o próprio solicitante;
+
+   •     responsável pelo Associado;
+
+   •     outra pessoa autorizada.
+
+A experiência não deve assumir que:
+
+Solicitante = pagador.
+
+
+
+24. PAGAMENTO PARCIAL
+
+A jornada deve suportar:
+
+Valor devido: R$ 300,00
+
+Pago: R$ 100,00
+
+Saldo: R$ 200,00
+
+O sistema deverá mostrar claramente:
+
+   •     valor da obrigação;
+
+   •     pagamentos válidos;
+
+   •     saldo;
+
+   •     situação.
+
+
+
+25. PAGAMENTO EM ANÁLISE
+
+Quando o usuário informar um pagamento que ainda não foi confirmado, a situação deve
+ser apresentada como:
+
+Pagamento em análise
+
+e não:
+
+Pago
+
+até que a confirmação oficial ocorra.
+26. PAGAMENTO RECUSADO
+
+Quando um pagamento for recusado:
+
+    •   o histórico do pagamento deve permanecer;
+
+    •   a obrigação não deve ser considerada quitada;
+
+    •   o saldo deve ser recalculado conforme regra oficial;
+
+    •   nova ação poderá ser necessária.
+
+
+
+27. AUTORIZAÇÃO DE PAGAMENTO POSTERIOR
+
+A jornada excepcional deve ser claramente diferenciada.
+
+Fluxo conceitual:
+
+Pagamento pendente
+
+↓
+
+Solicitação de autorização
+
+↓
+
+Análise
+
+↓
+
+Autorização
+
+↓
+
+Liberação excepcional
+
+↓
+
+Separação
+
+↓
+
+Entrega
+
+↓
+
+Saldo financeiro pendente
+
+↓
+
+Pagamento final
+
+↓
+
+Quitação
+
+A autorização não deve aparecer visualmente como pagamento.
+28. SEGREGAÇÃO DE FUNÇÕES
+
+Quando aplicável, a experiência deverá separar:
+
+      •   solicitação;
+
+      •   análise;
+
+      •   aprovação;
+
+      •   autorização excepcional;
+
+      •   confirmação financeira;
+
+      •   separação;
+
+      •   entrega;
+
+      •   ajuste.
+
+Um mesmo usuário poderá acumular funções apenas quando as regras autorizarem.
+
+
+
+29. SEPARAÇÃO
+
+A jornada de separação começa somente quando as pré-condições forem atendidas.
+
+Conceitualmente:
+
+Aprovado + condição financeira adequada
+
+ou:
+
+Aprovado + autorização excepcional válida
+
+→
+
+Liberado para separação
+
+→
+
+Em separação
+
+
+
+30. SEPARAÇÃO PARCIAL
+
+Um pedido poderá ter:
+
+      •   Item A → separado;
+
+      •   Item B → aguardando reposição;
+
+      •   Item C → cancelado.
+
+A experiência deve permitir acompanhar a situação individual.
+31. ENTREGA PARCIAL
+
+O mesmo princípio se aplica à entrega.
+
+Exemplo:
+
+     •   Item A → entregue;
+
+     •   Item B → em separação;
+
+     •   Item C → aguardando reposição.
+
+O pedido não deve ser marcado automaticamente como totalmente entregue.
+
+
+
+32. ENTREGA E CONCLUSÃO
+
+A experiência deverá deixar clara a diferença:
+
+Entregue
+
+e:
+
+Concluído
+
+Um item entregue pode continuar com:
+
+     •   saldo financeiro;
+
+     •   estorno pendente;
+
+     •   devolução;
+
+     •   outra pendência formal.
+
+Portanto, “entregue” não significa necessariamente “concluído”.
+
+
+
+33. VENDA
+
+A venda somente deverá ser registrada quando a condição definida para reconhecimento
+comercial estiver atendida.
+
+O usuário não deve presumir:
+
+Pedido = Venda
+
+nem:
+
+Pagamento = Venda
+
+A regra definitiva de reconhecimento permanecerá vinculada à arquitetura econômica.
+
+
+
+34. RESULTADO
+
+A experiência econômica deverá ser separada da experiência operacional.
+Usuários operacionais não devem necessariamente visualizar:
+
+   •   custo;
+
+   •   margem;
+
+   •   resultado.
+
+Quando esses dados forem apresentados, deverão respeitar autorização econômica.
+
+
+
+35. ESTOQUE
+
+A experiência de estoque deve permitir compreender:
+
+   •   entrada;
+
+   •   quantidade;
+
+   •   disponibilidade;
+
+   •   comprometimento;
+
+   •   separação;
+
+   •   saída;
+
+   •   ajuste;
+
+   •   devolução;
+
+   •   perda;
+
+   •   dano;
+
+   •   inventário.
+
+O saldo não deve ser apresentado como uma informação isolada quando isso puder
+induzir interpretação incorreta.
+
+
+
+36. CUSTO MÉDIO
+
+Quando o usuário autorizado consultar custos, deverá ser possível distinguir:
+
+   •   custo de aquisição;
+
+   •   Custo Médio;
+
+   •   custo atribuído à saída.
+
+O sistema não deverá mostrar um único “custo” sem contexto quando houver risco de
+interpretação equivocada.
+
+
+
+37. INVENTÁRIO
+
+A experiência de inventário deverá seguir:
+Abrir inventário
+
+↓
+
+Definir escopo
+
+↓
+
+Contar
+
+↓
+
+Registrar quantidade física
+
+↓
+
+Comparar
+
+↓
+
+Identificar divergências
+
+↓
+
+Analisar
+
+↓
+
+Classificar
+
+↓
+
+Ajustar, quando autorizado
+
+↓
+
+Conferir
+
+↓
+
+Encerrar
+
+O ajuste não deve apagar o saldo anterior.
+
+
+
+38. DIVERGÊNCIA DE INVENTÁRIO
+
+Ao identificar divergência, a experiência não deverá assumir automaticamente:
+
+“Perda”.
+
+Deverá permitir análise das causas possíveis.
+
+Exemplos:
+
+    •    erro de contagem;
+
+    •    movimento não registrado;
+
+    •    movimento duplicado;
+    •   saída não registrada;
+
+    •   entrada não registrada;
+
+    •   perda;
+
+    •   dano;
+
+    •   extravio;
+
+    •   retorno não registrado;
+
+    •   erro cadastral.
+
+
+
+39. DEVOLUÇÃO
+
+Após entrega, uma devolução deverá ser tratada como novo evento operacional.
+
+Fluxo conceitual:
+
+Entregue
+
+↓
+
+Solicitação de devolução
+
+↓
+
+Análise
+
+↓
+
+Recebimento
+
+↓
+
+Inspeção
+
+↓
+
+Classificação
+
+↓
+
+Destino do item
+
+↓
+
+Tratamento financeiro
+
+A devolução não deve simplesmente “voltar o status” do item para uma etapa anterior.
+
+
+
+40. ESTORNO
+
+Quando houver necessidade de estorno, a experiência deve mostrar:
+
+    •   operação original;
+   •   motivo;
+
+   •   valor;
+
+   •   estado;
+
+   •   impacto;
+
+   •   responsável;
+
+   •   eventual autorização.
+
+O estorno não deve apagar o pagamento ou venda original.
+
+
+
+41. EXCEÇÕES
+
+A experiência deverá tratar explicitamente situações fora do fluxo normal.
+
+Exemplos:
+
+   •   produto indisponível;
+
+   •   produto descontinuado;
+
+   •   pagamento não identificado;
+
+   •   pagamento recusado;
+
+   •   divergência de estoque;
+
+   •   erro de cadastro;
+
+   •   item entregue incorretamente;
+
+   •   devolução;
+
+   •   estorno;
+
+   •   autorização expirada;
+
+   •   autorização revogada.
+
+O usuário deve compreender que está diante de uma exceção e não de uma simples
+mudança de estado.
+
+
+
+42. ESTADOS IMPOSSÍVEIS
+
+A interface não deverá oferecer ações que produzam transições proibidas.
+
+Exemplos:
+
+Um item cancelado não deverá apresentar:
+
+“Enviar para separação.”
+
+Um item concluído não deverá apresentar:
+“Aprovar novamente.”
+
+Um item aguardando reposição não deverá apresentar:
+
+“Entregar.”
+
+sem que as condições e transições autorizadas tenham sido atendidas.
+
+
+
+43. AÇÕES CONDICIONAIS
+
+As ações devem ser determinadas por:
+
+Estado + Permissão + Escopo + Condições
+
+e não somente por:
+
+Perfil do usuário.
+
+Exemplo:
+
+Um administrador pode possuir permissão para cancelar itens, mas um item já concluído
+pode não poder ser cancelado diretamente.
+
+
+
+44. MOTIVOS OBRIGATÓRIOS
+
+Algumas ações críticas deverão exigir justificativa.
+
+Exemplos:
+
+   •   cancelamento;
+
+   •   autorização excepcional;
+
+   •   revogação;
+
+   •   ajuste de estoque;
+
+   •   estorno;
+
+   •   reabertura;
+
+   •   alteração extraordinária.
+
+A lista definitiva permanece pendente.
+
+
+
+45. CONFIRMAÇÕES
+
+Operações críticas poderão exigir confirmação explícita.
+
+Exemplo:
+
+“Você está cancelando o Item B. Esta ação não cancelará os demais itens do pedido.”
+
+A experiência deverá explicar a consequência antes da confirmação quando houver risco
+operacional.
+46. PREVENÇÃO DE ERROS
+
+A experiência deverá preferir:
+
+   •   validação antecipada;
+
+   •   seleção controlada;
+
+   •   confirmação;
+
+   •   mensagens claras;
+
+   •   prevenção de estados impossíveis;
+
+em vez de permitir operações inválidas e somente depois apresentar erro.
+
+
+
+47. RECUPERAÇÃO DE ERROS
+
+Quando uma operação falhar, a experiência deverá informar:
+
+   •   se a operação foi realizada;
+
+   •   se não foi realizada;
+
+   •   se ficou pendente;
+
+   •   se precisa ser repetida;
+
+   •   se houve registro parcial.
+
+Exemplo:
+
+“O pagamento foi registrado, mas ainda aguarda confirmação.”
+
+é diferente de:
+
+“Não foi possível registrar o pagamento.”
+
+
+
+48. OPERAÇÕES PARCIAIS
+
+A experiência deverá tratar explicitamente operações parciais.
+
+Exemplos:
+
+   •   aprovação parcial;
+
+   •   pagamento parcial;
+
+   •   separação parcial;
+
+   •   entrega parcial;
+
+   •   venda parcial;
+
+   •   devolução parcial.
+O usuário não deverá ser induzido a interpretar uma operação parcial como integral.
+
+
+
+49. INDICADORES VISUAIS
+
+A experiência poderá utilizar indicadores para:
+
+   •   pendência;
+
+   •   aprovação;
+
+   •   pagamento;
+
+   •   reposição;
+
+   •   separação;
+
+   •   entrega;
+
+   •   exceção.
+
+Entretanto, indicadores visuais são representações do estado oficial.
+
+Não são estados independentes.
+
+
+
+50. CONSISTÊNCIA TERMINOLÓGICA
+
+A plataforma deverá manter terminologia consistente.
+
+Exemplos:
+
+   •   Associado;
+
+   •   Solicitante;
+
+   •   Responsável financeiro;
+
+   •   Pedido;
+
+   •   Item;
+
+   •   Pagamento;
+
+   •   Saldo;
+
+   •   Autorização;
+
+   •   Separação;
+
+   •   Entrega;
+
+   •   Venda;
+
+   •   Receita;
+
+   •   Custo;
+
+   •   Resultado.
+Termos diferentes não devem ser utilizados para representar a mesma entidade sem
+motivo.
+
+
+
+51. EXPERIÊNCIA ORIENTADA À PRÓXIMA AÇÃO
+
+Quando uma operação estiver pendente, o sistema deverá, quando possível, apresentar:
+
+Situação atual
+
+   •
+
+O que precisa acontecer
+
+   •
+
+Quem pode agir
+
+   •
+
+O que depende de terceiros
+
+Exemplo:
+
+Item aguardando pagamento.
+Responsável: financeiro do Associado A.
+Próxima etapa após confirmação: separação.
+
+
+
+52. RESPONSABILIDADE POR PENDÊNCIA
+
+A pendência deverá, quando possível, possuir responsável ou grupo responsável.
+
+Exemplo:
+
+Aguardando reposição
+
+→ responsável operacional/estoque.
+
+Aguardando pagamento
+
+→ responsável financeiro.
+
+Aguardando aprovação
+
+→ responsável autorizado.
+
+Isso não significa que a plataforma possa inventar um responsável quando ele não estiver
+definido.
+
+
+
+53. DASHBOARDS OPERACIONAIS
+
+Poderão existir visões específicas por função.
+
+Exemplos:
+Solicitante
+
+   •     meus pedidos;
+
+   •     pendências;
+
+   •     itens em reposição;
+
+   •     pagamentos.
+
+Estoque
+
+   •     análise de pedidos;
+
+   •     separação;
+
+   •     reposição;
+
+   •     inventário;
+
+   •     divergências.
+
+Financeiro
+
+   •     obrigações;
+
+   •     pagamentos;
+
+   •     saldos;
+
+   •     confirmações.
+
+Gestão
+
+   •     indicadores;
+
+   •     pedidos;
+
+   •     estoque;
+
+   •     vendas;
+
+   •     resultado.
+
+Governança
+
+   •     auditoria;
+
+   •     alterações;
+
+   •     autorizações;
+
+   •     licenças;
+
+   •     controles críticos.
+
+Os dashboards são consultas derivadas, não fontes independentes.
+
+
+
+54. EXPERIÊNCIA DO ROOT
+O Root deverá possuir experiência específica de governança.
+
+Não se deve simplesmente conceder ao Root uma versão ampliada da interface do
+Tenant.
+
+O Root deverá poder atuar em:
+
+   •   Tenants;
+
+   •   licenças;
+
+   •   usuários;
+
+   •   configurações globais;
+
+   •   auditoria;
+
+   •   governança;
+
+   •   congelamentos;
+
+   •   mudanças;
+
+   •   parâmetros globais.
+
+Quando atuar dentro de um Tenant, o contexto deverá permanecer visível e auditável.
+
+
+
+55. BREAK-GLASS
+
+O acesso de emergência deverá ser claramente identificado como excepcional.
+
+A experiência deverá deixar claro:
+
+   •   que é uma operação extraordinária;
+
+   •   qual contexto está sendo acessado;
+
+   •   que existe rastreabilidade;
+
+   •   que justificativa poderá ser exigida;
+
+   •   que a identidade real permanece preservada.
+
+
+
+56. GESTÃO DE USUÁRIOS
+
+A experiência administrativa deverá distinguir:
+
+   •   criação;
+
+   •   convite;
+
+   •   ativação;
+
+   •   desativação;
+
+   •   alteração de perfil;
+    •   alteração de escopo;
+
+    •   redefinição de acesso;
+
+    •   vínculo com Associado.
+
+A alteração de administrador do Tenant deverá respeitar o mecanismo de dupla
+autorização definido conceitualmente.
+
+
+
+57. DUPLA AUTORIZAÇÃO
+
+Quando uma operação exigir dupla autorização, a experiência deverá tornar claro:
+
+Solicitante da alteração
+
+≠
+
+Aprovador da alteração
+
+A confirmação de uma única pessoa não deve concluir a operação quando a regra exigir
+duas autorizações independentes.
+
+
+
+58. CONTEXTO FINANCEIRO
+
+O sistema deverá evitar misturar:
+
+    •   valor do pedido;
+
+    •   obrigação financeira;
+
+    •   pagamento;
+
+    •   saldo;
+
+    •   venda;
+
+    •   receita;
+
+    •   custo;
+
+    •   resultado.
+
+A experiência deve permitir ao usuário compreender qual conceito está sendo
+apresentado.
+
+
+
+59. CONTEXTO ECONÔMICO
+
+Quando houver acesso a dados econômicos, deverá existir clareza sobre:
+
+    •   período;
+
+    •   origem;
+
+    •   conceito;
+   •   cálculo;
+
+   •   atualização.
+
+Não deve haver apresentação de “lucro” ou “resultado” sem que a regra econômica
+correspondente esteja formalmente definida.
+
+
+
+60. EXPERIÊNCIA DE CONSULTA
+
+A experiência deverá aproveitar os princípios do DOC-031:
+
+   •   busca;
+
+   •   filtro;
+
+   •   ordenação;
+
+   •   consulta por Associado;
+
+   •   consulta por pedido;
+
+   •   consulta por item;
+
+   •   consulta financeira;
+
+   •   consulta de estoque;
+
+   •   consulta histórica;
+
+   •   exportação autorizada.
+
+A interface não deverá criar regras paralelas.
+
+
+
+61. EXPERIÊNCIA DE NOTIFICAÇÃO
+
+As notificações do DOC-030 devem apontar para ações ou consultas relevantes.
+
+Exemplo:
+
+“Item aguardando reposição.”
+
+A ação poderá levar o usuário à consulta do item, desde que ele tenha autorização.
+
+A notificação não deve fornecer acesso fora do escopo.
+
+
+
+62. EXPERIÊNCIA MOBILE E DESKTOP
+
+A arquitetura deverá considerar que usuários poderão utilizar diferentes dispositivos.
+
+Entretanto, adaptação de apresentação não deve alterar:
+
+   •   regras;
+
+   •   autorização;
+   •   escopo;
+
+   •   estados;
+
+   •   histórico;
+
+   •   dados.
+
+A experiência poderá mudar.
+
+A regra não.
+
+
+
+63. ACESSIBILIDADE
+
+A experiência deverá considerar acessibilidade desde a concepção.
+
+Conceitualmente:
+
+   •   linguagem compreensível;
+
+   •   indicação textual de estados;
+
+   •   elementos identificáveis;
+
+   •   navegação consistente;
+
+   •   mensagens de erro claras;
+
+   •   não depender exclusivamente de cor;
+
+   •   compatibilidade com mecanismos assistivos, quando aplicável.
+
+Os requisitos técnicos específicos permanecem pendentes.
+
+
+
+64. PREVENÇÃO DE EXPOSIÇÃO ACIDENTAL
+
+A experiência deverá evitar:
+
+   •   dados financeiros em telas operacionais sem necessidade;
+
+   •   nomes de outros Associados;
+
+   •   totais de pedidos fora do escopo;
+
+   •   custos em consultas não autorizadas;
+
+   •   dados de auditoria em perfis comuns.
+
+
+
+65. CONTEXTO E NAVEGAÇÃO
+
+Quando o usuário estiver trabalhando com um Associado específico, a experiência deverá
+deixar claro o contexto.
+
+Exemplo:
+Associado atual: João
+
+Ao acessar:
+
+   •     pedidos;
+
+   •     pagamentos;
+
+   •     entregas;
+
+o contexto não deverá ser perdido silenciosamente.
+
+Entretanto, o sistema deve permitir mudança de contexto somente para Associados
+autorizados.
+
+
+
+66. PREVENÇÃO DE ERRO DE ASSOCIADO
+
+Como o Associado possui impacto operacional e financeiro, operações críticas deverão
+apresentar o vínculo antes da confirmação.
+
+Exemplo:
+
+Associado: João
+Item: Camiseta
+Quantidade: 2
+Valor: R$ 100,00
+
+Essa confirmação reduz risco de lançamento no Associado incorreto.
+
+
+
+67. PEDIDO COMO EXPERIÊNCIA HIERÁRQUICA
+
+A apresentação conceitual do pedido deverá permitir:
+
+Pedido
+
+→ Item A
+
+→ Item B
+
+→ Item C
+
+Cada item deverá apresentar:
+
+   •     Associado;
+
+   •     situação;
+
+   •     valor;
+
+   •     pendência;
+
+   •     próxima etapa, quando possível.
+
+
+
+68. FLUXO NORMAL CONSOLIDADO
+Solicitante
+
+Seleciona produto
+→ seleciona Associado
+→ informa quantidade
+→ revisa
+→ envia pedido.
+
+Operação
+
+Pedido recebido
+→ análise
+→ aprovação por item
+→ obrigação financeira
+→ pagamento
+→ confirmação
+→ separação
+→ entrega
+→ venda/conclusão conforme regras.
+
+
+
+69. FLUXO COM REPOSIÇÃO
+
+Produto indisponível:
+
+Pedido
+→ análise
+→ item aguardando reposição
+→ reposição
+→ reanálise
+→ aprovação ou cancelamento.
+
+Os demais itens podem continuar seu fluxo.
+
+
+
+70. FLUXO COM PAGAMENTO PARCIAL
+
+Pedido
+→ aprovação
+→ obrigação
+→ pagamento parcial
+→ saldo pendente
+→ continuidade conforme regras.
+
+A experiência deve mostrar:
+
+Pago
+
+e:
+
+Saldo
+
+separadamente.
+71. FLUXO EXCEPCIONAL
+
+Pedido
+→ aprovação
+→ pagamento pendente/parcial
+→ solicitação de autorização
+→ análise
+→ autorização
+→ liberação excepcional
+→ separação
+→ entrega
+→ saldo pendente
+→ pagamento final
+→ conclusão.
+
+
+
+72. FLUXO DE CANCELAMENTO
+
+Antes da conclusão:
+
+Item
+→ cancelamento autorizado
+→ registro do motivo
+→ estado Cancelado.
+
+Depois de pagamento:
+
+Item
+→ cancelamento
+→ tratamento financeiro.
+
+Depois de entrega:
+
+Item
+→ devolução
+→ avaliação
+→ tratamento de estoque
+→ tratamento financeiro.
+
+O sistema não deve simplesmente alterar retroativamente o estado original.
+
+
+
+73. FLUXO DE INVENTÁRIO
+
+Inventário
+→ contagem
+→ comparação
+→ divergência
+→ análise
+→ classificação
+→ ajuste autorizado
+→ novo saldo
+→ encerramento.
+
+
+
+74. FLUXO DE EXCEÇÃO
+
+Qualquer operação que não possa seguir o fluxo normal deverá ser encaminhada para um
+processo formal de exceção.
+
+Não deve existir:
+
+“atalho administrativo”
+
+que simplesmente ignore as regras.
+
+
+
+75. PRINCÍPIO DE NÃO CONTORNO
+
+A experiência não deverá possuir caminhos alternativos que permitam contornar:
+
+   •   autorização;
+
+   •   escopo;
+
+   •   estado;
+
+   •   auditoria;
+
+   •   Tenant;
+
+   •   segregação de funções;
+
+   •   G0.
+
+Isso vale para:
+
+   •   interface;
+
+   •   URLs;
+
+   •   ações em lote;
+
+   •   importações;
+
+   •   exportações;
+
+   •   integrações;
+
+   •   comandos administrativos.
+
+
+
+76. AÇÕES EM LOTE
+
+Ações em lote poderão ser utilizadas para eficiência operacional.
+
+Exemplo:
+   •   aprovar vários itens;
+
+   •   separar vários itens;
+
+   •   confirmar várias entregas.
+
+Entretanto, cada item deverá continuar sujeito às suas próprias:
+
+   •   regras;
+
+   •   autorização;
+
+   •   estado;
+
+   •   escopo;
+
+   •   validações.
+
+Uma ação em lote não pode transformar itens inválidos em válidos.
+
+
+
+77. CONFIRMAÇÃO DE AÇÕES EM LOTE
+
+Antes de ações de maior impacto, a experiência deverá apresentar:
+
+   •   quantidade de registros;
+
+   •   tipos de operação;
+
+   •   eventuais exceções;
+
+   •   consequências.
+
+Itens que não possam receber a ação não devem ser silenciosamente incluídos.
+
+
+
+78. AUDITORIA DA EXPERIÊNCIA OPERACIONAL
+
+A experiência deverá preservar contexto suficiente para operações relevantes.
+
+Quando uma operação alterar dados, deverá ser possível reconstruir:
+
+   •   quem;
+
+   •   quando;
+
+   •   qual Tenant;
+
+   •   qual entidade;
+
+   •   qual operação;
+
+   •   estado anterior;
+
+   •   estado posterior;
+
+   •   motivo;
+
+   •   autorização.
+79. CONFIABILIDADE DA EXPERIÊNCIA
+
+A interface não deve apresentar como concluída uma operação cuja confirmação ainda
+não exista.
+
+Exemplo:
+
+Se a confirmação de pagamento estiver pendente:
+
+“Pagamento em análise.”
+
+e não:
+
+“Pagamento concluído.”
+
+
+
+80. ESTADOS PENDENTES
+
+A experiência deve tratar estados pendentes como estados legítimos.
+
+Exemplos:
+
+   •     aguardando reposição;
+
+   •     aguardando pagamento;
+
+   •     pagamento em análise;
+
+   •     aguardando aprovação;
+
+   •     pendente de entrega;
+
+   •     pendente financeiro;
+
+   •     ajuste pendente.
+
+Pendente não significa erro.
+
+
+
+81. EXPLICAÇÃO DE PENDÊNCIAS
+
+Sempre que possível:
+
+Situação → Motivo → Responsável → Próxima ação
+
+Exemplo:
+
+Aguardando reposição
+Produto sem quantidade disponível.
+Responsável: estoque.
+Próxima ação: registrar entrada ou cancelar item conforme decisão.
+
+
+
+82. PRINCÍPIO DA CONTINUIDADE
+O usuário não deve perder o contexto de uma operação porque navegou para outra área.
+
+Exemplo:
+
+Durante a análise de um pedido, o usuário consulta o estoque do produto.
+
+Ao retornar, deverá ser possível continuar a análise do pedido sem criar uma nova
+operação indevida.
+
+
+
+83. PRINCÍPIO DA REVERSIBILIDADE CONTROLADA
+
+Quando uma operação puder ser revertida, a experiência deverá apresentar a reversão
+como novo processo.
+
+Não se deve simplesmente apagar a ação anterior.
+
+
+
+84. PRINCÍPIO DA HISTORICIDADE
+
+A experiência deverá respeitar a ideia de que:
+
+o passado não deve ser reescrito para fazer o presente parecer diferente.
+
+Isso se aplica a:
+
+    •   preços;
+
+    •   custos;
+
+    •   pagamentos;
+
+    •   estados;
+
+    •   entregas;
+
+    •   vendas;
+
+    •   ajustes;
+
+    •   devoluções;
+
+    •   autorizações.
+
+
+
+85. RELAÇÃO COM DOC-028
+
+A experiência deverá utilizar os identificadores definidos pela arquitetura de identidade e
+rastreabilidade.
+
+IDs não devem ser utilizados como mecanismo de autorização.
+
+
+
+86. RELAÇÃO COM DOC-029
+A experiência deverá tratar dados migrados como dados históricos quando essa for sua
+natureza.
+
+Não deverá apresentar registros históricos como se fossem novas operações atuais.
+
+
+
+87. RELAÇÃO COM DOC-030
+
+Notificações devem apontar para fluxos ou consultas autorizadas.
+
+A comunicação não substitui a experiência operacional.
+
+
+
+88. REQUISITOS FUNCIONAIS CONCEITUAIS
+
+EXP-032-001
+
+O sistema deve orientar o usuário conforme seu contexto operacional.
+
+EXP-032-002
+
+O sistema deve aplicar estado, permissão, escopo e condições às ações.
+
+EXP-032-003
+
+O sistema deve permitir pedidos com múltiplos Associados quando autorizado.
+
+EXP-032-004
+
+O sistema deve validar o escopo do Associado por item.
+
+EXP-032-005
+
+O sistema deve permitir aprovação parcial.
+
+EXP-032-006
+
+O sistema deve permitir itens aguardando reposição.
+
+EXP-032-007
+
+O sistema deve permitir cancelamento individual de itens.
+
+EXP-032-008
+
+O sistema não deve cancelar automaticamente o pedido inteiro pelo cancelamento de
+um item.
+
+EXP-032-009
+
+O sistema deve permitir acompanhamento individual dos itens.
+
+EXP-032-010
+
+O sistema deve distinguir obrigação, pagamento e saldo.
+
+EXP-032-011
+
+O sistema deve permitir pagamento parcial conforme regras financeiras.
+EXP-032-012
+
+O sistema deve representar pagamentos não confirmados como pendentes/em análise.
+
+EXP-032-013
+
+O sistema deve suportar autorização para pagamento posterior.
+
+EXP-032-014
+
+O sistema deve distinguir autorização excepcional de pagamento.
+
+EXP-032-015
+
+O sistema deve permitir separação parcial.
+
+EXP-032-016
+
+O sistema deve permitir entrega parcial.
+
+EXP-032-017
+
+O sistema deve distinguir entrega de conclusão.
+
+EXP-032-018
+
+O sistema deve suportar devoluções e estornos como processos próprios.
+
+EXP-032-019
+
+O sistema deve apresentar pendências de forma compreensível.
+
+EXP-032-020
+
+O sistema deve impedir transições incompatíveis.
+
+EXP-032-021
+
+O sistema deve permitir ações em lote sem eliminar validações individuais.
+
+EXP-032-022
+
+O sistema deve manter histórico das operações críticas.
+
+EXP-032-023
+
+O sistema deve preservar contexto de Tenant.
+
+EXP-032-024
+
+O sistema deve respeitar escopo financeiro por Associado.
+
+EXP-032-025
+
+O sistema deve permitir consulta contextual sem criar fonte paralela de verdade.
+
+EXP-032-026
+
+O sistema deve distinguir dados atuais de históricos.
+
+EXP-032-027
+O sistema deve apresentar mensagens de erro e pendência de forma compreensível.
+
+EXP-032-028
+
+O sistema deve impedir caminhos alternativos de bypass.
+
+EXP-032-029
+
+O sistema deve preservar identidade real do Root em contexto assumido.
+
+EXP-032-030
+
+O sistema deve suportar processos excepcionais com rastreabilidade.
+
+
+
+89. REGRAS DE NEGÓCIO
+
+RN-EXP-001
+
+A interface não define a regra de negócio.
+
+RN-EXP-002
+
+Toda ação depende de estado, autorização, escopo e condições aplicáveis.
+
+RN-EXP-003
+
+Solicitante não é necessariamente responsável financeiro.
+
+RN-EXP-004
+
+Um pedido pode possuir itens para múltiplos Associados.
+
+RN-EXP-005
+
+Cada item mantém sua própria situação.
+
+RN-EXP-006
+
+Aprovação pode ocorrer por item.
+
+RN-EXP-007
+
+Cancelamento pode ocorrer por item.
+
+RN-EXP-008
+
+Cancelamento de item não implica cancelamento automático do pedido.
+
+RN-EXP-009
+
+Item aguardando reposição permanece pendente até nova decisão.
+
+RN-EXP-010
+
+Pagamento informado não equivale a pagamento confirmado.
+
+RN-EXP-011
+
+Pagamento parcial não equivale a quitação.
+RN-EXP-012
+
+Autorização excepcional não equivale a pagamento.
+
+RN-EXP-013
+
+Entrega não equivale automaticamente a conclusão.
+
+RN-EXP-014
+
+Venda não é sinônimo de pedido.
+
+RN-EXP-015
+
+Pagamento não é sinônimo de venda.
+
+RN-EXP-016
+
+Histórico não deve ser apagado para corrigir a apresentação atual.
+
+RN-EXP-017
+
+Exceções devem possuir processo controlado.
+
+RN-EXP-018
+
+Ações em lote não eliminam regras individuais.
+
+RN-EXP-019
+
+A experiência não pode contornar G0.
+
+RN-EXP-020
+
+Ações críticas devem possuir rastreabilidade compatível.
+
+
+
+90. PONTOS PENDENTES
+
+Permanecem em definição futura:
+
+   1. fluxos visuais definitivos;
+
+   2. telas;
+
+   3. componentes;
+
+   4. navegação;
+
+   5. menu;
+
+   6. dashboard;
+
+   7. jornada inicial;
+
+   8. mecanismo de contexto;
+
+   9. mensagens;
+
+   10. padrões de confirmação;
+   11. acessibilidade técnica;
+
+   12. responsividade;
+
+   13. experiência mobile;
+
+   14. ações em lote;
+
+   15. atalhos;
+
+   16. regras definitivas de responsáveis;
+
+   17. matriz de funções;
+
+   18. matriz de permissões;
+
+   19. matriz de escopos;
+
+   20. critérios de aprovação;
+
+   21. regras definitivas de pagamento;
+
+   22. regras definitivas de separação;
+
+   23. regras definitivas de entrega;
+
+   24. reconhecimento de venda;
+
+   25. reconhecimento de receita;
+
+   26. política de devolução;
+
+   27. política de estorno;
+
+   28. regras de inventário;
+
+   29. regras de exceção;
+
+   30. notificações obrigatórias;
+
+   31. indicadores;
+
+   32. comportamento offline, se aplicável;
+
+   33. requisitos técnicos de desempenho;
+
+   34. acessibilidade normativa específica;
+
+   35. internacionalização, caso necessária.
+
+
+
+91. RISCOS
+
+R-032-001 — Interface como fonte de regra
+
+Risco de implementação criar regras diretamente na experiência.
+
+R-032-002 — Bypass
+
+Risco de existir caminho alternativo que contorne autorização ou estado.
+R-032-003 — Erro de Associado
+
+Risco de atribuir item ao Associado incorreto.
+
+R-032-004 — Exposição financeira
+
+Risco de apresentar informações de outro Associado.
+
+R-032-005 — Confusão de estados
+
+Risco de tratar pagamento, entrega ou venda como conclusão.
+
+R-032-006 — Perda de histórico
+
+Risco de alterações sobrescreverem fatos anteriores.
+
+R-032-007 — Operação parcial incorreta
+
+Risco de uma operação em lote afetar indevidamente itens que deveriam permanecer
+independentes.
+
+R-032-008 — Excesso de complexidade
+
+Risco de a experiência tentar apresentar todas as regras simultaneamente e prejudicar a
+operação.
+
+R-032-009 — Contexto perdido
+
+Risco de o usuário não perceber qual Associado ou Tenant está sendo tratado.
+
+R-032-010 — Ação indevida
+
+Risco de disponibilizar ação incompatível com o estado.
+
+
+
+92. CRITÉRIOS CONCEITUAIS DE QUALIDADE
+
+A experiência será considerada arquiteturalmente consistente quando:
+
+   •   as regras de negócio forem independentes da interface;
+
+   •   o usuário possuir contexto claro;
+
+   •   Associado for corretamente vinculado ao item;
+
+   •   pedidos multiassociado forem suportados;
+
+   •   aprovação parcial funcionar;
+
+   •   pendências forem explícitas;
+
+   •   pagamento e obrigação forem distintos;
+
+   •   autorização excepcional for distinta de pagamento;
+
+   •   entrega e conclusão forem distintas;
+
+   •   devolução e estorno forem processos próprios;
+
+   •   ações incompatíveis forem bloqueadas;
+   •   ações em lote preservarem validações individuais;
+
+   •   informações financeiras respeitarem escopo;
+
+   •   histórico permanecer preservado;
+
+   •   Root e break-glass permanecerem rastreáveis;
+
+   •   G0 não puder ser contornado pela experiência.
+
+
+
+93. DECISÕES DESTE DOCUMENTO
+
+D032-001
+
+A experiência operacional será derivada das regras e processos, não será a fonte dessas
+regras.
+
+D032-002
+
+Toda ação dependerá conceitualmente de estado, autorização, escopo e condições
+aplicáveis.
+
+D032-003
+
+Pedidos poderão conter itens associados a diferentes Associados.
+
+D032-004
+
+A associação ao Associado será tratada no nível do item.
+
+D032-005
+
+A experiência deverá suportar aprovação parcial.
+
+D032-006
+
+A experiência deverá suportar cancelamento individual de itens.
+
+D032-007
+
+O cancelamento de item não cancelará automaticamente o pedido inteiro.
+
+D032-008
+
+A experiência deverá representar pendências como situações legítimas.
+
+D032-009
+
+Pagamento informado, pagamento confirmado, saldo e quitação permanecerão distintos.
+
+D032-010
+
+A autorização para pagamento posterior permanecerá separada do pagamento.
+
+D032-011
+
+Separação e entrega poderão ocorrer parcialmente.
+
+D032-012
+Entrega não será tratada automaticamente como conclusão.
+
+D032-013
+
+Exceções deverão possuir tratamento próprio.
+
+D032-014
+
+Ações em lote não eliminarão as validações individuais.
+
+D032-015
+
+A experiência não poderá criar mecanismos de bypass dos controles arquiteturais.
+
+
+
+94. STATUS DO DOCUMENTO
+
+V0.1 — CONCEITUAL / EM VALIDAÇÃO
+
+Este documento não define:
+
+   •   layout;
+
+   •   identidade visual;
+
+   •   componentes;
+
+   •   framework;
+
+   •   tecnologia frontend;
+
+   •   tecnologia backend;
+
+   •   arquitetura de navegação técnica;
+
+   •   mecanismo de autorização;
+
+   •   banco de dados;
+
+   •   implementação.
+
+Essas decisões deverão ocorrer posteriormente, com base nos documentos de
+requisitos, arquitetura e governança.
+
+
+
+95. PRÓXIMO DOCUMENTO
+
+O próximo documento sugerido é:
+
+DOC-033 — Arquitetura de Gestão de Usuários, Perfis, Convites, Vínculos e Ciclo de
+Vida de Acesso
+
+Esse documento deverá consolidar:
+
+   •   identidade do usuário;
+
+   •   criação;
+
+   •   convite;
+•   ativação;
+
+•   primeiro acesso;
+
+•   recuperação;
+
+•   alteração de credenciais;
+
+•   perfis;
+
+•   permissões;
+
+•   escopos;
+
+•   vínculo com Associados;
+
+•   vínculo com funções;
+
+•   responsáveis financeiros;
+
+•   administradores de Tenant;
+
+•   Root;
+
+•   break-glass;
+
+•   dupla autorização;
+
+•   suspensão;
+
+•   inativação;
+
+•   encerramento;
+
+•   histórico de vínculos;
+
+•   separação entre identidade, autorização e escopo;
+
+•   auditoria do ciclo de vida do acesso.
+

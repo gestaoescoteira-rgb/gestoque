@@ -1,0 +1,1513 @@
+DOC-009 — ARQUITETURA FUNCIONAL E MATRIZ DE MÓDULOS, PERMISSÕES E
+ESCOPO
+
+Projeto: Plataforma Comercial para Grupos Escoteiros
+Documento: DOC-009
+Versão: V0.1
+Status: CONCEITUAL — EM VALIDAÇÃO
+Classificação: Documento Oficial de Arquitetura Funcional
+Dependências: DOC-001 a DOC-008
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura funcional de autorização da plataforma.
+
+Seu objetivo é definir conceitualmente a relação entre:
+
+Identidade → Tenant → Perfil → Permissão → Módulo → Ação → Escopo de dados →
+Restrição
+
+O documento busca impedir que a autorização seja tratada apenas como uma questão
+de interface.
+
+A autorização deverá controlar efetivamente o que cada usuário pode:
+
+   •   visualizar;
+
+   •   consultar;
+
+   •   criar;
+
+   •   alterar;
+
+   •   aprovar;
+
+   •   cancelar;
+
+   •   confirmar;
+
+   •   administrar;
+
+   •   exportar;
+
+   •   auditar.
+
+
+
+2. PRINCÍPIO FUNDAMENTAL
+
+A existência de um botão, menu ou tela não constitui autorização.
+
+A autorização deverá existir estruturalmente.
+
+Portanto:
+
+Ocultar uma função na interface não significa impedir sua execução.
+A plataforma deverá validar autorização também no processamento da operação e no
+acesso aos dados.
+
+
+
+3. MODELO CONCEITUAL DE AUTORIZAÇÃO
+
+A autorização será analisada em camadas.
+
+3.1 Identidade
+
+Quem é o usuário?
+
+Exemplos:
+
+    •   Root;
+
+    •   usuário de Tenant;
+
+    •   administrador;
+
+    •   operador;
+
+    •   solicitante;
+
+    •   outro perfil autorizado.
+
+
+
+3.2 Contexto
+
+Em qual contexto o usuário está operando?
+
+Exemplos:
+
+    •   contexto global da plataforma;
+
+    •   Tenant A;
+
+    •   Tenant B;
+
+    •   contexto Root assumindo temporariamente um Tenant.
+
+
+
+3.3 Perfil
+
+Qual é a função atribuída ao usuário?
+
+O perfil representa um conjunto de responsabilidades.
+
+
+
+3.4 Permissão
+
+Qual operação está autorizada?
+
+Exemplos:
+
+    •   visualizar;
+   •   criar;
+
+   •   editar;
+
+   •   aprovar;
+
+   •   cancelar;
+
+   •   confirmar;
+
+   •   administrar;
+
+   •   exportar.
+
+
+
+3.5 Escopo
+
+Sobre quais dados a permissão pode ser exercida?
+
+Exemplos:
+
+   •   próprio registro;
+
+   •   pedidos próprios;
+
+   •   associados autorizados;
+
+   •   estoque do Tenant;
+
+   •   todos os registros do Tenant;
+
+   •   dados globais da plataforma.
+
+
+
+3.6 Restrição
+
+Existem informações que, mesmo dentro do escopo autorizado, possuem restrição
+adicional?
+
+Exemplos:
+
+   •   custo de aquisição;
+
+   •   margem;
+
+   •   resultado;
+
+   •   informações de auditoria;
+
+   •   dados de outros usuários;
+
+   •   configurações globais.
+
+
+
+4. HIERARQUIA CONCEITUAL
+
+A arquitetura deverá respeitar a seguinte hierarquia:
+Plataforma
+→ Tenant
+→ Usuário
+→ Perfil
+→ Permissões
+→ Módulos
+→ Ações
+→ Dados
+→ Restrições
+
+Essa estrutura deverá permanecer coerente em toda a plataforma.
+
+
+
+5. CONTEXTOS DE AUTORIZAÇÃO
+
+5.1 Contexto Root
+
+É o contexto de governança global da plataforma.
+
+O Root poderá exercer funções globais expressamente autorizadas.
+
+
+
+5.2 Contexto Tenant
+
+É o contexto operacional de uma organização cliente.
+
+O usuário de Tenant deverá operar exclusivamente dentro do Tenant ao qual está
+autorizado.
+
+
+
+5.3 Contexto Root → Tenant
+
+O Root poderá acessar temporariamente o contexto de determinado Tenant quando essa
+operação estiver autorizada.
+
+Nesse caso deverão coexistir:
+
+Identidade: Root
+Contexto: Tenant selecionado
+
+A identidade Root não deverá ser substituída pela identidade de um usuário do Tenant.
+
+
+
+6. PRINCÍPIO DE ISOLAMENTO ENTRE TENANTS
+
+Um usuário de Tenant não poderá acessar dados de outro Tenant apenas porque
+conhece:
+
+   •   identificador;
+
+   •   código;
+
+   •   URL;
+   •   número de pedido;
+
+   •   nome do produto;
+
+   •   identificador interno;
+
+   •   qualquer outra referência.
+
+O isolamento deverá ser estrutural.
+
+
+
+7. PRINCIPAIS PERFIS CONCEITUAIS
+
+A seguir são definidos perfis conceituais, ainda sujeitos à consolidação final.
+
+7.1 Root
+
+Responsável pela governança global da plataforma.
+
+
+
+7.2 Administrador do Tenant
+
+Responsável pela administração da organização dentro da plataforma.
+
+
+
+7.3 Operador de Estoque
+
+Responsável pelas operações relacionadas a:
+
+   •   produtos;
+
+   •   estoque;
+
+   •   entradas;
+
+   •   saídas;
+
+   •   pedidos;
+
+   •   separação;
+
+   •   entrega;
+
+conforme permissões atribuídas.
+
+
+
+7.4 Responsável Comercial
+
+Perfil conceitual relacionado às operações de:
+
+   •   vendas;
+
+   •   pedidos;
+
+   •   preços;
+
+   •   informações comerciais;
+   •   relatórios comerciais.
+
+
+
+7.5 Responsável Financeiro
+
+Perfil conceitual relacionado às informações:
+
+   •   pagamentos;
+
+   •   receitas;
+
+   •   custos;
+
+   •   resultados;
+
+conforme escopo autorizado.
+
+
+
+7.6 Solicitante
+
+Usuário que realiza pedidos.
+
+Pode ser:
+
+   •   pai/responsável;
+
+   •   chefe;
+
+   •   outro usuário autorizado.
+
+O solicitante não precisa ser o associado escotista relacionado ao pedido.
+
+
+
+7.7 Auditor/Consulta
+
+Perfil conceitual destinado à consulta de informações autorizadas, sem necessariamente
+possuir capacidade de alteração.
+
+
+
+8. ROOT — MATRIZ CONCEITUAL
+
+Função                                 Root
+
+Visualizar Tenants                     Sim
+
+Criar Tenant                           Sim
+
+Ativar Tenant                          Sim
+
+Desativar Tenant                       Sim
+
+Administrar licenças                   Sim
+
+Visualizar usuários                    Sim, conforme governança
+Função                                 Root
+
+Administrar usuários                   Conforme autorização
+
+Reenviar e-mail de alteração de senha Sim, conforme processo
+
+Visualizar utilização                  Sim
+
+Consultar auditoria                    Sim
+
+Administrar parâmetros globais         Sim
+
+Administrar governança                 Sim
+
+Administrar congelamentos              Sim
+
+Assumir contexto Tenant                Sim, temporariamente
+
+Alterar dados operacionais de Tenant Não automaticamente
+
+Alterar dados econômicos de Tenant Não automaticamente
+
+Alterar G0                             Somente processo excepcional
+
+A capacidade de visualizar não implica automaticamente capacidade de alterar.
+
+
+
+9. ADMINISTRADOR DO TENANT
+
+O Administrador do Tenant deverá possuir autoridade administrativa dentro de seu próprio
+Tenant.
+
+Conceitualmente poderá administrar:
+
+   •   usuários;
+
+   •   perfis;
+
+   •   configurações do Tenant;
+
+   •   produtos;
+
+   •   categorias;
+
+   •   operação;
+
+   •   pedidos;
+
+   •   estoque;
+
+   •   relatórios autorizados.
+
+Sua autoridade não deverá ultrapassar os limites definidos pela plataforma.
+
+
+
+10. ALTERAÇÃO DO ADMINISTRADOR DO TENANT
+A criação ou alteração do administrador principal de um Tenant é operação de elevada
+criticidade.
+
+Deverá exigir dupla autorização, conforme estabelecido nos documentos anteriores.
+
+O mecanismo específico dessa dupla autorização permanece pendente de definição.
+
+
+
+11. SOLICITANTE
+
+O solicitante deverá possuir experiência simplificada.
+
+Seu escopo conceitual inclui:
+
+    •   acessar catálogo;
+
+    •   consultar produtos;
+
+    •   selecionar produtos;
+
+    •   indicar associado;
+
+    •   criar pedido;
+
+    •   acompanhar seus pedidos;
+
+    •   consultar situações de seus itens;
+
+    •   acompanhar pagamento;
+
+    •   acompanhar entrega.
+
+Não deverá possuir, por padrão:
+
+    •   acesso administrativo;
+
+    •   alteração de estoque;
+
+    •   alteração de preços;
+
+    •   visualização ampla de custos;
+
+    •   acesso a resultados;
+
+    •   administração de usuários.
+
+
+
+12. ASSOCIADO ESCOTISTA NÃO É NECESSARIAMENTE USUÁRIO
+
+O sistema deverá manter separadas as entidades:
+
+Usuário
+
+e
+
+Associado Escotista
+
+Uma pessoa poderá ser associada a um pedido sem necessariamente possuir conta de
+acesso à plataforma.
+Esse princípio deverá permanecer refletido na autorização.
+
+
+
+13. OPERADOR DE ESTOQUE
+
+O operador de estoque poderá possuir autorização para:
+
+   •   consultar estoque;
+
+   •   registrar entradas;
+
+   •   registrar saídas;
+
+   •   consultar movimentações;
+
+   •   analisar disponibilidade;
+
+   •   analisar itens pendentes;
+
+   •   processar reposição conforme fluxo;
+
+   •   separar itens;
+
+   •   registrar operações de entrega, se autorizado.
+
+O operador não deverá receber automaticamente acesso a informações econômicas que
+não sejam necessárias à sua função.
+
+
+
+14. RESPONSÁVEL COMERCIAL
+
+Poderá possuir acesso a:
+
+   •   catálogo;
+
+   •   preços;
+
+   •   pedidos;
+
+   •   vendas;
+
+   •   informações comerciais;
+
+   •   relatórios comerciais.
+
+O acesso a custo, margem e resultado dependerá de autorização específica.
+
+
+
+15. RESPONSÁVEL FINANCEIRO
+
+Poderá possuir acesso às funções financeiras autorizadas.
+
+Conceitualmente:
+
+   •   pagamentos;
+
+   •   confirmação de pagamento;
+     •   receitas;
+
+     •   custos;
+
+     •   informações econômicas;
+
+     •   relatórios financeiros/econômicos.
+
+A autorização definitiva dependerá da matriz financeira que ainda será detalhada.
+
+
+
+16. AUDITOR/CONSULTA
+
+O acesso de consulta deverá permitir visualizar informações sem necessariamente
+conceder capacidade de alteração.
+
+Entretanto, consulta também estará sujeita a:
+
+     •   Tenant;
+
+     •   escopo;
+
+     •   sensibilidade;
+
+     •   perfil;
+
+     •   autorização.
+
+Não deverá existir o conceito de "consulta universal" dentro de um Tenant sem
+autorização expressa.
+
+
+
+17. MATRIZ DE MÓDULOS
+
+Código Módulo                       Natureza
+
+G0        Governança da Plataforma Crítica
+
+M1        Identidade e Acesso       Crítica
+
+M2        Associados                Operacional
+
+M3        Catálogo                  Comercial/Operacional
+
+M4        Preços                    Comercial
+
+M5        Estoque                   Operacional
+
+M6        Loja                      Comercial
+
+M7        Pedidos                   Comercial/Operacional
+
+M8        Pagamentos                Financeiro
+
+M9        Separação                 Operacional
+Código Módulo                      Natureza
+
+M10     Entrega                    Operacional
+
+M11     Vendas                     Comercial
+
+M12     Receitas                   Econômico
+
+M13     Custos                     Econômico
+
+M14     Resultado                  Econômico
+
+M15     Relatórios                 Transversal
+
+M16     Configurações              Administrativo
+
+M17     Auditoria                  Governança
+
+
+
+18. TIPOS DE AÇÃO
+
+A arquitetura deverá diferenciar, conceitualmente:
+
+   •   visualizar;
+
+   •   listar;
+
+   •   consultar;
+
+   •   criar;
+
+   •   editar;
+
+   •   aprovar;
+
+   •   rejeitar;
+
+   •   cancelar;
+
+   •   confirmar;
+
+   •   concluir;
+
+   •   administrar;
+
+   •   exportar;
+
+   •   auditar.
+
+Uma permissão não deverá ser interpretada como autorização genérica para todas essas
+ações.
+
+
+
+19. PERMISSÕES DE CONSULTA
+
+Consultar não significa necessariamente visualizar todos os campos.
+Exemplo:
+
+Um operador pode consultar um produto e visualizar:
+
+   •   nome;
+
+   •   imagem;
+
+   •   estoque;
+
+   •   preço de venda.
+
+Mas pode não possuir autorização para visualizar:
+
+   •   custo de aquisição;
+
+   •   margem;
+
+   •   resultado.
+
+
+
+20. AUTORIZAÇÃO POR DADOS
+
+A autorização deverá considerar o conteúdo retornado.
+
+Exemplo conceitual:
+
+Um relatório poderá existir para determinado perfil, mas:
+
+   •   mostrar apenas registros daquele Tenant;
+
+   •   ocultar custos;
+
+   •   ocultar margens;
+
+   •   restringir associados;
+
+   •   impedir exportação.
+
+Portanto:
+
+Permissão de acesso ao relatório ≠ acesso irrestrito aos dados do relatório.
+
+
+
+21. AUTORIZAÇÃO ECONÔMICA
+
+As informações econômicas deverão ser tratadas como camada específica.
+
+Incluem, conceitualmente:
+
+   •   custo;
+
+   •   preço;
+
+   •   receita;
+
+   •   margem;
+
+   •   resultado.
+Nem todo usuário que trabalha com estoque ou pedidos deverá visualizar todos esses
+dados.
+
+
+
+22. MATRIZ PRELIMINAR POR MÓDULO
+
+             Catál                                                         Econô Audit
+Perfil             Pedidos         Estoque      Pagamentos Vendas
+             ogo                                                           mico oria
+
+                                                                    Confor
+                    Global/conte Global/con Global/conte Global/con me
+Root         Global                                                        Sim
+                    xtual        textual    xtual        textual    govern
+                                                                    ança
+
+                                                                        Confor Confo
+Admin                                           Conforme      Conforme me      rme
+             Sim     Sim           Sim
+Tenant                                          permissão     permissão permis permi
+                                                                        são    ssão
+
+                                                                               Confo
+                                                                        Não
+             Consu                              Não por       Conforme         rme
+Estoque            Operacional Sim                                      por
+             lta                                padrão        permissão        permi
+                                                                        padrão
+                                                                               ssão
+
+                                                                           Confor Confo
+                                   Conforme Conforme                       me     rme
+Comercial    Sim     Sim                                      Sim
+                                   permissão permissão                     permis permi
+                                                                           são    ssão
+
+             Confo                                                               Confo
+             rme   Conforme        Conforme                   Conforme           rme
+Financeiro                                   Sim                        Sim
+             permi permissão       permissão                  permissão          permi
+             ssão                                                                ssão
+
+                     Próprios/auto              Próprios/auto
+Solicitante Sim                    Não                        Não          Não   Não
+                     rizados                    rizados
+
+           Confo                                                              Confo
+                                                                       Confor
+Consulta/A rme   Conforme          Conforme Conforme          Conforme        rme
+                                                                       me
+uditoria   escop escopo            escopo   escopo            escopo          escop
+                                                                       escopo
+           o                                                                  o
+
+Observação: esta matriz é CONCEITUAL e não constitui ainda a matriz definitiva de
+permissões.
+
+
+
+23. PEDIDOS — AUTORIZAÇÃO POR ITEM
+
+A autorização deverá respeitar o fato de que cada item possui ciclo próprio.
+
+Um usuário autorizado a processar pedidos poderá possuir capacidade para:
+     •   analisar item;
+
+     •   aprovar item;
+
+     •   colocar item em espera;
+
+     •   cancelar item;
+
+     •   reavaliar item;
+
+     •   encaminhar item para próxima etapa.
+
+A autorização para cancelar um item não deverá significar automaticamente autorização
+para cancelar o pedido inteiro.
+
+
+
+24. CANCELAMENTO INTEGRAL
+
+A operação:
+
+Cancelar Pedido
+
+deverá ser distinta de:
+
+Cancelar Item.
+
+A permissão deverá ser controlada separadamente quando necessário.
+
+Isso reduz o risco de uma operação de menor escopo produzir efeito maior que o
+pretendido.
+
+
+
+25. PAGAMENTO
+
+As permissões de pagamento deverão ser distintas das permissões de pedido.
+
+Conceitualmente:
+
+aprovar pedido ≠ confirmar pagamento
+
+Da mesma forma:
+
+confirmar pagamento ≠ realizar entrega
+
+e:
+
+realizar entrega ≠ administrar estoque integralmente
+
+
+
+26. ESTOQUE
+
+As operações de estoque deverão possuir autorização própria.
+
+Exemplos:
+
+     •   consultar;
+
+     •   registrar entrada;
+   •   registrar saída;
+
+   •   corrigir movimentação;
+
+   •   consultar histórico;
+
+   •   realizar ajustes.
+
+A capacidade de ajustar estoque deverá possuir controle mais rigoroso que uma simples
+consulta.
+
+
+
+27. PREÇOS
+
+Alteração de preço deverá possuir autorização específica.
+
+Não deverá decorrer automaticamente da permissão para editar produtos.
+
+Isso evita que:
+
+Editar produto
+
+implique:
+
+alterar preço de venda
+
+sem autorização específica.
+
+
+
+28. PRODUTO
+
+A edição do cadastro de produto deverá ser separada conceitualmente de:
+
+   •   alteração de preço;
+
+   •   alteração de custo histórico;
+
+   •   movimentação de estoque;
+
+   •   exclusão de histórico.
+
+
+
+29. HISTÓRICO
+
+Permissões de alteração não deverão permitir apagar histórico operacional.
+
+Históricos relevantes deverão permanecer preservados.
+
+Exemplos:
+
+   •   preço praticado;
+
+   •   pedido;
+
+   •   item cancelado;
+
+   •   pagamento;
+   •   entrega;
+
+   •   movimentação de estoque;
+
+   •   auditoria.
+
+
+
+30. EXPORTAÇÃO
+
+Exportar dados deverá ser considerado uma ação específica.
+
+Não deverá ser automaticamente concedida apenas porque o usuário pode visualizar a
+informação.
+
+Exemplo:
+
+Um usuário pode visualizar um relatório, mas não possuir autorização para:
+
+   •   exportar CSV;
+
+   •   exportar Excel;
+
+   •   baixar dados;
+
+   •   obter conjunto completo.
+
+
+
+31. ESCOPOS DE DADOS
+
+Os principais escopos conceituais são:
+
+S0 — Próprio registro
+
+Dados diretamente relacionados ao usuário.
+
+S1 — Próprios pedidos
+
+Pedidos criados ou relacionados ao usuário conforme regra.
+
+S2 — Escopo operacional
+
+Dados necessários à função operacional.
+
+S3 — Tenant completo
+
+Dados autorizados de toda a organização.
+
+S4 — Plataforma global
+
+Dados globais, restritos ao Root ou funções expressamente autorizadas.
+
+Esses códigos são conceituais e deverão ser validados antes da implementação.
+
+
+
+32. PRINCÍPIO DO MENOR PRIVILÉGIO
+
+Cada usuário deverá receber apenas as permissões necessárias ao exercício de sua
+função.
+Não deverá existir concessão ampla apenas por conveniência de implementação.
+
+
+
+33. COMPOSIÇÃO DE PERMISSÕES
+
+Um perfil poderá possuir diversas permissões.
+
+Exemplo conceitual:
+
+Operador de Estoque
+
+   •   visualizar estoque;
+
+   •   visualizar produto;
+
+   •   registrar entrada;
+
+   •   registrar saída;
+
+   •   consultar pedidos;
+
+   •   aprovar item, se formalmente autorizado;
+
+   •   separar;
+
+   •   entregar.
+
+Isso não significa que todo operador de estoque receberá obrigatoriamente todas essas
+permissões.
+
+
+
+34. PERMISSÕES EXCEPCIONAIS
+
+Operações críticas poderão exigir autorização adicional.
+
+Exemplos:
+
+   •   alteração de administrador;
+
+   •   alterações de governança;
+
+   •   operações financeiras relevantes;
+
+   •   alterações de dados críticos;
+
+   •   operações de emergência;
+
+   •   operações relacionadas a G0.
+
+
+
+35. DUPLA AUTORIZAÇÃO
+
+A dupla autorização deverá ser utilizada nas operações definidas como críticas.
+
+Pelo menos uma operação já definida:
+
+alteração do administrador do Tenant.
+O mecanismo ainda não está definido.
+
+Possibilidades técnicas futuras não deverão ser consideradas decisão neste documento.
+
+
+
+36. ROOT E G0
+
+O Root não deverá ser tratado como autorização ilimitada para modificar G0.
+
+As zonas G0 deverão permanecer protegidas.
+
+Alterações excepcionais deverão obedecer ao processo formal:
+
+Necessidade → Change Request → Classificação de risco → Análise de impacto →
+Autorização → Implementação controlada → Testes → UAT quando aplicável → Nova
+versão → Re-congelamento
+
+
+
+37. LOVABLE
+
+O Lovable será tratado como executor de implementação.
+
+Não possui autoridade para:
+
+   •   redefinir permissões;
+
+   •   criar perfis arbitrariamente;
+
+   •   alterar G0;
+
+   •   modificar regras de negócio sem autorização;
+
+   •   alterar escopo de dados;
+
+   •   remover auditoria;
+
+   •   criar acesso cross-tenant;
+
+   •   decidir sozinho necessidade de UAT.
+
+
+
+38. UAT E AUTORIZAÇÃO
+
+A alteração de autorização poderá possuir diferentes níveis de risco.
+
+Exemplos:
+
+Baixo risco
+
+Alteração visual sem mudança funcional.
+
+Médio risco
+
+Alteração de fluxo sem alteração de segurança estrutural.
+
+Alto risco
+
+Alteração de permissão, escopo ou dados protegidos.
+Crítico
+
+Alteração de:
+
+   •      G0;
+
+   •      isolamento de Tenant;
+
+   •      autenticação;
+
+   •      autorização central;
+
+   •      auditoria;
+
+   •      mecanismo de emergência.
+
+A necessidade de UAT deverá ser definida conforme risco e impacto.
+
+Quando houver dúvida relevante sobre a necessidade de UAT, a decisão deverá ser
+confirmada antes da execução.
+
+
+
+39. TESTE DE REGRESSÃO
+
+Alterações de autorização deverão ser acompanhadas por testes de regressão
+proporcionais ao impacto.
+
+Quanto maior o risco de alteração de escopo, maior deverá ser a abrangência da
+validação.
+
+
+
+40. AUDITORIA DAS AUTORIZAÇÕES
+
+Deverão ser auditáveis operações relevantes relacionadas a:
+
+   •      criação de usuário;
+
+   •      alteração de perfil;
+
+   •      alteração de permissão;
+
+   •      alteração de administrador;
+
+   •      acesso contextual Root;
+
+   •      alterações de governança;
+
+   •      operações excepcionais;
+
+   •      alterações de configurações críticas.
+
+
+
+41. MATRIZ DE AUTORIZAÇÃO DE RELATÓRIOS
+
+A matriz definitiva deverá responder, para cada relatório:
+
+   1. Quem pode acessar?
+   2. Qual Tenant?
+
+   3. Quais registros?
+
+   4. Quais campos?
+
+   5. Pode visualizar custos?
+
+   6. Pode visualizar margens?
+
+   7. Pode visualizar resultados?
+
+   8. Pode exportar?
+
+   9. Pode filtrar?
+
+   10. Pode consultar histórico?
+
+Essa matriz será desenvolvida posteriormente.
+
+
+
+42. PROTEÇÃO CONTRA ESCALADA DE PRIVILÉGIO
+
+O sistema deverá impedir que um usuário:
+
+   •   altere o próprio perfil para obter mais autoridade;
+
+   •   altere suas próprias permissões;
+
+   •   crie outro usuário com privilégios superiores sem autorização;
+
+   •   utilize alteração de cadastro para obter acesso econômico;
+
+   •   utilize manipulação de identificadores para acessar outro Tenant.
+
+
+
+43. USUÁRIO ADMINISTRADOR
+
+A capacidade de administrar usuários não deverá significar automaticamente capacidade
+de:
+
+   •   alterar o próprio nível de autoridade;
+
+   •   criar Root;
+
+   •   alterar G0;
+
+   •   alterar isolamento de Tenant;
+
+   •   alterar mecanismos globais.
+
+As capacidades deverão permanecer limitadas ao escopo do administrador.
+
+
+
+44. DESATIVAÇÃO DE USUÁRIO
+
+A desativação deverá preservar o histórico das operações realizadas pelo usuário.
+Não deverá apagar:
+
+   •   pedidos;
+
+   •   aprovações;
+
+   •   movimentações;
+
+   •   auditorias;
+
+   •   decisões.
+
+A identidade histórica deverá permanecer rastreável.
+
+
+
+45. EXCLUSÃO
+
+A plataforma deverá privilegiar:
+
+desativação/inativação
+
+em vez de exclusão física de registros que possuam relevância histórica.
+
+A regra específica por entidade será definida no modelo de dados e processos.
+
+
+
+46. PRINCÍPIO DE SEPARAÇÃO DE RESPONSABILIDADES
+
+Quando apropriado, funções críticas deverão ser separadas.
+
+Exemplo conceitual:
+
+Solicitar → Aprovar → Pagar → Separar → Entregar
+
+não deverão necessariamente ser executadas pelo mesmo perfil.
+
+A definição definitiva dependerá da governança do Tenant.
+
+
+
+47. MATRIZ CONCEITUAL DE RESPONSABILIDADES
+
+Operação        Solicitante        Estoque   Comercial Financeiro Admin         Root
+
+Criar pedido    ✓                  Conforme Conforme Não           Conforme Conforme
+
+Analisar item   Não                ✓         ✓         Conforme ✓               Contextual
+
+Aprovar item    Não                Conforme Conforme Conforme ✓                 Contextual
+
+              Próprio,
+Cancelar item conforme             ✓         ✓         Conforme ✓               Contextual
+              regra
+
+Confirmar
+                Não                Não       Conforme ✓            Conforme Contextual
+pagamento
+Operação         Solicitante   Estoque     Comercial Financeiro Admin          Root
+
+Separar          Não           ✓           Conforme Não           ✓            Contextual
+
+Entregar         Não           ✓           Conforme Não           ✓            Contextual
+
+Alterar
+                 Não           Conforme ✓             Não         ✓            Contextual
+produto
+
+Alterar preço    Não           Não         ✓          Conforme ✓               Contextual
+
+Ajustar
+                 Não           ✓           Não        Não         ✓            Contextual
+estoque
+
+Consultar                      Não por
+                 Não                       Conforme ✓             Conforme Contextual
+resultado                      padrão
+
+Administrar
+                 Não           Não         Não        Não         ✓            ✓
+usuários
+
+Administrar
+                 Não           Não         Não        Não         ✓            ✓
+Tenant
+
+Administrar
+                 Não           Não         Não        Não         Não          ✓
+plataforma
+
+Observação: "Conforme" significa que a autorização dependerá da matriz definitiva do
+Tenant.
+
+
+
+48. AUTORIZAÇÃO E INTERFACE
+
+A interface deverá adaptar-se às permissões do usuário.
+
+Entretanto, essa adaptação será consequência da autorização.
+
+Não será permitido utilizar a interface como mecanismo primário de controle.
+
+
+
+49. AUTORIZAÇÃO E API/SERVIÇOS
+
+Independentemente da tecnologia escolhida posteriormente, toda operação que alterar
+ou consultar dados protegidos deverá respeitar:
+
+   •   identidade;
+
+   •   Tenant;
+
+   •   permissão;
+
+   •   escopo;
+
+   •   restrição.
+A implementação técnica específica permanece fora do escopo deste documento.
+
+
+
+50. PRINCÍPIO DE FAIL-SAFE
+
+Quando a plataforma não conseguir determinar de forma segura se determinada
+operação está autorizada, a operação não deverá ser presumida como autorizada.
+
+A definição técnica desse comportamento será feita na arquitetura técnica.
+
+
+
+51. PONTOS PENDENTES
+
+Ainda precisam ser definidos:
+
+   1. catálogo definitivo de perfis;
+
+   2. catálogo definitivo de permissões;
+
+   3. possibilidade de perfis personalizados;
+
+   4. possibilidade de permissões individuais;
+
+   5. herança de permissões;
+
+   6. mecanismo de dupla autorização;
+
+   7. política de break-glass;
+
+   8. níveis definitivos de relatório;
+
+   9. escopos definitivos de dados;
+
+   10. permissões de exportação;
+
+   11. política de administração de usuários;
+
+   12. política de delegação;
+
+   13. separação obrigatória de funções;
+
+   14. política de sessão;
+
+   15. política de expiração;
+
+   16. política de autenticação multifator, se aplicável;
+
+   17. política de recuperação de conta;
+
+   18. política de auditoria;
+
+   19. retenção de logs;
+
+   20. critérios definitivos de risco;
+
+   21. critérios definitivos de UAT;
+
+   22. política de acesso econômico;
+   23. política de acesso a associados;
+
+   24. política de acesso a pedidos de terceiros;
+
+   25. política de acesso contextual Root.
+
+
+
+52. DECISÕES CONSOLIDADAS
+
+D009-001
+
+Autorização não será baseada exclusivamente na interface.
+
+D009-002
+
+O Tenant constitui limite estrutural de acesso.
+
+D009-003
+
+Usuário e associado são entidades distintas.
+
+D009-004
+
+Solicitante e associado podem ser pessoas diferentes.
+
+D009-005
+
+Pedido e item possuem escopos operacionais distintos.
+
+D009-006
+
+Aprovação de item e cancelamento de pedido são operações distintas.
+
+D009-007
+
+Pagamento possuirá autorização própria.
+
+D009-008
+
+Alteração de preço possuirá autorização própria.
+
+D009-009
+
+Ajuste de estoque possuirá autorização própria.
+
+D009-010
+
+Exportação será tratada como ação autorizável.
+
+D009-011
+
+Informações econômicas possuirão controle específico.
+
+D009-012
+
+Root manterá identidade própria durante acesso contextual a Tenant.
+
+D009-013
+
+G0 permanecerá protegido contra alterações funcionais comuns.
+D009-014
+
+Alterações críticas seguirão processo formal de mudança.
+
+D009-015
+
+A necessidade de UAT será determinada por risco e impacto.
+
+D009-016
+
+Quando houver dúvida relevante sobre UAT, a decisão deverá ser confirmada antes da
+execução.
+
+D009-017
+
+Testes de regressão serão proporcionais ao risco e impacto.
+
+D009-018
+
+A desativação deverá preservar histórico quando este possuir relevância operacional ou
+de auditoria.
+
+
+
+53. STATUS
+
+Status: CONCEITUAL — EM VALIDAÇÃO.
+
+Este documento ainda não constitui uma matriz técnica de ACL/RBAC ou qualquer
+mecanismo específico de implementação.
+
+A definição técnica somente deverá ocorrer após validação da arquitetura funcional.
+
+
+
+54. PRÓXIMA ETAPA
+
+O próximo documento recomendado é:
+
+DOC-010 — Arquitetura dos Processos e Máquina de Estados
+
+Esse documento deverá consolidar, de forma formal:
+
+   •   ciclo do produto;
+
+   •   ciclo do estoque;
+
+   •   ciclo do pedido;
+
+   •   ciclo do item;
+
+   •   ciclo do pagamento;
+
+   •   ciclo da separação;
+
+   •   ciclo da entrega;
+
+   •   ciclo da venda;
+
+   •   ciclo da receita;
+   •   transições permitidas;
+
+   •   transições proibidas;
+
+   •   condições de cada transição;
+
+   •   efeitos de cada transição;
+
+   •   auditoria associada.
+
+Especial atenção deverá ser dada ao ciclo individual do Item do Pedido, pois ele é
+atualmente uma das estruturas centrais da plataforma.
+
+Somente depois dessa consolidação será recomendável avançar para especificações de
+tela e, posteriormente, para implementação.
+

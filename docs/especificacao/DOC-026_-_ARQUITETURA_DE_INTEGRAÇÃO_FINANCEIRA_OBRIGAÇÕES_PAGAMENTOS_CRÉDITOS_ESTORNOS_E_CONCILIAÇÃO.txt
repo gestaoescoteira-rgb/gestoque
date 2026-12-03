@@ -1,0 +1,1549 @@
+DOC-026 — ARQUITETURA DE INTEGRAÇÃO FINANCEIRA, OBRIGAÇÕES,
+PAGAMENTOS, CRÉDITOS, ESTORNOS E CONCILIAÇÃO
+
+Versão: 0.1
+Status: CONCEITUAL / EM VALIDAÇÃO
+Natureza: Arquitetura funcional e de domínio
+Dependências principais: DOC-005, DOC-006, DOC-011, DOC-014, DOC-016, DOC-
+017, DOC-018, DOC-021, DOC-023, DOC-024 e DOC-025
+Próximo documento sugerido: DOC-027 — Arquitetura de Integração Financeira Externa
+e Preparação para Sistema Financeiro
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual para o tratamento das informações
+financeiras decorrentes das operações do sistema, abrangendo:
+
+   •   obrigações financeiras;
+
+   •   responsáveis financeiros;
+
+   •   pagamentos;
+
+   •   pagamentos parciais;
+
+   •   valores pendentes;
+
+   •   créditos;
+
+   •   autorizações para pagamento posterior;
+
+   •   estornos;
+
+   •   devoluções com impacto financeiro;
+
+   •   cancelamentos com impacto financeiro;
+
+   •   ajustes;
+
+   •   conciliação;
+
+   •   liquidação;
+
+   •   rastreabilidade financeira;
+
+   •   integração futura com sistemas financeiros externos.
+
+O objetivo é impedir que conceitos distintos sejam tratados como se fossem a mesma
+informação.
+
+A arquitetura deverá preservar, desde sua concepção, a separação entre:
+
+Pedido → Item → Associado → Obrigação → Pagamento → Saldo → Liquidação → Venda →
+Receita → Custo → Resultado.
+
+
+
+2. PRINCÍPIOS FUNDAMENTAIS
+2.1 Pagamento não é obrigação
+
+A existência de uma obrigação financeira não significa que tenha ocorrido pagamento.
+
+Exemplo:
+
+Obrigação: R$ 150,00
+Pagamento confirmado: R$ 100,00
+Saldo: R$ 50,00
+
+A obrigação permanece existente até sua liquidação, cancelamento, estorno ou outro
+tratamento formalmente definido.
+
+
+
+2.2 Pagamento não é automaticamente receita
+
+O recebimento de um valor não deverá ser tratado automaticamente como
+reconhecimento de receita.
+
+A arquitetura deve permitir que posteriormente sejam definidas regras específicas para:
+
+   •    reconhecimento da venda;
+
+   •    reconhecimento da receita;
+
+   •    recebimento;
+
+   •    competência;
+
+   •    eventual antecipação;
+
+   •    devolução;
+
+   •    estorno.
+
+As regras contábeis e financeiras definitivas permanecem PENDENTES.
+
+
+
+2.3 Pedido não é obrigação financeira única
+
+Um único pedido poderá conter itens relacionados a diferentes Associados.
+
+Exemplo:
+
+Item       Associado Valor
+
+Camiseta Associado A R$ 80,00
+
+Distintivo Associado B R$ 20,00
+
+Lenço      Associado C R$ 40,00
+
+O pedido possui valor total de R$ 140,00, mas a arquitetura financeira deverá permitir a
+individualização:
+
+   •    Associado A: R$ 80,00;
+   •   Associado B: R$ 20,00;
+
+   •   Associado C: R$ 40,00.
+
+Isso é necessário porque o responsável financeiro de cada Associado poderá ter escopo
+diferente.
+
+
+
+3. UNIDADES FINANCEIRAS
+
+A arquitetura deverá distinguir, no mínimo, os seguintes conceitos.
+
+3.1 Valor do item
+
+Representa o valor comercial aplicado ao item.
+
+Deve preservar:
+
+   •   quantidade;
+
+   •   preço unitário aplicado;
+
+   •   eventuais descontos;
+
+   •   valor bruto;
+
+   •   valor líquido;
+
+   •   referência ao pedido/item.
+
+
+
+3.2 Obrigação financeira
+
+Representa o valor que efetivamente deve ser pago em decorrência da operação.
+
+A obrigação deverá possuir vínculo rastreável com:
+
+   •   Tenant;
+
+   •   pedido;
+
+   •   item;
+
+   •   Associado;
+
+   •   responsável financeiro, quando aplicável;
+
+   •   valor original;
+
+   •   ajustes;
+
+   •   pagamentos;
+
+   •   saldo;
+
+   •   estado financeiro.
+3.3 Pagamento
+
+Representa um evento financeiro informado e posteriormente submetido às regras de
+confirmação/conciliação.
+
+O pagamento deverá ser tratado independentemente da obrigação.
+
+Isso permite situações como:
+
+   •     pagamento parcial;
+
+   •     pagamento integral;
+
+   •     pagamento informado mas não confirmado;
+
+   •     pagamento recusado;
+
+   •     pagamento duplicado;
+
+   •     pagamento sem identificação;
+
+   •     pagamento atribuído incorretamente;
+
+   •     pagamento estornado.
+
+
+
+3.4 Saldo financeiro
+
+O saldo representa a diferença entre o valor devido e os pagamentos válidos
+reconhecidos.
+
+Conceitualmente:
+
+Saldo = Valor devido − Pagamentos válidos − Créditos aplicáveis
+
+A fórmula definitiva dependerá da política financeira que ainda será especificada.
+
+
+
+4. RESPONSABILIDADE FINANCEIRA POR ASSOCIADO
+
+4.1 Princípio
+
+O Associado constitui uma unidade fundamental de consolidação financeira.
+
+Um pedido poderá conter itens de diversos Associados, mas as obrigações financeiras
+deverão permanecer identificáveis individualmente.
+
+Assim:
+
+Um pedido pode ser único operacionalmente e múltiplo financeiramente.
+
+
+
+4.2 Separação dos papéis
+
+A arquitetura deve manter separados:
+
+   1. Solicitante;
+   2. Associado;
+
+   3. Responsável financeiro;
+
+   4. Aprovador;
+
+   5. Responsável pelo estoque;
+
+   6. Responsável pela separação;
+
+   7. Responsável pela entrega;
+
+   8. Responsável pela confirmação/conciliação financeira.
+
+Esses papéis podem, conforme as regras do Tenant, ser exercidos pela mesma pessoa ou
+por pessoas diferentes.
+
+Não se deve presumir equivalência entre eles.
+
+
+
+4.3 Escopo financeiro
+
+O responsável financeiro de determinado Associado deverá visualizar e tratar somente as
+obrigações para as quais possua autorização.
+
+Consequentemente:
+
+A capacidade de solicitar um item não implica capacidade de pagar qualquer obrigação
+existente no Tenant.
+
+Da mesma forma:
+
+A capacidade de consultar uma obrigação financeira não implica capacidade de
+consultar todas as operações comerciais do Associado.
+
+
+
+5. GERAÇÃO DA OBRIGAÇÃO
+
+A geração da obrigação financeira deverá ocorrer em momento formalmente definido pela
+regra comercial.
+
+O momento definitivo permanece PENDENTE.
+
+As possibilidades conceituais incluem:
+
+   •   aprovação do item;
+
+   •   aprovação do pedido;
+
+   •   confirmação da disponibilidade;
+
+   •   confirmação do preço;
+
+   •   outro evento comercial formal.
+
+A arquitetura deverá, entretanto, permitir que o momento de geração da obrigação seja
+parametrizado sem alterar o histórico das operações já realizadas.
+6. VALORES E PREÇOS
+
+O sistema deverá preservar os valores históricos.
+
+Para cada Item do Pedido deverá ser possível identificar o preço efetivamente aplicado.
+
+Esse valor não deverá ser recalculado retroativamente em razão de alteração posterior do
+cadastro do produto.
+
+Deverá ser possível distinguir:
+
+   •   preço atual;
+
+   •   preço histórico;
+
+   •   preço praticado no pedido;
+
+   •   preço efetivo da venda;
+
+   •   desconto;
+
+   •   valor original;
+
+   •   valor líquido.
+
+Uma alteração futura do preço do produto não deverá alterar obrigações já constituídas.
+
+
+
+7. PAGAMENTO
+
+7.1 Meios de pagamento
+
+Os meios inicialmente previstos incluem:
+
+   •   depósito;
+
+   •   transferência bancária;
+
+   •   PIX.
+
+A arquitetura deverá permitir a inclusão futura de outros meios sem necessidade de
+alterar os conceitos fundamentais.
+
+
+
+7.2 Pagamento informado
+
+O pagamento informado pelo responsável não deverá necessariamente ser considerado
+imediatamente como pagamento confirmado.
+
+Deverá existir distinção conceitual entre:
+
+Pagamento informado → Pagamento em análise → Pagamento confirmado
+
+ou outro fluxo posteriormente aprovado.
+7.3 Pagamento confirmado
+
+Somente um pagamento que tenha atendido aos critérios de confirmação deverá ser
+considerado válido para redução do saldo financeiro.
+
+O critério definitivo de confirmação permanece PENDENTE.
+
+
+
+8. PAGAMENTO PARCIAL
+
+O sistema deverá suportar pagamento parcial.
+
+Exemplo:
+
+Obrigação:
+
+R$ 300,00
+
+Pagamento confirmado:
+
+R$ 150,00
+
+Saldo:
+
+R$ 150,00
+
+O pagamento parcial não deverá:
+
+   •      encerrar automaticamente a obrigação;
+
+   •      gerar conclusão automática do pedido;
+
+   •      quitar valores pertencentes a outro Associado;
+
+   •      alterar retroativamente o valor original.
+
+
+
+9. PAGAMENTO POR ASSOCIADO
+
+Quando um pedido contiver vários Associados, os pagamentos deverão ser atribuíveis à
+obrigação correspondente.
+
+Exemplo:
+
+Pedido:
+
+   •      Associado A: R$ 100,00
+
+   •      Associado B: R$ 80,00
+
+Pagamento do responsável de A:
+
+R$ 100,00
+
+Resultado:
+
+   •      Obrigação A: quitada;
+
+   •      Obrigação B: permanece pendente.
+O sistema não deverá utilizar automaticamente o pagamento de A para quitar B.
+
+Essa regra é fundamental para preservar a individualização financeira.
+
+
+
+10. PAGAMENTO EXCEDENTE
+
+A arquitetura deverá prever a possibilidade de pagamento superior ao saldo da obrigação.
+
+Exemplo:
+
+Obrigação:
+
+R$ 100,00
+
+Pagamento confirmado:
+
+R$ 120,00
+
+Diferença:
+
+R$ 20,00
+
+O tratamento dessa diferença permanece PENDENTE.
+
+As possibilidades futuras poderão incluir:
+
+   •   crédito;
+
+   •   devolução;
+
+   •   compensação;
+
+   •   aplicação em obrigação futura;
+
+   •   retenção temporária para conciliação.
+
+Nenhuma dessas alternativas deverá ser presumida como regra definitiva nesta versão.
+
+
+
+11. CRÉDITOS
+
+11.1 Conceito
+
+Crédito financeiro deverá ser tratado como entidade/conceito separado da obrigação e do
+pagamento.
+
+Um crédito poderá decorrer, por exemplo, de:
+
+   •   pagamento excedente;
+
+   •   devolução;
+
+   •   cancelamento;
+
+   •   ajuste;
+
+   •   estorno;
+   •   outra ocorrência formalmente reconhecida.
+
+
+
+11.2 Crédito não é pagamento
+
+Um crédito disponível não deverá ser confundido com um novo pagamento.
+
+Exemplo:
+
+Obrigação A:
+
+R$ 100,00
+
+Crédito disponível:
+
+R$ 30,00
+
+Caso autorizado:
+
+Saldo financeiro efetivo:
+
+R$ 70,00
+
+Entretanto, o histórico deverá preservar que:
+
+   •   a obrigação original era R$ 100,00;
+
+   •   existia crédito de R$ 30,00;
+
+   •   o crédito foi aplicado;
+
+   •   a aplicação foi autorizada;
+
+   •   o saldo resultante passou a R$ 70,00.
+
+
+
+11.3 Crédito por Associado
+
+Créditos deverão possuir titularidade e escopo definidos.
+
+Um crédito pertencente ao contexto financeiro de determinado Associado não deverá ser
+automaticamente utilizado para liquidar obrigação de outro Associado.
+
+As regras de transferência de crédito permanecem PENDENTES.
+
+
+
+12. AUTORIZAÇÃO DE PAGAMENTO POSTERIOR
+
+A arquitetura mantém a regra estabelecida no DOC-010.
+
+A Autorização de Liberação para Pagamento Posterior constitui mecanismo
+operacional separado do pagamento.
+
+Ela poderá permitir que uma operação avance mesmo quando houver saldo financeiro
+pendente.
+
+Exemplo:
+   1. Pedido aprovado;
+
+   2. obrigação financeira gerada;
+
+   3. pagamento ainda não finalizado;
+
+   4. autorização concedida;
+
+   5. item liberado excepcionalmente;
+
+   6. separação;
+
+   7. entrega;
+
+   8. saldo permanece pendente;
+
+   9. pagamento final;
+
+   10. liquidação.
+
+A autorização:
+
+   •   não é pagamento;
+
+   •   não reduz automaticamente o saldo;
+
+   •   não representa quitação;
+
+   •   não elimina a obrigação;
+
+   •   não deve ser confundida automaticamente com operação de crédito
+       juridicamente caracterizada.
+
+
+
+13. CONTROLE DA AUTORIZAÇÃO
+
+A autorização deverá possuir, conceitualmente:
+
+   •   identificador;
+
+   •   Tenant;
+
+   •   pedido/item abrangido;
+
+   •   responsável pela solicitação;
+
+   •   responsável pela análise;
+
+   •   responsável pela autorização;
+
+   •   data;
+
+   •   valor abrangido;
+
+   •   condição;
+
+   •   validade;
+
+   •   situação;
+   •   justificativa;
+
+   •   histórico;
+
+   •   utilização;
+
+   •   eventual revogação;
+
+   •   eventual encerramento.
+
+As regras definitivas de alçada, limite e validade permanecem PENDENTES.
+
+
+
+14. ESTADOS FINANCEIROS
+
+A máquina financeira permanece conceitual.
+
+Estados previstos:
+
+   1. Sem obrigação financeira;
+
+   2. Obrigação gerada;
+
+   3. Aguardando pagamento;
+
+   4. Pagamento em análise;
+
+   5. Parcialmente pago;
+
+   6. Pago;
+
+   7. Pagamento recusado/não confirmado;
+
+   8. Pendente por autorização;
+
+   9. Vencido — caso posteriormente definido;
+
+   10. Quitado;
+
+   11. Cancelado;
+
+   12. Estornado.
+
+Esses estados não devem ser confundidos com os estados operacionais do pedido ou
+item.
+
+
+
+15. QUITAÇÃO
+
+Pago e Quitado não precisam representar necessariamente o mesmo conceito.
+
+A arquitetura permite distinguir:
+
+   •   recebimento/confirmacão do pagamento;
+
+   •   validação financeira;
+
+   •   conciliação;
+   •   encerramento da obrigação.
+
+A definição definitiva de quando uma obrigação passa de “Pago” para “Quitado”
+permanece PENDENTE.
+
+
+
+16. CONCILIAÇÃO
+
+16.1 Objetivo
+
+A conciliação deverá permitir confrontar:
+
+Obrigação prevista ↔ Pagamento informado ↔ Pagamento confirmado ↔ Saldo ↔
+Liquidação
+
+
+
+16.2 Situações de divergência
+
+A arquitetura deverá suportar situações como:
+
+   •   valor divergente;
+
+   •   pagamento parcial;
+
+   •   pagamento excedente;
+
+   •   pagamento duplicado;
+
+   •   pagamento sem identificação;
+
+   •   pagamento atribuído ao Associado incorreto;
+
+   •   pagamento atribuído à obrigação incorreta;
+
+   •   comprovante inválido;
+
+   •   pagamento não localizado;
+
+   •   pagamento confirmado posteriormente;
+
+   •   estorno;
+
+   •   devolução.
+
+
+
+16.3 Pagamento não identificado
+
+Um valor recebido sem identificação suficiente não deverá ser automaticamente
+atribuído a uma obrigação.
+
+Deverá permanecer em situação de análise até que exista fundamento para sua
+atribuição.
+
+
+
+17. COMPROVANTE DE PAGAMENTO
+O sistema deverá permitir, conceitualmente, a associação de comprovante ao
+pagamento.
+
+O modelo definitivo deverá estabelecer:
+
+   •   tipos de arquivo;
+
+   •   tamanho;
+
+   •   retenção;
+
+   •   acesso;
+
+   •   privacidade;
+
+   •   validação;
+
+   •   substituição;
+
+   •   histórico;
+
+   •   responsável pela confirmação.
+
+Esses aspectos permanecem PENDENTES.
+
+
+
+18. CANCELAMENTO COM IMPACTO FINANCEIRO
+
+O cancelamento deverá produzir tratamento financeiro compatível com o estágio da
+operação.
+
+Antes do pagamento
+
+Pode ocorrer:
+
+   •   cancelamento da obrigação;
+
+   •   encerramento sem saldo;
+
+   •   manutenção do histórico.
+
+Após pagamento
+
+Pode exigir:
+
+   •   crédito;
+
+   •   devolução;
+
+   •   estorno;
+
+   •   compensação;
+
+   •   outro tratamento formal.
+
+Após entrega
+
+O cancelamento não deverá simplesmente apagar a obrigação.
+Deverá ser tratado de acordo com o fluxo de devolução/estorno estabelecido no DOC-
+024.
+
+
+
+19. DEVOLUÇÃO COM IMPACTO FINANCEIRO
+
+Uma devolução poderá gerar efeitos diferentes conforme a situação:
+
+   •   valor ainda não pago;
+
+   •   pagamento parcial;
+
+   •   pagamento integral;
+
+   •   crédito;
+
+   •   devolução financeira;
+
+   •   compensação.
+
+A devolução deverá preservar o vínculo com:
+
+   •   pedido original;
+
+   •   item original;
+
+   •   Associado;
+
+   •   obrigação original;
+
+   •   pagamento;
+
+   •   eventual crédito;
+
+   •   estoque;
+
+   •   venda.
+
+
+
+20. ESTORNO
+
+Estorno não deverá apagar o pagamento original.
+
+Deverá representar novo evento financeiro relacionado ao evento anterior.
+
+Assim, o histórico poderá demonstrar:
+
+Pagamento confirmado → Estorno → Saldo recalculado
+
+O registro original permanece preservado.
+
+
+
+21. DUPLICIDADE DE PAGAMENTO
+
+A arquitetura deverá permitir identificar pagamentos potencialmente duplicados.
+
+Exemplo:
+Obrigação:
+
+R$ 200,00
+
+Pagamentos:
+
+    •   R$ 200,00 — pagamento 1;
+
+    •   R$ 200,00 — pagamento 2.
+
+O segundo pagamento não deverá ser utilizado automaticamente para quitar outra
+obrigação.
+
+Deverá ser submetido a tratamento formal de conciliação.
+
+
+
+22. PAGAMENTO INCORRETO
+
+Caso o pagamento seja atribuído ao Associado ou obrigação incorreta, a correção deverá
+ocorrer por operação controlada.
+
+Não deverá haver simples alteração silenciosa do vínculo histórico.
+
+Deverá existir registro de:
+
+    •   situação anterior;
+
+    •   correção realizada;
+
+    •   responsável;
+
+    •   data;
+
+    •   justificativa;
+
+    •   autorização, quando exigida.
+
+
+
+23. RELAÇÃO COM ESTOQUE
+
+O financeiro não deverá alterar diretamente o saldo físico do estoque.
+
+A relação deverá ocorrer por eventos distintos.
+
+Exemplo:
+
+Pagamento confirmado
+
+não significa automaticamente:
+
+Estoque baixado.
+
+Da mesma forma:
+
+Entrega realizada
+
+não significa necessariamente:
+
+Obrigação quitada.
+Cada domínio deverá manter sua própria verdade operacional.
+
+
+
+24. RELAÇÃO COM VENDA
+
+A venda deverá permanecer separada da obrigação e do pagamento.
+
+Um fluxo conceitual poderá ser:
+
+Pedido → Item aprovado → Obrigação → Pagamento → Separação → Entrega → Venda
+
+ou, conforme as regras definitivas, a venda poderá ser reconhecida em outro momento.
+
+O momento exato do reconhecimento da venda permanece PENDENTE.
+
+
+
+25. RELAÇÃO COM RECEITA
+
+A arquitetura deverá evitar a seguinte equivalência automática:
+
+Pagamento = Receita
+
+O reconhecimento da receita dependerá das regras financeiras/comerciais que serão
+definidas posteriormente.
+
+Assim, poderão existir períodos em que:
+
+   •     houve venda sem pagamento integral;
+
+   •     houve pagamento sem reconhecimento definitivo de receita;
+
+   •     houve devolução após reconhecimento;
+
+   •     houve estorno;
+
+   •     houve crédito.
+
+
+
+26. RELAÇÃO COM CUSTO MÉDIO
+
+O custo econômico da operação deverá utilizar o Custo Médio, conforme estabelecido
+no DOC-021.
+
+O pagamento não altera diretamente o Custo Médio.
+
+O Custo Médio decorre dos eventos de entrada/movimentação de estoque e das regras de
+valorização estabelecidas.
+
+Assim:
+
+Aquisição → Estoque → Custo Médio → Saída/Venda → Custo da operação
+
+enquanto:
+
+Obrigação → Pagamento → Saldo → Quitação
+
+representa o ciclo financeiro.
+Os dois ciclos se relacionam, mas não são o mesmo ciclo.
+
+
+
+27. RESULTADO
+
+O resultado econômico permanece conceitualmente:
+
+Resultado = Receita − Custo
+
+A definição definitiva de reconhecimento de receita, custos adicionais, perdas, despesas
+e demais componentes permanece PENDENTE.
+
+Portanto, o sistema não deverá antecipar uma definição contábil completa nesta fase.
+
+
+
+28. CONCILIAÇÃO POR ASSOCIADO
+
+A arquitetura deverá permitir uma visão consolidada por Associado.
+
+Exemplo:
+
+Associado A
+
+Origem                  Valor
+
+Item 1                  R$ 80,00
+
+Item 2                  R$ 40,00
+
+Obrigação total         R$ 120,00
+
+Pagamento confirmado R$ 70,00
+
+Saldo                   R$ 50,00
+
+Essa consolidação deverá permanecer compatível com o detalhamento de cada item.
+
+
+
+29. CONCILIAÇÃO POR PEDIDO
+
+Também deverá ser possível visualizar o pedido como agregado operacional.
+
+Exemplo:
+
+Associado Obrigação Pago           Saldo
+
+A           R$ 120,00 R$ 120,00 R$ 0,00
+
+B           R$ 80,00   R$ 50,00 R$ 30,00
+
+C           R$ 40,00   R$ 0,00     R$ 40,00
+
+Total       R$ 240,00 R$ 170,00 R$ 70,00
+O pedido, portanto, poderá permanecer operacionalmente pendente mesmo que alguns
+Associados estejam financeiramente quitados.
+
+
+
+30. ACESSO À INFORMAÇÃO FINANCEIRA
+
+O acesso deverá obedecer à arquitetura definida no DOC-016.
+
+Deverá considerar simultaneamente:
+
+   •   identidade;
+
+   •   perfil;
+
+   •   permissão;
+
+   •   função;
+
+   •   Tenant;
+
+   •   escopo de Associados;
+
+   •   relação financeira;
+
+   •   natureza da informação;
+
+   •   operação;
+
+   •   nível de sensibilidade.
+
+O simples fato de o usuário conseguir visualizar um pedido não significa que possa
+visualizar todos os seus dados financeiros.
+
+
+
+31. RESPONSÁVEL FINANCEIRO
+
+O sistema deverá permitir que o responsável financeiro seja diferente do solicitante.
+
+Exemplo:
+
+Chefe de Seção
+
+   •   cria pedido;
+
+   •   inclui itens de vários Associados;
+
+   •   acompanha operação.
+
+Responsável financeiro do Associado A
+
+   •   acessa obrigação de A;
+
+   •   visualiza valor correspondente;
+
+   •   informa pagamento;
+
+   •   acompanha saldo.
+O responsável financeiro do Associado B não deverá visualizar ou quitar
+automaticamente a obrigação de A.
+
+
+
+32. SEGREGAÇÃO DE FUNÇÕES
+
+Operações financeiras de maior impacto poderão exigir segregação entre:
+
+   •   solicitação;
+
+   •   análise;
+
+   •   aprovação;
+
+   •   confirmação;
+
+   •   conciliação;
+
+   •   estorno;
+
+   •   ajuste;
+
+   •   encerramento.
+
+O grau definitivo de segregação permanece PENDENTE.
+
+
+
+33. AUDITORIA FINANCEIRA
+
+Todo evento financeiro relevante deverá ser rastreável.
+
+O histórico deverá permitir reconstruir:
+
+Associado → Item → Pedido → Obrigação → Pagamento → Saldo → Conciliação →
+Quitação/Estorno
+
+Quando houver autorização excepcional:
+
+Associado → Item → Obrigação → Autorização → Liberação → Operação → Pagamento →
+Quitação
+
+
+
+34. EVENTOS FINANCEIROS CONCEITUAIS
+
+São definidos, para fins arquiteturais, os seguintes eventos:
+
+   •   EVF-001 — Obrigação gerada;
+
+   •   EVF-002 — Obrigação ajustada;
+
+   •   EVF-003 — Pagamento informado;
+
+   •   EVF-004 — Pagamento enviado para análise;
+
+   •   EVF-005 — Pagamento confirmado;
+
+   •   EVF-006 — Pagamento recusado;
+   •   EVF-007 — Pagamento parcial reconhecido;
+
+   •   EVF-008 — Saldo recalculado;
+
+   •   EVF-009 — Autorização para pagamento posterior solicitada;
+
+   •   EVF-010 — Autorização concedida;
+
+   •   EVF-011 — Autorização utilizada;
+
+   •   EVF-012 — Crédito gerado;
+
+   •   EVF-013 — Crédito aplicado;
+
+   •   EVF-014 — Estorno realizado;
+
+   •   EVF-015 — Devolução com impacto financeiro;
+
+   •   EVF-016 — Obrigação cancelada;
+
+   •   EVF-017 — Conciliação realizada;
+
+   •   EVF-018 — Obrigação quitada;
+
+   •   EVF-019 — Ajuste financeiro;
+
+   •   EVF-020 — Pagamento não identificado.
+
+Os eventos são conceituais e não constituem ainda especificação técnica de
+implementação.
+
+
+
+35. REQUISITOS ARQUITETURAIS
+
+AF-026-001
+
+O sistema deverá separar obrigação financeira, pagamento e saldo.
+
+AF-026-002
+
+O sistema deverá permitir obrigações individualizadas por Associado.
+
+AF-026-003
+
+Um pedido poderá conter itens de múltiplos Associados.
+
+AF-026-004
+
+O pagamento de um Associado não deverá quitar automaticamente obrigação de outro.
+
+AF-026-005
+
+O sistema deverá suportar pagamentos parciais.
+
+AF-026-006
+
+O sistema deverá preservar valores históricos.
+
+AF-026-007
+O sistema deverá preservar o preço efetivamente aplicado em cada item.
+
+AF-026-008
+
+O sistema deverá distinguir pagamento informado de pagamento confirmado, conforme
+regra futura.
+
+AF-026-009
+
+O sistema deverá suportar créditos como conceito distinto.
+
+AF-026-010
+
+O sistema deverá suportar estornos sem apagar o evento original.
+
+AF-026-011
+
+O sistema deverá permitir conciliação de pagamentos.
+
+AF-026-012
+
+O sistema deverá permitir pagamentos não identificados.
+
+AF-026-013
+
+O sistema deverá permitir tratamento de pagamentos duplicados.
+
+AF-026-014
+
+O sistema deverá permitir tratamento de valores excedentes.
+
+AF-026-015
+
+O sistema deverá manter rastreabilidade financeira.
+
+AF-026-016
+
+O sistema deverá respeitar escopo de acesso por Associado.
+
+AF-026-017
+
+O sistema deverá manter separação entre financeiro e estoque.
+
+AF-026-018
+
+O sistema deverá manter separação entre pagamento e receita.
+
+AF-026-019
+
+O sistema deverá manter separação entre custo e pagamento.
+
+AF-026-020
+
+O sistema deverá suportar integração financeira futura sem exigir reestruturação dos
+conceitos fundamentais.
+
+
+
+36. REGRAS DE NEGÓCIO
+
+RNF-026-001
+Uma obrigação financeira não será considerada quitada apenas porque um pagamento
+foi informado.
+
+RNF-026-002
+
+Pagamento parcial não encerra automaticamente a obrigação.
+
+RNF-026-003
+
+Pagamento de um Associado não poderá liquidar automaticamente obrigação de outro
+Associado.
+
+RNF-026-004
+
+Crédito não será considerado pagamento.
+
+RNF-026-005
+
+Autorização para pagamento posterior não será considerada pagamento.
+
+RNF-026-006
+
+Autorização excepcional não reduzirá automaticamente o saldo financeiro.
+
+RNF-026-007
+
+Estorno não apagará o pagamento original.
+
+RNF-026-008
+
+Correção financeira deverá preservar o histórico anterior.
+
+RNF-026-009
+
+Pagamento não produzirá automaticamente baixa de estoque.
+
+RNF-026-010
+
+Pagamento não produzirá automaticamente reconhecimento de receita.
+
+RNF-026-011
+
+Entrega não produzirá automaticamente quitação financeira.
+
+RNF-026-012
+
+Alteração posterior do preço do produto não alterará obrigações históricas.
+
+RNF-026-013
+
+O responsável financeiro somente poderá atuar dentro do escopo autorizado.
+
+RNF-026-014
+
+O sistema deverá impedir liquidação cruzada entre Associados sem regra formal que a
+autorize.
+
+RNF-026-015
+Pagamentos não identificados deverão permanecer em tratamento controlado até sua
+atribuição.
+
+RNF-026-016
+
+Operações financeiras relevantes deverão ser auditáveis.
+
+
+
+37. INTEGRAÇÃO COM OS DOCUMENTOS ANTERIORES
+
+Este documento consolida e conecta os seguintes conceitos:
+
+DOC-005
+Modelo de dados e entidades.
+
+DOC-006
+Regras de negócio e processos.
+
+DOC-014
+Máquina de estados financeiros.
+
+DOC-016
+Autorizações, escopos e responsabilidades.
+
+DOC-017
+Segurança, auditoria e rastreabilidade.
+
+DOC-018
+Relatórios e acesso à informação.
+
+DOC-021
+Custo Médio e formação do resultado.
+
+DOC-023
+Venda, entrega e reconhecimento comercial.
+
+DOC-024
+Devoluções, cancelamentos e estornos.
+
+DOC-025
+Inventário, ajustes e conciliação de estoque.
+
+O DOC-026 não substitui esses documentos. Ele integra seus conceitos no domínio
+financeiro.
+
+
+
+38. PONTOS AINDA PENDENTES
+
+Permanecem deliberadamente em aberto:
+
+   1. momento exato da geração da obrigação;
+
+   2. unidade definitiva da obrigação financeira;
+
+   3. regras de vencimento;
+   4. prazo para pagamento;
+
+   5. regras de inadimplência;
+
+   6. critérios de confirmação de pagamento;
+
+   7. comprovação de pagamento;
+
+   8. conciliação bancária;
+
+   9. tratamento de pagamento excedente;
+
+   10. tratamento de crédito;
+
+   11. transferência de crédito entre Associados;
+
+   12. devolução financeira;
+
+   13. estorno;
+
+   14. reembolso;
+
+   15. descontos;
+
+   16. juros/multas, caso aplicáveis;
+
+   17. limites de autorização para pagamento posterior;
+
+   18. prazo de validade da autorização;
+
+   19. revogação da autorização;
+
+   20. alçadas de aprovação;
+
+   21. segregação definitiva de funções;
+
+   22. reconhecimento definitivo da venda;
+
+   23. reconhecimento definitivo da receita;
+
+   24. integração bancária;
+
+   25. integração com sistema financeiro externo;
+
+   26. política de retenção de comprovantes;
+
+   27. política de conciliação;
+
+   28. regras para pagamentos não identificados;
+
+   29. regras para pagamentos duplicados;
+
+   30. regras para obrigações canceladas após pagamento.
+
+Nenhum desses pontos deverá ser preenchido por inferência durante a implementação.
+
+
+
+39. DECISÕES ARQUITETURAIS REGISTRADAS
+
+D026-001
+Obrigação financeira e pagamento são conceitos distintos.
+
+D026-002
+
+O Associado é unidade de consolidação financeira.
+
+D026-003
+
+Um único pedido poderá conter itens relacionados a múltiplos Associados.
+
+D026-004
+
+As obrigações financeiras poderão ser individualizadas por Associado.
+
+D026-005
+
+Pagamento de um Associado não quita automaticamente obrigação de outro.
+
+D026-006
+
+Pagamentos parciais serão suportados.
+
+D026-007
+
+Crédito será tratado separadamente do pagamento.
+
+D026-008
+
+Autorização de pagamento posterior será separada da obrigação e do pagamento.
+
+D026-009
+
+A autorização excepcional não representa, por si só, quitação.
+
+D026-010
+
+Estornos deverão preservar o evento original.
+
+D026-011
+
+Pagamentos não identificados deverão permanecer controlados até sua correta
+atribuição.
+
+D026-012
+
+O sistema deverá preservar histórico financeiro.
+
+D026-013
+
+Pagamento não equivale automaticamente a receita.
+
+D026-014
+
+Pagamento não equivale automaticamente a baixa de estoque.
+
+D026-015
+
+O Custo Médio permanece como metodologia de valorização de estoque, conforme DOC-
+021.
+
+D026-016
+A arquitetura deverá permanecer preparada para integração futura com sistema
+financeiro externo.
+
+
+
+40. STATUS DO DOCUMENTO
+
+O DOC-026 — Arquitetura de Integração Financeira, Obrigações, Pagamentos,
+Créditos, Estornos e Conciliação — V0.1 encontra-se em:
+
+STATUS: CONCEITUAL / EM VALIDAÇÃO
+
+O documento estabelece a arquitetura conceitual e os princípios necessários para
+impedir acoplamento indevido entre os domínios operacional, financeiro, estoque e
+econômico.
+
+Ele não autoriza implementação técnica definitiva dos pontos classificados como
+PENDENTES.
+
+A implementação deverá aguardar a consolidação das decisões necessárias e a
+compatibilização com os documentos subsequentes.
+
+
+
+41. PRÓXIMA ETAPA DOCUMENTAL
+
+O próximo documento recomendado é:
+
+DOC-027 — Arquitetura de Integração Financeira Externa e Preparação para Sistema
+Financeiro
+
+Esse documento deverá tratar da fronteira entre o sistema operacional e eventual sistema
+financeiro externo, preservando:
+
+   •   autonomia do domínio operacional;
+
+   •   integridade do Tenant;
+
+   •   rastreabilidade;
+
+   •   identificadores externos;
+
+   •   sincronização;
+
+   •   eventos;
+
+   •   reconciliação;
+
+   •   tratamento de falhas;
+
+   •   duplicidade;
+
+   •   idempotência;
+
+   •   divergências;
+
+   •   reprocessamento;
+
+   •   segurança;
+   •   auditoria;
+
+   •   governança das integrações.
+
+Nenhuma tecnologia, API, banco, fornecedor ou sistema financeiro específico deverá ser
+assumido antes da definição dessa arquitetura.
+

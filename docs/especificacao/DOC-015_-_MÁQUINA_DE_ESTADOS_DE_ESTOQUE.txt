@@ -1,0 +1,1208 @@
+DOC-015 — MÁQUINA DE ESTADOS DE ESTOQUE
+
+Versão: V0.1
+Status: Em validação conceitual
+Natureza: Documento de arquitetura conceitual
+Dependências: DOC-005, DOC-006, DOC-007, DOC-010, DOC-011, DOC-012, DOC-013
+e DOC-014
+
+
+
+1. Objetivo
+
+Este documento define a arquitetura conceitual do ciclo de vida do estoque físico dos
+produtos comercializados pelo Grupo.
+
+O objetivo é estabelecer a distinção entre:
+
+   •   Produto;
+
+   •   preço;
+
+   •   aquisição;
+
+   •   lote/custo;
+
+   •   estoque disponível;
+
+   •   estoque comprometido;
+
+   •   movimentação;
+
+   •   Item de Pedido;
+
+   •   separação;
+
+   •   entrega;
+
+   •   baixa;
+
+   •   devolução;
+
+   •   ajuste;
+
+   •   cancelamento.
+
+A máquina de estoque deverá estar integrada às máquinas operacional e financeira, mas
+não deverá ser confundida com nenhuma delas.
+
+
+
+2. Princípio fundamental
+
+O sistema deverá preservar a distinção:
+
+Produto ≠ Estoque ≠ Pedido ≠ Pagamento
+
+O cadastro de um Produto não significa que exista estoque disponível.
+
+Da mesma forma:
+Pedido aprovado ≠ estoque baixado
+
+e:
+
+Pagamento confirmado ≠ estoque baixado
+
+O estoque deverá ser alterado por eventos de estoque formalmente reconhecidos.
+
+
+
+3. Produto e estoque
+
+O Produto representa o item comercial cadastrado.
+
+O Estoque representa a quantidade física e a situação operacional desse Produto em
+determinado Tenant.
+
+Exemplo:
+
+Produto: Camiseta Escoteiro
+
+Estoque:
+
+     •   Disponível: 20
+
+     •   Comprometido: 5
+
+     •   Em separação: 2
+
+     •   Entregue: não pertence mais ao estoque disponível
+
+A existência do Produto no catálogo não determina nenhuma dessas quantidades.
+
+
+
+4. Unidade de controle
+
+A arquitetura deverá permitir que o estoque seja controlado por Produto e, quando
+necessário, por outros atributos definidos posteriormente.
+
+Entre os atributos que poderão influenciar o controle estão:
+
+     •   Produto;
+
+     •   tamanho;
+
+     •   modelo;
+
+     •   variação;
+
+     •   lote;
+
+     •   localização;
+
+     •   condição;
+
+     •   custo de aquisição.
+
+Não deverá ser presumido neste momento que todos esses atributos serão obrigatórios.
+
+A definição física dependerá do modelo definitivo de cadastro.
+5. Estados conceituais do estoque
+
+O ciclo de estoque poderá considerar, conceitualmente:
+
+   1. Não disponível
+
+   2. Disponível
+
+   3. Comprometido
+
+   4. Em separação
+
+   5. Separado
+
+   6. Entregue/Baixado
+
+   7. Aguardando devolução
+
+   8. Devolvido
+
+   9. Bloqueado
+
+   10. Ajuste pendente
+
+Nem todos esses estados necessariamente deverão existir como um único campo de
+status.
+
+Assim como no DOC-013, deverá ser evitada a criação de uma máquina de estados
+excessivamente combinatória.
+
+Algumas informações deverão ser representadas como quantidades, movimentos ou
+eventos, e não como estados.
+
+
+
+6. Disponibilidade
+
+A disponibilidade representa a quantidade que pode ser utilizada para novas operações,
+segundo as regras vigentes.
+
+Conceitualmente:
+
+Disponível = Estoque físico utilizável − quantidade comprometida
+
+Entretanto, a fórmula definitiva dependerá da decisão sobre reserva/comprometimento.
+
+Por isso, esta definição é conceitual e permanece em validação.
+
+
+
+7. Entrada de estoque
+
+Uma entrada poderá ocorrer, conceitualmente, por:
+
+   •   aquisição;
+
+   •   recebimento;
+   •   doação;
+
+   •   devolução;
+
+   •   ajuste autorizado;
+
+   •   outra origem formal posteriormente definida.
+
+Toda entrada deverá possuir origem identificável.
+
+Exemplo:
+
+Produto A
+Entrada: 20 unidades
+Origem: aquisição
+Data: determinada
+Responsável: usuário responsável
+
+A entrada deverá produzir uma movimentação de estoque auditável.
+
+
+
+8. Custo de aquisição
+
+A entrada de estoque poderá estar associada a um custo de aquisição.
+
+O sistema deverá preservar o histórico dos custos.
+
+Exemplo:
+
+Aquisição 1
+
+   •   20 unidades
+
+   •   R$ 10,00/unidade
+
+Aquisição 2
+
+   •   30 unidades
+
+   •   R$ 12,00/unidade
+
+O sistema não deverá substituir retroativamente o custo anterior pelo novo custo.
+
+Isso é especialmente importante para futura apuração de:
+
+   •   custo;
+
+   •   margem;
+
+   •   resultado;
+
+   •   estoque;
+
+   •   relatórios econômicos.
+
+O método definitivo de valorização do estoque ainda está pendente.
+9. Estoque disponível
+
+Produto disponível em estoque poderá ser utilizado para atender pedidos aprovados,
+conforme as regras comerciais e operacionais.
+
+A existência de estoque disponível não significa que ele tenha sido vendido.
+
+Exemplo:
+
+Produto: Distintivo
+Disponível: 50 unidades
+
+Após aprovação de um Pedido para 5 unidades, ainda não necessariamente haverá baixa
+física.
+
+Isso dependerá da regra de comprometimento/reserva.
+
+
+
+10. Comprometimento de estoque
+
+A arquitetura deverá prever conceitualmente a possibilidade de estoque comprometido.
+
+O comprometimento representa quantidade que não deve ser considerada livre para
+outras operações, embora ainda não tenha sido fisicamente separada.
+
+Exemplo:
+
+Estoque físico:
+
+100 unidades
+
+Pedido aprovado:
+
+10 unidades
+
+Se a regra de reserva estiver ativa:
+
+Disponível: 90
+Comprometido: 10
+
+O momento em que o comprometimento ocorre ainda é uma decisão pendente.
+
+
+
+11. Reserva versus baixa
+
+É fundamental distinguir:
+
+Reserva/comprometimento
+
+Retira determinada quantidade da disponibilidade para outras operações.
+
+Baixa
+
+Registra a saída efetiva do estoque físico.
+
+Portanto:
+
+Reserva ≠ Baixa
+Um Pedido aprovado poderá gerar comprometimento sem gerar baixa física.
+
+A baixa deverá ocorrer somente no momento definido pela regra operacional.
+
+
+
+12. Separação
+
+Durante a separação, o responsável identifica fisicamente os produtos destinados ao
+atendimento do Pedido.
+
+A separação deverá possuir rastreabilidade.
+
+Conceitualmente:
+
+Disponível/comprometido
+
+↓
+
+Em separação
+
+↓
+
+Separado
+
+A separação não deverá ser confundida automaticamente com entrega.
+
+
+
+13. Separado
+
+O Item poderá chegar ao estado operacional:
+
+Separado
+
+quando os produtos correspondentes tiverem sido fisicamente identificados e
+preparados para entrega.
+
+A quantidade separada deverá ser compatível com a quantidade aprovada para aquele
+Item.
+
+Diferenças deverão gerar tratamento específico, não alteração silenciosa.
+
+
+
+14. Baixa do estoque
+
+A baixa representa a saída física formalmente reconhecida.
+
+A baixa deverá:
+
+    •   reduzir a quantidade correspondente;
+
+    •   gerar movimentação;
+
+    •   preservar origem;
+
+    •   identificar responsável;
+
+    •   registrar data/hora;
+      •   manter vínculo com o Item/Pedido quando aplicável.
+
+O momento exato da baixa permanece pendente de definição.
+
+
+
+15. Relação entre entrega e baixa
+
+A arquitetura não deverá presumir automaticamente que:
+
+Entrega = baixa
+
+ou:
+
+Baixa = entrega
+
+A regra definitiva deverá ser estabelecida no DOC-021, considerando o processo físico
+adotado pelo Grupo.
+
+Poderá haver situações em que a baixa ocorra:
+
+      •   no momento da entrega;
+
+      •   imediatamente antes da entrega;
+
+      •   em outra etapa operacional formalmente autorizada.
+
+Essa decisão ainda não será tomada neste documento.
+
+
+
+16. Atendimento parcial
+
+O estoque deverá suportar atendimento parcial de um Pedido.
+
+Exemplo:
+
+Pedido:
+
+      •   10 camisetas.
+
+Disponibilidade:
+
+      •   6 camisetas.
+
+Poderá ocorrer, conforme as regras comerciais:
+
+6 unidades atendidas
+4 unidades aguardando reposição
+
+O Pedido não deverá necessariamente ser cancelado integralmente.
+
+Essa regra decorre da arquitetura de processamento individual dos Itens.
+
+
+
+17. Aguardando reposição
+
+Quando um Item aprovado não puder ser atendido integralmente por falta de estoque,
+poderá assumir a condição:
+Aguardando reposição
+
+Essa condição não deverá significar automaticamente:
+
+Cancelado.
+
+O Item deverá permanecer rastreável e poderá ser reavaliado quando houver nova entrada
+de estoque.
+
+
+
+18. Reposição
+
+Quando houver nova entrada do Produto, o sistema deverá permitir a reavaliação dos
+Itens que aguardavam reposição.
+
+Exemplo:
+
+Antes
+
+Estoque disponível: 0
+
+Item:
+
+Aguardando reposição
+
+Após entrada
+
+Estoque disponível: 20
+
+O Item poderá retornar à análise operacional para verificar se pode ser atendido.
+
+A reposição não deverá automaticamente liberar todos os pedidos sem aplicação das
+regras de prioridade e autorização que venham a ser definidas.
+
+
+
+19. Prioridade de atendimento
+
+A arquitetura deverá prever que múltiplos Itens possam aguardar o mesmo Produto.
+
+Exemplo:
+
+Item    Quantidade Situação
+
+Item A 5             Aguardando reposição
+
+Item B 3             Aguardando reposição
+
+Item C 10            Aguardando reposição
+
+Entrada:
+
+8 unidades
+
+Não deverá ser presumida automaticamente uma regra de distribuição.
+
+A política de prioridade — por ordem de solicitação, aprovação, pagamento, função,
+urgência ou outro critério — permanece pendente de decisão.
+20. Cancelamento de Item e estoque
+
+O cancelamento de um Item deverá liberar eventual quantidade comprometida, quando
+existente.
+
+Exemplo:
+
+Estoque comprometido: 10
+
+Item cancelado:
+
+4 unidades
+
+Resultado:
+
+Estoque comprometido: 6
+
+A quantidade liberada deverá retornar à disponibilidade conforme as regras de estoque.
+
+A operação deverá gerar histórico.
+
+
+
+21. Cancelamento não é exclusão
+
+Um Item cancelado não deverá ser apagado para eliminar sua existência do estoque ou
+do histórico.
+
+O sistema deverá preservar:
+
+   •   Item;
+
+   •   quantidade;
+
+   •   Produto;
+
+   •   Associado;
+
+   •   Pedido;
+
+   •   situação anterior;
+
+   •   cancelamento;
+
+   •   data/hora;
+
+   •   responsável;
+
+   •   motivo;
+
+   •   impacto sobre o estoque.
+
+
+
+22. Devolução
+
+A devolução deverá ser tratada como evento específico.
+
+Uma devolução poderá resultar em:
+   •   retorno ao estoque disponível;
+
+   •   estoque bloqueado;
+
+   •   necessidade de inspeção;
+
+   •   descarte;
+
+   •   ajuste;
+
+   •   outra destinação autorizada.
+
+O produto devolvido não deverá ser automaticamente considerado disponível sem que as
+regras de condição física permitam.
+
+
+
+23. Estoque bloqueado
+
+A arquitetura deverá permitir que determinadas quantidades sejam consideradas
+indisponíveis mesmo estando fisicamente presentes.
+
+Exemplos conceituais:
+
+   •   produto danificado;
+
+   •   produto em conferência;
+
+   •   produto reservado para finalidade específica;
+
+   •   produto aguardando avaliação;
+
+   •   divergência de inventário.
+
+O estoque bloqueado não deverá ser apresentado como estoque livre.
+
+
+
+24. Ajuste de estoque
+
+Ajustes deverão ser tratados como eventos controlados.
+
+Exemplos:
+
+   •   divergência de inventário;
+
+   •   perda;
+
+   •   dano;
+
+   •   erro de lançamento;
+
+   •   correção autorizada;
+
+   •   diferença física identificada.
+
+Um ajuste não deverá simplesmente substituir o saldo anterior sem histórico.
+
+Deverão ser preservados:
+
+   •   saldo anterior;
+    •   quantidade ajustada;
+
+    •   saldo posterior;
+
+    •   motivo;
+
+    •   responsável;
+
+    •   data/hora;
+
+    •   autorização, quando aplicável.
+
+
+
+25. Inventário
+
+O sistema deverá permitir futuramente a realização de conferência física do estoque.
+
+Conceitualmente:
+
+Estoque registrado → contagem física → divergência → análise → ajuste autorizado.
+
+A frequência, método e responsabilidade pelo inventário permanecem pendentes.
+
+
+
+26. Relação com o Pedido
+
+O Pedido não deverá modificar diretamente o estoque por simples existência.
+
+O fluxo deverá respeitar as etapas definidas.
+
+Conceitualmente:
+
+Pedido solicitado
+
+↓
+
+Análise
+
+↓
+
+Aprovação do Item
+
+↓
+
+Verificação de disponibilidade
+
+↓
+
+Comprometimento/reserva, quando aplicável
+
+↓
+
+Separação
+
+↓
+
+Baixa
+
+↓
+Entrega
+
+O momento exato de cada evento será definido no processo operacional definitivo.
+
+
+
+27. Relação com pagamento
+
+O pagamento e o estoque deverão permanecer separados.
+
+Exemplo:
+
+Item aprovado
+Pagamento pendente
+Estoque disponível
+
+O Item não deverá ser automaticamente baixado apenas porque foi pago.
+
+Da mesma forma:
+
+Item não pago
+
+não deverá necessariamente impedir qualquer operação se houver Autorização de
+Liberação para Pagamento Posterior válida.
+
+Portanto:
+
+Pagamento ≠ baixa
+
+e:
+
+Autorização ≠ baixa
+
+
+
+28. Relação com Autorização de Pagamento Posterior
+
+A autorização definida no DOC-010 poderá permitir que um Item avance para separação
+ou outras etapas mesmo com obrigação financeira pendente.
+
+Isso não significa que o estoque deverá ser baixado imediatamente.
+
+Exemplo:
+
+Financeiro
+
+R$ 100,00 pendentes.
+
+Autorização
+
+válida.
+
+Operacional
+
+liberado excepcionalmente.
+
+Estoque
+
+poderá ser separado conforme as regras operacionais.
+A baixa continuará subordinada à regra específica de estoque.
+
+
+
+29. Estoque por Associado
+
+O estoque não deverá pertencer ao Associado.
+
+O estoque pertence ao Tenant e ao controle de seus Produtos.
+
+Entretanto, quando determinada quantidade for destinada a um Item de Pedido, deverá
+existir rastreabilidade:
+
+Estoque → Item → Associado → Pedido
+
+Isso permite identificar a destinação de determinada quantidade sem transformar o
+Associado em proprietário do estoque antes da efetiva conclusão da operação.
+
+
+
+30. Estoque e múltiplos Associados
+
+Um mesmo Pedido poderá possuir:
+
+Item Associado Quantidade
+
+A       Associado A 2
+
+B       Associado B 1
+
+C       Associado C 3
+
+O estoque deverá conseguir determinar:
+
+    •    quantidade total necessária;
+
+    •    quantidade destinada a cada Item;
+
+    •    quantidade destinada a cada Associado;
+
+    •    quantidade efetivamente separada;
+
+    •    quantidade efetivamente entregue;
+
+    •    quantidade baixada.
+
+
+
+31. Rastreabilidade de movimentações
+
+Toda movimentação relevante deverá possuir histórico.
+
+Conceitualmente:
+
+Produto
+→ Movimento de Estoque
+→ Origem
+→ Quantidade
+→ Saldo anterior
+→ Saldo posterior
+→ Responsável
+→ Data/hora
+→ Motivo
+→ Pedido/Item, quando aplicável
+
+O histórico não deverá ser apagado para corrigir uma movimentação.
+
+Correções deverão ser realizadas por novos eventos controlados.
+
+
+
+32. Movimentações conceituais
+
+Poderão existir, entre outras:
+
+Entradas
+
+    •    aquisição;
+
+    •    doação;
+
+    •    devolução;
+
+    •    ajuste positivo.
+
+Saídas
+
+    •    venda;
+
+    •    entrega;
+
+    •    perda;
+
+    •    dano;
+
+    •    descarte;
+
+    •    ajuste negativo.
+
+Movimentos internos
+
+    •    reserva;
+
+    •    liberação de reserva;
+
+    •    transferência;
+
+    •    bloqueio;
+
+    •    desbloqueio;
+
+    •    separação.
+
+A lista definitiva será consolidada posteriormente.
+
+
+
+33. Produto desativado
+Um Produto poderá ser desativado comercialmente sem que seu estoque histórico
+desapareça.
+
+Exemplo:
+
+Produto: Distintivo X
+Status comercial: Desativado
+Estoque físico: 8 unidades
+
+O Produto não deverá necessariamente ser apagado.
+
+Poderá continuar existindo para:
+
+     •   histórico;
+
+     •   inventário;
+
+     •   relatórios;
+
+     •   pedidos anteriores;
+
+     •   auditoria.
+
+A possibilidade de venda após desativação deverá depender de regra específica.
+
+
+
+34. Produto sem reposição
+
+Deverá existir distinção conceitual entre:
+
+Produto temporariamente sem estoque
+
+e:
+
+Produto que não será mais reposto
+
+No primeiro caso:
+
+Item pode permanecer aguardando reposição.
+
+No segundo:
+
+Item poderá ser cancelado conforme as regras de negócio.
+
+Essa distinção deverá ser preservada para evitar que a falta momentânea de estoque
+provoque cancelamento indevido.
+
+
+
+35. Custo e estoque
+
+O estoque deverá preservar a relação histórica com os custos de aquisição.
+
+Exemplo:
+
+Entrada Quantidade Custo unitário
+
+Lote A    20           R$ 10,00
+Entrada Quantidade Custo unitário
+
+Lote B    30          R$ 12,00
+
+O saldo físico poderá ser 50 unidades, mas o custo histórico dessas unidades não deverá
+ser perdido.
+
+O método de valorização ainda será definido no documento de custos.
+
+
+
+36. Relação com Venda
+
+A venda deverá possuir vínculo com os Itens efetivamente vendidos.
+
+O estoque deverá permitir rastrear:
+
+Produto → saída → Item → Pedido → Associado → Venda
+
+A venda não deverá ser criada simplesmente porque um produto foi cadastrado ou
+porque um Pedido foi criado.
+
+A definição exata do momento de reconhecimento da venda será tratada nos documentos
+comerciais e econômicos.
+
+
+
+37. Relação com Receita
+
+A saída física do estoque não deverá ser automaticamente tratada como Receita.
+
+Da mesma forma:
+
+Estoque baixado ≠ Receita reconhecida
+
+A relação econômica será definida separadamente.
+
+
+
+38. Relação com devoluções e estornos
+
+Uma devolução poderá produzir simultaneamente impactos em diferentes domínios:
+
+Operacional
+
+Item devolvido.
+
+Estoque
+
+Entrada/devolução.
+
+Financeiro
+
+Necessidade de ajuste, crédito ou estorno.
+
+Econômico
+
+Eventual ajuste de receita/custo.
+
+Esses impactos deverão permanecer relacionados, mas não deverão ser confundidos.
+39. Controle por Tenant
+
+Todo estoque deverá estar associado a um Tenant.
+
+Um Tenant não poderá:
+
+   •     visualizar estoque de outro Tenant;
+
+   •     utilizar estoque de outro Tenant;
+
+   •     movimentar estoque de outro Tenant;
+
+   •     alterar histórico de outro Tenant.
+
+O isolamento de dados é requisito estrutural de G0.
+
+
+
+40. Auditoria
+
+Movimentações críticas deverão ser auditáveis.
+
+Deverão ser considerados, no mínimo:
+
+   •     entrada;
+
+   •     saída;
+
+   •     reserva;
+
+   •     liberação;
+
+   •     separação;
+
+   •     baixa;
+
+   •     devolução;
+
+   •     bloqueio;
+
+   •     desbloqueio;
+
+   •     ajuste;
+
+   •     cancelamento;
+
+   •     transferência, se existir;
+
+   •     alteração de custo;
+
+   •     alteração de quantidade.
+
+
+
+41. Regras fundamentais
+
+RE-001
+
+Produto e Estoque são entidades conceitualmente distintas.
+RE-002
+
+Pedido não implica baixa automática.
+
+RE-003
+
+Pagamento não implica baixa automática.
+
+RE-004
+
+Autorização de pagamento posterior não implica baixa automática.
+
+RE-005
+
+Reserva/comprometimento e baixa são eventos distintos.
+
+RE-006
+
+A baixa deverá possuir origem rastreável.
+
+RE-007
+
+Cancelamento deverá preservar histórico.
+
+RE-008
+
+Devolução deverá gerar evento de estoque.
+
+RE-009
+
+Ajuste deverá preservar saldo anterior e posterior.
+
+RE-010
+
+Estoque bloqueado não deverá ser tratado como disponível.
+
+RE-011
+
+Produto desativado não deverá ser automaticamente excluído.
+
+RE-012
+
+Falta temporária de estoque não deverá ser confundida com descontinuação do Produto.
+
+RE-013
+
+Itens de um mesmo Pedido poderão possuir situações de estoque diferentes.
+
+RE-014
+
+O estoque deverá permitir atendimento parcial.
+
+RE-015
+
+A política de prioridade de reposição deverá ser definida formalmente antes da
+implementação.
+
+RE-016
+
+O estoque deverá ser isolado por Tenant.
+RE-017
+
+Movimentações relevantes deverão ser auditáveis.
+
+RE-018
+
+O custo histórico não deverá ser perdido pela atualização de custos futuros.
+
+
+
+42. Exemplo integrado
+
+Considere:
+
+Item Associado Situação operacional                Situação estoque   Financeiro
+
+A     Associado A Em separação                     Em separação       Pago
+
+B     Associado A Aguardando reposição             Sem disponibilidade Pendente
+
+C     Associado B Cancelado                        Reserva liberada   Cancelado
+
+D     Associado C Liberado excepcionalmente Separado                  Pendente
+
+O sistema deverá conseguir representar essas situações simultaneamente.
+
+Isso demonstra por que não devemos criar um único campo denominado simplesmente:
+
+Status do Pedido
+
+como fonte de verdade para todos os domínios.
+
+
+
+43. Pontos ainda pendentes de decisão
+
+Permanecem deliberadamente em aberto:
+
+    1. Se haverá reserva/comprometimento formal;
+
+    2. Em qual momento ocorrerá a reserva;
+
+    3. Em qual momento ocorrerá a baixa;
+
+    4. Se a baixa ocorrerá na separação ou na entrega;
+
+    5. Tratamento de estoque negativo;
+
+    6. Política de prioridade de reposição;
+
+    7. Método de inventário;
+
+    8. Transferência entre locais, se aplicável;
+
+    9. Controle de localização física;
+
+    10. Controle por lote;
+
+    11. Controle por tamanho/variação;
+   12. Método de valorização do estoque;
+
+   13. Tratamento de devoluções;
+
+   14. Tratamento de produtos danificados;
+
+   15. Tratamento de perdas;
+
+   16. Tratamento de ajustes;
+
+   17. Política para produto descontinuado com estoque;
+
+   18. Política de reserva para pedidos não pagos;
+
+   19. Política de reserva para pedidos parcialmente pagos;
+
+   20. Relação definitiva entre baixa, entrega e reconhecimento de venda.
+
+
+
+44. Decisões arquiteturais consolidadas
+
+D015-001 — Produto e Estoque permanecerão conceitualmente separados.
+
+D015-002 — O estoque será controlado dentro do Tenant.
+
+D015-003 — Pedido não produzirá baixa automaticamente.
+
+D015-004 — Pagamento não produzirá baixa automaticamente.
+
+D015-005 — Autorização para pagamento posterior não produzirá baixa
+automaticamente.
+
+D015-006 — Reserva e baixa serão tratadas como conceitos distintos.
+
+D015-007 — O estoque suportará atendimento parcial.
+
+D015-008 — Item aguardando reposição não será automaticamente cancelado.
+
+D015-009 — Cancelamento deverá preservar histórico.
+
+D015-010 — Movimentações deverão possuir rastreabilidade.
+
+D015-011 — O custo histórico deverá ser preservado.
+
+D015-012 — Estoque físico não será confundido com disponibilidade comercial.
+
+D015-013 — O Associado não será proprietário do estoque; sua relação será de
+destinação/rastreabilidade do Item.
+
+D015-014 — Diferentes Itens de um mesmo Pedido poderão apresentar situações de
+estoque diferentes.
+
+
+
+45. Status do documento
+
+DOC-015 encontra-se em validação conceitual.
+
+Este documento não define ainda:
+   •   banco de dados;
+
+   •   tecnologia;
+
+   •   algoritmo de estoque;
+
+   •   método contábil;
+
+   •   método de valorização;
+
+   •   política definitiva de reserva;
+
+   •   política definitiva de baixa.
+
+Essas decisões deverão ser tomadas nos documentos específicos e posteriormente
+consolidadas na arquitetura geral.
+
+Próximo documento previsto: DOC-016 — Arquitetura da Autorização de Liberação
+para Pagamento Posterior.
+

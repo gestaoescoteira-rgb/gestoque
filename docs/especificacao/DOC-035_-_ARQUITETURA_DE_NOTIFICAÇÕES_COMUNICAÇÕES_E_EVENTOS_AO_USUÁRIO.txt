@@ -1,0 +1,1755 @@
+DOC-035 — ARQUITETURA DE NOTIFICAÇÕES, COMUNICAÇÕES E EVENTOS AO
+USUÁRIO
+
+Projeto: Plataforma Multitenant de Gestão de Estoque, Loja, Pedidos e Operações para
+Grupos Escoteiros
+Documento: DOC-035
+Versão: V0.1
+Status: CONCEITUAL / EM VALIDAÇÃO
+Natureza: Arquitetura de comunicação, eventos, notificações e rastreabilidade
+Dependências principais: DOC-003, DOC-004, DOC-005, DOC-016, DOC-017, DOC-
+018, DOC-032, DOC-033, DOC-034
+Próximo documento sugerido: DOC-036 — Arquitetura de Pesquisa, Filtros, Consultas e
+Navegação de Dados
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual para comunicação entre a
+plataforma e seus usuários.
+
+Abrange:
+
+   •   eventos relevantes;
+
+   •   notificações;
+
+   •   comunicações operacionais;
+
+   •   mensagens de sistema;
+
+   •   alertas;
+
+   •   avisos administrativos;
+
+   •   comunicações financeiras;
+
+   •   comunicações de estoque;
+
+   •   comunicações relacionadas a pedidos;
+
+   •   comunicações de segurança;
+
+   •   preferências do usuário;
+
+   •   canais de comunicação;
+
+   •   histórico;
+
+   •   rastreabilidade;
+
+   •   destinatários;
+
+   •   escopo;
+
+   •   prioridade;
+
+   •   leitura e confirmação.
+O objetivo é impedir que notificações sejam implementadas como mensagens isoladas e
+sem relação com os processos oficiais da plataforma.
+
+
+
+2. PRINCÍPIO FUNDAMENTAL
+
+A arquitetura adota:
+
+Evento ≠ Notificação ≠ Mensagem ≠ Ação do Usuário.
+
+Um evento representa algo ocorrido no sistema.
+
+Uma notificação representa a comunicação desse evento a um destinatário.
+
+Uma mensagem é o conteúdo apresentado ao usuário.
+
+Uma ação representa o que o usuário pode fazer a partir daquela comunicação.
+
+Exemplo:
+
+Pagamento informado
+
+→ evento operacional
+
+Pagamento informado aguardando confirmação
+
+→ situação comunicável
+
+Notificação ao responsável financeiro
+
+→ comunicação
+
+“Visualizar pagamento”
+
+→ ação possível
+
+
+
+3. EVENTO COMO FONTE
+
+A notificação não deve ser a fonte de verdade do processo.
+
+A fonte continua sendo o domínio que produziu o fato.
+
+Exemplo:
+
+   •   Pedido é fonte do estado do pedido;
+
+   •   Pagamento é fonte da situação financeira;
+
+   •   Estoque é fonte do saldo;
+
+   •   Entrega é fonte da situação de entrega;
+
+   •   Usuário é fonte de seu estado de acesso.
+
+A notificação apenas comunica.
+4. NÃO DUPLICAR A VERDADE
+
+A plataforma não deve criar um segundo registro operacional apenas porque precisa
+notificar o usuário.
+
+Exemplo:
+
+O saldo financeiro não deve existir como:
+
+   •   saldo oficial;
+
+   •   saldo de notificação.
+
+A notificação deve referenciar o saldo oficial.
+
+Isso evita divergência entre comunicação e operação.
+
+
+
+5. EVENTOS
+
+Um evento pode representar:
+
+   •   mudança de estado;
+
+   •   criação de obrigação;
+
+   •   confirmação de pagamento;
+
+   •   alteração de estoque;
+
+   •   aprovação de item;
+
+   •   cancelamento;
+
+   •   entrega;
+
+   •   alteração de usuário;
+
+   •   alteração de segurança;
+
+   •   autorização excepcional;
+
+   •   alteração administrativa.
+
+O catálogo definitivo de eventos ainda será consolidado.
+
+
+
+6. CLASSIFICAÇÃO CONCEITUAL DE EVENTOS
+
+Os eventos podem ser agrupados em:
+
+E1 — Identidade e Segurança
+
+   •   convite;
+
+   •   ativação;
+
+   •   recuperação;
+   •   alteração de senha;
+
+   •   suspensão;
+
+   •   novo acesso relevante.
+
+E2 — Pedido
+
+   •   pedido criado;
+
+   •   pedido recebido;
+
+   •   item aprovado;
+
+   •   item cancelado;
+
+   •   item aguardando reposição;
+
+   •   pedido parcialmente processado.
+
+E3 — Financeiro
+
+   •   obrigação gerada;
+
+   •   pagamento informado;
+
+   •   pagamento confirmado;
+
+   •   pagamento recusado;
+
+   •   saldo pendente;
+
+   •   quitação.
+
+E4 — Autorização
+
+   •   autorização solicitada;
+
+   •   autorizada;
+
+   •   negada;
+
+   •   expirada;
+
+   •   revogada.
+
+E5 — Estoque
+
+   •   reposição;
+
+   •   entrada;
+
+   •   indisponibilidade;
+
+   •   ajuste;
+
+   •   inventário;
+
+   •   divergência.
+
+E6 — Separação e Entrega
+   •   separação iniciada;
+
+   •   item separado;
+
+   •   entrega iniciada;
+
+   •   item entregue.
+
+E7 — Administração
+
+   •   alteração de perfil;
+
+   •   alteração de escopo;
+
+   •   alteração de responsabilidade;
+
+   •   alteração de configuração.
+
+
+
+7. NOTIFICAÇÃO
+
+Notificação é uma comunicação destinada a um usuário ou conjunto de destinatários
+autorizados.
+
+Ela deve possuir, conceitualmente:
+
+   •   evento de origem;
+
+   •   destinatário;
+
+   •   Tenant;
+
+   •   data/hora;
+
+   •   título;
+
+   •   conteúdo;
+
+   •   prioridade;
+
+   •   situação;
+
+   •   referência ao objeto;
+
+   •   ação disponível, quando aplicável;
+
+   •   canal;
+
+   •   histórico.
+
+
+
+8. DESTINATÁRIO
+
+O destinatário deve ser determinado por regra.
+
+Não deve haver envio indiscriminado.
+
+A definição pode considerar:
+   •   usuário;
+
+   •   função;
+
+   •   escopo;
+
+   •   responsabilidade;
+
+   •   Associado;
+
+   •   Pedido;
+
+   •   Item;
+
+   •   obrigação financeira;
+
+   •   operação.
+
+
+
+9. REGRA FUNDAMENTAL DE DESTINATÁRIO
+
+Ter acesso à plataforma não significa receber todas as notificações da plataforma.
+
+A notificação deve respeitar:
+
+   •   Tenant;
+
+   •   perfil;
+
+   •   escopo;
+
+   •   responsabilidade;
+
+   •   confidencialidade;
+
+   •   natureza do evento.
+
+
+
+10. NOTIFICAÇÕES POR ASSOCIADO
+
+Como o Associado constitui importante unidade operacional e financeira, determinadas
+notificações deverão respeitar o escopo do Associado.
+
+Exemplo:
+
+Um responsável financeiro pelo Associado A pode receber:
+
+   •   obrigação do Associado A;
+
+   •   pagamento do Associado A;
+
+   •   saldo do Associado A.
+
+Não deverá receber automaticamente:
+
+   •   obrigação do Associado B;
+
+   •   pagamento do Associado B;
+   •   saldo do Associado B.
+
+
+
+11. PEDIDOS MULTIASSOCIADO
+
+Um Pedido poderá conter vários Associados.
+
+Portanto, uma notificação sobre o Pedido deve evitar exposição indevida.
+
+Exemplo:
+
+Um chefe de seção que possui escopo A, B e C poderá visualizar a situação
+correspondente aos três.
+
+Um usuário com escopo somente A não deverá receber conteúdo detalhado de B ou C
+apenas porque os itens estão no mesmo Pedido.
+
+
+
+12. NOTIFICAÇÃO POR ITEM
+
+Quando o evento ocorrer em nível de Item, a comunicação deverá respeitar o escopo
+daquele Item.
+
+Exemplo:
+
+   •   Item A → Associado A → aprovado;
+
+   •   Item B → Associado B → aguardando reposição.
+
+A notificação de A não deve expor desnecessariamente informações de B.
+
+
+
+13. NOTIFICAÇÕES OPERACIONAIS
+
+Podem incluir:
+
+   •   pedido recebido;
+
+   •   item aprovado;
+
+   •   item recusado;
+
+   •   item aguardando reposição;
+
+   •   item cancelado;
+
+   •   pagamento pendente;
+
+   •   item liberado para separação;
+
+   •   item em separação;
+
+   •   item separado;
+
+   •   item em entrega;
+
+   •   item entregue.
+O catálogo definitivo permanece PENDENTE.
+
+
+
+14. NOTIFICAÇÕES FINANCEIRAS
+
+Podem incluir:
+
+   •   obrigação criada;
+
+   •   pagamento informado;
+
+   •   pagamento aguardando confirmação;
+
+   •   pagamento confirmado;
+
+   •   pagamento não confirmado;
+
+   •   pagamento recusado;
+
+   •   saldo pendente;
+
+   •   pagamento parcial;
+
+   •   quitação.
+
+Informações financeiras devem respeitar autorização específica.
+
+
+
+15. NOTIFICAÇÃO DE PAGAMENTO INFORMADO
+
+O evento:
+
+Pagamento informado
+
+não deve ser comunicado como:
+
+Pagamento confirmado
+
+A comunicação deve preservar a distinção estabelecida no DOC-014.
+
+
+
+16. NOTIFICAÇÃO DE PAGAMENTO CONFIRMADO
+
+Somente após o evento oficial de confirmação deverá ser comunicada a situação
+correspondente.
+
+Não se deve inferir confirmação apenas porque:
+
+   •   o usuário anexou comprovante;
+
+   •   informou transferência;
+
+   •   informou PIX;
+
+   •   registrou depósito.
+17. NOTIFICAÇÕES DE SALDO
+
+Quando houver saldo pendente, a comunicação deve representar:
+
+Saldo financeiro pendente
+
+e não necessariamente:
+
+“Pedido em atraso”.
+
+O conceito de vencimento somente deverá ser utilizado quando houver regra formal de
+vencimento.
+
+
+
+18. AUTORIZAÇÃO PARA PAGAMENTO POSTERIOR
+
+Quando uma autorização excepcional for concedida, os destinatários pertinentes
+poderão ser notificados.
+
+A comunicação deve deixar claro que:
+
+Autorização para avanço operacional não significa pagamento realizado.
+
+O saldo continua existindo.
+
+
+
+19. NOTIFICAÇÕES DE ESTOQUE
+
+Podem incluir:
+
+   •   produto disponível novamente;
+
+   •   item aguardando reposição;
+
+   •   entrada de produto;
+
+   •   divergência de inventário;
+
+   •   ajuste de estoque;
+
+   •   produto bloqueado;
+
+   •   produto descontinuado.
+
+A notificação deve respeitar o nível de acesso.
+
+
+
+20. NOTIFICAÇÃO DE REPOSIÇÃO
+
+Quando um item estiver:
+
+Aguardando reposição
+
+uma futura entrada de estoque poderá gerar evento relevante.
+
+A notificação não deve automaticamente significar:
+
+“Pedido aprovado”.
+A entrada apenas poderá gerar condição para reanálise.
+
+
+
+21. NOTIFICAÇÃO DE REANÁLISE
+
+Após uma reposição, poderá existir comunicação:
+
+“Item disponível para reanálise.”
+
+A decisão posterior permanece com o processo de aprovação.
+
+
+
+22. NOTIFICAÇÕES DE SEPARAÇÃO
+
+Podem informar:
+
+   •   início da separação;
+
+   •   separação concluída;
+
+   •   impossibilidade operacional;
+
+   •   necessidade de intervenção.
+
+A comunicação não deve alterar o estado do Item.
+
+
+
+23. NOTIFICAÇÕES DE ENTREGA
+
+Podem informar:
+
+   •   entrega iniciada;
+
+   •   entrega realizada;
+
+   •   entrega pendente;
+
+   •   ocorrência na entrega.
+
+Entrega não deve ser automaticamente comunicada como:
+
+“Pedido concluído”
+
+quando houver saldo financeiro pendente.
+
+
+
+24. NOTIFICAÇÃO DE CONCLUSÃO
+
+A comunicação de conclusão somente deve ocorrer quando o Item ou operação atender
+às condições formais de conclusão.
+
+Isso preserva a regra:
+
+Entregue ≠ necessariamente Concluído.
+25. NOTIFICAÇÕES DE CANCELAMENTO
+
+Cancelamentos devem ser comunicados com contexto suficiente para explicar:
+
+   •   qual Item foi cancelado;
+
+   •   motivo, quando aplicável;
+
+   •   data;
+
+   •   responsável;
+
+   •   impacto.
+
+Não deve ser comunicado como cancelamento integral do Pedido quando somente um
+Item foi cancelado.
+
+
+
+26. PEDIDO PARCIALMENTE PROCESSADO
+
+Quando os Itens estiverem em situações diferentes, poderá existir uma comunicação
+resumida:
+
+Pedido parcialmente processado.
+
+O detalhamento deverá respeitar o escopo do destinatário.
+
+
+
+27. NOTIFICAÇÕES DE SEGURANÇA
+
+Podem incluir:
+
+   •   convite;
+
+   •   novo acesso relevante;
+
+   •   recuperação de acesso;
+
+   •   alteração de senha;
+
+   •   alteração de e-mail;
+
+   •   suspensão;
+
+   •   reativação;
+
+   •   alteração de privilégios.
+
+Essas comunicações devem possuir tratamento prioritário conforme risco.
+
+
+
+28. NOTIFICAÇÕES ADMINISTRATIVAS
+
+Podem informar:
+
+   •   alteração de função;
+
+   •   alteração de escopo;
+   •   alteração de responsabilidade;
+
+   •   alteração de configuração relevante;
+
+   •   encerramento de vínculo.
+
+O conteúdo deve respeitar o princípio do mínimo necessário.
+
+
+
+29. CANAIS
+
+A arquitetura poderá suportar, conceitualmente:
+
+   •   notificações internas;
+
+   •   e-mail;
+
+   •   outros canais futuros.
+
+A definição de canais efetivamente suportados permanece PENDENTE.
+
+Não deve ser assumido que todo evento será enviado por todos os canais.
+
+
+
+30. NOTIFICAÇÃO INTERNA
+
+A notificação interna deve ficar disponível dentro da plataforma.
+
+Pode conter:
+
+   •   título;
+
+   •   resumo;
+
+   •   data;
+
+   •   situação;
+
+   •   origem;
+
+   •   referência;
+
+   •   ação.
+
+
+
+31. E-MAIL
+
+O e-mail poderá ser utilizado para:
+
+   •   convite;
+
+   •   recuperação;
+
+   •   segurança;
+
+   •   comunicação operacional;
+
+   •   comunicação financeira;
+   •      avisos administrativos.
+
+Entretanto, o e-mail não deve substituir a fonte de verdade do sistema.
+
+
+
+32. LINKS EM NOTIFICAÇÕES
+
+Quando houver ação relacionada, a notificação poderá encaminhar o usuário ao objeto
+correspondente.
+
+O acesso ao destino deverá ser novamente validado.
+
+Não deve existir:
+
+“link de notificação = autorização”.
+
+Um usuário não autorizado não deve obter acesso apenas porque possui um identificador
+ou link.
+
+
+
+33. NOTIFICAÇÃO E AUTORIZAÇÃO
+
+A existência de uma notificação não deve conceder autorização.
+
+Exemplo:
+
+Um usuário pode receber uma comunicação informativa sobre determinado processo,
+mas não necessariamente poderá:
+
+   •      aprová-lo;
+
+   •      alterar;
+
+   •      cancelar;
+
+   •      pagar;
+
+   •      exportar;
+
+   •      acessar informações restritas.
+
+
+
+34. AÇÃO A PARTIR DA NOTIFICAÇÃO
+
+Uma notificação poderá possuir uma ação contextual.
+
+Exemplo:
+
+“Pagamento informado — revisar”
+
+A ação:
+
+“Revisar”
+
+somente deverá estar disponível se o usuário possuir autorização para revisar.
+35. PRIORIDADE
+
+As notificações poderão possuir níveis conceituais:
+
+   •      informativa;
+
+   •      operacional;
+
+   •      atenção;
+
+   •      crítica;
+
+   •      segurança.
+
+A classificação definitiva permanece PENDENTE.
+
+
+
+36. NÃO SENSACIONALIZAR ALERTAS
+
+A comunicação deve distinguir claramente:
+
+   •      informação;
+
+   •      pendência;
+
+   •      erro;
+
+   •      risco;
+
+   •      bloqueio;
+
+   •      evento crítico.
+
+Nem toda pendência deve ser apresentada como incidente crítico.
+
+
+
+37. LEITURA
+
+A notificação poderá possuir situação:
+
+   •      não lida;
+
+   •      lida;
+
+   •      arquivada;
+
+   •      expirada, quando aplicável.
+
+A leitura não deve alterar o estado da operação.
+
+Exemplo:
+
+Ler:
+
+“Pagamento pendente”
+
+não transforma o pagamento em:
+
+“Pago”.
+38. CONFIRMAÇÃO
+
+Algumas comunicações poderão exigir confirmação explícita.
+
+Exemplo:
+
+   •    alteração crítica;
+
+   •    aviso de segurança;
+
+   •    autorização recebida;
+
+   •    comunicação administrativa importante.
+
+A confirmação deve ser registrada quando exigida.
+
+
+
+39. LEITURA ≠ CONFIRMAÇÃO
+
+Esses conceitos devem permanecer distintos.
+
+Lida:
+
+usuário visualizou.
+
+Confirmada:
+
+usuário realizou a ação de confirmação exigida.
+
+
+
+40. PREFERÊNCIAS DO USUÁRIO
+
+O usuário poderá futuramente configurar determinadas preferências de comunicação.
+
+Entretanto, preferências não devem permitir desativar comunicações obrigatórias.
+
+Exemplo conceitual:
+
+Um usuário poderá optar por não receber determinado aviso informativo por e-mail.
+
+Isso não significa que poderá bloquear:
+
+   •    comunicação de segurança obrigatória;
+
+   •    alteração crítica;
+
+   •    recuperação;
+
+   •    aviso necessário à operação.
+
+
+
+41. PREFERÊNCIAS POR CANAL
+
+Poderá existir configuração para:
+
+   •    interna;
+   •   e-mail;
+
+   •   outros canais futuros.
+
+A disponibilidade dependerá do tipo de evento.
+
+
+
+42. COMUNICAÇÕES OBRIGATÓRIAS
+
+Alguns eventos poderão ser considerados obrigatórios.
+
+A lista definitiva permanece PENDENTE.
+
+Exemplos candidatos:
+
+   •   alteração de senha;
+
+   •   recuperação;
+
+   •   suspensão;
+
+   •   alteração de privilégio;
+
+   •   eventos críticos de segurança.
+
+
+
+43. FREQUÊNCIA
+
+A plataforma poderá futuramente aplicar:
+
+   •   agrupamento;
+
+   •   consolidação;
+
+   •   resumo;
+
+   •   redução de duplicidade.
+
+Entretanto, não deverá agrupar eventos de modo a perder informações necessárias.
+
+
+
+44. DUPLICIDADE
+
+O sistema deve evitar notificações duplicadas quando o mesmo evento for processado
+mais de uma vez.
+
+Isso se relaciona ao requisito de idempotência estabelecido na arquitetura de integração.
+
+Uma operação repetida não deve gerar indefinidamente novas comunicações
+equivalentes.
+
+
+
+45. IDEMPOTÊNCIA
+
+Quando tecnicamente aplicável:
+Um mesmo evento lógico deve gerar uma comunicação controlada, mesmo que o
+processamento seja reexecutado.
+
+A estratégia técnica permanece PENDENTE.
+
+
+
+46. EVENTOS SEM NOTIFICAÇÃO
+
+Nem todo evento precisa gerar notificação ao usuário.
+
+Podem existir eventos:
+
+   •   internos;
+
+   •   técnicos;
+
+   •   de auditoria;
+
+   •   intermediários;
+
+   •   administrativos;
+
+   •   de baixa relevância comunicacional.
+
+O catálogo de eventos e respectivas notificações será definido posteriormente.
+
+
+
+47. NOTIFICAÇÕES E AUDITORIA
+
+A geração de uma notificação relevante poderá ser auditável.
+
+Deve ser possível, quando necessário, identificar:
+
+   •   evento de origem;
+
+   •   destinatário;
+
+   •   canal;
+
+   •   data/hora;
+
+   •   situação;
+
+   •   eventual entrega;
+
+   •   eventual leitura;
+
+   •   eventual confirmação.
+
+
+
+48. HISTÓRICO
+
+O histórico de notificações não deve ser utilizado como substituto da auditoria
+operacional.
+
+Exemplo:
+
+Uma notificação diz:
+“Item aprovado.”
+
+O histórico oficial continua sendo:
+
+Pedido → Item → Estado → Transição → Usuário → Data/Hora.
+
+
+
+49. FALHA DE ENTREGA
+
+Se uma comunicação externa falhar, a falha não deve alterar automaticamente o estado
+operacional.
+
+Exemplo:
+
+Falha no envio de e-mail:
+
+não significa:
+
+pagamento cancelado.
+
+Nem:
+
+pedido não aprovado.
+
+A comunicação e a operação são domínios distintos.
+
+
+
+50. REENVIO
+
+Quando um canal falhar, poderá existir mecanismo de reenvio.
+
+O reenvio não deve criar novo evento operacional.
+
+Deve representar:
+
+nova tentativa de comunicação de evento já existente.
+
+
+
+51. NOTIFICAÇÕES FINANCEIRAS E PRIVACIDADE
+
+Comunicações financeiras devem conter somente as informações necessárias ao
+destinatário.
+
+Especialmente em Pedidos multiassociado, o conteúdo deverá evitar exposição de:
+
+    •   valores de terceiros;
+
+    •   obrigações de terceiros;
+
+    •   pagamentos de terceiros;
+
+    •   dados econômicos não autorizados.
+
+
+
+52. NOTIFICAÇÕES DE RELATÓRIOS
+
+Relatórios poderão futuramente gerar alertas ou comunicações.
+Entretanto, qualquer conteúdo deverá respeitar:
+
+    •   autorização;
+
+    •   escopo;
+
+    •   Tenant;
+
+    •   confidencialidade.
+
+
+
+53. NOTIFICAÇÕES DE INVENTÁRIO
+
+Divergências de inventário poderão gerar comunicações para responsáveis autorizados.
+
+Exemplo:
+
+“Inventário apresentou divergência para análise.”
+
+Isso não deve significar automaticamente:
+
+“Perda confirmada.”
+
+A classificação da divergência permanece no processo de inventário.
+
+
+
+54. NOTIFICAÇÕES DE EXCEÇÕES
+
+Eventos excepcionais poderão gerar comunicações específicas:
+
+    •   reversão;
+
+    •   estorno;
+
+    •   ajuste;
+
+    •   retorno;
+
+    •   reabertura;
+
+    •   autorização extraordinária;
+
+    •   alteração administrativa crítica.
+
+A comunicação deve preservar a distinção entre:
+
+fato ocorrido
+
+e
+
+interpretação do fato.
+
+
+
+55. MENSAGENS DE INTERFACE
+
+Mensagens de interface devem obedecer ao mesmo princípio de clareza.
+
+Devem explicar, conforme necessidade:
+   •    o que ocorreu;
+
+   •    por que ocorreu;
+
+   •    o que pode ser feito;
+
+   •    o que não pode ser feito;
+
+   •    qual próximo passo.
+
+
+
+56. ERRO ≠ NOTIFICAÇÃO
+
+Uma mensagem de erro representa uma condição da interação.
+
+Uma notificação representa comunicação de um evento.
+
+Exemplo:
+
+Erro:
+
+“Não foi possível cancelar este item porque ele já foi entregue.”
+
+Notificação:
+
+“Item entregue em 20/09.”
+
+Os conceitos devem permanecer separados.
+
+
+
+57. MENSAGEM SEM ALTERAÇÃO DE REGRA
+
+Mensagens de interface não podem criar novas regras.
+
+A regra deve existir no domínio correspondente.
+
+A interface apenas comunica a regra.
+
+
+
+58. NOTIFICAÇÃO E MULTITENANCY
+
+Toda notificação tenantizada deve estar associada ao Tenant correto.
+
+Uma notificação não pode atravessar Tenants.
+
+Mesmo notificações administrativas devem possuir contexto apropriado.
+
+
+
+59. ROOT
+
+O Root poderá receber comunicações globais relacionadas à governança.
+
+Exemplos conceituais:
+
+   •    licença;
+
+   •    Tenant;
+     •   segurança;
+
+     •   governança;
+
+     •   congelamento;
+
+     •   alterações críticas;
+
+     •   auditoria.
+
+O Root também deverá respeitar o contexto quando estiver atuando sobre Tenant
+específico.
+
+
+
+60. BREAK-GLASS
+
+Eventos relacionados ao Break-Glass devem possuir tratamento especial.
+
+O uso deverá gerar comunicação e/ou alerta conforme as regras de governança que ainda
+serão definidas.
+
+O mecanismo não deverá ser silencioso.
+
+
+
+61. CONFIGURAÇÃO POR TENANT
+
+O Tenant poderá futuramente configurar determinadas preferências de comunicação.
+
+Não poderá desativar mecanismos estruturais de segurança ou governança definidos pela
+plataforma.
+
+Exemplos potencialmente configuráveis:
+
+     •   identidade visual;
+
+     •   textos institucionais;
+
+     •   preferências de canal;
+
+     •   grupos de destinatários;
+
+     •   horários operacionais.
+
+Os limites permanecem PENDENTES.
+
+
+
+62. MODELO CONCEITUAL
+
+EVENTO
+
+ │
+
+ ├── Origem
+
+ ├── Tenant
+
+ ├── Objeto
+ ├── Estado anterior / novo
+
+ └── Data/Hora
+
+    │
+
+    ▼
+  REGRA DE COMUNICAÇÃO
+
+    │
+
+    ├── Destinatário
+
+    ├── Escopo
+
+    ├── Canal
+
+    ├── Prioridade
+
+    └── Preferências
+
+         │
+
+         ▼
+        NOTIFICAÇÃO
+
+         │
+
+         ├── Leitura
+
+         ├── Confirmação
+
+         └── Ação
+
+Esse modelo é conceitual.
+
+
+
+63. REQUISITOS FUNCIONAIS
+
+RF-035-001
+
+Permitir geração de notificações a partir de eventos definidos.
+
+RF-035-002
+
+Associar notificação ao evento de origem.
+
+RF-035-003
+
+Determinar destinatários conforme regras.
+
+RF-035-004
+
+Respeitar Tenant.
+
+RF-035-005
+
+Respeitar escopo do destinatário.
+RF-035-006
+
+Permitir notificações internas.
+
+RF-035-007
+
+Permitir canais externos quando configurados.
+
+RF-035-008
+
+Registrar situação da notificação.
+
+RF-035-009
+
+Permitir leitura.
+
+RF-035-010
+
+Permitir confirmação quando exigida.
+
+RF-035-011
+
+Permitir ação contextual quando autorizada.
+
+RF-035-012
+
+Evitar duplicidade lógica.
+
+RF-035-013
+
+Permitir histórico.
+
+RF-035-014
+
+Permitir reenvio quando aplicável.
+
+RF-035-015
+
+Restringir conteúdo conforme escopo.
+
+RF-035-016
+
+Permitir preferências conforme regras.
+
+RF-035-017
+
+Permitir notificações administrativas.
+
+RF-035-018
+
+Permitir notificações de segurança.
+
+RF-035-019
+
+Permitir notificações financeiras.
+
+RF-035-020
+
+Permitir notificações operacionais.
+64. REQUISITOS DE SEGURANÇA
+
+SEG-035-001
+
+Notificação não pode conceder autorização.
+
+SEG-035-002
+
+Links de notificação devem validar autorização.
+
+SEG-035-003
+
+Conteúdo deve respeitar escopo.
+
+SEG-035-004
+
+Informações financeiras devem possuir proteção adequada.
+
+SEG-035-005
+
+Notificações não devem atravessar Tenants.
+
+SEG-035-006
+
+Falha de comunicação não deve alterar automaticamente o processo.
+
+SEG-035-007
+
+Eventos críticos devem possuir rastreabilidade.
+
+SEG-035-008
+
+Break-Glass deve gerar rastreabilidade apropriada.
+
+
+
+65. REQUISITOS DE QUALIDADE
+
+QUA-035-001
+
+Mensagens devem ser claras.
+
+QUA-035-002
+
+Mensagens devem evitar ambiguidades.
+
+QUA-035-003
+
+Mensagens devem distinguir fato de interpretação.
+
+QUA-035-004
+
+Mensagens não devem criar regras inexistentes.
+
+QUA-035-005
+
+Notificações devem ser consistentes com a fonte de verdade.
+
+QUA-035-006
+
+Falhas de canal devem ser identificáveis.
+QUA-035-007
+
+Reprocessamento não deve gerar duplicidade indevida.
+
+
+
+66. DECISÕES ARQUITETURAIS
+
+D035-001
+
+Evento, notificação e mensagem são conceitos distintos.
+
+D035-002
+
+Notificação não é fonte de verdade operacional.
+
+D035-003
+
+Toda comunicação deve respeitar Tenant.
+
+D035-004
+
+Toda comunicação deve respeitar escopo.
+
+D035-005
+
+Notificação não concede autorização.
+
+D035-006
+
+Leitura não altera estado operacional.
+
+D035-007
+
+Confirmação de leitura não equivale à conclusão do processo.
+
+D035-008
+
+Pagamento informado não deve ser comunicado como pagamento confirmado.
+
+D035-009
+
+Entrega não deve ser comunicada automaticamente como conclusão quando houver
+pendência financeira.
+
+D035-010
+
+Itens de um Pedido multiassociado devem respeitar o escopo individual de comunicação.
+
+D035-011
+
+Falha de comunicação não altera automaticamente a operação.
+
+D035-012
+
+Notificações devem preservar rastreabilidade do evento de origem.
+
+D035-013
+
+O conteúdo comunicado não pode criar regra de negócio inexistente.
+D035-014
+
+Eventos críticos devem possuir tratamento de comunicação compatível com sua
+criticidade.
+
+D035-015
+
+Notificações não devem duplicar a fonte de verdade.
+
+
+
+67. PONTOS PENDENTES
+
+Permanecem em aberto:
+
+   1. catálogo definitivo de eventos;
+
+   2. catálogo definitivo de notificações;
+
+   3. canais suportados;
+
+   4. e-mail;
+
+   5. notificações internas;
+
+   6. canais futuros;
+
+   7. prioridades;
+
+   8. eventos obrigatórios;
+
+   9. preferências;
+
+   10. agrupamento;
+
+   11. frequência;
+
+   12. expiração;
+
+   13. política de leitura;
+
+   14. política de confirmação;
+
+   15. reenvio;
+
+   16. idempotência técnica;
+
+   17. falhas de entrega;
+
+   18. templates;
+
+   19. personalização por Tenant;
+
+   20. identidade visual;
+
+   21. idioma;
+
+   22. horários;
+
+   23. notificações financeiras;
+   24. notificações de segurança;
+
+   25. notificações de inventário;
+
+   26. alertas;
+
+   27. dashboards;
+
+   28. retenção;
+
+   29. auditoria detalhada;
+
+   30. integração com serviços externos.
+
+
+
+68. TESTES CONCEITUAIS
+
+T-035-001
+
+Evento de aprovação gera comunicação ao destinatário autorizado.
+
+T-035-002
+
+Usuário fora do escopo não recebe conteúdo restrito.
+
+T-035-003
+
+Pagamento informado não gera mensagem de pagamento confirmado.
+
+T-035-004
+
+Leitura da notificação não altera estado do Item.
+
+T-035-005
+
+Link da notificação não permite acesso fora do escopo.
+
+T-035-006
+
+Pedido multiassociado não expõe dados financeiros de Associado não autorizado.
+
+T-035-007
+
+Falha de e-mail não altera estado do Pedido.
+
+T-035-008
+
+Reenvio não cria novo evento operacional.
+
+T-035-009
+
+Usuário suspenso não recebe novas comunicações operacionais indevidas.
+
+T-035-010
+
+Evento de segurança relevante gera comunicação conforme política.
+
+T-035-011
+
+Root recebe comunicação global somente conforme governança.
+T-035-012
+
+Break-Glass gera rastreabilidade adequada.
+
+
+
+69. RELAÇÃO COM A ARQUITETURA ANTERIOR
+
+Este documento consolida uma camada de comunicação sobre as arquiteturas já
+definidas.
+
+A estrutura passa a ser:
+
+Domínio operacional
+↓
+Evento
+↓
+Regra de comunicação
+↓
+Destinatário autorizado
+↓
+Notificação
+↓
+Ação autorizada
+
+A notificação não modifica a fonte de verdade.
+
+
+
+70. GOVERNANÇA
+
+A implementação de notificações não poderá:
+
+   •   criar novas regras de negócio;
+
+   •   alterar estados;
+
+   •   conceder autorização;
+
+   •   atravessar Tenants;
+
+   •   ampliar escopo;
+
+   •   revelar dados econômicos indevidos;
+
+   •   modificar G0;
+
+   •   substituir auditoria;
+
+   •   criar fonte paralela de verdade.
+
+Qualquer mudança estrutural deverá seguir o processo formal de governança.
+
+
+
+71. UAT E REGRESSÃO
+
+A necessidade de UAT deverá ser determinada conforme:
+    •   risco;
+
+    •   impacto;
+
+    •   alteração de fluxo;
+
+    •   alteração de autorização;
+
+    •   alteração financeira;
+
+    •   alteração de segurança;
+
+    •   impacto em comunicação crítica.
+
+Quando a necessidade de UAT não estiver clara:
+
+deve ser confirmada antes da execução.
+
+Os testes de regressão deverão ser proporcionais ao impacto da mudança.
+
+
+
+72. CONCLUSÃO
+
+A arquitetura de comunicação passa a considerar notificações como uma camada
+derivada dos eventos oficiais da plataforma.
+
+O modelo central é:
+
+Fato → Evento → Regra de comunicação → Destinatário autorizado → Notificação →
+Ação
+
+Essa estrutura preserva:
+
+    •   fonte única de verdade;
+
+    •   segurança;
+
+    •   multitenancy;
+
+    •   escopo;
+
+    •   segregação;
+
+    •   rastreabilidade;
+
+    •   histórico;
+
+    •   coerência entre comunicação e operação.
+
+O princípio central é:
+
+A plataforma deve comunicar o que ocorreu sem transformar a comunicação em uma
+nova fonte de verdade ou em uma autorização implícita.
+
+Em especial, permanecem preservadas as distinções já estabelecidas:
+
+    •   pedido ≠ item;
+
+    •   pedido ≠ pagamento;
+   •   pagamento informado ≠ pagamento confirmado;
+
+   •   pagamento ≠ receita;
+
+   •   entrega ≠ conclusão;
+
+   •   autorização ≠ pagamento;
+
+   •   usuário ≠ Associado;
+
+   •   solicitante ≠ responsável financeiro;
+
+   •   evento ≠ notificação;
+
+   •   leitura ≠ confirmação;
+
+   •   notificação ≠ autorização.
+
+Status final: V0.1 — CONCEITUAL / EM VALIDAÇÃO.
+

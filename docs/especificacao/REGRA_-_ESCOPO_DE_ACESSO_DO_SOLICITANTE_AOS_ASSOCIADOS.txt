@@ -1,0 +1,186 @@
+REGRA — ESCOPO DE ACESSO DO SOLICITANTE AOS ASSOCIADOS
+
+O sistema deverá distinguir o Solicitante do Associado destinatário/vinculado ao Item
+do Pedido.
+
+O fato de um usuário possuir permissão para realizar pedidos não implica que ele possa
+selecionar qualquer Associado cadastrado no Tenant.
+
+O acesso aos Associados deverá ser determinado pelo perfil, função, vínculo ou
+responsabilidade atribuída ao Solicitante, conforme as regras de autorização definidas
+pelo respectivo Grupo.
+
+1. Relação entre Solicitante e Associado
+
+A relação deverá ser avaliada no momento da seleção do Associado para cada Item do
+Pedido.
+
+Conceitualmente:
+
+Usuário/Solicitante → vínculo funcional ou pessoal → conjunto de Associados
+autorizados → Item do Pedido → Associado
+
+O conjunto de Associados disponíveis para seleção deverá ser resultado da autorização
+aplicável ao Solicitante, e não simplesmente da existência do Associado no cadastro.
+
+2. Exemplos de escopo
+
+Pai ou responsável por Associado
+
+Um pai ou responsável poderá possuir autorização para realizar pedidos como
+Solicitante, porém seu escopo de seleção deverá ser restrito ao Associado ao qual está
+formalmente vinculado, como, por exemplo, seu filho.
+
+Assim:
+
+Solicitante: Pai A
+Associado autorizado: Filho A
+
+O Pai A não deverá, por essa condição, visualizar ou selecionar automaticamente outros
+Associados do Grupo.
+
+Chefe de Seção
+
+Um Chefe de Seção poderá possuir um escopo de acesso mais amplo, podendo realizar
+pedidos para múltiplos Associados pertencentes à seção sob sua responsabilidade,
+conforme a configuração e as regras de autorização do Grupo.
+
+Assim:
+
+Solicitante: Chefe da Seção X
+Associados autorizados: Associado A, Associado B, Associado C, ...
+
+Diretoria
+
+Um usuário vinculado à Diretoria poderá possuir escopo de autorização abrangente sobre
+Associados, conforme sua função e as regras institucionais estabelecidas pelo Grupo.
+Esse acesso não deverá ser presumido apenas pelo cargo nominal; deverá existir uma
+autorização correspondente no modelo de acesso do Tenant.
+
+3. O escopo pertence ao contexto de autorização
+
+O sistema não deverá utilizar regras fixas exclusivamente baseadas em nomes de
+funções.
+
+A arquitetura deverá permitir que o Tenant defina ou configure, dentro dos limites do
+modelo global de autorização, quais Associados podem ser acessados por determinado
+Solicitante ou perfil funcional.
+
+Dessa forma, a mesma função poderá possuir regras diferentes em diferentes Tenants,
+quando isso fizer parte da configuração institucional autorizada.
+
+4. O controle deve ocorrer no Item do Pedido
+
+Como um mesmo Pedido pode conter Itens destinados a Associados diferentes, a
+autorização deverá ser validada individualmente para cada Item.
+
+Exemplo:
+
+Solicitante Item     Situação               Associado Acesso autorizado?
+
+Solicitante
+              Item A Em separação           Associado A Sim
+A
+
+Solicitante
+              Item B Aguardando reposição Associado A Sim
+A
+
+Solicitante   Item                                        Conforme vínculo do
+                     Cancelado              Associado B
+A             C                                           Solicitante
+
+Solicitante   Item   Aguardando             Associado     Conforme vínculo do
+A             D      pagamento              C             Solicitante
+
+Portanto, o sistema não deverá assumir que todos os Associados de um Pedido possuem
+o mesmo vínculo com o Solicitante.
+
+5. Regra de segurança
+
+O sistema deverá impedir que um Solicitante:
+
+   •   selecione um Associado fora de seu escopo autorizado;
+
+   •   altere o Associado de um Item para outro Associado não autorizado;
+
+   •   utilize acesso a um Associado autorizado para obter acesso indireto a outros
+       Associados;
+
+   •   visualize dados pessoais ou operacionais de Associados fora de seu escopo, salvo
+       quando outra autorização específica permitir esse acesso.
+
+A restrição deverá ser aplicada não apenas na interface, mas também na regra efetiva de
+autorização e no retorno dos dados.
+6. Independência entre Solicitante e Associado
+
+O Solicitante não deverá ser confundido com o Associado.
+
+Um usuário poderá:
+
+   •   solicitar para si próprio, se essa situação for autorizada;
+
+   •   solicitar para seu filho/dependente, quando possuir vínculo autorizado;
+
+   •   solicitar para múltiplos Associados, quando sua função permitir;
+
+   •   não possuir autorização para determinado Associado, ainda que consiga
+       visualizar sua existência em algum contexto institucional.
+
+7. Alterações de vínculo
+
+A autorização de acesso a Associados deverá acompanhar o vínculo vigente.
+
+Alterações como:
+
+   •   mudança de seção;
+
+   •   mudança de função;
+
+   •   entrada ou saída da Diretoria;
+
+   •   alteração do vínculo familiar/responsabilidade;
+
+   •   transferência do Associado;
+
+   •   encerramento de vínculo;
+
+   •   alteração das responsabilidades do usuário;
+
+deverão produzir o efeito correspondente sobre o conjunto de Associados que o
+Solicitante pode acessar, respeitando a preservação histórica dos pedidos já realizados.
+
+8. Regra de histórico
+
+A alteração posterior do vínculo do Solicitante não deverá modificar retroativamente o
+histórico de pedidos.
+
+O sistema deverá preservar:
+
+   •   quem realizou o pedido;
+
+   •   para qual Associado cada Item foi solicitado;
+
+   •   qual era o contexto de autorização aplicável;
+
+   •   quando a operação ocorreu;
+
+   •   alterações posteriores;
+
+   •   eventual justificativa ou autorização excepcional.
+
+9. Princípio geral
+
+A regra fundamental será:
+Permissão para solicitar não significa permissão para solicitar para qualquer
+Associado.
+
+O acesso deverá obedecer ao princípio:
+
+Solicitante + contexto de autorização + escopo de Associados = Associados que
+podem ser utilizados nos Itens do Pedido.
+
+Essa regra deverá ser considerada transversalmente nos módulos de Identidade e
+Acesso, Associados, Pedidos, Itens do Pedido, Relatórios, Auditoria e Governança do
+Tenant.
+

@@ -1,0 +1,1252 @@
+DOC-020 — ARQUITETURA DE CATÁLOGO, PRODUTOS, PREÇOS E HISTÓRICO
+COMERCIAL
+
+Versão: V0.1
+Status: CONCEITUAL / EM VALIDAÇÃO
+Classificação: Documento Oficial de Arquitetura
+Domínio: Catálogo, Produtos, Preços, Custos e Operação Comercial
+Dependências: DOC-004, DOC-005, DOC-006, DOC-010, DOC-011, DOC-015, DOC-
+016, DOC-018 e DOC-019
+
+
+
+1. OBJETIVO
+
+Este documento estabelece a arquitetura conceitual para o domínio de Catálogo,
+Produtos, Preços e Histórico Comercial, definindo as separações fundamentais entre:
+
+   •   Produto;
+
+   •   Catálogo;
+
+   •   Categoria;
+
+   •   Grupo/Ramo;
+
+   •   Imagem;
+
+   •   Preço vigente;
+
+   •   Preço efetivamente praticado;
+
+   •   Histórico de preços;
+
+   •   Custo de aquisição;
+
+   •   Estoque;
+
+   •   Pedido;
+
+   •   Item do pedido;
+
+   •   Venda;
+
+   •   Item da venda.
+
+O objetivo é impedir que conceitos comercialmente distintos sejam tratados como uma
+única informação.
+
+A arquitetura deve preservar a história dos fatos ocorridos e impedir que alterações
+futuras de cadastro, preço ou custo modifiquem retroativamente pedidos, vendas,
+resultados ou demais registros históricos.
+
+
+
+2. PRINCÍPIOS FUNDAMENTAIS
+
+2.1 Produto não é estoque
+
+O Produto representa o item comercial disponibilizado no catálogo.
+O Estoque representa a quantidade física e operacional desse produto dentro de
+determinado Tenant.
+
+Portanto:
+
+Produto ≠ Estoque
+
+Um produto pode existir no catálogo sem possuir estoque disponível.
+
+
+
+2.2 Produto não é preço
+
+O Produto identifica o que é comercializado.
+
+O preço representa uma condição comercial associada à venda daquele produto em
+determinado contexto.
+
+Portanto:
+
+Produto ≠ Preço
+
+Alterar o preço vigente não pode alterar os preços anteriormente praticados.
+
+
+
+2.3 Preço vigente não é preço histórico
+
+O preço atualmente configurado para um produto representa uma condição comercial
+vigente.
+
+Esse valor não deve ser utilizado para reconstruir o valor de uma venda ou pedido antigo.
+
+Exemplo conceitual:
+
+   •   Produto A — preço vigente: R$ 50,00;
+
+   •   Pedido realizado anteriormente — preço praticado: R$ 45,00;
+
+   •   Venda posterior — preço praticado: R$ 50,00.
+
+A alteração do preço vigente para R$ 50,00 não pode alterar o registro histórico do pedido
+de R$ 45,00.
+
+
+
+2.4 Preço histórico não é necessariamente preço efetivamente praticado
+
+O sistema deve distinguir:
+
+   1. histórico das condições de preço disponibilizadas;
+
+   2. preço efetivamente aplicado a determinado Item do Pedido;
+
+   3. preço efetivamente aplicado a determinada venda.
+
+Essa distinção é necessária porque uma operação pode utilizar:
+
+   •   preço vigente;
+   •   preço de tabela;
+
+   •   preço promocional;
+
+   •   desconto;
+
+   •   condição comercial específica;
+
+   •   preço autorizado manualmente;
+
+   •   outra modalidade posteriormente parametrizada.
+
+A origem do preço efetivamente aplicado deverá ser preservada quando essa informação
+for relevante para auditoria e análise.
+
+
+
+2.5 Custo de aquisição não é preço de venda
+
+O custo representa o valor econômico associado à aquisição do produto.
+
+O preço de venda representa o valor pelo qual o produto é comercializado.
+
+Portanto:
+
+Custo ≠ Preço de venda
+
+Essa separação é indispensável para cálculo futuro de margem e resultado.
+
+
+
+2.6 Estoque não é venda
+
+A movimentação física do estoque e o fato comercial da venda são eventos distintos.
+
+Uma operação pode envolver:
+
+   •   reserva ou comprometimento;
+
+   •   separação;
+
+   •   entrega;
+
+   •   baixa física;
+
+   •   venda;
+
+   •   pagamento.
+
+Esses eventos não devem ser tratados como sinônimos.
+
+
+
+3. ESTRUTURA CONCEITUAL DO CATÁLOGO
+
+O catálogo constitui a camada que apresenta os produtos disponíveis para
+comercialização ou solicitação.
+
+Sua estrutura conceitual compreende:
+
+   •   Produto;
+   •   Categoria;
+
+   •   Grupo/Ramo;
+
+   •   Imagem;
+
+   •   Descrição;
+
+   •   Situação;
+
+   •   Condições comerciais;
+
+   •   Disponibilidade operacional;
+
+   •   Preço aplicável.
+
+A arquitetura deverá permitir que a apresentação do catálogo seja adaptada ao Tenant
+sem alterar os fundamentos estruturais da plataforma.
+
+
+
+4. PRODUTO
+
+4.1 Conceito
+
+Produto é a entidade que identifica um item comercial controlado pelo Tenant.
+
+Exemplos conceituais:
+
+   •   distintivo;
+
+   •   arganel;
+
+   •   lenço;
+
+   •   camiseta;
+
+   •   outro item comercializado ou controlado pelo grupo.
+
+O Produto representa a identidade cadastral do item.
+
+
+
+4.2 Informações conceituais
+
+O cadastro poderá compreender, conforme definição funcional posterior:
+
+   •   identificador;
+
+   •   nome;
+
+   •   descrição;
+
+   •   categoria;
+
+   •   grupo/ramo;
+
+   •   situação;
+
+   •   unidade de controle;
+    •   imagens;
+
+    •   informações comerciais;
+
+    •   informações operacionais;
+
+    •   informações necessárias para integração futura.
+
+A definição definitiva dos atributos permanece em validação.
+
+
+
+4.3 Identidade do produto
+
+O sistema deve evitar que pequenas alterações de descrição criem produtos duplicados
+quando se tratar do mesmo item.
+
+Por outro lado, produtos efetivamente distintos não devem ser artificialmente
+consolidados.
+
+A identificação deverá considerar critérios de unicidade posteriormente definidos.
+
+
+
+5. CATEGORIAS E GRUPOS
+
+5.1 Categoria
+
+Categoria representa uma forma de classificação dos produtos.
+
+Sua finalidade é facilitar:
+
+    •   organização;
+
+    •   pesquisa;
+
+    •   navegação;
+
+    •   relatórios;
+
+    •   filtros;
+
+    •   gestão do catálogo.
+
+
+
+5.2 Grupo/Ramo
+
+O conceito de Grupo/Ramo deverá permitir classificar produtos conforme a estrutura
+organizacional utilizada pelo Tenant.
+
+Exemplos observados no material AS-IS incluem:
+
+    •   Lobinho;
+
+    •   Escoteiro;
+
+    •   Sênior;
+
+    •   Pioneiro;
+   •   Chefia;
+
+   •   Todos.
+
+Esses valores são considerados evidência do modelo atual, e não uma lista definitiva de
+valores obrigatórios.
+
+A estrutura deverá ser parametrizável pelo Tenant dentro das regras centrais da
+plataforma.
+
+
+
+6. IMAGENS DOS PRODUTOS
+
+O Produto poderá possuir uma ou mais imagens.
+
+As imagens devem estar vinculadas ao Produto e não ao pedido ou à venda.
+
+A alteração ou substituição de uma imagem atual não deverá apagar a possibilidade de
+rastrear o fato histórico quando essa informação for necessária para auditoria.
+
+A política definitiva de versionamento de imagens permanece pendente.
+
+
+
+7. SITUAÇÃO DO PRODUTO
+
+A situação do Produto deverá permitir distinguir, conceitualmente, situações como:
+
+   •   ativo;
+
+   •   inativo;
+
+   •   descontinuado;
+
+   •   temporariamente indisponível.
+
+A definição definitiva dos estados e transições ainda será validada.
+
+7.1 Produto inativo
+
+A inativação não equivale à exclusão.
+
+Um Produto que deixou de ser oferecido não deve ser apagado se possuir:
+
+   •   pedidos;
+
+   •   vendas;
+
+   •   movimentações de estoque;
+
+   •   custos;
+
+   •   histórico comercial;
+
+   •   referências financeiras;
+
+   •   registros de auditoria.
+
+A preservação histórica prevalece sobre a exclusão física.
+8. PREÇO
+
+8.1 Preço vigente
+
+O preço vigente representa a condição comercial atualmente aplicável ao Produto em
+determinado contexto.
+
+Sua alteração deve produzir uma nova condição comercial sem modificar operações
+históricas.
+
+
+
+8.2 Histórico de preços
+
+O histórico deverá permitir identificar, quando aplicável:
+
+   •   valor;
+
+   •   período de vigência;
+
+   •   contexto;
+
+   •   origem;
+
+   •   responsável pela alteração;
+
+   •   data da alteração;
+
+   •   justificativa, quando exigida;
+
+   •   condição comercial relacionada.
+
+A estrutura definitiva permanece em validação.
+
+
+
+9. PREÇO EFETIVAMENTE PRATICADO
+
+Esta é uma regra estrutural do sistema.
+
+Cada Item do Pedido deve preservar o preço efetivamente aplicado àquele item.
+
+Cada Item da Venda, quando utilizado no modelo definitivo, deverá preservar o preço
+efetivamente praticado na venda.
+
+Consequentemente:
+
+o preço atual do Produto jamais deve ser utilizado para recalcular automaticamente
+o preço histórico de uma operação concluída.
+
+
+
+9.1 Exemplo
+
+Produto X:
+Período Preço vigente
+
+Janeiro     R$ 40,00
+
+Fevereiro R$ 45,00
+
+Março       R$ 50,00
+
+Operações:
+
+Operação Preço praticado
+
+Pedido 001 R$ 40,00
+
+Pedido 002 R$ 45,00
+
+Pedido 003 R$ 42,00
+
+Venda 004 R$ 50,00
+
+O valor de R$ 42,00 do Pedido 003 deverá permanecer preservado, ainda que
+posteriormente o Produto passe a ter preço de R$ 50,00.
+
+
+
+10. MÚLTIPLOS PREÇOS NO MESMO PERÍODO
+
+A arquitetura não deverá assumir antecipadamente que um único preço deve
+obrigatoriamente existir para cada Produto em determinado período.
+
+Poderão existir, conforme regras comerciais futuras:
+
+   •      preços diferentes por público;
+
+   •      preços diferentes por contexto;
+
+   •      promoções;
+
+   •      descontos;
+
+   •      condições especiais;
+
+   •      preços autorizados;
+
+   •      outras condições comerciais.
+
+Entretanto, qualquer multiplicidade deverá ocorrer dentro das regras de autorização e
+parametrização definidas pela plataforma.
+
+Não será permitido que a existência de múltiplos preços resulte em ambiguidade sobre
+qual preço foi efetivamente aplicado a uma operação.
+
+
+
+11. DESCONTO
+
+O modelo deverá permitir, quando confirmado funcionalmente, distinguir:
+Preço original → Desconto → Preço efetivo
+
+Exemplo conceitual:
+
+   •     preço original: R$ 100,00;
+
+   •     desconto: R$ 10,00;
+
+   •     preço efetivo: R$ 90,00.
+
+A arquitetura deverá preservar o valor efetivamente praticado e, quando aplicável, os
+componentes utilizados para chegar a esse valor.
+
+A política definitiva de descontos permanece pendente.
+
+
+
+12. ORIGEM DO PREÇO
+
+A origem do preço efetivamente aplicado poderá ser relevante para auditoria.
+
+Conceitualmente, poderão existir origens como:
+
+   •     preço vigente;
+
+   •     tabela de preços;
+
+   •     promoção;
+
+   •     desconto;
+
+   •     condição especial;
+
+   •     alteração autorizada;
+
+   •     preço manual autorizado.
+
+A lista definitiva não está estabelecida neste documento.
+
+O sistema não deverá inventar uma origem quando ela não estiver definida ou registrada.
+
+
+
+13. CUSTO DE AQUISIÇÃO
+
+13.1 Conceito
+
+O custo de aquisição representa o valor econômico associado à obtenção do Produto.
+
+O mesmo Produto poderá possuir custos diferentes em momentos diferentes.
+
+Exemplo:
+
+Aquisição Custo unitário
+
+Lote A       R$ 20,00
+
+Lote B       R$ 23,00
+Aquisição Custo unitário
+
+Lote C       R$ 25,00
+
+Não se deve substituir automaticamente os custos anteriores pelo custo mais recente.
+
+
+
+13.2 Histórico de custos
+
+O histórico deverá preservar, quando aplicável:
+
+   •     Produto;
+
+   •     data;
+
+   •     quantidade;
+
+   •     custo unitário;
+
+   •     custo total;
+
+   •     origem;
+
+   •     referência da aquisição;
+
+   •     responsável;
+
+   •     demais informações necessárias à rastreabilidade.
+
+A entidade definitiva de Lote de Aquisição permanece pendente de validação.
+
+
+
+14. PRODUTO, CUSTO, ESTOQUE E VENDA
+
+A arquitetura econômica conceitual deve manter a seguinte separação:
+
+Produto → Aquisição → Custo → Estoque → Venda → Receita → Resultado
+
+Cada etapa representa um conceito diferente.
+
+O fato de um Produto possuir estoque não significa que tenha sido vendido.
+
+O fato de ter sido vendido não significa necessariamente que o pagamento tenha sido
+confirmado.
+
+O fato de ter sido pago não deve ser confundido automaticamente com reconhecimento
+contábil de receita.
+
+
+
+15. RELAÇÃO COM O ESTOQUE
+
+O Produto é referência cadastral.
+
+O Estoque representa a quantidade física e operacional.
+
+O custo de aquisição pode estar relacionado às entradas de estoque.
+O modelo definitivo de:
+
+   •   lote;
+
+   •   custo médio;
+
+   •   FIFO;
+
+   •   custo específico;
+
+   •   outra metodologia;
+
+ainda não foi definido.
+
+Portanto, nenhuma metodologia de valorização de estoque deve ser presumida neste
+estágio.
+
+
+
+16. RELAÇÃO COM O PEDIDO
+
+O Pedido é o agregador comercial.
+
+O Item do Pedido identifica:
+
+   •   Produto;
+
+   •   quantidade;
+
+   •   Associado;
+
+   •   preço efetivamente aplicado;
+
+   •   situação;
+
+   •   informações necessárias ao processamento.
+
+Um Pedido poderá conter itens destinados a diferentes Associados.
+
+Assim, o Produto não determina sozinho o destinatário da operação.
+
+
+
+17. RELAÇÃO COM O ASSOCIADO
+
+O Associado não deve ser incorporado ao cadastro do Produto.
+
+A relação entre Produto e Associado ocorre no contexto da operação, especialmente no
+Item do Pedido.
+
+Isso permite que o mesmo Produto seja solicitado:
+
+   •   para Associado A;
+
+   •   para Associado B;
+
+   •   para Associado C;
+
+inclusive dentro do mesmo Pedido.
+18. RELAÇÃO COM A VENDA
+
+A Venda representa o fato comercial de venda efetivamente realizado.
+
+A arquitetura deverá preservar:
+
+   •   produto vendido;
+
+   •   quantidade;
+
+   •   preço efetivo;
+
+   •   associado relacionado quando aplicável;
+
+   •   pedido de origem quando aplicável;
+
+   •   datas relevantes;
+
+   •   demais informações necessárias à rastreabilidade.
+
+A definição definitiva do vínculo entre Pedido e Venda ainda está em validação.
+
+
+
+19. PREÇO E HISTÓRICO DE PEDIDOS
+
+Uma alteração posterior do catálogo ou preço não poderá:
+
+   •   alterar pedidos antigos;
+
+   •   alterar itens já processados;
+
+   •   alterar vendas históricas;
+
+   •   alterar valores financeiros históricos;
+
+   •   alterar resultados já calculados com base em fatos passados.
+
+Qualquer correção histórica deverá ocorrer por mecanismo controlado, auditável e
+autorizado.
+
+Não deverá ocorrer alteração silenciosa de registros históricos.
+
+
+
+20. PREÇO E HISTÓRICO DE VENDAS
+
+A Venda deverá preservar o preço efetivamente praticado no momento da operação.
+
+O preço atual do Produto será utilizado apenas para novas operações, conforme as regras
+vigentes.
+
+Uma alteração futura não deverá reprocessar automaticamente vendas anteriores.
+
+
+
+21. PREÇO E MÚLTIPLOS ASSOCIADOS
+
+Quando um único Pedido possuir itens para diferentes Associados, cada Item deverá
+preservar seus próprios valores.
+Exemplo:
+
+Item Associado Produto Qtde. Preço unitário
+
+A       Associado 1 Camiseta 1        R$ 50
+
+B       Associado 2 Lenço      2      R$ 20
+
+C       Associado 3 Distintivo 3      R$ 10
+
+A consolidação financeira por Associado será realizada a partir dos itens
+correspondentes.
+
+Não se deve utilizar o total geral do Pedido para determinar automaticamente a obrigação
+individual de cada Associado.
+
+
+
+22. RELAÇÃO COM PAGAMENTO
+
+Preço não é pagamento.
+
+Um Item poderá possuir:
+
+    •    valor devido;
+
+    •    valor pago;
+
+    •    saldo pendente.
+
+Conforme DOC-014:
+
+Saldo = Valor devido − Pagamentos válidos
+
+A definição do momento exato de geração da obrigação financeira e das regras de
+confirmação de pagamento permanece pendente.
+
+
+
+23. AUTORIZAÇÃO PARA PAGAMENTO POSTERIOR
+
+A arquitetura de catálogo e preços deve ser compatível com a autorização operacional
+definida no DOC-010.
+
+Essa autorização:
+
+    •    não altera o preço;
+
+    •    não transforma saldo em pagamento;
+
+    •    não elimina obrigação;
+
+    •    não modifica o histórico comercial;
+
+    •    não substitui o registro financeiro.
+
+Ela somente poderá permitir, dentro de sua abrangência e validade, o avanço operacional
+previsto.
+24. GOVERNANÇA DE ALTERAÇÃO DE PREÇOS
+
+Alterações de preços devem ser tratadas como mudanças operacionais controladas.
+
+Dependendo da futura matriz de autorização, poderão exigir:
+
+   •   usuário autorizado;
+
+   •   justificativa;
+
+   •   data de vigência;
+
+   •   registro histórico;
+
+   •   auditoria;
+
+   •   eventualmente aprovação adicional.
+
+A definição das alçadas permanece pendente.
+
+
+
+25. INTEGRIDADE HISTÓRICA
+
+Constitui princípio deste domínio:
+
+O presente não pode reescrever silenciosamente o passado.
+
+Alterações cadastrais futuras não devem modificar:
+
+   •   preço efetivamente praticado;
+
+   •   custo histórico;
+
+   •   quantidade movimentada;
+
+   •   valor de pedido;
+
+   •   valor de venda;
+
+   •   obrigação financeira;
+
+   •   pagamento;
+
+   •   resultado histórico.
+
+Quando uma correção for necessária, ela deverá preservar a rastreabilidade do fato
+anterior e do novo fato.
+
+
+
+26. INTEGRAÇÃO COM RELATÓRIOS
+
+Os relatórios devem consumir os dados dos domínios de origem.
+
+O módulo de relatórios não deve se tornar uma fonte paralela de verdade para:
+
+   •   preços;
+   •   custos;
+
+   •   estoque;
+
+   •   pedidos;
+
+   •   vendas;
+
+   •   pagamentos;
+
+   •   receitas;
+
+   •   resultados.
+
+Relatórios devem refletir os registros oficiais dos respectivos domínios.
+
+
+
+27. INTEGRAÇÃO FUTURA COM SISTEMA FINANCEIRO
+
+O modelo deverá permitir futura integração com sistema financeiro.
+
+Para isso, devem ser preservados separadamente:
+
+   •   Produto;
+
+   •   preço;
+
+   •   custo;
+
+   •   Pedido;
+
+   •   Item do Pedido;
+
+   •   Associado;
+
+   •   obrigação;
+
+   •   pagamento;
+
+   •   Venda;
+
+   •   Receita;
+
+   •   Resultado.
+
+Não deverá ser criada uma dependência estrutural que obrigue a plataforma a possuir,
+neste momento, um sistema financeiro completo.
+
+
+
+28. MIGRAÇÃO DOS DADOS EXISTENTES
+
+As planilhas utilizadas como AS-IS devem ser consideradas fonte histórica de análise e
+possível migração.
+
+A migração deverá considerar:
+
+   •   normalização de nomes;
+
+   •   padronização de categorias;
+   •   padronização de grupos/ramo;
+
+   •   tratamento de valores;
+
+   •   identificação de duplicidades;
+
+   •   validação de produtos;
+
+   •   preservação de histórico;
+
+   •   tratamento de datas inconsistentes;
+
+   •   identificação de registros pendentes.
+
+Não deverá ocorrer importação cega das estruturas das planilhas para o modelo
+definitivo.
+
+
+
+29. REGRAS DE NEGÓCIO
+
+RC-001 — Produto e Estoque
+
+Produto e Estoque são entidades conceitualmente distintas.
+
+RC-002 — Produto e Preço
+
+Produto e Preço são entidades conceitualmente distintas.
+
+RC-003 — Preço vigente
+
+O preço vigente representa a condição comercial atual e não reescreve valores históricos.
+
+RC-004 — Preço efetivamente praticado
+
+Cada Item do Pedido deve preservar o preço efetivamente aplicado.
+
+RC-005 — Histórico comercial
+
+Valores históricos devem permanecer preservados.
+
+RC-006 — Custo
+
+Custo de aquisição deve ser tratado separadamente do preço de venda.
+
+RC-007 — Histórico de custo
+
+Custos diferentes do mesmo Produto devem poder ser preservados ao longo do tempo.
+
+RC-008 — Venda
+
+A Venda deve preservar o preço efetivamente praticado.
+
+RC-009 — Desconto
+
+Quando aplicável, o sistema deverá preservar os valores necessários para identificar
+preço original, desconto e preço efetivo.
+
+RC-010 — Inativação
+
+Inativar Produto não significa apagar seu histórico.
+RC-011 — Pedido
+
+Pedido pode conter produtos destinados a diferentes Associados.
+
+RC-012 — Individualização
+
+Valores relacionados aos Associados devem ser derivados dos respectivos Itens do
+Pedido, e não apenas do total do Pedido.
+
+RC-013 — Pagamento
+
+Pagamento não altera o preço histórico da operação.
+
+RC-014 — Autorização
+
+Autorização para pagamento posterior não equivale a pagamento.
+
+RC-015 — Auditoria
+
+Alterações relevantes de Produto, Preço e condições comerciais devem ser auditáveis.
+
+RC-016 — Retroatividade
+
+Alterações futuras não podem alterar automaticamente fatos comerciais históricos.
+
+RC-017 — Relatórios
+
+Relatórios devem utilizar os valores históricos correspondentes aos fatos que
+representam.
+
+RC-018 — Tenant
+
+Produtos, preços, custos e estoques pertencem ao contexto do respectivo Tenant, salvo
+estruturas globais expressamente definidas pela governança.
+
+
+
+30. REQUISITOS ARQUITETURAIS
+
+CAT-001
+
+O sistema deve manter Produto separado de Estoque.
+
+CAT-002
+
+O sistema deve manter Produto separado de Preço.
+
+CAT-003
+
+O sistema deve preservar o preço efetivamente aplicado a cada Item do Pedido.
+
+CAT-004
+
+O sistema deve preservar o preço efetivamente aplicado às vendas.
+
+CAT-005
+
+O sistema deve permitir histórico de condições comerciais.
+
+CAT-006
+O sistema deve preservar custos de aquisição históricos.
+
+CAT-007
+
+O sistema não deve utilizar automaticamente o preço atual para reconstrução de
+operações históricas.
+
+CAT-008
+
+O sistema deve suportar produtos inativos sem eliminar seus registros históricos.
+
+CAT-009
+
+O sistema deve permitir classificação por categorias e agrupamentos parametrizáveis.
+
+CAT-010
+
+O sistema deve permitir imagens associadas aos Produtos.
+
+CAT-011
+
+O sistema deve preservar a relação entre Produto, Item do Pedido e Associado.
+
+CAT-012
+
+O sistema deve permitir que um Pedido contenha diferentes Produtos e diferentes
+Associados.
+
+CAT-013
+
+O sistema deve preservar a origem e os valores utilizados em condições comerciais
+quando aplicável.
+
+CAT-014
+
+O sistema deve impedir alterações históricas silenciosas.
+
+CAT-015
+
+O sistema deve manter rastreabilidade das alterações relevantes.
+
+CAT-016
+
+O sistema deve respeitar o isolamento por Tenant.
+
+CAT-017
+
+O sistema deve permitir futura integração financeira sem eliminar a separação conceitual
+dos domínios.
+
+
+
+31. PONTOS AINDA NÃO DEFINIDOS
+
+Permanecem em validação:
+
+   1. identificação definitiva do Produto;
+
+   2. estrutura final de categorias;
+   3. estrutura final de Grupos/Ramos;
+
+   4. unidade de medida;
+
+   5. variações de Produto;
+
+   6. tamanho/modelo/cor, quando aplicável;
+
+   7. estrutura definitiva de imagens;
+
+   8. múltiplas tabelas de preço;
+
+   9. preços por perfil ou contexto;
+
+   10. descontos;
+
+   11. promoções;
+
+   12. autorização de preço manual;
+
+   13. vigência de preços;
+
+   14. preço no momento da aprovação ou da solicitação;
+
+   15. momento definitivo de fixação do preço;
+
+   16. estrutura de Lote de Aquisição;
+
+   17. metodologia de valorização do estoque;
+
+   18. tratamento de devoluções;
+
+   19. tratamento de trocas;
+
+   20. tratamento de perdas;
+
+   21. integração entre venda e baixa de estoque;
+
+   22. reconhecimento de receita;
+
+   23. metodologia de custo para resultado;
+
+   24. regras de correção histórica;
+
+   25. política definitiva de exclusão/inativação;
+
+   26. regras de integração financeira.
+
+Esses pontos não devem ser decididos implicitamente durante a implementação.
+
+
+
+32. DECISÕES ARQUITETURAIS DESTE DOCUMENTO
+
+D020-001
+
+Produto é separado de Estoque.
+
+D020-002
+
+Produto é separado de Preço.
+D020-003
+
+Custo de aquisição é separado de Preço de Venda.
+
+D020-004
+
+Preço vigente não substitui preço histórico.
+
+D020-005
+
+Cada Item do Pedido deve preservar seu preço efetivamente aplicado.
+
+D020-006
+
+A Venda deve preservar o preço efetivamente praticado.
+
+D020-007
+
+Alterações futuras não podem modificar automaticamente fatos históricos.
+
+D020-008
+
+O mesmo Produto poderá possuir diferentes custos de aquisição ao longo do tempo.
+
+D020-009
+
+O modelo deve admitir condições comerciais diferentes, desde que posteriormente
+autorizadas e parametrizadas.
+
+D020-010
+
+Um Pedido poderá conter itens destinados a diferentes Associados.
+
+D020-011
+
+A consolidação financeira por Associado deve utilizar os respectivos itens e obrigações.
+
+D020-012
+
+Produto inativo não deve ser tratado como produto inexistente quando houver histórico
+associado.
+
+D020-013
+
+Relatórios não constituem fonte primária dos dados comerciais.
+
+D020-014
+
+A arquitetura deverá permanecer compatível com futura integração financeira.
+
+D020-015
+
+Nenhuma metodologia de valorização de estoque ou reconhecimento de receita será
+presumida antes de sua validação formal.
+
+
+
+33. RELAÇÃO COM A GOVERNANÇA
+Este domínio está subordinado às regras gerais estabelecidas nos documentos de
+governança.
+
+Nenhuma alteração em:
+
+   •   isolamento de Tenant;
+
+   •   autorização;
+
+   •   auditoria;
+
+   •   histórico;
+
+   •   integridade dos dados;
+
+   •   G0;
+
+   •   mecanismos de governança;
+
+poderá ser realizada simplesmente em razão de uma necessidade de alteração do
+catálogo.
+
+Da mesma forma, a possibilidade de parametrização comercial não autoriza o Tenant a
+modificar a arquitetura estrutural da plataforma.
+
+
+
+34. RELAÇÃO COM OS DOCUMENTOS ANTERIORES
+
+Este documento complementa:
+
+   •   DOC-005 — Modelo de Dados Conceitual e Entidades;
+
+   •   DOC-006 — Regras de Negócio e Processos Operacionais;
+
+   •   DOC-010 — Arquitetura dos Processos e Máquina de Estados;
+
+   •   DOC-011 — Arquitetura de Dados Operacionais e Econômicos;
+
+   •   DOC-013 — Máquina de Estados de Pedido e Item;
+
+   •   DOC-014 — Máquina de Estados Financeiros;
+
+   •   DOC-015 — Máquina de Estados de Estoque;
+
+   •   DOC-016 — Arquitetura de Autorizações, Escopos e Responsabilidades;
+
+   •   DOC-018 — Arquitetura de Relatórios;
+
+   •   DOC-019 — Arquitetura de Configuração e Parametrização.
+
+Este documento não substitui esses documentos.
+
+Quando houver necessidade de alteração de regra já estabelecida, a alteração deverá ser
+registrada pelo mecanismo formal de mudança e impacto.
+
+
+
+35. STATUS
+Status atual: CONCEITUAL / EM VALIDAÇÃO.
+
+O DOC-020 estabelece os princípios estruturais do domínio de Catálogo, Produtos,
+Preços e Histórico Comercial, mas não autoriza ainda a implementação definitiva dos
+pontos expressamente classificados como pendentes.
+
+A próxima etapa deverá aprofundar a relação entre este domínio e os processos de
+estoque, pedidos, vendas, custos, receitas e resultados, verificando especialmente os
+pontos de integração que permanecem em validação.
+

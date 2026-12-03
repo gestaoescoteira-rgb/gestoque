@@ -1,0 +1,1659 @@
+DOC-011 — ARQUITETURA DE DADOS OPERACIONAIS E ECONÔMICOS
+
+Projeto: Plataforma Comercial para Grupos Escoteiros
+Documento: DOC-011
+Versão: V0.1
+Status: CONCEITUAL / EM VALIDAÇÃO
+Natureza: Arquitetura de dados e relações operacionais/econômicas
+Dependências: DOC-003, DOC-004, DOC-005, DOC-006, DOC-007 e DOC-010
+
+
+
+1. FINALIDADE
+
+Este documento estabelece a arquitetura conceitual dos dados utilizados para
+representar as operações comerciais, de estoque e econômicas da plataforma.
+
+Seu objetivo é garantir que os principais conceitos do negócio permaneçam separados e
+rastreáveis, evitando que informações distintas sejam indevidamente consolidadas em
+um único cadastro ou evento.
+
+A arquitetura deverá preservar, no mínimo, as distinções entre:
+
+   •   Produto;
+
+   •   Preço;
+
+   •   Aquisição;
+
+   •   Custo;
+
+   •   Estoque;
+
+   •   Pedido;
+
+   •   Item do pedido;
+
+   •   Pagamento;
+
+   •   Saldo financeiro;
+
+   •   Autorização de Liberação para Pagamento Posterior;
+
+   •   Separação;
+
+   •   Entrega;
+
+   •   Venda;
+
+   •   Receita;
+
+   •   Resultado;
+
+   •   Auditoria.
+
+O documento não define tecnologia de banco de dados nem estrutura física de tabelas.
+
+
+
+2. PRINCÍPIO CENTRAL DA ARQUITETURA
+A plataforma deverá tratar operação física, operação comercial e operação financeira
+como dimensões relacionadas, porém distintas.
+
+O fato de uma operação avançar fisicamente não significa necessariamente que esteja
+financeiramente quitada.
+
+Da mesma forma:
+
+   •   existência de estoque não significa venda;
+
+   •   existência de pedido não significa venda;
+
+   •   aprovação do pedido não significa pagamento;
+
+   •   pagamento não significa entrega;
+
+   •   entrega não significa quitação;
+
+   •   autorização para pagamento posterior não significa pagamento;
+
+   •   receita não deve ser confundida com custo;
+
+   •   resultado não deve ser confundido com faturamento.
+
+A arquitetura deverá permitir que essas situações coexistam sem perda de informação.
+
+
+
+3. MODELO CONCEITUAL GERAL
+
+A cadeia conceitual principal é:
+
+Produto → Preço → Pedido → Item do Pedido → Pagamento → Saldo → Autorização de
+Liberação → Operação → Venda → Receita → Custo → Resultado
+
+Entretanto, a sequência acima não representa necessariamente uma sequência linear
+obrigatória.
+
+Os eventos podem ocorrer em momentos diferentes e deverão ser registrados
+individualmente.
+
+Exemplo:
+
+Pedido aprovado
+↓
+Pagamento parcial
+↓
+Saldo pendente
+↓
+Autorização de Liberação para Pagamento Posterior
+↓
+Separação
+↓
+Entrega
+↓
+Pagamento complementar
+↓
+Quitação
+↓
+Conclusão
+
+
+
+4. PRINCÍPIO DE HISTORICIDADE
+
+A plataforma deverá preservar os valores e decisões efetivamente praticados em cada
+operação.
+
+Nenhuma alteração futura de cadastro deverá modificar retroativamente uma operação
+histórica.
+
+Isso se aplica especialmente a:
+
+   •   preço;
+
+   •   custo;
+
+   •   quantidade;
+
+   •   descontos;
+
+   •   condições de pagamento;
+
+   •   autorização;
+
+   •   situação do pedido;
+
+   •   situação do item;
+
+   •   estoque;
+
+   •   receita;
+
+   •   custo;
+
+   •   resultado.
+
+
+
+5. ENTIDADE CONCEITUAL: TENANT
+
+5.1 Conceito
+
+Tenant representa a organização contratante que utiliza a plataforma.
+
+Cada Tenant constitui uma unidade lógica independente de operação.
+
+5.2 Regra
+
+Os dados operacionais, comerciais e econômicos deverão estar vinculados ao Tenant
+correspondente.
+
+Um Tenant não poderá visualizar ou operar dados pertencentes a outro Tenant, salvo
+através das autorizações institucionais previstas para Root.
+
+5.3 Relação
+O Tenant é o contexto superior das seguintes informações:
+
+   •   usuários;
+
+   •   associados;
+
+   •   produtos;
+
+   •   categorias;
+
+   •   preços;
+
+   •   aquisições;
+
+   •   estoque;
+
+   •   pedidos;
+
+   •   pagamentos;
+
+   •   vendas;
+
+   •   receitas;
+
+   •   custos;
+
+   •   resultados;
+
+   •   relatórios;
+
+   •   configurações;
+
+   •   auditoria operacional.
+
+
+
+6. PRODUTO
+
+6.1 Conceito
+
+Produto representa o item comercial disponibilizado pela organização.
+
+Exemplos provenientes do AS-IS:
+
+   •   distintivos;
+
+   •   arganéis;
+
+   •   lenços;
+
+   •   camisetas;
+
+   •   outros materiais comercializados.
+
+6.2 Produto não é estoque
+
+O Produto representa o item cadastrado.
+
+O Estoque representa sua quantidade e situação operacional.
+
+Portanto:
+Produto ≠ Estoque
+
+Um produto pode existir no catálogo mesmo quando:
+
+   •   não possui estoque;
+
+   •   está temporariamente indisponível;
+
+   •   aguarda reposição;
+
+   •   está desativado.
+
+
+
+7. PREÇO
+
+7.1 Conceito
+
+Preço representa uma condição comercial aplicável à venda de um produto.
+
+A plataforma deverá diferenciar:
+
+   1. preço atualmente vigente;
+
+   2. histórico de preços;
+
+   3. preço efetivamente praticado em determinada operação.
+
+7.2 Preço efetivamente praticado
+
+Cada item de pedido deverá preservar o valor unitário efetivamente aplicado naquela
+operação.
+
+Assim, uma alteração posterior do preço do produto não poderá alterar pedidos
+anteriores.
+
+7.3 Variação de preço
+
+O modelo deverá permitir que um mesmo produto seja comercializado:
+
+   •   por preços diferentes em períodos diferentes;
+
+   •   por preços diferentes no mesmo período, quando autorizado pelas regras
+       comerciais;
+
+   •   com descontos ou condições específicas;
+
+   •   por condições promocionais ou outras regras futuras.
+
+A definição exata das políticas de preço ainda permanece pendente.
+
+
+
+8. AQUISIÇÃO
+
+8.1 Conceito
+
+Aquisição representa a entrada de produtos decorrente de compra ou outro evento de
+obtenção.
+A aquisição deverá permitir preservar informações históricas relevantes, especialmente:
+
+    •   quantidade;
+
+    •   data;
+
+    •   custo;
+
+    •   fornecedor, quando aplicável;
+
+    •   referência documental, quando aplicável;
+
+    •   vínculo com movimentação de estoque.
+
+8.2 Custo histórico
+
+O custo de aquisição não deverá ser tratado como um único valor permanente do
+produto.
+
+O mesmo produto poderá apresentar custos diferentes em aquisições diferentes.
+
+Exemplo:
+
+Aquisição Quantidade Custo unitário
+
+A           50            R$ 10,00
+
+B           100           R$ 12,00
+
+C           80            R$ 11,50
+
+A arquitetura deverá preservar essa historicidade.
+
+
+
+9. ESTOQUE
+
+9.1 Conceito
+
+Estoque representa a posição física/operacional dos produtos disponíveis ou
+movimentados.
+
+A arquitetura deverá permitir identificar:
+
+    •   entradas;
+
+    •   saídas;
+
+    •   ajustes;
+
+    •   saldo;
+
+    •   origem da movimentação;
+
+    •   destino ou motivo da movimentação;
+
+    •   data;
+
+    •   responsável;
+    •    vínculo com operação correspondente.
+
+9.2 Movimentação
+
+Toda alteração relevante do estoque deverá possuir origem identificável.
+
+Exemplos:
+
+    •    aquisição;
+
+    •    venda;
+
+    •    entrega;
+
+    •    ajuste;
+
+    •    perda;
+
+    •    devolução;
+
+    •    outro evento formalmente definido.
+
+Os eventos ainda não definidos deverão permanecer como requisitos pendentes, não
+como regras inventadas.
+
+
+
+10. PEDIDO
+
+10.1 Conceito
+
+Pedido representa a intenção formal de aquisição apresentada pelo solicitante.
+
+O pedido poderá conter diversos itens.
+
+10.2 Pedido como agregador
+
+O pedido é um agrupador comercial.
+
+Ele não deverá obrigar todos os seus itens a estarem sempre na mesma situação
+operacional.
+
+Exemplo:
+
+Item Situação
+
+A       Aprovado
+
+B       Aguardando reposição
+
+C       Cancelado
+
+D       Aprovado
+
+Portanto:
+
+Pedido ≠ Item do Pedido
+11. ITEM DO PEDIDO
+
+11.1 Conceito
+
+O Item do Pedido representa a unidade mínima de processamento comercial do pedido.
+
+Cada item deverá possuir ciclo de vida próprio.
+
+11.2 Consequência arquitetural
+
+A arquitetura deverá permitir que diferentes itens de um mesmo pedido estejam
+simultaneamente em situações distintas.
+
+Exemplo:
+
+Pedido 1001
+
+    •   Item A → pago e separado;
+
+    •   Item B → aguardando reposição;
+
+    •   Item C → cancelado;
+
+    •   Item D → pendente de pagamento.
+
+Isso deverá ser possível sem perda da unidade lógica do pedido.
+
+
+
+12. SOLICITANTE E ASSOCIADO
+
+O modelo deverá manter a distinção entre:
+
+Usuário/solicitante
+
+e
+
+Associado escotista beneficiário do item.
+
+O solicitante pode realizar o pedido em nome de outra pessoa.
+
+Exemplo:
+
+Responsável realiza pedido para um jovem associado.
+
+Nesse caso:
+
+    •   solicitante = responsável;
+
+    •   associado = jovem;
+
+    •   produto = item solicitado;
+
+    •   pedido = operação comercial.
+
+Essa distinção deverá ser preservada para operação, relatórios e histórico.
+
+
+
+13. PAGAMENTO
+13.1 Conceito
+
+Pagamento representa o valor efetivamente recebido pela organização.
+
+O pagamento não deverá ser confundido com:
+
+     •    pedido;
+
+     •    aprovação;
+
+     •    autorização;
+
+     •    venda;
+
+     •    entrega.
+
+13.2 Formas inicialmente previstas
+
+Foram identificadas como formas iniciais:
+
+     •    depósito bancário;
+
+     •    transferência;
+
+     •    PIX.
+
+Outros meios poderão ser incorporados futuramente.
+
+13.3 Pagamento parcial
+
+A arquitetura deverá permitir pagamento parcial quando essa regra for adotada pelo
+processo definitivo.
+
+Nesse caso:
+
+Valor devido ≠ Valor pago
+
+e:
+
+Saldo financeiro = Valor devido − Valor pago
+
+
+
+14. SALDO FINANCEIRO
+
+14.1 Conceito
+
+Saldo financeiro representa a obrigação financeira ainda não liquidada.
+
+Modelo conceitual:
+
+Saldo = Valor devido − Pagamentos efetivamente reconhecidos
+
+14.2 Exemplo
+
+Pedido:
+
+Valor devido: R$ 500,00
+
+Pagamento inicial:
+R$ 300,00
+
+Saldo:
+
+R$ 200,00
+
+A existência do saldo não deverá ser eliminada pela liberação excepcional da operação.
+
+
+
+15. AUTORIZAÇÃO DE LIBERAÇÃO PARA PAGAMENTO POSTERIOR
+
+15.1 Conceito
+
+A Autorização de Liberação para Pagamento Posterior é uma autorização operacional que
+permite que determinada operação avance mesmo quando ainda exista obrigação
+financeira pendente.
+
+Ela foi introduzida no DOC-010 como mecanismo para permitir a continuidade controlada
+da operação.
+
+15.2 Natureza
+
+Neste momento, a autorização deverá ser tratada conceitualmente como:
+
+mecanismo interno de autorização operacional.
+
+Não se deverá presumir, nesta fase, que ela constitua juridicamente:
+
+   •     operação de crédito;
+
+   •     financiamento;
+
+   •     empréstimo;
+
+   •     venda a prazo;
+
+   •     outro instituto jurídico específico.
+
+Essa definição dependerá de análise posterior.
+
+15.3 A autorização não é pagamento
+
+A autorização não altera o valor efetivamente pago.
+
+Portanto:
+
+Autorização ≠ Pagamento
+
+Se houver:
+
+Valor devido = R$ 500,00
+Valor pago = R$ 300,00
+Saldo = R$ 200,00
+
+a autorização para liberação não poderá transformar os R$ 200,00 em valor pago.
+
+
+
+16. DADOS DA AUTORIZAÇÃO
+A autorização deverá ser capaz de preservar, conceitualmente:
+
+   •   identificador;
+
+   •   pedido relacionado;
+
+   •   item ou itens abrangidos;
+
+   •   responsável pela solicitação;
+
+   •   responsável pela análise;
+
+   •   responsável pela autorização;
+
+   •   data;
+
+   •   valor abrangido;
+
+   •   condição;
+
+   •   limite, quando aplicável;
+
+   •   validade;
+
+   •   situação;
+
+   •   justificativa;
+
+   •   histórico;
+
+   •   auditoria.
+
+A estrutura definitiva ainda não está definida.
+
+
+
+17. SEPARAÇÃO DE RESPONSABILIDADES
+
+Sempre que aplicável, o processo deverá permitir distinguir:
+
+   1. quem solicitou;
+
+   2. quem analisou;
+
+   3. quem autorizou;
+
+   4. quem executou;
+
+   5. quem confirmou o pagamento;
+
+   6. quem encerrou a operação.
+
+Essa separação é particularmente importante para operações liberadas
+excepcionalmente.
+
+
+
+18. ESTADOS CONCEITUAIS DA AUTORIZAÇÃO
+
+A autorização poderá assumir, conceitualmente, estados como:
+   •   Solicitada;
+
+   •   Em análise;
+
+   •   Autorizada;
+
+   •   Negada;
+
+   •   Utilizada;
+
+   •   Expirada;
+
+   •   Cancelada;
+
+   •   Encerrada.
+
+Esses estados ainda deverão ser validados antes da implementação.
+
+
+
+19. OPERAÇÃO FÍSICA
+
+A arquitetura deverá separar o avanço físico da operação de sua situação financeira.
+
+Exemplo:
+
+Pagamento parcial
+↓
+Autorização válida
+↓
+Separação
+↓
+Entrega
+↓
+Saldo pendente
+↓
+Pagamento final
+↓
+Conclusão
+
+Assim, um item poderá estar fisicamente entregue sem estar financeiramente quitado.
+
+
+
+20. VENDA
+
+20.1 Conceito
+
+Venda representa a operação comercial efetivamente realizada.
+
+Pedido e venda não deverão ser considerados automaticamente como sinônimos.
+
+Um pedido pode:
+
+   •   ser cancelado;
+
+   •   ser parcialmente atendido;
+     •   possuir itens pendentes;
+
+     •   possuir itens não vendidos;
+
+     •   resultar em uma ou mais operações efetivamente realizadas, conforme regra
+         futura.
+
+20.2 Venda parcial
+
+A arquitetura deverá permitir venda parcial.
+
+Exemplo:
+
+Pedido com quatro itens:
+
+     •   Item A → vendido;
+
+     •   Item B → vendido;
+
+     •   Item C → aguardando;
+
+     •   Item D → cancelado.
+
+A venda deverá representar somente os itens efetivamente comercializados.
+
+
+
+21. PREÇO DA VENDA
+
+O preço efetivamente praticado deverá ser preservado na operação de venda.
+
+A alteração posterior do preço do produto não poderá alterar a venda histórica.
+
+Deverá ser possível distinguir:
+
+Preço cadastrado atual
+
+de
+
+Preço aplicado no momento da operação.
+
+
+
+22. RECEITA
+
+22.1 Conceito
+
+Receita representa o valor econômico reconhecido segundo a regra contábil/gerencial
+que vier a ser definida para a plataforma.
+
+Neste estágio, não deverá ser presumido que:
+
+Receita = Pagamento
+
+nem que:
+
+Receita = Pedido
+
+nem que:
+
+Receita = Venda em qualquer situação sem regra adicional.
+A regra definitiva de reconhecimento de receita permanece pendente.
+
+
+
+23. CUSTO
+
+Custo representa o valor econômico associado à obtenção dos produtos
+comercializados.
+
+O custo poderá depender do método de apuração que futuramente for adotado.
+
+Neste momento, não está definido se será utilizado, por exemplo:
+
+   •   custo médio;
+
+   •   custo específico;
+
+   •   FIFO;
+
+   •   outro método.
+
+Essa decisão deverá ser formalizada antes da implementação do cálculo econômico.
+
+
+
+24. RESULTADO
+
+O resultado econômico deverá ser tratado conceitualmente como decorrência da relação
+entre receita e custo.
+
+Modelo simplificado:
+
+Resultado = Receita − Custo
+
+Entretanto, essa expressão não constitui ainda a definição completa do resultado
+gerencial da plataforma.
+
+Poderão existir futuramente:
+
+   •   descontos;
+
+   •   perdas;
+
+   •   devoluções;
+
+   •   ajustes;
+
+   •   despesas;
+
+   •   outras variáveis.
+
+Esses elementos ainda não estão definidos e não deverão ser inventados na
+implementação.
+
+
+
+25. RELAÇÃO ENTRE OS PRINCIPAIS CONCEITOS
+Conceito        Representa                     Não deve ser confundido com
+
+Produto         Item comercial                 Estoque
+
+Preço           Condição comercial             Custo
+
+Aquisição       Obtenção do produto            Venda
+
+Custo           Valor econômico de aquisição   Preço de venda
+
+Estoque         Posição física                 Produto
+
+Pedido          Intenção/operação comercial    Pagamento
+
+Item do Pedido Unidade de processamento        Pedido inteiro
+
+Pagamento       Valor recebido                 Autorização
+
+Saldo           Valor ainda devido             Pagamento
+
+Autorização     Permissão operacional          Pagamento
+
+Separação       Preparação física              Venda
+
+Entrega         Disponibilização ao destinatário Quitação
+
+Venda           Operação comercial realizada   Pedido
+
+Receita         Valor econômico reconhecido    Pagamento
+
+Resultado       Relação econômica              Receita
+
+
+
+26. FLUXO DE DADOS OPERACIONAIS
+
+O fluxo conceitual principal é:
+
+Produto
+
+↓
+
+Disponibilidade / Estoque
+
+↓
+
+Pedido
+
+↓
+
+Itens do Pedido
+
+↓
+
+Análise por Item
+
+↓
+Aprovação / Espera / Cancelamento
+
+↓
+
+Pagamento
+
+↓
+
+Saldo
+
+↓
+
+Autorização de Liberação, quando necessária
+
+↓
+
+Separação
+
+↓
+
+Entrega
+
+↓
+
+Venda
+
+↓
+
+Baixa/Movimentação de Estoque
+
+↓
+
+Receita / Custo
+
+↓
+
+Resultado
+
+
+
+27. FLUXO FINANCEIRO
+
+O fluxo financeiro deverá ser representado separadamente:
+
+Valor devido
+
+↓
+
+Pagamento 1
+
+↓
+
+Saldo
+
+↓
+
+Pagamento 2
+
+↓
+
+Saldo
+↓
+
+Quitação
+
+A autorização operacional não altera essa cadeia.
+
+Ela apenas poderá permitir avanço operacional enquanto o saldo existir.
+
+
+
+28. FLUXO EXCEPCIONAL
+
+Fluxo conceitual:
+
+Pedido aprovado
+
+↓
+
+Pagamento insuficiente ou ainda não finalizado
+
+↓
+
+Saldo financeiro existente
+
+↓
+
+Solicitação de liberação posterior
+
+↓
+
+Análise
+
+↓
+
+Autorização
+
+↓
+
+Liberação excepcional
+
+↓
+
+Separação
+
+↓
+
+Entrega
+
+↓
+
+Pendência financeira
+
+↓
+
+Pagamento final
+
+↓
+
+Quitação
+
+↓
+Conclusão
+
+
+
+29. INTEGRIDADE HISTÓRICA
+
+A arquitetura deverá garantir que eventos históricos sejam preservados.
+
+Exemplo:
+
+Produto X:
+
+      •   preço atual: R$ 35,00.
+
+Pedido histórico:
+
+      •   preço aplicado: R$ 30,00.
+
+A alteração do preço atual para R$ 35,00 não poderá alterar o pedido histórico para R$
+35,00.
+
+O mesmo princípio se aplica ao custo.
+
+
+
+30. INTEGRIDADE DO ESTOQUE
+
+O saldo de estoque deverá decorrer das movimentações reconhecidas.
+
+A arquitetura deverá permitir rastrear:
+
+Saldo atual
+
+até
+
+Movimentações que produziram esse saldo.
+
+Não deverá existir dependência exclusiva de um valor manual sem possibilidade de
+rastreamento.
+
+
+
+31. AUDITORIA
+
+Os eventos relevantes deverão possuir rastreabilidade.
+
+Especialmente:
+
+      •   criação;
+
+      •   alteração;
+
+      •   aprovação;
+
+      •   cancelamento;
+
+      •   pagamento;
+
+      •   autorização;
+
+      •   utilização da autorização;
+   •   separação;
+
+   •   entrega;
+
+   •   venda;
+
+   •   movimentação de estoque;
+
+   •   alterações de preço;
+
+   •   alterações de custo;
+
+   •   alterações de permissões;
+
+   •   alterações de configuração;
+
+   •   operações realizadas sob contexto Root.
+
+A auditoria deverá preservar, quando aplicável:
+
+   •   quem;
+
+   •   quando;
+
+   •   o quê;
+
+   •   contexto;
+
+   •   origem;
+
+   •   operação;
+
+   •   situação anterior;
+
+   •   situação posterior;
+
+   •   justificativa, quando exigida.
+
+
+
+32. ROOT E DADOS ECONÔMICOS
+
+O Root poderá possuir autoridade institucional para visualizar informações entre Tenants
+conforme a matriz de autoridade definida nos documentos de governança.
+
+Essa autoridade deverá ser diferenciada de autorização para alteração.
+
+Portanto:
+
+Visualizar ≠ Alterar
+
+O acesso do Root em contexto de Tenant deverá preservar:
+
+   •   identidade real do Root;
+
+   •   Tenant acessado;
+
+   •   operação realizada;
+
+   •   data/hora;
+   •   ação;
+
+   •   demais informações de auditoria aplicáveis.
+
+
+
+33. RELATÓRIOS E DADOS ECONÔMICOS
+
+Relatórios deverão utilizar os dados conceituais corretos.
+
+Não deverá ser permitido produzir indicadores misturando conceitos incompatíveis.
+
+Exemplos de indicadores distintos:
+
+Operacionais
+
+   •   estoque;
+
+   •   entradas;
+
+   •   saídas;
+
+   •   pedidos;
+
+   •   itens pendentes.
+
+Comerciais
+
+   •   vendas;
+
+   •   quantidade vendida;
+
+   •   preço praticado;
+
+   •   pedidos aprovados.
+
+Financeiros
+
+   •   valores pagos;
+
+   •   valores pendentes;
+
+   •   saldos;
+
+   •   quitações.
+
+Econômicos
+
+   •   receita;
+
+   •   custo;
+
+   •   margem;
+
+   •   resultado.
+
+O acesso deverá respeitar a autorização definida no DOC-005 e DOC-006.
+
+
+
+34. EXPORTAÇÃO
+Quando houver exportação de dados, a autorização deverá ser aplicada também ao
+conteúdo exportado.
+
+Não deverá ser possível utilizar uma exportação para contornar restrições de acesso
+existentes na interface.
+
+
+
+35. MULTI-TENANT
+
+Todos os dados operacionais deverão possuir contexto de Tenant.
+
+A separação deverá ser preservada para:
+
+   •   produtos;
+
+   •   preços;
+
+   •   estoque;
+
+   •   pedidos;
+
+   •   pagamentos;
+
+   •   vendas;
+
+   •   receitas;
+
+   •   custos;
+
+   •   resultados;
+
+   •   relatórios;
+
+   •   auditoria.
+
+Exceções institucionais para Root deverão seguir a governança definida no DOC-003.
+
+
+
+36. INTEGRAÇÃO FINANCEIRA FUTURA
+
+A arquitetura deverá permanecer preparada para futura integração com sistema
+financeiro.
+
+Isso não significa implementar agora:
+
+   •   contabilidade;
+
+   •   contas a pagar;
+
+   •   contas a receber;
+
+   •   conciliação bancária;
+
+   •   emissão fiscal;
+
+   •   integração bancária;
+
+   •   outros módulos financeiros.
+Significa apenas evitar uma arquitetura que impeça essas futuras integrações.
+
+
+
+37. MIGRAÇÃO DAS PLANILHAS
+
+Os dados existentes nas planilhas deverão ser tratados como fonte AS-IS.
+
+A migração futura deverá:
+
+   1. identificar dados;
+
+   2. classificar;
+
+   3. normalizar;
+
+   4. validar;
+
+   5. identificar inconsistências;
+
+   6. preservar históricos relevantes;
+
+   7. definir regras de conversão;
+
+   8. registrar exceções.
+
+Não deverá ocorrer importação cega.
+
+Exemplos identificados anteriormente:
+
+   •   variações de nomenclatura;
+
+   •   diferenças de grafia;
+
+   •   datas potencialmente placeholders;
+
+   •   produtos repetidos ou variantes;
+
+   •   custos diferentes ao longo do tempo.
+
+Esses elementos deverão ser tratados durante a definição da estratégia de migração.
+
+
+
+38. DADOS PENDENTES DE DEFINIÇÃO
+
+Permanecem pendentes:
+
+38.1 Preços
+
+   •   origem do preço;
+
+   •   política de desconto;
+
+   •   promoções;
+
+   •   preço manual autorizado;
+
+   •   múltiplas tabelas de preço.
+
+38.2 Estoque
+   •   reserva;
+
+   •   estoque comprometido;
+
+   •   momento exato da baixa;
+
+   •   devolução;
+
+   •   perdas;
+
+   •   ajustes.
+
+38.3 Pagamento
+
+   •   pagamento parcial;
+
+   •   pagamento por item;
+
+   •   pagamento por pedido;
+
+   •   pagamento por etapas;
+
+   •   comprovante;
+
+   •   confirmação;
+
+   •   conciliação.
+
+38.4 Autorização
+
+   •   quem pode solicitar;
+
+   •   quem pode autorizar;
+
+   •   necessidade de dupla autorização;
+
+   •   limites;
+
+   •   prazo de validade;
+
+   •   revogação;
+
+   •   consequências do não pagamento;
+
+   •   tratamento de inadimplência.
+
+38.5 Econômico
+
+   •   reconhecimento da receita;
+
+   •   método de custo;
+
+   •   cálculo de margem;
+
+   •   composição do resultado.
+
+38.6 Venda
+
+   •   momento formal da venda;
+
+   •   vínculo obrigatório com pedido;
+   •     venda direta;
+
+   •     devolução/cancelamento.
+
+
+
+39. REQUISITOS ARQUITETURAIS DERIVADOS
+
+DA-001
+
+Todo dado operacional deverá possuir contexto de Tenant.
+
+DA-002
+
+Produto e estoque deverão permanecer conceitualmente separados.
+
+DA-003
+
+Preço e custo deverão permanecer separados.
+
+DA-004
+
+Preço atual não poderá alterar preço histórico efetivamente praticado.
+
+DA-005
+
+Custo atual não poderá alterar custo histórico de operação.
+
+DA-006
+
+Pedido deverá suportar múltiplos itens.
+
+DA-007
+
+Item do pedido deverá possuir ciclo de vida próprio.
+
+DA-008
+
+Itens de um mesmo pedido poderão possuir situações diferentes.
+
+DA-009
+
+Pagamento deverá ser registrado independentemente da aprovação do pedido.
+
+DA-010
+
+Saldo financeiro deverá ser calculável a partir dos valores devidos e pagos conforme regra
+definitiva.
+
+DA-011
+
+Autorização de Liberação não deverá ser registrada como pagamento.
+
+DA-012
+
+Autorização de Liberação deverá possuir histórico e auditoria.
+
+DA-013
+
+Operação física poderá avançar com saldo financeiro pendente quando existir
+autorização válida.
+DA-014
+
+Entrega não deverá ser interpretada automaticamente como quitação.
+
+DA-015
+
+Venda deverá refletir somente os itens efetivamente comercializados.
+
+DA-016
+
+Dados econômicos deverão preservar historicidade.
+
+DA-017
+
+Relatórios deverão respeitar autorização de acesso.
+
+DA-018
+
+Exportações deverão respeitar as mesmas restrições de autorização.
+
+DA-019
+
+Auditoria deverá ser transversal.
+
+DA-020
+
+A arquitetura deverá permanecer preparada para futuras integrações financeiras sem
+exigir sua implementação neste estágio.
+
+
+
+40. DECISÕES ARQUITETURAIS
+
+D011-001
+
+A arquitetura separará Produto de Estoque.
+
+D011-002
+
+A arquitetura separará Preço de Custo.
+
+D011-003
+
+O preço efetivamente praticado será preservado no contexto da operação.
+
+D011-004
+
+O custo histórico será preservado por aquisição/operação conforme modelo
+posteriormente definido.
+
+D011-005
+
+Pedido será tratado como agregador de itens.
+
+D011-006
+
+Cada item terá ciclo de vida próprio.
+
+D011-007
+
+Pagamento será tratado separadamente do pedido.
+D011-008
+
+Saldo financeiro será tratado separadamente do pagamento.
+
+D011-009
+
+Autorização de Liberação será tratada separadamente do pagamento.
+
+D011-010
+
+Uma autorização poderá permitir avanço operacional enquanto houver saldo pendente,
+conforme regras de autorização.
+
+D011-011
+
+Entrega não representará automaticamente quitação.
+
+D011-012
+
+Venda deverá representar somente operação efetivamente realizada.
+
+D011-013
+
+Receita, custo e resultado permanecerão como conceitos econômicos distintos.
+
+D011-014
+
+Relatórios serão submetidos a autorização.
+
+D011-015
+
+Exportações também serão submetidas a autorização.
+
+D011-016
+
+A arquitetura deverá manter compatibilidade conceitual com futura integração financeira.
+
+
+
+41. PONTOS QUE NÃO DEVEM SER IMPLEMENTADOS AINDA
+
+Até validação formal, não deverão ser definidos unilateralmente:
+
+   •   banco de dados;
+
+   •   tabelas físicas;
+
+   •   chaves físicas;
+
+   •   tecnologia;
+
+   •   framework;
+
+   •   API;
+
+   •   método de custo;
+
+   •   regra definitiva de reconhecimento de receita;
+
+   •   regra definitiva de pagamento parcial;
+   •   mecanismo definitivo de crédito/liberação;
+
+   •   limites financeiros;
+
+   •   perfis definitivos de autorização;
+
+   •   política de inadimplência;
+
+   •   regras fiscais;
+
+   •   integração financeira.
+
+Esses elementos pertencem às próximas etapas de especificação e decisão.
+
+
+
+42. CRITÉRIO DE CONSISTÊNCIA
+
+Antes da implementação, deverá ser possível responder afirmativamente às seguintes
+perguntas:
+
+   1. É possível saber qual produto foi solicitado?
+
+   2. É possível saber qual item pertence a qual pedido?
+
+   3. É possível saber quem solicitou?
+
+   4. É possível saber para qual associado o item foi solicitado?
+
+   5. É possível saber qual preço foi efetivamente praticado?
+
+   6. É possível saber qual valor foi efetivamente pago?
+
+   7. É possível saber quanto permanece pendente?
+
+   8. É possível saber se houve autorização para pagamento posterior?
+
+   9. É possível saber quem autorizou?
+
+   10. É possível saber quais itens avançaram?
+
+   11. É possível saber quais itens foram cancelados?
+
+   12. É possível saber quais itens foram efetivamente vendidos?
+
+   13. É possível saber quais movimentações alteraram o estoque?
+
+   14. É possível identificar receita e custo sem misturá-los?
+
+   15. É possível rastrear o resultado?
+
+   16. É possível determinar quem pode visualizar cada informação?
+
+   17. É possível auditar alterações relevantes?
+
+   18. É possível manter os dados isolados por Tenant?
+
+Caso alguma resposta seja negativa, o modelo deverá ser revisado antes da
+implementação.
+43. STATUS DO DOCUMENTO
+
+Status atual: CONCEITUAL / EM VALIDAÇÃO
+
+Este documento consolida a arquitetura conceitual dos dados operacionais e
+econômicos, mas não constitui ainda modelo físico de banco de dados.
+
+A implementação somente deverá ocorrer após validação dos processos, regras e
+decisões pendentes.
+
+
+
+44. PRÓXIMA ETAPA
+
+A próxima etapa recomendada é:
+
+DOC-012 — Arquitetura de Integração entre Catálogo, Estoque, Pedido, Pagamento,
+Autorização, Venda e Relatórios
+
+O DOC-012 deverá transformar o modelo conceitual de dados em uma arquitetura
+integrada de fluxos, definindo:
+
+   •   eventos;
+
+   •   dependências;
+
+   •   pontos de transição;
+
+   •   responsabilidades;
+
+   •   entradas;
+
+   •   saídas;
+
+   •   gatilhos;
+
+   •   condições;
+
+   •   bloqueios;
+
+   •   exceções;
+
+   •   rastreabilidade;
+
+   •   pontos de integração futura.
+
+Somente depois dessa consolidação deverá ser avaliada a passagem para uma
+especificação mais próxima da implementação.
+

@@ -1,0 +1,1981 @@
+DOC-013 — MÁQUINA DE ESTADOS DE PEDIDO E ITEM DO PEDIDO
+
+Projeto: Plataforma Comercial para Grupos Escoteiros
+Documento: DOC-013
+Versão: V0.1
+Status: CONCEITUAL / EM VALIDAÇÃO
+Natureza: Máquina de estados, transições e regras de ciclo de vida
+Dependências: DOC-003, DOC-005, DOC-006, DOC-007, DOC-010, DOC-011 e DOC-
+012
+
+
+
+1. FINALIDADE
+
+Este documento define a máquina de estados conceitual dos:
+
+   •   Pedidos;
+
+   •   Itens dos Pedidos.
+
+O objetivo é estabelecer de forma inequívoca:
+
+   •   quais estados podem existir;
+
+   •   como um estado pode mudar;
+
+   •   quem pode provocar ou autorizar a mudança;
+
+   •   quais condições devem ser satisfeitas;
+
+   •   quais mudanças são proibidas;
+
+   •   quais efeitos cada transição produz;
+
+   •   como pedidos parcialmente processados devem ser tratados;
+
+   •   como situações financeiras e operacionais interagem;
+
+   •   como a Autorização de Liberação para Pagamento Posterior interfere no ciclo de
+       vida.
+
+Este documento não define código, banco de dados ou implementação técnica.
+
+
+
+2. PRINCÍPIO FUNDAMENTAL
+
+O Pedido é um agregador.
+
+O Item do Pedido possui ciclo de vida próprio.
+
+Portanto:
+
+O estado do Pedido não deverá ser utilizado para substituir o estado individual dos
+seus Itens.
+
+Um Pedido poderá conter simultaneamente:
+
+   •   item aprovado;
+    •    item aguardando reposição;
+
+    •    item cancelado;
+
+    •    item pago;
+
+    •    item em separação;
+
+    •    item entregue;
+
+    •    item pendente financeiramente.
+
+
+
+3. DIFERENÇA ENTRE PEDIDO E ITEM
+
+3.1 Pedido
+
+Representa a operação comercial como um todo.
+
+3.2 Item
+
+Representa cada produto e quantidade solicitados.
+
+Exemplo:
+
+Pedido 1001
+
+Item Produto Situação
+
+1       Camiseta Em separação
+
+2       Distintivo Aguardando reposição
+
+3       Lenço     Cancelado
+
+4       Arganel   Pendente de pagamento
+
+O Pedido não poderá simplesmente ser classificado como “Pendente” e perder essas
+informações.
+
+
+
+4. PRINCÍPIO DE PRECEDÊNCIA
+
+A situação do Item possui precedência operacional sobre uma classificação resumida do
+Pedido.
+
+O estado global do Pedido deverá ser derivado da situação dos seus itens e das
+condições financeiras e operacionais aplicáveis, e não utilizado como substituto
+dessas informações.
+
+
+
+5. ESTADOS CONCEITUAIS DO ITEM
+
+A máquina de estados deverá suportar, conceitualmente, os seguintes estados:
+
+    1. Rascunho;
+   2. Solicitado;
+
+   3. Em análise;
+
+   4. Aprovado;
+
+   5. Aguardando reposição;
+
+   6. Cancelado;
+
+   7. Aguardando pagamento;
+
+   8. Parcialmente pago;
+
+   9. Liberado excepcionalmente;
+
+   10. Em separação;
+
+   11. Separado;
+
+   12. Em entrega;
+
+   13. Entregue;
+
+   14. Pendente de pagamento;
+
+   15. Concluído.
+
+Alguns desses estados representam situações operacionais, enquanto outros
+representam condições que poderão coexistir conceitualmente com aspectos
+financeiros.
+
+A definição técnica de composição entre estados deverá ser realizada posteriormente.
+
+
+
+6. OBSERVAÇÃO SOBRE ESTADOS E ATRIBUTOS
+
+Nem toda informação relevante precisa necessariamente ser representada como um
+único estado.
+
+Por exemplo:
+
+“Parcialmente pago”
+
+pode ser uma situação financeira do item.
+
+Enquanto:
+
+“Em separação”
+
+é uma situação operacional.
+
+Por isso, a arquitetura definitiva deverá evitar uma explosão desnecessária de estados
+combinatórios.
+
+Exemplo que deverá ser evitado:
+
+   •   Aprovado;
+        •   Aprovado parcialmente pago;
+
+        •   Aprovado pago;
+
+        •   Aprovado pago com autorização;
+
+        •   Aprovado parcialmente pago com autorização;
+
+        •   Aprovado parcialmente pago em separação;
+
+        •   etc.
+
+O modelo conceitual deverá manter a separação entre:
+
+ciclo operacional
+
+e
+
+situação financeira.
+
+
+
+7. ESTADOS OPERACIONAIS PRINCIPAIS
+
+Para fins de fluxo operacional, os estados principais são:
+
+RASCUNHO
+
+    ↓
+
+SOLICITADO
+
+    ↓
+
+EM ANÁLISE
+
+    ↓
+
+APROVADO
+
+    ↓
+
+┌───────────────────────────────┐
+
+│                    │
+
+↓                    ↓
+
+AGUARDANDO REPOSIÇÃO              AGUARDANDO PAGAMENTO
+
+│                    │
+
+│                    ↓
+
+│                  LIBERAÇÃO NORMAL
+
+│                    │
+
+│                    ↓
+
+│                  EM SEPARAÇÃO
+│               │
+
+└──────────────→ REANÁLISE ←────┘
+
+               ↓
+
+             SEPARADO
+
+               ↓
+
+             EM ENTREGA
+
+               ↓
+
+             ENTREGUE
+
+               ↓
+
+             CONCLUÍDO
+
+Existe ainda o fluxo excepcional:
+
+AGUARDANDO PAGAMENTO
+
+    ↓
+
+SOLICITAÇÃO DE LIBERAÇÃO
+
+    ↓
+
+AUTORIZAÇÃO
+
+    ↓
+
+LIBERADO EXCEPCIONALMENTE
+
+    ↓
+
+EM SEPARAÇÃO
+
+    ↓
+
+SEPARADO
+
+    ↓
+
+EM ENTREGA
+
+    ↓
+
+ENTREGUE
+
+    ↓
+
+PENDENTE DE PAGAMENTO
+
+    ↓
+
+PAGAMENTO FINAL
+
+    ↓
+CONCLUÍDO
+
+
+
+8. ESTADO: RASCUNHO
+
+8.1 Conceito
+
+Estado inicial durante a preparação do pedido, antes de sua submissão formal.
+
+8.2 Características
+
+Enquanto estiver em Rascunho:
+
+   •   itens podem ser adicionados;
+
+   •   itens podem ser removidos;
+
+   •   quantidades podem ser ajustadas;
+
+   •   dados ainda não constituem pedido formal submetido.
+
+8.3 Transição
+
+Rascunho → Solicitado
+
+quando o usuário confirmar o envio.
+
+
+
+9. ESTADO: SOLICITADO
+
+Representa o pedido formalmente enviado.
+
+Nesse momento:
+
+   •   o pedido passa a possuir identidade própria;
+
+   •   seus itens são registrados;
+
+   •   o histórico passa a ser formal;
+
+   •   alterações passam a obedecer às regras do pedido.
+
+
+
+10. ESTADO: EM ANÁLISE
+
+Representa a avaliação do pedido e/ou de seus itens.
+
+A análise deverá verificar, conforme aplicável:
+
+   •   disponibilidade;
+
+   •   situação do produto;
+
+   •   possibilidade de reposição;
+
+   •   quantidade;
+
+   •   condições comerciais;
+    •    demais regras aplicáveis.
+
+A análise poderá produzir resultados diferentes para cada item.
+
+
+
+11. APROVAÇÃO POR ITEM
+
+A aprovação deverá ocorrer no nível do item.
+
+Exemplo:
+
+Item Resultado
+
+A       Aprovado
+
+B       Aguardando reposição
+
+C       Cancelado
+
+D       Aprovado
+
+Isso significa que a aprovação não precisa ser uniforme para todo o pedido.
+
+
+
+12. ESTADO: APROVADO
+
+Um item entra em Aprovado quando sua análise estiver concluída positivamente.
+
+A aprovação não significa automaticamente:
+
+    •    pagamento;
+
+    •    separação;
+
+    •    entrega;
+
+    •    venda;
+
+    •    conclusão.
+
+Ela significa que o item está autorizado a prosseguir segundo as demais condições.
+
+
+
+13. ESTADO: AGUARDANDO REPOSIÇÃO
+
+Utilizado quando:
+
+    •    o item não está disponível;
+
+    •    existe expectativa de reposição;
+
+    •    o item permanece ativo no pedido.
+
+Esse estado não significa:
+
+    •    cancelamento;
+     •   rejeição definitiva;
+
+     •   conclusão.
+
+
+
+14. REANÁLISE DE ITEM EM ESPERA
+
+Um item em Aguardando Reposição poderá retornar à análise quando existir nova
+informação.
+
+Exemplo:
+
+Aguardando Reposição
+
+↓
+
+Produto recebido
+
+↓
+
+Reanálise
+
+↓
+
+Aprovado
+
+ou
+
+Cancelado
+
+A decisão deverá ser registrada.
+
+
+
+15. CANCELAMENTO DO ITEM
+
+Um item poderá ser cancelado individualmente.
+
+Motivos possíveis incluem, conforme regra formal:
+
+     •   produto não será mais adquirido;
+
+     •   impossibilidade definitiva de atendimento;
+
+     •   solicitação do interessado;
+
+     •   outra condição formalmente prevista.
+
+O motivo deverá ser registrado.
+
+
+
+16. REGRA DE NÃO PROPAGAÇÃO DO CANCELAMENTO
+
+Cancelar um item:
+
+não cancela automaticamente o pedido inteiro.
+
+Exemplo:
+Pedido:
+
+    •     Item A → aprovado;
+
+    •     Item B → cancelado;
+
+    •     Item C → aguardando.
+
+O Pedido permanece ativo enquanto existirem itens com possibilidade de
+prosseguimento.
+
+
+
+17. ESTADO: AGUARDANDO PAGAMENTO
+
+Representa item aprovado cuja condição financeira necessária para avanço operacional
+ainda não foi satisfeita.
+
+Nesse estado:
+
+    •     o item está aprovado;
+
+    •     existe valor devido;
+
+    •     a operação ainda não possui condição normal de avanço.
+
+
+
+18. PAGAMENTO INTEGRAL
+
+Quando o pagamento exigido for integralmente reconhecido:
+
+Aguardando Pagamento → Liberado para Separação
+
+A nomenclatura técnica definitiva da transição será definida na implementação.
+
+O princípio é:
+
+pagamento confirmado habilita o avanço normal.
+
+
+
+19. PAGAMENTO PARCIAL
+
+Quando houver:
+
+Valor pago > 0
+
+e
+
+Saldo > 0
+
+o item deverá permanecer financeiramente pendente.
+
+Não deverá ser tratado como quitado.
+
+A possibilidade de avanço dependerá:
+
+    •     da regra de pagamento;
+
+    •     da regra de liberação;
+    •    da existência de autorização, quando necessária.
+
+
+
+20. AUTORIZAÇÃO DE LIBERAÇÃO
+
+Quando houver saldo pendente, poderá existir uma solicitação para liberação posterior.
+
+Fluxo:
+
+Aguardando Pagamento
+
+↓
+
+Solicitação de Autorização
+
+↓
+
+Análise
+
+↓
+
+Autorização
+
+↓
+
+Liberado Excepcionalmente
+
+A autorização deverá possuir:
+
+    •    responsável;
+
+    •    data;
+
+    •    escopo;
+
+    •    valor;
+
+    •    condição;
+
+    •    validade;
+
+    •    situação;
+
+    •    auditoria.
+
+
+
+21. ESTADO: LIBERADO EXCEPCIONALMENTE
+
+Indica que o item foi autorizado a prosseguir apesar da existência de pendência
+financeira.
+
+Esse estado não significa:
+
+    •    pagamento;
+
+    •    quitação;
+
+    •    perdão de dívida;
+   •   encerramento financeiro.
+
+Significa apenas:
+
+existe autorização válida para avanço operacional excepcional.
+
+
+
+22. LIMITE DA AUTORIZAÇÃO
+
+Uma autorização deverá possuir escopo definido.
+
+Ela poderá abranger:
+
+   •   item específico;
+
+   •   conjunto de itens;
+
+   •   pedido;
+
+   •   determinado valor;
+
+   •   determinada etapa;
+
+conforme regra que será definida.
+
+Não deverá existir autorização genérica sem escopo ou sem rastreabilidade.
+
+
+
+23. REVOGAÇÃO DA AUTORIZAÇÃO
+
+Uma autorização poderá futuramente ser revogada, desde que essa possibilidade seja
+definida na regra definitiva.
+
+Caso seja revogada antes da utilização:
+
+o item não deverá avançar utilizando aquela autorização.
+
+Se já tiver sido utilizada, a revogação não deverá apagar o histórico da operação.
+
+
+
+24. EXPIRAÇÃO
+
+Quando existir prazo de validade, uma autorização expirada deixará de habilitar novas
+operações.
+
+A expiração deverá preservar:
+
+   •   data;
+
+   •   autorização original;
+
+   •   responsável;
+
+   •   histórico de utilização.
+
+
+
+25. ESTADO: EM SEPARAÇÃO
+Representa o processamento físico do item.
+
+Condições mínimas conceituais:
+
+    •   item aprovado;
+
+    •   item financeiramente liberado;
+
+    •   ou autorização excepcional válida.
+
+
+
+26. SEPARAÇÃO PARCIAL
+
+O pedido poderá ter:
+
+    •   Item A → em separação;
+
+    •   Item B → aguardando reposição;
+
+    •   Item C → cancelado;
+
+    •   Item D → aguardando pagamento.
+
+Isso não constitui erro.
+
+É uma consequência natural do processamento independente dos itens.
+
+
+
+27. ESTADO: SEPARADO
+
+Indica que o item foi fisicamente separado e conferido conforme procedimento aplicável.
+
+Esse estado não significa:
+
+    •   entrega;
+
+    •   quitação;
+
+    •   conclusão.
+
+
+
+28. ESTADO: EM ENTREGA
+
+Indica que o item está em processo de disponibilização ao destinatário.
+
+A definição operacional de entrega deverá ser detalhada no DOC-021.
+
+
+
+29. ESTADO: ENTREGUE
+
+Indica que o item foi efetivamente entregue.
+
+Entretanto:
+
+Entregue não significa necessariamente Concluído.
+
+Essa distinção é obrigatória no cenário de liberação para pagamento posterior.
+30. ESTADO: PENDENTE DE PAGAMENTO
+
+Esse estado representa a situação em que:
+
+    •   a operação física avançou;
+
+    •   o item foi entregue;
+
+    •   ainda existe obrigação financeira.
+
+Exemplo:
+
+Valor devido: R$ 500,00
+Valor pago: R$ 300,00
+Saldo: R$ 200,00
+
+Após entrega mediante autorização:
+
+Item = Entregue / Pendente Financeiramente
+
+
+
+31. PAGAMENTO POSTERIOR
+
+Quando o saldo pendente for quitado:
+
+Pendente de Pagamento
+
+↓
+
+Pagamento Final
+
+↓
+
+Saldo = 0
+
+↓
+
+Concluído
+
+O pagamento final deverá possuir registro próprio.
+
+
+
+32. ESTADO: CONCLUÍDO
+
+Um item somente poderá ser considerado concluído quando todos os requisitos
+necessários estiverem satisfeitos.
+
+No cenário padrão:
+
+    •   item aprovado;
+
+    •   pagamento confirmado;
+
+    •   separação concluída;
+
+    •   entrega concluída.
+No cenário excepcional:
+
+   •   operação liberada;
+
+   •   separação concluída;
+
+   •   entrega concluída;
+
+   •   saldo financeiro posteriormente quitado.
+
+A definição final de todas as condições de conclusão será validada antes da
+implementação.
+
+
+
+33. ESTADOS TERMINAIS DO ITEM
+
+Os estados terminais conceituais são:
+
+Cancelado
+
+Não haverá prosseguimento da operação daquele item.
+
+Concluído
+
+A operação foi finalizada conforme suas condições.
+
+Um item em:
+
+   •   aguardando reposição;
+
+   •   aguardando pagamento;
+
+   •   pendente financeiro;
+
+não é terminal.
+
+
+
+34. RETORNO DE ESTADO
+
+Nem toda transição deverá permitir retorno.
+
+Exemplo:
+
+Concluído → Aguardando Pagamento
+
+não deverá ocorrer como alteração comum.
+
+Se uma situação posterior exigir correção, deverá existir evento específico, como:
+
+   •   estorno;
+
+   •   devolução;
+
+   •   ajuste;
+
+   •   reabertura autorizada;
+
+conforme regras futuras.
+35. TRANSIÇÕES PERMITIDAS — ITEM
+
+Estado atual             Próximo estado           Condição
+
+Rascunho                 Solicitado               Envio confirmado
+
+Solicitado               Em análise               Pedido recebido
+
+Em análise               Aprovado                 Análise favorável
+
+Em análise               Aguardando reposição     Reposição necessária
+
+                                                  Impossibilidade/cancelamento
+Em análise               Cancelado
+                                                  formal
+
+Aguardando reposição     Em análise               Nova disponibilidade
+
+Aprovado                 Aguardando pagamento Condição financeira pendente
+
+Aguardando pagamento Em separação                 Pagamento válido
+
+                         Liberado
+Aguardando pagamento                              Autorização válida
+                         excepcionalmente
+
+Liberado
+                         Em separação             Liberação utilizada
+excepcionalmente
+
+Em separação             Separado                 Separação concluída
+
+Separado                 Em entrega               Entrega iniciada
+
+Em entrega               Entregue                 Entrega confirmada
+
+Entregue                 Concluído                Requisitos finais satisfeitos
+
+Entregue                 Pendente de pagamento Saldo existente
+
+Pendente de pagamento Concluído                   Saldo quitado
+
+Aprovado                 Cancelado                Cancelamento formal
+
+Aguardando pagamento Cancelado                    Cancelamento autorizado
+
+Aguardando reposição     Cancelado                Impossibilidade definitiva
+
+
+
+36. TRANSIÇÕES PROIBIDAS
+
+As seguintes transições deverão ser proibidas como operações normais:
+
+   •   Cancelado → Em separação;
+   •   Cancelado → Entregue;
+
+   •   Cancelado → Concluído;
+
+   •   Concluído → Em separação;
+
+   •   Concluído → Entregue;
+
+   •   Aguardando reposição → Entregue;
+
+   •   Aguardando pagamento → Entregue sem liberação válida;
+
+   •   Pendente de pagamento → Concluído sem quitação;
+
+   •   Item não aprovado → Separação normal.
+
+Qualquer exceção deverá possuir procedimento formal próprio.
+
+
+
+37. MÁQUINA DE ESTADOS DO PEDIDO
+
+O Pedido terá estados agregados.
+
+Estados conceituais:
+
+   1. Rascunho;
+
+   2. Solicitado;
+
+   3. Em análise;
+
+   4. Parcialmente processado;
+
+   5. Aguardando ação;
+
+   6. Em processamento;
+
+   7. Parcialmente atendido;
+
+   8. Pendente financeiro;
+
+   9. Concluído;
+
+   10. Cancelado.
+
+Esses estados não deverão substituir os estados dos itens.
+
+
+
+38. PEDIDO EM RASCUNHO
+
+Enquanto em Rascunho:
+
+   •   pode ser editado;
+
+   •   não está submetido;
+
+   •   não deverá produzir efeitos operacionais definitivos.
+39. PEDIDO SOLICITADO
+
+Quando enviado:
+
+   •   o pedido passa a existir formalmente;
+
+   •   seus itens são registrados;
+
+   •   inicia-se o processamento.
+
+
+
+40. PEDIDO EM ANÁLISE
+
+Indica que o conjunto de itens está sendo analisado.
+
+A análise poderá resultar em situações diferentes por item.
+
+
+
+41. PEDIDO PARCIALMENTE PROCESSADO
+
+Deverá ser utilizado quando diferentes itens já possuírem decisões distintas.
+
+Exemplo:
+
+   •   Item A aprovado;
+
+   •   Item B aguardando;
+
+   •   Item C cancelado.
+
+
+
+42. PEDIDO EM PROCESSAMENTO
+
+Pode representar pedido cujo conjunto de itens possui operações ativas.
+
+Exemplo:
+
+   •   itens em separação;
+
+   •   itens em entrega;
+
+   •   itens aprovados aguardando etapas subsequentes.
+
+
+
+43. PEDIDO PARCIALMENTE ATENDIDO
+
+Indica que parte dos itens foi efetivamente processada/entregue enquanto outros
+permanecem em situação distinta.
+
+
+
+44. PEDIDO PENDENTE FINANCEIRO
+
+Utilizado quando existir obrigação financeira pendente que impeça a conclusão global do
+pedido.
+
+Esse estado deverá refletir a situação dos itens, não substituir seu detalhamento.
+45. PEDIDO CONCLUÍDO
+
+O pedido somente poderá ser considerado concluído quando os itens relevantes
+estiverem concluídos ou encerrados segundo as regras definitivas.
+
+Itens cancelados poderão ser considerados encerrados para fins da avaliação global.
+
+
+
+46. PEDIDO CANCELADO
+
+O pedido poderá ser cancelado quando houver fundamento formal.
+
+Não deverá ser utilizado simplesmente porque:
+
+   •   um item está indisponível;
+
+   •   um item aguarda reposição;
+
+   •   um item está pendente financeiramente.
+
+O cancelamento global deverá possuir regra própria.
+
+
+
+47. DERIVAÇÃO DO ESTADO DO PEDIDO
+
+O estado global deverá considerar o conjunto de estados dos itens.
+
+Exemplos:
+
+Cenário A
+
+   •   Aprovado;
+
+   •   Aprovado.
+
+→ Pedido: Em processamento
+
+Cenário B
+
+   •   Aprovado;
+
+   •   Aguardando reposição;
+
+   •   Cancelado.
+
+→ Pedido: Parcialmente processado
+
+Cenário C
+
+   •   Entregue;
+
+   •   Pendente de pagamento.
+
+→ Pedido: Pendente financeiro
+
+Cenário D
+    •     Concluído;
+
+    •     Cancelado.
+
+→ Pedido: Concluído, desde que as regras globais considerem os itens cancelados como
+encerrados.
+
+Cenário E
+
+    •     Cancelado;
+
+    •     Cancelado.
+
+→ Pedido: Cancelado
+
+
+
+48. REGRA DE NÃO UNIFORMIDADE
+
+Não será exigido que todos os itens estejam no mesmo estado para que o pedido
+continue existindo.
+
+Essa é uma regra estrutural do produto.
+
+
+
+49. PEDIDO COM ITENS EM ESPERA
+
+Exemplo:
+
+Item Estado
+
+A       Concluído
+
+B       Aguardando reposição
+
+C       Cancelado
+
+O Pedido não deverá ser concluído enquanto o Item B continuar com possibilidade de
+atendimento.
+
+Se o Item B for posteriormente cancelado, o Pedido poderá ser encerrado conforme as
+regras globais.
+
+
+
+50. PEDIDO COM PAGAMENTO PARCIAL
+
+Exemplo:
+
+Pedido:
+
+R$ 1.000,00
+
+Pagamento:
+
+R$ 700,00
+
+Saldo:
+R$ 300,00
+
+Itens:
+
+    •    A → entregue;
+
+    •    B → entregue;
+
+    •    C → pendente.
+
+O Pedido deverá preservar:
+
+    •    valor total;
+
+    •    valor pago;
+
+    •    saldo;
+
+    •    estado de cada item;
+
+    •    eventual autorização;
+
+    •    histórico financeiro.
+
+
+
+51. PEDIDO LIBERADO EXCEPCIONALMENTE
+
+O Pedido poderá possuir situação agregada indicando que existe autorização de liberação
+posterior.
+
+Isso não significa que todos os itens estejam automaticamente liberados.
+
+A autorização deverá ser respeitada no nível definido por seu escopo.
+
+
+
+52. PEDIDO COM DIFERENTES AUTORIZAÇÕES
+
+Poderá existir, futuramente, situação em que:
+
+    •    Item A possui autorização;
+
+    •    Item B não possui;
+
+    •    Item C está cancelado.
+
+O processamento deverá respeitar cada autorização individualmente.
+
+
+
+53. REGRA DE ESCOPO
+
+Uma autorização concedida para determinado item não deverá automaticamente
+autorizar outro item.
+
+Uma autorização concedida para determinado pedido somente poderá abranger seus
+itens conforme o escopo explicitamente registrado.
+54. HISTÓRICO DE TRANSIÇÕES
+
+Toda transição relevante deverá preservar:
+
+    •   estado anterior;
+
+    •   estado novo;
+
+    •   data/hora;
+
+    •   usuário;
+
+    •   Tenant;
+
+    •   motivo;
+
+    •   autorização, quando aplicável;
+
+    •   observação, quando aplicável.
+
+Isso permitirá reconstruir a evolução do pedido.
+
+
+
+55. JUSTIFICATIVAS OBRIGATÓRIAS
+
+Algumas transições deverão exigir justificativa.
+
+Especialmente:
+
+    •   cancelamento;
+
+    •   autorização excepcional;
+
+    •   revogação;
+
+    •   alteração extraordinária;
+
+    •   reabertura;
+
+    •   eventual alteração manual de situação.
+
+A lista definitiva será definida na matriz de regras.
+
+
+
+56. RESPONSABILIDADE POR TRANSIÇÃO
+
+A máquina de estados não deverá pressupor que qualquer usuário possa provocar
+qualquer mudança.
+
+Cada transição deverá ser associada a:
+
+    •   perfil;
+
+    •   permissão;
+
+    •   condição;
+
+    •   eventualmente autorização adicional.
+57. SEPARAÇÃO DE FUNÇÕES
+
+Para operações de maior risco, deverá ser possível separar:
+
+Solicitar
+
+de
+
+Autorizar
+
+e
+
+Executar
+
+e
+
+Confirmar
+
+e
+
+Encerrar.
+
+A definição dos perfis responsáveis será detalhada na matriz de autoridade.
+
+
+
+58. INTEGRIDADE FINANCEIRA
+
+Uma transição operacional não deverá apagar ou modificar indevidamente dados
+financeiros.
+
+Exemplo:
+
+Entregue → Pendente de pagamento
+
+não altera:
+
+     •   valor devido;
+
+     •   valor já pago;
+
+     •   saldo.
+
+Apenas representa a consequência operacional de uma obrigação ainda existente.
+
+
+
+59. INTEGRIDADE DO ESTOQUE
+
+Uma transição de pedido também não deverá automaticamente significar movimentação
+de estoque sem que a regra de estoque determine isso.
+
+Exemplo:
+
+Aprovado
+
+não significa necessariamente:
+
+baixa de estoque.
+O momento exato da movimentação será tratado no DOC-015.
+
+
+
+60. INTEGRIDADE DA VENDA
+
+A mudança de estado do pedido não deverá criar automaticamente uma venda em
+qualquer etapa.
+
+A venda deverá ser reconhecida no momento definido pela regra comercial.
+
+Essa definição será consolidada posteriormente.
+
+
+
+61. REGRA DE EVENTOS
+
+Cada transição relevante deverá produzir os eventos necessários para os demais
+domínios.
+
+Exemplo:
+
+Pagamento confirmado
+
+poderá produzir:
+
+     •   atualização financeira;
+
+     •   habilitação operacional;
+
+     •   auditoria.
+
+Mas não deverá produzir automaticamente:
+
+     •   entrega;
+
+     •   venda;
+
+     •   conclusão;
+
+sem que as condições correspondentes sejam satisfeitas.
+
+
+
+62. EXEMPLO COMPLETO — FLUXO NORMAL
+
+Rascunho
+
+ ↓
+
+Solicitado
+
+ ↓
+
+Em análise
+
+ ↓
+
+Aprovado
+
+ ↓
+Aguardando pagamento
+
+  ↓
+
+Pagamento confirmado
+
+  ↓
+
+Em separação
+
+  ↓
+
+Separado
+
+  ↓
+
+Em entrega
+
+  ↓
+
+Entregue
+
+  ↓
+
+Concluído
+
+
+
+63. EXEMPLO — ITEM EM ESPERA
+
+Solicitado
+
+  ↓
+
+Em análise
+
+  ↓
+
+Aguardando reposição
+
+  ↓
+
+Nova disponibilidade
+
+  ↓
+
+Em análise
+
+  ↓
+
+Aprovado
+
+  ↓
+
+Aguardando pagamento
+
+  ↓
+
+...
+64. EXEMPLO — ITEM CANCELADO
+
+Solicitado
+
+ ↓
+
+Em análise
+
+ ↓
+
+Aguardando reposição
+
+ ↓
+
+Impossibilidade definitiva
+
+ ↓
+
+Cancelado
+
+
+
+65. EXEMPLO — LIBERAÇÃO PARA PAGAMENTO POSTERIOR
+
+Aprovado
+
+ ↓
+
+Aguardando pagamento
+
+ ↓
+
+Pagamento parcial
+
+ ↓
+
+Saldo pendente
+
+ ↓
+
+Solicitação de autorização
+
+ ↓
+
+Autorização concedida
+
+ ↓
+
+Liberado excepcionalmente
+
+ ↓
+
+Em separação
+
+ ↓
+
+Separado
+
+ ↓
+
+Em entrega
+ ↓
+
+Entregue
+
+ ↓
+
+Pendente de pagamento
+
+ ↓
+
+Pagamento complementar
+
+ ↓
+
+Quitado
+
+ ↓
+
+Concluído
+
+
+
+66. EXEMPLO — PEDIDO PARCIAL
+
+PEDIDO 1001
+
+
+
+Item A
+
+Aprovado
+
+↓
+
+Pago
+
+↓
+
+Separado
+
+↓
+
+Entregue
+
+↓
+
+Concluído
+
+
+
+Item B
+
+Aprovado
+
+↓
+
+Aguardando reposição
+
+
+
+Item C
+Aprovado
+
+↓
+
+Cancelado
+
+
+
+Item D
+
+Aprovado
+
+↓
+
+Pagamento parcial
+
+↓
+
+Autorização
+
+↓
+
+Separação
+
+O Pedido permanece ativo enquanto existirem itens em processamento.
+
+
+
+67. REGRA DE CONCLUSÃO DO PEDIDO
+
+O Pedido poderá ser concluído quando:
+
+    1. todos os itens estiverem concluídos; ou
+
+    2. os itens restantes estiverem definitivamente encerrados/cancelados segundo as
+       regras globais; e
+
+    3. não existir pendência financeira impeditiva; e
+
+    4. não existir outra condição obrigatória pendente.
+
+A definição final deverá ser validada junto à máquina financeira.
+
+
+
+68. REGRA DE CANCELAMENTO DO PEDIDO
+
+O cancelamento global deverá ser permitido somente quando:
+
+    •    autorizado;
+
+    •    aplicável aos itens;
+
+    •    não violar operações já concluídas;
+
+    •    respeitar consequências financeiras;
+
+    •    respeitar consequências de estoque;
+
+    •    preservar histórico.
+O cancelamento não deverá apagar o pedido.
+
+
+
+69. NÃO EXCLUSÃO DE HISTÓRICO
+
+Pedidos e itens que tenham produzido efeitos operacionais ou financeiros não deverão
+ser simplesmente eliminados.
+
+Deverão ser preservados com sua situação histórica.
+
+
+
+70. CORREÇÃO DE ERROS
+
+Correções não deverão consistir simplesmente em alterar silenciosamente o estado
+atual.
+
+Quando necessário, deverá existir:
+
+   •   evento de correção;
+
+   •   justificativa;
+
+   •   responsável;
+
+   •   histórico;
+
+   •   eventual autorização.
+
+
+
+71. AUDITORIA
+
+Deverão ser auditadas especialmente:
+
+   •   aprovação;
+
+   •   cancelamento;
+
+   •   espera;
+
+   •   liberação excepcional;
+
+   •   autorização;
+
+   •   separação;
+
+   •   entrega;
+
+   •   conclusão;
+
+   •   reabertura;
+
+   •   alteração extraordinária.
+
+
+
+72. MATRIZ DE TRANSIÇÕES CRÍTICAS
+Transição                      Risco Auditoria Autorização adicional
+
+Solicitação → Análise          Baixo Sim       Conforme perfil
+
+Análise → Aprovação            Médio Sim       Conforme perfil
+
+Análise → Cancelamento         Médio Sim       Conforme regra
+
+Espera → Aprovação             Médio Sim       Conforme perfil
+
+Aprovação → Cancelamento       Médio Sim       Conforme regra
+
+Pagamento → Separação          Médio Sim       Conforme regra
+
+Saldo → Liberação excepcional Alto     Sim     Sim
+
+Liberação → Separação          Alto    Sim     Autorização válida
+
+Entrega → Pendente financeiro Alto     Sim     Conforme regra
+
+Pendente → Concluído           Alto    Sim     Pagamento confirmado
+
+Reabertura                     Alto    Sim     Autorização específica
+
+
+
+73. REQUISITOS DERIVADOS
+
+ME-001
+
+O sistema deverá manter estado individual por item.
+
+ME-002
+
+Um pedido poderá possuir itens em estados diferentes.
+
+ME-003
+
+A aprovação poderá ocorrer por item.
+
+ME-004
+
+O cancelamento poderá ocorrer por item.
+
+ME-005
+
+Um item aguardando reposição não deverá cancelar automaticamente os demais.
+
+ME-006
+
+Um item aguardando pagamento não deverá ser considerado quitado.
+
+ME-007
+
+Pagamento parcial deverá preservar saldo.
+
+ME-008
+Autorização de liberação deverá ser distinta de pagamento.
+
+ME-009
+
+Uma autorização deverá possuir escopo.
+
+ME-010
+
+Uma autorização inválida não poderá liberar operação.
+
+ME-011
+
+Entrega não deverá representar automaticamente conclusão.
+
+ME-012
+
+Saldo pendente após entrega deverá ser suportado.
+
+ME-013
+
+A conclusão deverá considerar as condições financeiras e operacionais.
+
+ME-014
+
+O histórico das transições deverá ser preservado.
+
+ME-015
+
+Cancelamento não deverá apagar histórico.
+
+ME-016
+
+Alterações extraordinárias deverão ser auditadas.
+
+ME-017
+
+O estado global do pedido deverá ser derivado do conjunto de seus itens e demais
+condições aplicáveis.
+
+
+
+74. DECISÕES DO DOC-013
+
+D013-001
+
+Pedido e Item do Pedido terão ciclos de vida distintos.
+
+D013-002
+
+O Item será a unidade principal de processamento operacional.
+
+D013-003
+
+Itens poderão possuir estados diferentes dentro do mesmo pedido.
+
+D013-004
+
+Aprovação poderá ocorrer individualmente por item.
+
+D013-005
+Cancelamento poderá ocorrer individualmente por item.
+
+D013-006
+
+Um item aguardando reposição não cancelará automaticamente o pedido.
+
+D013-007
+
+Pagamento não será equivalente a aprovação.
+
+D013-008
+
+Pagamento não será equivalente a conclusão.
+
+D013-009
+
+Autorização de Liberação não será equivalente a pagamento.
+
+D013-010
+
+Entrega não será equivalente automaticamente a conclusão.
+
+D013-011
+
+Uma operação entregue poderá permanecer financeiramente pendente.
+
+D013-012
+
+A conclusão deverá considerar quitação quando esta for condição necessária.
+
+D013-013
+
+O histórico das transições deverá ser preservado.
+
+D013-014
+
+Cancelamento não deverá eliminar histórico.
+
+D013-015
+
+O estado global do pedido será derivado dos seus itens e condições agregadas.
+
+D013-016
+
+A máquina de estados deverá evitar combinações excessivas de estados financeiros e
+operacionais.
+
+D013-017
+
+A arquitetura deverá manter separação entre ciclo operacional e situação financeira.
+
+
+
+75. PONTOS A VALIDAR NOS DOCUMENTOS SEGUINTES
+
+O DOC-013 deliberadamente não fecha algumas questões que pertencem a outros
+domínios.
+
+Financeiro — DOC-014
+
+   •   pagamento por item ou pedido;
+   •   alocação de pagamento;
+
+   •   pagamento parcial;
+
+   •   estorno;
+
+   •   quitação;
+
+   •   inadimplência.
+
+Estoque — DOC-015
+
+   •   reserva;
+
+   •   comprometimento;
+
+   •   momento da baixa;
+
+   •   devolução;
+
+   •   ajuste.
+
+Autorização — DOC-016
+
+   •   limites;
+
+   •   responsáveis;
+
+   •   dupla autorização;
+
+   •   validade;
+
+   •   revogação;
+
+   •   consequências.
+
+Comercial
+
+   •   momento da caracterização da venda;
+
+   •   preço;
+
+   •   descontos.
+
+Entrega
+
+   •   entrega parcial;
+
+   •   devolução;
+
+   •   confirmação.
+
+Portanto, este documento não deve ser considerado fechado em definitivo até que
+DOC-014, DOC-015 e DOC-016 sejam analisados, porque essas três estruturas podem
+gerar ajustes controlados na máquina de estados.
+
+
+
+76. CRITÉRIO DE CONSISTÊNCIA
+
+Antes da implementação, deverá ser possível responder claramente:
+   1. Em que momento um pedido nasce?
+
+   2. Em que momento um item nasce?
+
+   3. Quem pode aprovar um item?
+
+   4. Um item pode esperar enquanto outro avança?
+
+   5. Um item pode ser cancelado sem cancelar o pedido?
+
+   6. Quando o pagamento é obrigatório?
+
+   7. O que acontece com pagamento parcial?
+
+   8. Quando uma autorização pode liberar a operação?
+
+   9. Quem pode concedê-la?
+
+   10. O que a autorização permite?
+
+   11. Quando a separação pode começar?
+
+   12. Quando o estoque é afetado?
+
+   13. Quando ocorre a entrega?
+
+   14. Quando ocorre a venda?
+
+   15. Quando surge a pendência financeira?
+
+   16. Quando o item é concluído?
+
+   17. Quando o pedido é concluído?
+
+   18. O que acontece se um item ficar definitivamente indisponível?
+
+   19. O que acontece se houver erro após entrega?
+
+   20. É possível reconstruir todo o histórico da operação?
+
+Se alguma dessas perguntas ainda não possuir resposta suficiente, a questão deverá ser
+registrada como pendência antes da implementação.
+
+
+
+77. STATUS DO DOCUMENTO
+
+Status: CONCEITUAL / EM VALIDAÇÃO
+
+A máquina de estados está suficientemente estruturada para servir como base dos
+próximos documentos, mas não deve ainda ser considerada uma máquina definitiva
+de implementação.
+
+Os documentos DOC-014, DOC-015 e DOC-016 deverão validar e eventualmente ajustar
+suas transições.
+
+
+
+78. PRÓXIMA ETAPA
+DOC-014 — Máquina de Estados Financeira
+
+O próximo documento deverá detalhar separadamente:
+
+Valor devido → Pagamento → Confirmação → Alocação → Saldo → Pagamento posterior
+→ Quitação → Estorno/Devolução, quando aplicável
+
+A finalidade será impedir que a lógica financeira fique embutida indevidamente na
+máquina de estados do Pedido.
+
+Após DOC-014, deverá ser elaborado o DOC-015 de Estoque e, em seguida, o DOC-016
+da Autorização de Liberação para Pagamento Posterior.
+

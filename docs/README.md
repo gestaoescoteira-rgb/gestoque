@@ -37,6 +37,14 @@ A pasta `especificacao/` contém os documentos oficiais de especificação, arqu
 - **REG-F0-001 — Registro Institucional de Decisões e Pendências — F0**, versão 1.0: registra decisões confirmadas, autoridade documental, responsabilidades, pendências e controles para a Fase F0.
 - **M-GOV-001 — Matriz Consolidada de Governança, Classificação e Controle G0–G4**, versão 1.0: matriz institucional aprovada para consolidar a classificação, a autoridade, a proteção e os controles das zonas G0–G4. Sua publicação não declara, por si só, congelamento técnico dos elementos protegidos nem encerra o controle F0-CTL-004.
 
+### Espelho operacional e correspondência dos controles F0
+
+O andamento dos controles F0 também é refletido no `roadmap.md` deste repositório e no repositório de desenvolvimento `gestaoescoteira-rgb/gestoquer-stock-starter`.
+
+A numeração normativa dos controles é a definida na seção 7 do REG-F0-001: F0-CTL-001 (baseline), F0-CTL-002 (decisões), F0-CTL-003 (pendências), F0-CTL-004 (governança G0–G4), F0-CTL-005 (ambientes), F0-CTL-006 (mudanças), F0-CTL-007 (versões) e F0-CTL-008 (critérios de passagem).
+
+Os arquivos de F0.2 e F0.3 publicados anteriormente no repositório de desenvolvimento mantêm os códigos legados em seus nomes para preservar links e histórico. A correspondência formal está documentada em [REGISTRO_DE_CORRESPONDENCIA_CONTROLES_F0.md](https://github.com/gestaoescoteira-rgb/gestoquer-stock-starter/blob/main/docs/governanca/REGISTRO_DE_CORRESPONDENCIA_CONTROLES_F0.md).
+
 As extrações em texto (`.txt`) dos PDFs de especificação são desconsideradas: não são requisito de publicação, não integram a baseline documental e não substituem os PDFs. Outros documentos institucionais em Markdown, quando expressamente aprovados e listados neste índice, são documentos oficiais conforme seu escopo e status.
 
 ## Governança documental

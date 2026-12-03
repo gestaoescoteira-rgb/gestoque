@@ -32,9 +32,10 @@ A pasta `especificacao/` contém os documentos oficiais de especificação, arqu
 
 **Nota de rastreabilidade:** não há arquivo DOC-037 no conjunto documental publicado; sua ausência foi preservada, sem renumeração ou criação de documento substituto.
 
-### Registro institucional de governança
+### Registros e matrizes institucionais de governança
 
 - **REG-F0-001 — Registro Institucional de Decisões e Pendências — F0**, versão 1.0: registra decisões confirmadas, autoridade documental, responsabilidades, pendências e controles para a Fase F0.
+- **M-GOV-001 — Matriz Consolidada de Governança, Classificação e Controle G0–G4**, versão 1.0: matriz institucional aprovada para consolidar a classificação, a autoridade, a proteção e os controles das zonas G0–G4. Sua publicação não declara, por si só, congelamento técnico dos elementos protegidos nem encerra o controle F0-CTL-004.
 
 As extrações em texto (`.txt`) dos PDFs de especificação são desconsideradas: não são requisito de publicação, não integram a baseline documental e não substituem os PDFs. Outros documentos institucionais em Markdown, quando expressamente aprovados e listados neste índice, são documentos oficiais conforme seu escopo e status.
 

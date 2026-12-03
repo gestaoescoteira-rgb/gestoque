@@ -1,3 +1,6 @@
+> **DOCUMENTO SUBSTITUÍDO — NÃO UTILIZAR COMO REFERÊNCIA VIGENTE.**
+> O proprietário definiu como documento canônico do F0-CTL-008 o arquivo [`F0-CTL-008_PROCEDIMENTO_DE_CRITERIOS_DE_PASSAGEM_E_ENCERRAMENTO_DA_F0.md`](F0-CTL-008_PROCEDIMENTO_DE_CRITERIOS_DE_PASSAGEM_E_ENCERRAMENTO_DA_F0.md). Este arquivo é preservado exclusivamente para manter o histórico e a rastreabilidade; seu conteúdo não deve ser tratado como versão vigente.
+
 # F0-CTL-008 — PROCEDIMENTO DE CRITÉRIOS DE PASSAGEM E ENCERRAMENTO DA F0
 
 **Projeto:** GESTOQUE  

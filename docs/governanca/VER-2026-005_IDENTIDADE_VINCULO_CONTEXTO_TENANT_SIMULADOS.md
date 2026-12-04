@@ -4,7 +4,7 @@
 **Data:** 2026-12-04  
 **Repositório:** `gestaoescoteira-rgb/gestoquer-stock-starter`  
 **Branch:** `main`  
-**Commit de referência:** `a98a9543f5b758a6c193f1c39b048c3732dc3c47`  
+**Commit de referência:** `9a230d6d49d000a53ee7c7063a13f7350ef47bfb`  
 **Mudança:** MUD-2026-005  
 **Estado:** Código registrado no GitHub; revisão estática realizada; testes não executados; sincronização com Lovable não verificada; homologação formal pendente; nenhuma publicação em Produção realizada.
 

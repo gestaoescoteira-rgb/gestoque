@@ -12,7 +12,7 @@
 
 - **Repositório:** `gestaoescoteira-rgb/gestoquer-stock-starter`
 - **Branch:** `main`
-- **Commit de referência:** `1c5b04167cfb4a877260e93e9337768775923583`
+- **Commit de referência do código:** `755895f0ef83955f9d98947d211730d3fea141d9`
 - **Arquivos:** `src/domain/tenant/tenant.ts`, `src/domain/tenant/tenant-scope.ts`, `src/domain/tenant/demo-tenant.ts`, `src/domain/tenant/tenant-scope.test.ts`, `src/routes/index.tsx`.
 
 O commit identifica o estado do código no GitHub. Não representa, isoladamente, aprovação, homologação ou publicação.

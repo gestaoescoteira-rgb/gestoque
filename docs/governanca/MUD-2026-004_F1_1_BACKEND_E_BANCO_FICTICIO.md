@@ -1,11 +1,11 @@
 # MUD-2026-004 — REGISTRO DE MUDANÇA
 ## F1.1 — Primeira camada de backend e banco fictício em memória
 
-**Versão:** 1.0  
+**Versão:** 1.1  
 **Data:** 2026-12-04  
 **Solicitante:** Proprietário do GESTOQUE  
 **Responsável técnico:** Assistente técnico do projeto  
-**Situação:** Implementação registrada; testes e build aprovados; lint aprovado com avisos; homologação formal pendente  
+**Situação:** Implementação ajustada no GitHub; validação técnica da revisão pendente; homologação formal pendente  
 **Mudança anterior relacionada:** MUD-2026-003  
 **Decisão relacionada:** DEC-F1-001  
 **Requisitos:** F1.1; IMPL-004; IMPL-005
@@ -137,3 +137,31 @@ Foi concluída a primeira fatia de backend e banco fictício para F1.1, com fron
 A entrega não encerra F1.1, não comprova o requisito G0 de isolamento real, não resolve pendências de autenticação/autorização e não autoriza passagem para F1.2 ou F2.
 
 Próximos incrementos deverão permanecer vinculados às especificações e pendências aprovadas, sem introduzir entidades, perfis, mecanismos de Root ou Break-Glass por hipótese.
+
+
+## 9. Adendo de revisão 1.1 — seleção demonstrativa de Tenant
+
+**Data:** 2026-12-04  
+**Commit de referência da revisão:** `fa556bcb4561373823af5a42f3e96afce0dbc64a`
+
+Após a primeira entrega, foi incluída uma pequena evolução demonstrativa da F1.1:
+
+- o banco fictício passou a iniciar com dois Tenants inteiramente fictícios;
+- a interface passou a oferecer seleção entre esses registros;
+- a listagem e a resolução do Tenant selecionado são realizadas por funções de servidor;
+- a entrada do identificador no endpoint de seleção recebe validação de formato e rejeita valor ausente, não textual ou vazio;
+- os testes de serviço foram ampliados para cobrir a listagem, a seleção e o identificador vazio.
+
+### Limite semântico e arquitetural
+
+A seleção é mantida somente no estado local da interface. Ela **não estabelece sessão, identidade autenticada, contexto operacional persistente ou autorização**. O servidor apenas resolve o registro fictício solicitado. Por esse motivo, a interface foi ajustada para utilizar a expressão “Tenant selecionado para demonstração”, evitando caracterizá-lo como contexto ativo de uma sessão.
+
+A revisão não implementa autenticação, Root, Break-Glass, perfis, permissões, auditoria operacional ou isolamento G0 efetivo. A seleção de um registro fictício não comprova isolamento estrutural entre Tenants.
+
+### Verificação da revisão
+
+Não foram solicitadas execuções, testes, lint, build, formatação ou alterações ao agente Lovable. A revisão foi realizada por leitura estática dos arquivos e comparação com as fontes documentais. **Testes, lint e build não foram executados nesta revisão; portanto, seus resultados para o commit atual permanecem não verificados.**
+
+Os resultados de 17 testes, lint e build registrados na seção 6 referem-se exclusivamente ao commit histórico `a9047b439f26f6f535a00a6dbd860caab5f3f671`, não ao código revisado neste adendo.
+
+A homologação formal do proprietário permanece pendente. Nenhuma publicação em Produção foi realizada.

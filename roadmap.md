@@ -2,7 +2,7 @@
 
 Espelho de acompanhamento do **Roadmap Mestre de Desenvolvimento V1.0** (`docs/mestre/000_2`), lido junto com a Matriz Operacional de Implementação (`docs/mestre/000_3`). Em caso de divergência, vale o documento mestre. Este arquivo só registra o andamento; não cria regra nem fase.
 
-**Estado de acompanhamento:** baseline documental identificada · entregas documentais F0-CTL-001 a F0-CTL-008 publicadas/aprovadas conforme detalhamento abaixo · evidências operacionais em complementação · Gate F0 aguardando avaliação e homologação do proprietário · F1 não autorizada · produção não autorizada.
+**Estado de acompanhamento:** baseline documental identificada · entregas documentais F0-CTL-001 a F0-CTL-008 publicadas/aprovadas conforme detalhamento abaixo · F0-CTL-005 e DEC-F0-002 revisados na versão 1.1 · evidências operacionais em complementação · Gate F0 aguardando avaliação e homologação do proprietário · F1 não autorizada · versão atualmente publicada no Lovable reconhecida como Produção em estado técnico, sem autorização para operação institucional plena.
 
 **Regras de execução:** uma fase só começa quando o gate da anterior foi atendido; o roadmap não é autorização automática; cada ciclo segue Contexto → Escopo → Requisitos → Restrições → Implementação → Teste → Evidência → Homologação; nada de solução provisória silenciosa.
 
@@ -15,7 +15,7 @@ Espelho de acompanhamento do **Roadmap Mestre de Desenvolvimento V1.0** (`docs/m
 - [x] F0.2 Registro das decisões confirmadas — controle normativo F0-CTL-002; [registro operacional publicado](https://github.com/gestaoescoteira-rgb/gestoquer-stock-starter/blob/main/docs/governanca/F0-CTL-004_REGISTRO_DE_DECISOES_CONFIRMADAS.md).
 - [x] F0.3 Registro das pendências — controle normativo F0-CTL-003; [registro operacional publicado, versão 1.1](https://github.com/gestaoescoteira-rgb/gestoquer-stock-starter/blob/main/docs/governanca/F0-CTL-005_REGISTRO_DE_PENDENCIAS.md).
 - [x] F0.4 Governança G0–G4 — M-GOV-001 v1.0 [aprovado pelo proprietário](https://github.com/gestaoescoteira-rgb/gestoque/blob/main/docs/especificacao/M-GOV-001%20%E2%80%94%20MATRIZ%20CONSOLIDADA%20DE%20GOVERNAN%C3%87A%2C%20CLASSIFICA%C3%87%C3%83O%20E%20CONTROLE%20G0%E2%80%93G4.pdf); controle normativo F0-CTL-004. O encerramento operacional permanece condicionado aos critérios e evidências do próprio M-GOV-001 e do REG-F0-001.
-- [x] F0.5 Modelo de ambientes — especificação aprovada e publicada: [F0-CTL-005](https://github.com/gestaoescoteira-rgb/gestoque/blob/main/docs/governanca/F0-CTL-005_ESPECIFICACAO_DO_MODELO_DE_AMBIENTES.md). A separação técnica efetiva dos ambientes e a disponibilidade de homologação ainda precisam ser comprovadas.
+- [x] F0.5 Modelo de ambientes — especificação aprovada e publicada, versão 1.1: [F0-CTL-005](https://github.com/gestaoescoteira-rgb/gestoque/blob/main/docs/governanca/F0-CTL-005_ESPECIFICACAO_DO_MODELO_DE_AMBIENTES.md). A DEC-F0-002 foi revisada no [REG-F0-001, versão 1.1](https://github.com/gestaoescoteira-rgb/gestoque/blob/main/docs/especificacao/REG-F0-001%20-%20REGISTRO%20INSTITUCIONAL%20DE%20DECIS%C3%95ES%20E%20PEND%C3%8ANCIAS%20-%20F0.md): dois ambientes operacionais (Desenvolvimento e Produção); Homologação formal ocorre no ambiente de Desenvolvimento do Lovable, sob responsabilidade exclusiva do proprietário; publicação em Produção é manual e exclusiva do proprietário. A versão atualmente publicada está tecnicamente em Produção até nova publicação.
 - [x] F0.6 Controle de mudanças — procedimento aprovado e publicado: [F0-CTL-006](https://github.com/gestaoescoteira-rgb/gestoque/blob/main/docs/governanca/F0-CTL-006_PROCEDIMENTO_DE_CONTROLE_DE_MUDANCAS.md). A aplicação operacional em mudanças reais ainda precisa ser evidenciada.
 - [x] F0.7 Controle de versões — procedimento aprovado e publicado: [F0-CTL-007](https://github.com/gestaoescoteira-rgb/gestoque/blob/main/docs/governanca/F0-CTL-007_PROCEDIMENTO_DE_CONTROLE_DE_VERSOES.md). O mecanismo operacional de versões, releases e homologações ainda precisa ser evidenciado.
 - [x] F0.8 Critérios de passagem — procedimento aprovado e publicado; documento canônico: [F0-CTL-008](https://github.com/gestaoescoteira-rgb/gestoque/blob/main/docs/governanca/F0-CTL-008_PROCEDIMENTO_DE_CRITERIOS_DE_PASSAGEM_E_ENCERRAMENTO_DA_F0.md). A avaliação final do Gate F0 e sua homologação pelo proprietário permanecem pendentes.
@@ -26,12 +26,16 @@ Espelho de acompanhamento do **Roadmap Mestre de Desenvolvimento V1.0** (`docs/m
 
 - **F0-CTL-001:** baseline documental identificada; manter a conferência de coerência do índice e das referências oficiais.
 - **F0-CTL-004:** aprovação documental do M-GOV-001 reconhecida; permanecem pendentes as evidências de classificação/rastreabilidade dos elementos, aplicação dos controles, verificação dos ambientes, registro das pendências residuais e validação formal dos critérios aplicáveis.
-- **F0-CTL-005:** comprovar separação efetiva dos ambientes de Desenvolvimento, Homologação e Produção e disponibilidade do ambiente de homologação.
+- **F0-CTL-005:** comprovar a identificação e separação de finalidade entre Desenvolvimento e Produção; demonstrar a execução controlada da homologação formal no ambiente de Desenvolvimento do Lovable, com versão identificada e evidências; comprovar que a publicação em Produção depende de comando manual do proprietário. Não se exige ambiente técnico independente de homologação.
 - **F0-CTL-006:** demonstrar aplicação do procedimento em mudança real, com registro, análise, aprovação, execução, testes, evidências e homologação quando aplicável.
 - **F0-CTL-007:** demonstrar identificação e rastreabilidade de versões, commits, testes, evidências e homologações, sem presumir tecnologia ou estratégia de release ainda não aprovada.
 - **F0-CTL-008:** realizar avaliação consolidada dos controles, registrar evidências e pendências residuais e submeter a decisão do Gate F0 à homologação expressa do proprietário.
 
-**Gate F0:** permanece **aguardando avaliação e aprovação formal**. A publicação dos procedimentos e a aprovação documental do M-GOV-001 não equivalem à comprovação operacional dos controles. **F1 não autorizada; produção não autorizada.**
+**Gate F0:** permanece **aguardando avaliação e aprovação formal**. A publicação dos procedimentos e a aprovação documental do M-GOV-001 não equivalem à comprovação operacional dos controles. **F1 não autorizada.** A versão atualmente publicada no Lovable é reconhecida como tecnicamente em Produção, conforme DEC-F0-002 revisada; isso não representa autorização para operação institucional plena nem aprovação do Gate F0.
+
+
+**Atualização documental — 2026-12-03:** este espelho foi ajustado à revisão aprovada da DEC-F0-002 e do F0-CTL-005 v1.1. A Homologação é etapa formal no ambiente de Desenvolvimento do Lovable; Produção corresponde à versão publicada manualmente pelo proprietário. Esta atualização não encerra F0 nem autoriza F1 ou operação institucional plena.
+
 ## Preparação da F1 (item 27 do Roadmap Mestre)
 
 - [ ] I — Matriz de Entidades da primeira versão

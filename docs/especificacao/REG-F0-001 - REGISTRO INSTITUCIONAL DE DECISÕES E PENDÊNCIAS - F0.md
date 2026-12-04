@@ -1,7 +1,7 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.2  
+**Versão:** 1.3  
 **Status:** Aprovado pelo proprietário e publicado — versão 1.2  
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
@@ -222,7 +222,7 @@ Antes de sua autorização, deverão ser preparados e avaliados os artefatos exi
 
 As pendências críticas deverão ser resolvidas antes de qualquer implementação que dependa delas.
 
-A passagem para a F1 dependerá de avaliação das evidências e aprovação explícita do proprietário.
+A regra geral de passagem para a F1 dependerá de avaliação das evidências e aprovação explícita do proprietário. Para a nova implementação iniciada do zero, aplica-se a autorização excepcional e específica DEC-F0-003, aprovada pelo proprietário em 2026-12-03, que dispensa a avaliação retrospectiva de evidências da implementação anterior e autoriza o início da F1 sem declarar encerramento operacional integral dos controles F0.
 
 ## 11. Histórico do documento
 
@@ -232,6 +232,7 @@ A passagem para a F1 dependerá de avaliação das evidências e aprovação exp
 | 1.0 | Consolidação das decisões confirmadas, classificação DOCX/PDF, pendências e controles F0 | Substituída pela revisão 1.1 |
 | 1.1 | Revisão da DEC-F0-002: dois ambientes operacionais, homologação formal no ambiente de Desenvolvimento do Lovable e publicação manual em Produção pelo proprietário | Aprovada e publicada em 2026-12-03 |
 | 1.2 | Harmonização do M-GOV-001 por adendo de revisão 1.1; atualização dos procedimentos F0-CTL-007 e F0-CTL-008; criação dos modelos operacionais de mudança, homologação e versões/publicações | Aprovada e publicada em 2026-12-03 |
+| 1.3 | Registro da DEC-F0-003: autorização excepcional de abertura da F1 para a nova implementação do zero, com dispensa de avaliação retrospectiva de evidências anteriores, sem declarar encerramento operacional integral da F0 | Aprovada e publicada em 2026-12-03 |
 
 ---
 
@@ -263,3 +264,16 @@ Foram publicados:
 A publicação desses artefatos não comprova a execução operacional dos controles. Permanecem pendentes as evidências de aplicação, rastreabilidade da versão publicada, critérios de congelamento/descongelamento e esclarecimento formal da relação entre autoridade institucional do proprietário e autoridade operacional do Root.
 
 A revisão 1.2 não declara encerrados os controles F0.4 a F0.8, não aprova o Gate F0 e não autoriza o início da F1.
+
+
+## 14. Registro da DEC-F0-003 — autorização excepcional de abertura da F1
+
+Em 2026-12-03, o proprietário autorizou expressamente a abertura da F1 para a nova implementação do GESTOQUE construída do zero, com regularização documental do Gate F0 e sem exigir avaliação retrospectiva de evidências operacionais de uma implementação anterior.
+
+A decisão está formalizada em [DEC-F0-003 — Autorização Excepcional de Abertura da F1](DEC-F0-003_AUTORIZACAO_EXCEPCIONAL_DE_ABERTURA_DA_F1.md) e vinculada ao registro de mudança [MUD-2026-001](../governanca/MUD-2026-001_REGISTRO_DE_ABERTURA_EXCEPCIONAL_DA_F1.md).
+
+**Efeito institucional:** o Gate F0 fica excepcionalmente dispensado como condição prévia para o início desta nova F1. Essa dispensa não declara que todos os controles F0 foram operacionalizados, não presume evidências inexistentes e não encerra operacionalmente os controles F0-CTL-004 a F0-CTL-008. As pendências aplicáveis permanecem registradas e deverão ser tratadas prospectivamente, sem flexibilizar os fundamentos G0.
+
+**Estado vigente:** F1 autorizada para início; Gate F0 dispensado excepcionalmente para esta abertura, sem declaração de encerramento operacional integral; Gate F1 e homologação formal pelo proprietário permanecem obrigatórios antes da passagem para F2.
+
+A autorização não resolve pendências específicas, não libera fases posteriores, não autoriza banco real e não permite publicação automática em Produção.

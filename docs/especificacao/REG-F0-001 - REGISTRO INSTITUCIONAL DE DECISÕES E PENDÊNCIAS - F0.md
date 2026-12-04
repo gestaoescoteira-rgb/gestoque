@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.4  
-**Status:** Aprovado pelo proprietário e publicado — versão 1.4  
+**Versão:** 1.5  
+**Status:** Aprovado pelo proprietário e publicado — versão 1.5  
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -234,6 +234,7 @@ A regra geral de passagem para a F1 dependerá de avaliação das evidências e 
 | 1.2 | Harmonização do M-GOV-001 por adendo de revisão 1.1; atualização dos procedimentos F0-CTL-007 e F0-CTL-008; criação dos modelos operacionais de mudança, homologação e versões/publicações | Aprovada e publicada em 2026-12-03 |
 | 1.3 | Registro da DEC-F0-003: autorização excepcional de abertura da F1 para a nova implementação do zero, com dispensa de avaliação retrospectiva de evidências anteriores, sem declarar encerramento operacional integral da F0 | Aprovada e publicada em 2026-12-03 |
 | 1.4 | Registro da DEC-F1-002: aprovação de vínculos autorizados de uma mesma identidade com múltiplos Tenants, preservando contexto explícito, autorização independente e rastreabilidade | Aprovada e publicada em 2026-12-04 |
+| 1.5 | Registro da DEC-F1-003: formalização do contrato institucional de vínculo, validação do contexto Tenant, autorização no processamento efetivo e negação por falha ou ambiguidade | Aprovada e publicada em 2026-12-04 |
 
 ---
 
@@ -289,3 +290,14 @@ A decisão está formalizada em [DEC-F1-002 — Decisão sobre Vínculos de Usu�
 **Efeito institucional:** fica resolvida a pendência conceitual de múltiplos vínculos registrada na seção 4.3 do DOC-033. O documento original e seus arquivos oficiais permanecem preservados; a DEC-F1-002 constitui complemento vigente para essa matéria específica.
 
 **Limites:** permanecem pendentes os detalhes de autenticação, sessões, concessão e revogação de vínculos, autorização técnica, perfis, permissões e mecanismo de seleção/troca de Tenant. A decisão não escolhe tecnologia, banco, provedor ou modelo físico, não comprova isolamento G0 implementado e não homologa qualquer entrega técnica.
+
+
+## 16. Registro da DEC-F1-003 — contrato institucional de vínculo e contexto Tenant
+
+Em 2026-12-04, o proprietário aprovou e autorizou a publicação do contrato institucional que estabelece as condições para atuação operacional em nome de um Tenant. A decisão formaliza a separação entre identidade autenticada, vínculo explícito, Tenant selecionado, contexto operacional efetivo, autorização e auditoria.
+
+A decisão está formalizada em [DEC-F1-003 — Contrato Institucional de Vínculo e Contexto Tenant](DEC-F1-003_CONTRATO_INSTITUCIONAL_DE_VINCULO_E_CONTEXTO_TENANT.md).
+
+**Efeito institucional:** operações tenantizadas deverão validar no servidor a identidade, o vínculo aplicável, o contexto efetivo e a autorização correspondente antes do processamento. Seleção de Tenant na interface é apenas solicitação de contexto. Ausência, ambiguidade, vínculo inválido ou autorização insuficiente deverão resultar em negação, sem liberação implícita.
+
+**Limites:** a decisão não define método/provedor de autenticação, sessão, modelo físico, banco, mecanismo técnico de autorização, catálogo definitivo de perfis/permissões/escopos, processo técnico de concessão/revogação ou mecanismo de auditoria. A seleção demonstrativa atual não constitui contexto operacional validado. DOC-005, DOC-016, DOC-017, DOC-033 e DOC-034 permanecem preservados; a DEC-F1-003 é complemento institucional para o contrato aqui definido. Não há homologação técnica ou autorização de publicação em Produção.

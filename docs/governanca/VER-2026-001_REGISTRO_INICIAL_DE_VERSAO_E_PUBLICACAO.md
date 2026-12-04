@@ -1,10 +1,10 @@
 # GESTOQUE — REGISTRO INICIAL DE VERSÃO E PUBLICAÇÃO
 
 **Identificador:** VER-2026-001  
-**Versão do registro:** 1.0  
+**Versão do registro:** 1.1  
 **Controle relacionado:** F0-CTL-007  
 **Data de referência:** 2026-12-03  
-**Status:** Registro inicial publicado — rastreabilidade parcial
+**Status:** Registro atualizado — rastreabilidade parcial
 
 ---
 
@@ -36,15 +36,15 @@ A consulta atual ao projeto confirmou `is_published = true` e estado do projeto 
 
 - Repositório: `gestaoescoteira-rgb/gestoquer-stock-starter`
 - Branch: `main`
-- Commit HEAD consultado: `b1a6e1b95c2bf2469901acc8b8879c8037bc505f`
-- Mensagem: `Harmoniza roadmap com revisões documentais F0 e modelos operacionais`
-- Data registrada pelo GitHub: `2026-12-04T00:26:24Z`
-- Commit informado pelo Lovable como `latest_commit_sha`: `b1a6e1b95c2bf2469901acc8b8879c8037bc505f`
-- Última edição informada pelo Lovable: `2026-12-04T00:26:30.673Z`
+- Commit HEAD consultado na primeira emissão: `b1a6e1b95c2bf2469901acc8b8879c8037bc505f` (04/12/2026 00:26:24Z).
+- Commit mais recente consultado nesta atualização: `dd542ae838f8e2558484d59bd4f5cebb52e79a09`.
+- Mensagem do commit mais recente: `Espelha VER-2026-001 no roadmap de desenvolvimento`.
+- Commit informado pelo Lovable como `latest_commit_sha` na consulta de atualização: `dd542ae838f8e2558484d59bd4f5cebb52e79a09`.
+- Última edição informada pelo Lovable na consulta de atualização: `2026-12-04T00:29:04.521Z`.
 
-A igualdade entre o HEAD de `main` e o `latest_commit_sha` do Lovable comprova a correspondência do último commit sincronizado consultado.
+A igualdade entre o HEAD de `main` e o `latest_commit_sha` do Lovable comprova a correspondência do último commit sincronizado consultado. O commit mais recente é uma atualização documental de roadmap e não representa alteração funcional da aplicação.
 
-O commit identificado registra atualização documental do roadmap. Não representa, por si só, alteração funcional da aplicação nem comprova qual commit está publicado em Produção.
+A consulta ao histórico de edições do Lovable apresenta os commits sincronizados, mas não expõe o identificador do deployment atualmente marcado como publicado. Portanto, não comprova qual commit está publicado em Produção.
 
 ## 4. Estado de publicação
 
@@ -81,7 +81,7 @@ Essas observações descrevem o estado técnico consultado e não substituem uma
 | Elemento | Situação | Evidência ou limitação |
 |---|---|---|
 | Repositório e branch de código | Identificados | GitHub `main` |
-| Commit mais recente sincronizado | Identificado | SHA confirmado no GitHub e no Lovable |
+| Commit mais recente sincronizado | Identificado | `dd542ae838f8e2558484d59bd4f5cebb52e79a09`, confirmado no GitHub e no Lovable |
 | Projeto Lovable publicado | Confirmado | `is_published = true` |
 | URL pública | Referência previamente identificada | Campo `published_url` não retornado na consulta atual |
 | Commit efetivamente publicado | Não comprovado | Plataforma não retornou vínculo entre deployment e SHA |
@@ -112,3 +112,4 @@ Este registro comprova a identificação do último commit sincronizado e o esta
 | Versão | Data | Descrição |
 |---|---|---|
 | 1.0 | 2026-12-03 | Registro inicial do estado do projeto, commit sincronizado e publicação informada pelo Lovable |
+| 1.1 | 2026-12-04 | Atualiza o último commit sincronizado após nova consulta; mantém não comprovada a identificação do commit efetivamente publicado em Produção |

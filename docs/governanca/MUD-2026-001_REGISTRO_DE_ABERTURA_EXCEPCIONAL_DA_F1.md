@@ -5,7 +5,7 @@
 **Data de abertura:** 2026-12-03  
 **Solicitante:** Proprietário do GESTOQUE  
 **Responsável pela análise e execução documental:** Assistente técnico do projeto  
-**Situação:** Aprovada pelo proprietário; regularização documental em execução  
+**Situação:** Aprovada pelo proprietário; regularização documental concluída  
 **Controle relacionado:** F0-CTL-006  
 **Decisão institucional relacionada:** DEC-F0-003
 
@@ -77,8 +77,27 @@ As alterações serão realizadas diretamente no GitHub, preservando commits e h
 
 A decisão institucional foi aprovada expressamente pelo proprietário em 2026-12-03. Esta mudança trata de documentação de governança; não constitui homologação de versão funcional nem autorização para publicação da aplicação em Produção.
 
-## 9. Encerramento
+## 9. Execução e commits
 
-O registro será atualizado com os commits e links após a conclusão da regularização documental.
+A regularização documental foi concluída nos repositórios institucionais e de desenvolvimento. Os commits principais são:
 
-**Estado inicial:** aprovado pelo proprietário; execução documental em andamento.
+| Artefato | Commit |
+|---|---|
+| DEC-F0-003 | `1d052f0bf1f940f6f9f125abf721ba6af28aeaaa` |
+| REG-F0-001 v1.3 | `fa81bdbfad3b1f7b1c84ee807313d049d846bc39` |
+| F0-CTL-008 v1.2 | `15ebcf0893ecf368030454d81fb95ee8d21d8d30` |
+| BACKLOG-F1-001 v1.1 | `d23bdd3ab2b2203727a6e990465faa82cf6acb20` |
+| Roadmap institucional | `ed0bfb201c4a525da891d0165dc04210f1048cee` |
+| Roadmap de desenvolvimento | `2ecab9c241278c383c1f77d25c426b2d217957eb` |
+| Índice institucional | `582d6ca4698449bee3575fa37af643703e2aba21` |
+| Índice de desenvolvimento | `d46279db19eeeaf23bafaf42971c093769cdc66f` |
+
+Os links dos artefatos constam nos índices documentais atualizados. Nenhum arquivo ou histórico anterior foi removido.
+
+## 10. Encerramento
+
+**Resultado:** regularização documental concluída e verificada por leitura posterior dos arquivos publicados.
+
+**Estado institucional resultante:** F1 autorizada para início por DEC-F0-003; Gate F0 excepcionalmente dispensado como condição prévia para esta nova implementação, sem declaração de encerramento operacional integral dos controles F0.
+
+Esta mudança não implementou funcionalidades de aplicação e não autorizou publicação em Produção.

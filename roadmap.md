@@ -2,11 +2,11 @@
 
 Espelho de acompanhamento do **Roadmap Mestre de Desenvolvimento V1.0** (`docs/mestre/000_2`), lido junto com a Matriz Operacional de Implementação (`docs/mestre/000_3`). Em caso de divergência, vale o documento mestre. Este arquivo só registra o andamento; não cria regra nem fase.
 
-**Estado de acompanhamento:** baseline documental identificada · entregas documentais F0-CTL-001 a F0-CTL-008 publicadas/aprovadas conforme detalhamento abaixo · F0-CTL-005 e DEC-F0-002 revisados na versão 1.1; M-GOV-001 e F0-CTL-007/F0-CTL-008 harmonizados em revisão 1.1 · evidências operacionais em complementação · Gate F0 aguardando avaliação e homologação do proprietário · F1 não autorizada · versão atualmente publicada no Lovable reconhecida como Produção em estado técnico, sem autorização para operação institucional plena.
+**Estado de acompanhamento:** baseline documental identificada · entregas documentais F0-CTL-001 a F0-CTL-008 publicadas/aprovadas conforme detalhamento abaixo · F0-CTL-005 e DEC-F0-002 revisados na versão 1.1; M-GOV-001 e F0-CTL-007/F0-CTL-008 harmonizados em revisão 1.1 · evidências operacionais anteriores dispensadas para a abertura da nova F1 por DEC-F0-003 · Gate F0 excepcionalmente dispensado como condição prévia, sem encerramento operacional integral · F1 autorizada para início · versão atualmente publicada no Lovable reconhecida como Produção em estado técnico, sem autorização para operação institucional plena.
 
 **Regras de execução:** uma fase só começa quando o gate da anterior foi atendido; o roadmap não é autorização automática; cada ciclo segue Contexto → Escopo → Requisitos → Restrições → Implementação → Teste → Evidência → Homologação; nada de solução provisória silenciosa.
 
-## F0 — Governança e Preparação (fase atual)
+## F0 — Governança e Preparação (controles residuais em acompanhamento; dispensa excepcional para abertura da F1)
 
 **Leitura do checklist:** os itens marcados como concluídos indicam que a entrega documental correspondente foi aprovada/publicada. Isso **não** declara, por si só, o encerramento operacional do controle nem a aprovação do Gate F0.
 
@@ -35,10 +35,10 @@ Foram disponibilizados modelos institucionais para [Registro de Mudança](https:
 - **F0-CTL-007:** demonstrar identificação e rastreabilidade de versões, commits, testes, evidências e homologações, sem presumir tecnologia ou estratégia de release ainda não aprovada.
 - **F0-CTL-008:** realizar avaliação consolidada dos controles, registrar evidências e pendências residuais e submeter a decisão do Gate F0 à homologação expressa do proprietário.
 
-**Gate F0:** permanece **aguardando avaliação e aprovação formal**. A publicação dos procedimentos e a aprovação documental do M-GOV-001 não equivalem à comprovação operacional dos controles. **F1 não autorizada.** A versão atualmente publicada no Lovable é reconhecida como tecnicamente em Produção, conforme DEC-F0-002 revisada; isso não representa autorização para operação institucional plena nem aprovação do Gate F0.
+**Gate F0:** excepcionalmente dispensado como condição prévia para o início da nova F1, por decisão expressa do proprietário registrada na [DEC-F0-003](docs/especificacao/DEC-F0-003_AUTORIZACAO_EXCEPCIONAL_DE_ABERTURA_DA_F1.md). A dispensa não declara encerramento operacional integral dos controles F0 nem presume evidências inexistentes. As pendências e controles aplicáveis permanecem em acompanhamento prospectivo. **F1 autorizada para início.** A versão atualmente publicada no Lovable continua tecnicamente em Produção, conforme DEC-F0-002 revisada; esta autorização não aprova operação institucional plena nem determina nova publicação.
 
 
-**Atualização documental — 2026-12-03:** este espelho foi ajustado à revisão aprovada da DEC-F0-002 e do F0-CTL-005 v1.1. A Homologação é etapa formal no ambiente de Desenvolvimento do Lovable; Produção corresponde à versão publicada manualmente pelo proprietário. Esta atualização não encerra F0 nem autoriza F1 ou operação institucional plena.
+**Atualização documental — 2026-12-03:** este espelho foi ajustado à revisão aprovada da DEC-F0-002 e do F0-CTL-005 v1.1. A Homologação é etapa formal no ambiente de Desenvolvimento do Lovable; Produção corresponde à versão publicada manualmente pelo proprietário. Esta atualização não declara encerramento operacional integral da F0; a abertura da F1 foi autorizada separadamente pela DEC-F0-003.
 
 ## Preparação da F1 (item 27 do Roadmap Mestre)
 
@@ -52,7 +52,7 @@ Foram disponibilizados modelos institucionais para [Registro de Mudança](https:
 
 | Fase | Entrega | Depende de | Marco | Situação |
 | --- | --- | --- | --- | --- |
-| F1 | Fundação: Tenant, Root, break-glass, usuários, perfis/permissões/escopo, auditoria, segurança de acesso | F0 | M1 Plataforma Segura | Não iniciada |
+| F1 | Fundação: Tenant, Root, break-glass, usuários, perfis/permissões/escopo, auditoria, segurança de acesso | F0 — dispensa excepcional DEC-F0-003 | M1 Plataforma Segura | Autorizada para início |
 | F2 | Cadastros: associados, vínculos, responsabilidade financeira, seções/ramos, configurações do Tenant | F1 | M2 Base Operacional | Não iniciada |
 | F3 | Catálogo, preços, aquisições, estoque, Custo Médio, inventário inicial | F2 | M2 Base Operacional | Não iniciada |
 | F4 | Loja e pedidos: pedido multiassociado, aprovação parcial, estados do item, reposição, cancelamento | F3 | M3 Loja Funcional | Não iniciada |
@@ -75,3 +75,10 @@ Dependem de decisão do responsável do projeto; não resolver por hipótese.
 - F7.5 Perdas e danos: tratamento econômico
 - F8.4 Dashboards: indicadores oficiais
 - F9.6 Integrações: sistema externo, contrato, autenticação, eventos, dados, responsabilidades, reconciliação
+
+
+## Decisão excepcional de abertura da F1 — 2026-12-03
+
+O proprietário autorizou expressamente a nova implementação do GESTOQUE do zero e a abertura da F1 sem avaliação retrospectiva de evidências operacionais de uma implementação anterior. A decisão está formalizada na [DEC-F0-003](docs/especificacao/DEC-F0-003_AUTORIZACAO_EXCEPCIONAL_DE_ABERTURA_DA_F1.md) e no registro [MUD-2026-001](docs/governanca/MUD-2026-001_REGISTRO_DE_ABERTURA_EXCEPCIONAL_DA_F1.md).
+
+A dispensa do Gate F0 é específica para o início desta nova F1. Não declara os controles operacionais F0 concluídos, não elimina pendências e não flexibiliza fundamentos G0. Os componentes F1 que dependam de decisões pendentes somente poderão avançar após sua formalização. O Gate F1 e a homologação formal pelo proprietário permanecem obrigatórios antes da passagem para F2.

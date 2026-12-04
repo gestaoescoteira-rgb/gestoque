@@ -4,10 +4,10 @@
 **Data:** 2026-12-04  
 **Repositório:** `gestaoescoteira-rgb/gestoquer-stock-starter`  
 **Branch:** `main`  
-**Commit de referência:** `a9047b439f26f6f535a00a6dbd860caab5f3f671`  
+**Commit de referência da revisão:** `fa556bcb4561373823af5a42f3e96afce0dbc64a`  
 **Mudança:** MUD-2026-004  
 **Decisão de arquitetura:** DEC-F1-001  
-**Estado:** Desenvolvimento sincronizado com Lovable; validação técnica aprovada; homologação formal pendente; esta mudança não foi publicada em Produção.
+**Estado:** Revisão registrada no GitHub; validação técnica do commit atual não executada; homologação formal pendente; nenhuma publicação em Produção realizada.
 
 ## 1. Conteúdo da versão
 
@@ -59,3 +59,18 @@ A igualdade dos SHAs comprova a sincronização do commit, não a homologação 
 - Nenhuma ação de publicação foi executada nesta entrega.
 
 **Estado final:** versão técnica de Desenvolvimento sincronizada e validada por testes e build, aguardando avaliação e homologação formal do proprietário.
+
+
+## 6. Adendo de versão 1.1 — seleção demonstrativa de Tenant
+
+**Commit de referência no repositório de desenvolvimento:** `fa556bcb4561373823af5a42f3e96afce0dbc64a`
+
+Esta revisão acrescenta dois registros fictícios ao seed e um seletor na interface. A listagem e a resolução do Tenant escolhido são consultadas no backend por funções de servidor. O identificador enviado ao endpoint de seleção é validado; valores ausentes, não textuais ou vazios são rejeitados.
+
+A escolha permanece apenas no estado local da tela. Não representa sessão autenticada, contexto operacional persistente ou autorização. A revisão ajusta a nomenclatura da interface para não apresentar a seleção como contexto ativo.
+
+### Situação das verificações
+
+Não foram solicitados ao Lovable testes, lint, build, formatação ou alterações. A revisão foi feita por inspeção estática do código e confronto com as fontes institucionais. Testes, lint e build **não foram executados para o commit acima**. Os resultados descritos na seção 2 permanecem históricos e correspondem exclusivamente ao commit anterior `a9047b439f26f6f535a00a6dbd860caab5f3f671`.
+
+A sincronização do commit revisado com a prévia do Lovable não foi verificada nesta revisão. A homologação formal pelo proprietário continua pendente, e não houve publicação em Produção.

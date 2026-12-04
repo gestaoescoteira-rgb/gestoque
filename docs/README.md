@@ -38,6 +38,7 @@ A pasta `especificacao/` contém os documentos oficiais de especificação, arqu
 - **F0-CTL-007 — Procedimento de Controle de Versões**, versão 1.1.
 - **F0-CTL-008 — Procedimento de Critérios de Passagem e Encerramento da F0**, versão 1.1, documento canônico.
 - **Modelos operacionais:** [Registro de Mudança](governanca/MODELO_REGISTRO_DE_MUDANCA.md), [Registro de Homologação](governanca/MODELO_REGISTRO_DE_HOMOLOGACAO.md) e [Registro de Versões e Publicações](governanca/MODELO_REGISTRO_DE_VERSOES_E_PUBLICACOES.md).
+- **Primeiro registro de versão/publicação:** [VER-2026-001](governanca/VER-2026-001_REGISTRO_INICIAL_DE_VERSAO_E_PUBLICACAO.md), com identificação do último commit sincronizado e ressalva de que o commit efetivamente publicado em Produção ainda não foi comprovado.
 
 
 - **REG-F0-001 — Registro Institucional de Decisões e Pendências — F0**, versão 1.2: registra decisões confirmadas, autoridade documental, responsabilidades, pendências e controles para a Fase F0.

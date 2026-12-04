@@ -73,9 +73,9 @@ A implementação foi autorizada pelo proprietário ao confirmar o início da co
 | `src/domain/tenant/tenant-scope.ts` | `0932963b7ccc360bab65f42ab62df45ef0df690a` |
 | `src/domain/tenant/demo-tenant.ts` | `aec1c7134171e0ab4241cf5acbf3cb8decf7282f` |
 | `src/domain/tenant/tenant-scope.test.ts` | `54ceeac546006a88be37c8b569c42e5651a9c543` e correção em `1c5b04167cfb4a877260e93e9337768775923583` |
-| `src/routes/index.tsx` | `a63f15d2783b4db246023cbf384f757a728b1319` |
+| `src/routes/index.tsx` | `a63f15d2783b4db246023cbf384f757a728b1319` e correção em `755895f0ef83955f9d98947d211730d3fea141d9` |
 
-**HEAD da versão de desenvolvimento verificado:** `1c5b04167cfb4a877260e93e9337768775923583`.  
+**HEAD do código após correção da tela inicial:** `755895f0ef83955f9d98947d211730d3fea141d9`.  
 **Sincronização Lovable/GitHub:** SHA consultado igual no momento do registro; projeto Lovable em estado `ready`.  
 **Build e testes:** os testes foram adicionados ao repositório, mas a execução de `npm run test`, `npm run lint` e `npm run build` ainda não foi confirmada nesta entrega.
 

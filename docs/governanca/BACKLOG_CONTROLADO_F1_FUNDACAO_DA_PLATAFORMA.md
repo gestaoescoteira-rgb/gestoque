@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 1.0  
+**Versão:** 1.1  
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -15,15 +15,15 @@ Este documento consolida o backlog controlado da F1 — Fundação da Plataforma
 
 Seu objetivo é orientar a preparação, a futura especificação detalhada, a implementação controlada e a avaliação do Gate F1, preservando a autoridade das fontes documentais.
 
-Este backlog **não substitui** os documentos mestres ou as especificações de origem, não cria decisões arquiteturais, não resolve pendências por inferência e não autoriza o início da F1.
+Este backlog **não substitui** os documentos mestres ou as especificações de origem, não cria decisões arquiteturais, não resolve pendências por inferência. A autorização excepcional de início da F1 foi concedida pelo proprietário por meio da DEC-F0-003, registrada no REG-F0-001 v1.3.
 
 ## 2. Condição institucional de início
 
-A F1 somente poderá começar após avaliação e aprovação formal do Gate F0 pelo proprietário do GESTOQUE, conforme o Roadmap Mestre e o F0-CTL-008.
+A regra geral do Roadmap Mestre e do F0-CTL-008 condiciona a F1 à passagem do Gate F0. Para esta nova implementação construída do zero, o proprietário concedeu autorização excepcional expressa por meio da DEC-F0-003, dispensando a avaliação retrospectiva de evidências de uma implementação anterior. A dispensa não declara o encerramento operacional integral dos controles F0.
 
 A publicação deste backlog não representa:
-- encerramento do Gate F0;
-- autorização para iniciar a F1;
+- declaração de encerramento operacional integral dos controles F0;
+- aprovação automática da F1 ou de suas entregas;
 - aprovação automática de perfis, permissões, escopos ou mecanismos técnicos;
 - autorização para alterar o código da aplicação;
 - homologação ou publicação de uma versão funcional.
@@ -386,12 +386,12 @@ Qualquer alteração deste documento deverá:
 
 ## 14. Declaração de estado
 
-Este documento consolida o planejamento controlado da F1. Sua publicação não encerra controles F0, não aprova o Gate F0, não autoriza o início da F1 e não libera implementação.
+Este documento consolida o planejamento controlado da F1. A autorização para iniciar a nova F1 decorre da DEC-F0-003, aprovada pelo proprietário em 2026-12-03, e não da publicação deste backlog. A exceção não declara o encerramento operacional integral dos controles F0 nem libera fases posteriores.
 
 **Estado institucional registrado nesta versão:**
-- Gate F0: pendente;
-- F1: não autorizada;
-- implementação decorrente deste backlog: não iniciada por este documento;
+- Gate F0: dispensado excepcionalmente como condição prévia para esta nova F1, sem declaração de encerramento operacional integral;
+- F1: autorizada pelo proprietário conforme DEC-F0-003;
+- implementação: autorizada, sujeita aos limites, pendências e controles deste backlog;
 - homologação da F1: não realizada.
 
 ---
@@ -401,3 +401,13 @@ Este documento consolida o planejamento controlado da F1. Sua publicação não 
 | Versão | Data | Alteração |
 |---|---|---|
 | 1.0 | 03/12/2026 | Consolidação inicial do Backlog Controlado da F1, com rastreabilidade às fontes oficiais, dependências, pendências e critérios de avaliação. |
+| 1.1 | 03/12/2026 | Harmonização com a DEC-F0-003: abertura excepcional da nova F1 sem avaliação retrospectiva de evidências anteriores, preservando pendências e controles F0 aplicáveis. |
+
+
+## 16. Autorização de início e limites vigentes
+
+A F1 está autorizada para início por decisão expressa do proprietário, formalizada na [DEC-F0-003](../especificacao/DEC-F0-003_AUTORIZACAO_EXCEPCIONAL_DE_ABERTURA_DA_F1.md) e registrada no REG-F0-001 v1.3.
+
+A autorização dispensa a avaliação retrospectiva de evidências de implementação anterior, mas não declara o encerramento operacional integral dos controles F0. Os fundamentos G0 permanecem obrigatórios desde a fundação. Pendências como Break-Glass, matriz definitiva de perfis/permissões e definições de autoridade continuam bloqueando as decisões e componentes que delas dependam.
+
+A homologação formal da F1 pelo proprietário permanece obrigatória antes da passagem para F2. A presente autorização não permite integração com banco real nem publicação automática em Produção.

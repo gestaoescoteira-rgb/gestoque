@@ -4,10 +4,10 @@
 **Data:** 2026-12-04  
 **Repositório:** `gestaoescoteira-rgb/gestoquer-stock-starter`  
 **Branch:** `main`  
-**Commit de referência da revisão:** `65da6080a4252c4669d6df951d2d509d22625b12`  
+**Commit de referência da revisão:** `cceba62faee80d5064c80a757fbdd8253ce29c76`  
 **Mudança:** MUD-2026-004  
 **Decisão de arquitetura:** DEC-F1-001  
-**Estado:** Camada genérica de dados com escopo Tenant registrada no GitHub; validação técnica do commit atual não executada; homologação formal pendente; nenhuma publicação em Produção realizada.
+**Estado:** Revisão de separação entre seleção demonstrativa e contexto operacional registrada no GitHub; validação técnica não executada; homologação formal pendente; nenhuma publicação em Produção realizada.
 
 ## 1. Conteúdo da versão
 
@@ -91,3 +91,16 @@ Os testes adicionados cobrem listagem, busca direta, atribuição de Tenant na i
 Nenhum teste, lint, build ou formatação foi executado. Nenhuma execução ou alteração foi solicitada ao agente Lovable. A revisão foi realizada por inspeção estática e consulta dos commits no GitHub. A sincronização do commit `65da6080a4252c4669d6df951d2d509d22625b12` com o Lovable não foi verificada nesta revisão.
 
 A abstração permanece restrita ao banco fictício. Não comprova isolamento G0 efetivo, não resolve a origem autenticada do contexto, não implementa autorização e não está conectada a entidades de negócio. Homologação formal pendente; nenhuma publicação em Produção realizada.
+
+
+## 8. Adendo de versão 1.3 — separação entre seleção demonstrativa e contexto operacional
+
+**Commits de referência no repositório de desenvolvimento:**
+- `34e4e3003f5505af8588b88080d4f2b77c533f51` — serviço de Tenant;
+- `cceba62faee80d5064c80a757fbdd8253ce29c76` — testes do serviço.
+
+O serviço de consulta demonstrativa foi ajustado para não converter o identificador fornecido pelo seletor em `TenantContext`. A consulta agora localiza diretamente um registro na tabela fictícia, valida entrada vazia e rejeita identificadores desconhecidos. O fluxo de resolução que exige contexto explícito permanece separado.
+
+A revisão evita confundir seleção visual com contexto operacional. Não cria identidade autenticada, sessão, autorização ou isolamento G0, e não resolve a origem confiável do contexto Tenant.
+
+**Verificações:** alteração revisada estaticamente; testes, lint, build e formatação não executados. Nenhuma execução foi solicitada ao Lovable. Sincronização com Lovable não verificada nesta revisão. Homologação formal pendente; nenhuma publicação em Produção realizada.

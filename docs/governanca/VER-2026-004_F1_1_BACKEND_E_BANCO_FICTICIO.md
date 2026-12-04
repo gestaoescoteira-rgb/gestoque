@@ -4,10 +4,10 @@
 **Data:** 2026-12-04  
 **Repositório:** `gestaoescoteira-rgb/gestoquer-stock-starter`  
 **Branch:** `main`  
-**Commit de referência da revisão:** `5ec5fed0ee9fd4925c88af7f9278ecd9bb60573c`  
+**Commit de referência da revisão:** `65da6080a4252c4669d6df951d2d509d22625b12`  
 **Mudança:** MUD-2026-004  
 **Decisão de arquitetura:** DEC-F1-001  
-**Estado:** Revisão registrada no GitHub; validação técnica do commit atual não executada; homologação formal pendente; nenhuma publicação em Produção realizada.
+**Estado:** Camada genérica de dados com escopo Tenant registrada no GitHub; validação técnica do commit atual não executada; homologação formal pendente; nenhuma publicação em Produção realizada.
 
 ## 1. Conteúdo da versão
 
@@ -74,3 +74,20 @@ A escolha permanece apenas no estado local da tela. Não representa sessão aute
 Não foram solicitados ao Lovable testes, lint, build, formatação ou alterações. A revisão foi feita por inspeção estática do código e confronto com as fontes institucionais. Testes, lint e build **não foram executados para o commit acima**. Os resultados descritos na seção 2 permanecem históricos e correspondem exclusivamente ao commit anterior `a9047b439f26f6f535a00a6dbd860caab5f3f671`.
 
 A sincronização do commit revisado com a prévia do Lovable não foi verificada nesta revisão. A homologação formal pelo proprietário continua pendente, e não houve publicação em Produção.
+
+
+## 7. Adendo de versão 1.2 — camada de dados com escopo Tenant
+
+**Commits de referência no repositório de desenvolvimento:**
+- `3611d18f86fa3a3a34d064c19b849ace959cdf1d` — criação do adaptador genérico;
+- `65da6080a4252c4669d6df951d2d509d22625b12` — inclusão dos testes correspondentes.
+
+A revisão acrescenta `TenantScopedInMemoryTable`, uma camada genérica sobre a tabela fictícia para exigir contexto explícito em listagem, busca, inclusão, atualização e exclusão. O escopo é aplicado no servidor/adaptador; registros de outro Tenant não são retornados nem alterados por operações ordinárias da abstração. O Tenant de novos registros é atribuído pelo contexto, e a atualização não permite alterar seu Tenant.
+
+Os testes adicionados cobrem listagem, busca direta, atribuição de Tenant na inclusão, atualização, tentativa de mudança de Tenant, exclusão e ausência de contexto. São testes escritos, não executados nesta revisão.
+
+### Situação das verificações e sincronização
+
+Nenhum teste, lint, build ou formatação foi executado. Nenhuma execução ou alteração foi solicitada ao agente Lovable. A revisão foi realizada por inspeção estática e consulta dos commits no GitHub. A sincronização do commit `65da6080a4252c4669d6df951d2d509d22625b12` com o Lovable não foi verificada nesta revisão.
+
+A abstração permanece restrita ao banco fictício. Não comprova isolamento G0 efetivo, não resolve a origem autenticada do contexto, não implementa autorização e não está conectada a entidades de negócio. Homologação formal pendente; nenhuma publicação em Produção realizada.

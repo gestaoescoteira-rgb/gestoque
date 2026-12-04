@@ -3,8 +3,8 @@
 **Projeto:** GESTOQUE  
 **Fase:** F0 — Governança e Preparação  
 **Controle:** F0-CTL-007 — Controle de Versões  
-**Versão documental:** 1.1  
-**Status:** Aprovado pelo proprietário e publicado — versão 1.1  
+**Versão documental:** 1.2  
+**Status:** Aprovado pelo proprietário e publicado — versão 1.2  
 **Natureza:** Procedimento institucional de controle e rastreabilidade
 
 ---
@@ -162,13 +162,44 @@ A versão em Produção corresponde à versão efetivamente publicada no Lovable
 O registro deverá identificar:
 
 - endereço ou referência da aplicação publicada;
-- data da publicação;
+- data e horário da publicação;
 - responsável pela publicação;
 - commit ou referência técnica correspondente, quando comprovado;
+- referência técnica conferida imediatamente antes da publicação, quando o deployment não expuser seu próprio identificador;
 - evidência disponível da publicação;
 - homologação relacionada, quando aplicável.
 
 O último commit sincronizado com o Lovable não constitui, por si só, prova de que esse mesmo commit está publicado em Produção.
+
+### 8.3.1 Rotina de identificação imediatamente antes da publicação
+
+Antes de o proprietário executar manualmente **Publish/Update** no Lovable, deverá ser realizada e registrada a seguinte conferência:
+
+1. Identificar o repositório e a branch de referência (atualmente, `gestaoescoteira-rgb/gestoquer-stock-starter`, branch `main`).
+2. Consultar o HEAD da branch no GitHub e registrar o SHA completo, a mensagem e a data/hora do commit.
+3. Consultar o estado de sincronização informado pelo Lovable e comparar o `latest_commit_sha` com o HEAD do GitHub.
+4. Se os identificadores divergirem, interromper a rotina de publicação até que a divergência seja compreendida e resolvida. Não escolher um dos identificadores por presunção.
+5. Registrar a referência técnica candidata à publicação, a data/hora da conferência e as evidências disponíveis.
+6. Confirmar que a versão submetida à publicação é a versão que o proprietário pretende disponibilizar e que a homologação aplicável, quando exigida, se refere à mesma referência técnica.
+
+A conferência deve ocorrer imediatamente antes do comando manual de publicação. Se houver novo commit ou alteração relevante entre a conferência e a publicação, a referência deverá ser conferida novamente.
+
+### 8.3.2 Confirmação posterior e classificação da evidência
+
+Após a publicação manual, o registro deverá acrescentar:
+
+- confirmação de que o proprietário executou Publish/Update;
+- data e horário observados da ação;
+- URL pública e confirmação de que a aplicação publicada está acessível;
+- evidência visual ou documental do estado publicado;
+- nova consulta ao HEAD do GitHub e ao estado de sincronização do Lovable, quando disponíveis;
+- divergências, limitações ou ausência de identificador de deployment.
+
+Quando o Lovable ou outro mecanismo verificável não expuser o SHA do deployment, o SHA conferido imediatamente antes da publicação deverá ser classificado somente como **“referência técnica pré-publicação associada operacionalmente à publicação”**. Essa associação documenta a sequência de controle, mas não comprova tecnicamente que o artefato implantado corresponde exatamente ao commit.
+
+A classificação **“SHA do deployment comprovado”** somente poderá ser utilizada quando houver evidência técnica que vincule diretamente o deployment publicado ao SHA informado, por exemplo, identificador de deployment acompanhado de metadado verificável do commit ou evidência equivalente.
+
+Não converter uma referência pré-publicação em SHA publicado comprovado por inferência, proximidade temporal, igualdade com o último commit sincronizado ou simples confirmação visual de que a aplicação está publicada.
 
 ### 8.4 Relação entre Homologação e Produção
 
@@ -286,4 +317,5 @@ A aprovação documental não comprova, isoladamente, que o controle esteja auto
 | Versão | Data | Descrição | Status |
 |---|---|---|---|
 | 1.0 | 2026-12-03 | Procedimento inicial de controle de versões | Substituída |
-| 1.1 | 2026-12-03 | Alinhamento ao modelo de dois ambientes operacionais e Homologação formal em Desenvolvimento; critérios de identificação e rastreabilidade de versões | Aprovada e publicada |
+| 1.1 | 2026-12-03 | Alinhamento ao modelo de dois ambientes operacionais e Homologação formal em Desenvolvimento; critérios de identificação e rastreabilidade de versões | Substituída |
+| 1.2 | 2026-12-04 | Rotina pré-publicação, conferência GitHub/Lovable, confirmação posterior e classificação explícita da evidência quando o SHA do deployment não estiver disponível | Aprovada e publicada |

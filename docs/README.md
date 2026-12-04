@@ -39,6 +39,10 @@ A pasta `especificacao/` contém os documentos oficiais de especificação, arqu
 - **MUD-2026-001 — Registro de Mudança:** rastreia a regularização documental aprovada para abertura excepcional da F1. [Abrir registro](governanca/MUD-2026-001_REGISTRO_DE_ABERTURA_EXCEPCIONAL_DA_F1.md).
 - **MUD-2026-002 — Registro de Mudança:** registra a primeira entrega técnica de F1.1 — contexto Tenant simulado. [Abrir registro](governanca/MUD-2026-002_REGISTRO_DA_PRIMEIRA_ENTREGA_F1_1.md).
 - **VER-2026-002 — Registro de Versão:** identifica a primeira entrega técnica de F1.1 em Desenvolvimento, sincronizada com Lovable e ainda não homologada. [Abrir registro](governanca/VER-2026-002_REGISTRO_DA_PRIMEIRA_ENTREGA_F1_1.md).
+- **MUD-2026-004 — Registro de Mudança:** documenta a primeira camada de backend TanStack Start e banco fictício em memória para F1.1, incluindo testes, build, limites da simulação e ausência de homologação/publicação. [Abrir registro](governanca/MUD-2026-004_F1_1_BACKEND_E_BANCO_FICTICIO.md).
+
+- **VER-2026-004 — Registro de Versão:** identifica o commit F1.1 sincronizado com Lovable, com testes e build aprovados, lint sem erros e homologação formal pendente. [Abrir registro](governanca/VER-2026-004_F1_1_BACKEND_E_BANCO_FICTICIO.md).
+
 - **MUD-2026-003 — Registro de Mudança:** documenta a atribuição do Tenant pelo contexto e os resultados de testes, build e lint. [Abrir registro](governanca/MUD-2026-003_F1_1_ATRIBUICAO_DE_TENANT_E_TESTES.md).
 - **VER-2026-003 — Registro de Versão:** identifica a versão F1.1 sincronizada com Lovable, com testes e build aprovados e lint pendente. [Abrir registro](governanca/VER-2026-003_F1_1_ATRIBUICAO_DE_TENANT.md).
 

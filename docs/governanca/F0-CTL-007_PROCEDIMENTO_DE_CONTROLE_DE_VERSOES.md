@@ -238,6 +238,8 @@ Propõe-se que cada versão relevante possua registro contendo, no mínimo:
 
 O mecanismo definitivo de armazenamento e apresentação desse registro deverá ser definido sem pressupor ferramenta específica.
 
+Como primeira evidência de aplicação deste procedimento, foi publicado o [VER-2026-001 — Registro Inicial de Versão e Publicação](VER-2026-001_REGISTRO_INICIAL_DE_VERSAO_E_PUBLICACAO.md). O registro identifica o commit sincronizado no Lovable e documenta que a correspondência com o commit efetivamente publicado em Produção ainda não pôde ser comprovada. A existência deste primeiro registro não declara o encerramento operacional do controle.
+
 ## 12. Pendências técnicas
 
 Este procedimento não define por hipótese:

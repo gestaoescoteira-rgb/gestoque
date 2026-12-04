@@ -142,7 +142,7 @@ Próximos incrementos deverão permanecer vinculados às especificações e pend
 ## 9. Adendo de revisão 1.1 — seleção demonstrativa de Tenant
 
 **Data:** 2026-12-04  
-**Commit de referência da revisão:** `fa556bcb4561373823af5a42f3e96afce0dbc64a`
+**Commit de referência da revisão:** `5ec5fed0ee9fd4925c88af7f9278ecd9bb60573c`
 
 Após a primeira entrega, foi incluída uma pequena evolução demonstrativa da F1.1:
 

@@ -1,0 +1,61 @@
+# VER-2026-004 — REGISTRO DE VERSÃO
+## F1.1 — Backend inicial e banco fictício em memória
+
+**Data:** 2026-12-04  
+**Repositório:** `gestaoescoteira-rgb/gestoquer-stock-starter`  
+**Branch:** `main`  
+**Commit de referência:** `a9047b439f26f6f535a00a6dbd860caab5f3f671`  
+**Mudança:** MUD-2026-004  
+**Decisão de arquitetura:** DEC-F1-001  
+**Estado:** Desenvolvimento sincronizado com Lovable; validação técnica aprovada; homologação formal pendente; esta mudança não foi publicada em Produção.
+
+## 1. Conteúdo da versão
+
+A versão estabelece a primeira fronteira de backend para F1.1:
+
+- frontend consulta uma função TanStack Start executada no servidor;
+- serviço de Tenant utiliza adaptador de dados fictício;
+- tabela em memória oferece operações genéricas de leitura e alteração;
+- banco de desenvolvimento é inicializado com Tenant fictício;
+- interface informa os limites do ambiente simulado.
+
+O único fluxo funcional conectado à interface nesta entrega é a leitura do Tenant de demonstração. As operações genéricas de escrita da tabela estão cobertas por testes, mas ainda não foram disponibilizadas como operações de usuário.
+
+## 2. Verificações
+
+| Verificação | Resultado |
+|---|---|
+| Testes | Aprovados — 4 arquivos, 17 testes |
+| Lint | Aprovado — 0 erros, 6 avisos de React Refresh em componentes UI |
+| Build | Aprovado — cliente, SSR e Nitro |
+| Git status | Limpo |
+
+As verificações foram executadas no ambiente Lovable sem edição de arquivos, instalação de dependências, criação de commits ou publicação.
+
+## 3. Sincronização
+
+- HEAD do GitHub: `a9047b439f26f6f535a00a6dbd860caab5f3f671`.
+- `latest_commit_sha` informado pelo Lovable: `a9047b439f26f6f535a00a6dbd860caab5f3f671`.
+- Estado do projeto Lovable: `ready`.
+- Preview de Desenvolvimento: https://id-preview--504c0a12-8f77-498d-ac7e-18000ffe9f7d.lovable.app
+
+A igualdade dos SHAs comprova a sincronização do commit, não a homologação formal.
+
+## 4. Limitações e ressalvas
+
+- Banco fictício em memória, sem persistência durável.
+- Dados exclusivamente demonstrativos.
+- Sem conexão ao Supabase ou a qualquer banco real.
+- Sem autenticação e autorização reais.
+- Sem comprovação de isolamento G0 em ambiente real.
+- Sem auditoria operacional imutável.
+- A versão não conclui F1.1 nem libera F1.2/F2.
+
+## 5. Homologação e Produção
+
+- Homologação formal pelo proprietário: pendente.
+- Publicação desta mudança em Produção: não realizada.
+- A situação da versão anteriormente publicada permanece conforme os registros institucionais anteriores.
+- Nenhuma ação de publicação foi executada nesta entrega.
+
+**Estado final:** versão técnica de Desenvolvimento sincronizada e validada por testes e build, aguardando avaliação e homologação formal do proprietário.

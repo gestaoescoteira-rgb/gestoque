@@ -1,11 +1,11 @@
 # MUD-2026-004 — REGISTRO DE MUDANÇA
 ## F1.1 — Primeira camada de backend e banco fictício em memória
 
-**Versão:** 1.1  
+**Versão:** 1.2  
 **Data:** 2026-12-04  
 **Solicitante:** Proprietário do GESTOQUE  
 **Responsável técnico:** Assistente técnico do projeto  
-**Situação:** Implementação ajustada no GitHub; validação técnica da revisão pendente; homologação formal pendente  
+**Situação:** Camada de acesso fictícia com escopo Tenant ampliada no GitHub; validação técnica não executada; homologação formal pendente  
 **Mudança anterior relacionada:** MUD-2026-003  
 **Decisão relacionada:** DEC-F1-001  
 **Requisitos:** F1.1; IMPL-004; IMPL-005
@@ -163,5 +163,39 @@ A revisão não implementa autenticação, Root, Break-Glass, perfis, permissõe
 Não foram solicitadas execuções, testes, lint, build, formatação ou alterações ao agente Lovable. A revisão foi realizada por leitura estática dos arquivos e comparação com as fontes documentais. **Testes, lint e build não foram executados nesta revisão; portanto, seus resultados para o commit atual permanecem não verificados.**
 
 Os resultados de 17 testes, lint e build registrados na seção 6 referem-se exclusivamente ao commit histórico `a9047b439f26f6f535a00a6dbd860caab5f3f671`, não ao código revisado neste adendo.
+
+A homologação formal do proprietário permanece pendente. Nenhuma publicação em Produção foi realizada.
+
+
+## 10. Adendo de revisão 1.2 — camada de dados com escopo Tenant
+
+**Data:** 2026-12-04  
+**Commits de referência no repositório de desenvolvimento:**
+- `3611d18f86fa3a3a34d064c19b849ace959cdf1d`
+- `65da6080a4252c4669d6df951d2d509d22625b12`
+
+A revisão acrescenta uma abstração genérica na camada de dados do servidor para aplicar o contexto Tenant às operações sobre registros fictícios:
+
+- listagem limitada ao Tenant informado;
+- busca por identificador sem retornar registro pertencente a outro Tenant;
+- inclusão atribuindo o Tenant a partir do contexto recebido, sem confiar no Tenant informado no payload;
+- atualização somente quando o registro pertence ao Tenant do contexto;
+- rejeição de tentativa de alterar o Tenant de um registro;
+- exclusão somente de registro visível no escopo informado;
+- falha fechada quando o contexto não é fornecido.
+
+Arquivos adicionados:
+- `src/server/data/tenant-scoped-in-memory-table.ts`;
+- `src/server/data/tenant-scoped-in-memory-table.test.ts`.
+
+### Limites e ressalvas
+
+A abstração é genérica e permanece restrita ao adaptador fictício em memória. Os registros usados nos testes são fixtures técnicas, não novas entidades de negócio. A abstração ainda não foi conectada a repositório de uma entidade operacional aprovada, pois DOC-005 permanece conceitual e não define modelo físico.
+
+Esta implementação não cria identidade autenticada, não estabelece a origem confiável do contexto Tenant, não implementa autorização funcional ou escopo de usuário e não comprova isolamento G0 em produção. Um contexto recebido sem autenticação confiável não pode ser considerado prova de identidade ou autorização. O futuro adaptador Supabase deverá aplicar os controles efetivos no limite servidor/dados, conforme especificação e aprovação próprias.
+
+### Verificação da revisão
+
+Não foram solicitados ao Lovable testes, lint, build, formatação, instalação de dependências ou alterações. Nenhum teste, lint ou build foi executado nesta revisão. O código foi revisado estaticamente e os commits foram consultados no GitHub. Portanto, a compilação e o comportamento executável desta revisão permanecem **não verificados**.
 
 A homologação formal do proprietário permanece pendente. Nenhuma publicação em Produção foi realizada.

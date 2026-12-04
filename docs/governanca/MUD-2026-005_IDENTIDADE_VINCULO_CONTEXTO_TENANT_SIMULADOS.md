@@ -80,9 +80,10 @@ Commits da mudança:
 - `7d9b7d4bd6fb8e2d614931b97d34c203bc0aab91` — serviço de resolução;
 - `18f4b0d067340323029881b6fd282c5346e1b04a` — testes iniciais;
 - `9c6c3de24939421c2a0b06025a32354b03bca63e` — ampliação do banco fictício;
-- `a98a9543f5b758a6c193f1c39b048c3732dc3c47` — ampliação dos cenários de negação.
+- `a98a9543f5b758a6c193f1c39b048c3732dc3c47` — ampliação dos cenários de negação;
+- `9a230d6d49d000a53ee7c7063a13f7350ef47bfb` — explicitação da tipagem dos vínculos fictícios.
 
-HEAD consultado no GitHub: `a98a9543f5b758a6c193f1c39b048c3732dc3c47`.
+HEAD consultado no GitHub: `9a230d6d49d000a53ee7c7063a13f7350ef47bfb`.
 
 ## 6. Verificação técnica
 

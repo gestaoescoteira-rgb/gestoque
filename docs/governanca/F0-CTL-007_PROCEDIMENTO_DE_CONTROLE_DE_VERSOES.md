@@ -3,8 +3,8 @@
 **Projeto:** GESTOQUE  
 **Fase:** F0 — Governança e Preparação  
 **Controle:** F0-CTL-007 — Controle de Versões  
-**Versão documental:** 1.0  
-**Status:** Aprovado pelo proprietário e publicado  
+**Versão documental:** 1.1  
+**Status:** Aprovado pelo proprietário e publicado — versão 1.1  
 **Natureza:** Procedimento institucional de controle e rastreabilidade
 
 ---
@@ -125,19 +125,64 @@ A alteração de uma baseline deverá ser rastreável e obedecer ao processo de 
 
 O congelamento de elementos G0–G4 deverá respeitar as regras de governança existentes. O controle de versões não concede autorização para modificar elementos protegidos.
 
-## 8. Versões por ambiente
+## 8. Identificação de versões nas etapas de disponibilização
 
-O controle de versões deverá permitir identificar qual versão está presente em cada ambiente:
+O controle de versões deverá permitir identificar a versão do GESTOQUE em cada etapa do fluxo institucional, respeitando a DEC-F0-002 e o F0-CTL-005.
+
+O modelo contempla dois ambientes operacionais:
 
 - Desenvolvimento;
-- Homologação;
 - Produção.
 
-Deverá ser possível verificar se a versão em homologação corresponde àquela posteriormente aprovada para produção.
+A Homologação é uma etapa formal de governança realizada dentro do ambiente de Desenvolvimento do Lovable, e não um terceiro ambiente operacional.
 
-A promoção entre ambientes deverá preservar a identificação da versão e as evidências correspondentes.
+### 8.1 Desenvolvimento
 
-A estratégia técnica de implantação permanece vinculada à especificação de ambientes e aos procedimentos técnicos futuros.
+A versão em Desenvolvimento deverá ser identificável por referência técnica verificável, como commit do GitHub ou outra identificação documental aprovada.
+
+A sincronização do código com o Lovable não representa homologação nem publicação em Produção.
+
+### 8.2 Homologação
+
+O registro de Homologação deverá identificar, sempre que tecnicamente possível:
+
+- commit ou referência exata da versão avaliada;
+- alterações submetidas à avaliação;
+- evidências dos testes;
+- pendências identificadas;
+- decisão expressa do proprietário;
+- data da homologação.
+
+Quando não for possível comprovar a correspondência entre a versão avaliada e uma referência técnica, essa limitação deverá ser registrada. Não será admitida equivalência presumida.
+
+### 8.3 Produção
+
+A versão em Produção corresponde à versão efetivamente publicada no Lovable por comando manual do proprietário.
+
+O registro deverá identificar:
+
+- endereço ou referência da aplicação publicada;
+- data da publicação;
+- responsável pela publicação;
+- commit ou referência técnica correspondente, quando comprovado;
+- evidência disponível da publicação;
+- homologação relacionada, quando aplicável.
+
+O último commit sincronizado com o Lovable não constitui, por si só, prova de que esse mesmo commit está publicado em Produção.
+
+### 8.4 Relação entre Homologação e Produção
+
+Deverá ser possível verificar se a versão publicada corresponde à versão homologada.
+
+Caso não exista evidência suficiente para estabelecer essa correspondência, o registro deverá indicar **“correspondência não comprovada”**, sem inferir identidade entre versões.
+
+A publicação manual em Produção não substitui a homologação formal nem a autorização institucional aplicável.
+
+A estratégia técnica de implantação, promoção, reversão e identificação automatizada de versões permanece sujeita a especificações próprias.
+
+### 8.5 Preservação das evidências
+
+As referências de versão, commits, registros de homologação e evidências de publicação deverão ser preservados de forma rastreável, respeitando os procedimentos de controle de mudanças e de documentação.
 
 ## 9. Compatibilidade e integridade
 
@@ -232,3 +277,11 @@ A aprovação documental não comprova, isoladamente, que o controle esteja auto
 **Aprovação:** manifestação expressa do proprietário registrada em 2026-12-03.
 
 **Encerramento do controle:** não declarado.
+
+
+## 15. Histórico de revisão
+
+| Versão | Data | Descrição | Status |
+|---|---|---|---|
+| 1.0 | 2026-12-03 | Procedimento inicial de controle de versões | Substituída |
+| 1.1 | 2026-12-03 | Alinhamento ao modelo de dois ambientes operacionais e Homologação formal em Desenvolvimento; critérios de identificação e rastreabilidade de versões | Aprovada e publicada |

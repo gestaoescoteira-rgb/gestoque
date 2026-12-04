@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 1.1  
+**Versão:** 1.2  
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -288,7 +288,7 @@ Os identificadores e estados abaixo preservam o Registro de Pendências publicad
 | PEN-009 | Catálogo definitivo de perfis | Validação | Condiciona o fechamento de IMPL-009 |
 | PEN-010 | Matriz definitiva de permissões | Validação | Condiciona o fechamento de IMPL-010 |
 | PEN-011 | Atribuição definitiva dos escopos E0–E4 | Validação | Condiciona o fechamento de IMPL-011 |
-| PEN-012 | Usuário vinculado a múltiplos Tenants | Pendente | Definir ciclo de vida e contexto ativo sem enfraquecer isolamento |
+| PEN-012 | Usuário vinculado a múltiplos Tenants | Resolvida conceitualmente pela DEC-F1-002 | Detalhamento técnico do ciclo de vida, concessão/revogação, autorização e contexto ativo permanece sujeito às especificações aplicáveis; preservar isolamento |
 | PEN-013 | Delegações e responsabilidades | Pendente | Tratar o necessário à F1; demais aspectos podem permanecer para F2 conforme dependências |
 
 PEN-005 a PEN-008 são controles de F0. Seus estados documentais e operacionais devem ser avaliados no Gate F0, sem presumir encerramento pela publicação de procedimentos.
@@ -369,7 +369,7 @@ A tabela abaixo é uma avaliação de planejamento deste backlog, não uma alter
 | F1.1 — Multi-tenancy | Fundamentos confirmados | DEC-F0-003 e especificação técnica controlada; preservar isolamento G0 desde o primeiro incremento |
 | F1.2 — Root | Fundamentos confirmados | Preservar identidade, contexto e autoridade; esclarecer relação institucional quando aplicável |
 | F1.3 — Break-Glass | Regra operacional pendente | Resolver PEN-001 antes da definição técnica |
-| F1.4 — Usuários | Arquitetura conceitual disponível | Validar DOC-033/DOC-034 e resolver PEN-012 conforme escopo |
+| F1.4 — Usuários | Arquitetura conceitual disponível | Validar DOC-033/DOC-034; considerar a possibilidade de múltiplos vínculos conforme DEC-F1-002, mantendo pendentes os mecanismos técnicos |
 | F1.5 — Perfis e permissões | Validação pendente | Resolver PEN-009, PEN-010 e PEN-011 |
 | F1.6 — Auditoria | Núcleo conceitual confirmado | Formalizar proteção e retenção conforme PEN-003 |
 | F1.7 — Segurança de acesso | Requisitos transversais identificados | Testar autorização, escopo, URLs, consultas, exportações e isolamento |
@@ -402,6 +402,7 @@ Este documento consolida o planejamento controlado da F1. A autorização para i
 |---|---|---|
 | 1.0 | 03/12/2026 | Consolidação inicial do Backlog Controlado da F1, com rastreabilidade às fontes oficiais, dependências, pendências e critérios de avaliação. |
 | 1.1 | 03/12/2026 | Harmonização com a DEC-F0-003: abertura excepcional da nova F1 sem avaliação retrospectiva de evidências anteriores, preservando pendências e controles F0 aplicáveis. |
+| 1.2 | 04/12/2026 | Registro da DEC-F1-002: possibilidade aprovada de vínculos autorizados de uma identidade com múltiplos Tenants; PEN-012 resolvida conceitualmente, com mecanismos técnicos ainda pendentes. |
 
 
 ## 16. Autorização de início e limites vigentes
@@ -410,4 +411,6 @@ A F1 está autorizada para início por decisão expressa do proprietário, forma
 
 A autorização dispensa a avaliação retrospectiva de evidências de implementação anterior, mas não declara o encerramento operacional integral dos controles F0. Os fundamentos G0 permanecem obrigatórios desde a fundação. Pendências como Break-Glass, matriz definitiva de perfis/permissões e definições de autoridade continuam bloqueando as decisões e componentes que delas dependam.
 
-A homologação formal da F1 pelo proprietário permanece obrigatória antes da passagem para F2. A presente autorização não permite integração com banco real nem publicação automática em Produção.
+A homologação formal da F1 pelo proprietário permanece obrigatória antes da passagem para F2.
+
+A DEC-F1-002 resolve conceitualmente PEN-012 quanto à possibilidade de múltiplos vínculos por identidade. Não resolve o desenho técnico de concessão, revogação, autenticação, sessão, autorização ou troca de contexto. A presente autorização não permite integração com banco real nem publicação automática em Produção.

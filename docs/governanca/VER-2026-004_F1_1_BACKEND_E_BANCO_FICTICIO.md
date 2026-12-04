@@ -4,7 +4,7 @@
 **Data:** 2026-12-04  
 **Repositório:** `gestaoescoteira-rgb/gestoquer-stock-starter`  
 **Branch:** `main`  
-**Commit de referência da revisão:** `fa556bcb4561373823af5a42f3e96afce0dbc64a`  
+**Commit de referência da revisão:** `5ec5fed0ee9fd4925c88af7f9278ecd9bb60573c`  
 **Mudança:** MUD-2026-004  
 **Decisão de arquitetura:** DEC-F1-001  
 **Estado:** Revisão registrada no GitHub; validação técnica do commit atual não executada; homologação formal pendente; nenhuma publicação em Produção realizada.
@@ -63,7 +63,7 @@ A igualdade dos SHAs comprova a sincronização do commit, não a homologação 
 
 ## 6. Adendo de versão 1.1 — seleção demonstrativa de Tenant
 
-**Commit de referência no repositório de desenvolvimento:** `fa556bcb4561373823af5a42f3e96afce0dbc64a`
+**Commit de referência no repositório de desenvolvimento:** `5ec5fed0ee9fd4925c88af7f9278ecd9bb60573c`
 
 Esta revisão acrescenta dois registros fictícios ao seed e um seletor na interface. A listagem e a resolução do Tenant escolhido são consultadas no backend por funções de servidor. O identificador enviado ao endpoint de seleção é validado; valores ausentes, não textuais ou vazios são rejeitados.
 

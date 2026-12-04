@@ -34,6 +34,7 @@ A pasta `especificacao/` contém os documentos oficiais de especificação, arqu
 
 ### Registros e matrizes institucionais de governança
 
+- **DEC-F1-001 — Diretriz de Desenvolvimento com Backend e Banco de Dados Fictícios**, versão 1.0: registra a aprovação do desenvolvimento inicial com frontend, backend funcional e armazenamento fictício, sem conexão a banco real, e define o Supabase como destino futuro sujeito a especificação e autorização próprias. Não declara segurança G0 comprovada nem aprova schema físico ou integração real. [Abrir decisão](especificacao/DEC-F1-001_DIRETRIZ_BACKEND_E_BANCO_FICTICIO_COM_SUPABASE_FUTURO.md).
 - **DEC-F0-003 — Autorização Excepcional de Abertura da F1**, versão 1.0: decisão expressa do proprietário, em 2026-12-03, que autoriza a nova implementação do zero e dispensa excepcionalmente a avaliação retrospectiva de evidências anteriores como condição prévia para iniciar a F1. Não declara encerramento operacional integral dos controles F0. [Abrir decisão](especificacao/DEC-F0-003_AUTORIZACAO_EXCEPCIONAL_DE_ABERTURA_DA_F1.md).
 - **MUD-2026-001 — Registro de Mudança:** rastreia a regularização documental aprovada para abertura excepcional da F1. [Abrir registro](governanca/MUD-2026-001_REGISTRO_DE_ABERTURA_EXCEPCIONAL_DA_F1.md).
 - **MUD-2026-002 — Registro de Mudança:** registra a primeira entrega técnica de F1.1 — contexto Tenant simulado. [Abrir registro](governanca/MUD-2026-002_REGISTRO_DA_PRIMEIRA_ENTREGA_F1_1.md).

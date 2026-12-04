@@ -36,6 +36,8 @@ A pasta `especificacao/` contém os documentos oficiais de especificação, arqu
 
 - **DEC-F0-003 — Autorização Excepcional de Abertura da F1**, versão 1.0: decisão expressa do proprietário, em 2026-12-03, que autoriza a nova implementação do zero e dispensa excepcionalmente a avaliação retrospectiva de evidências anteriores como condição prévia para iniciar a F1. Não declara encerramento operacional integral dos controles F0. [Abrir decisão](especificacao/DEC-F0-003_AUTORIZACAO_EXCEPCIONAL_DE_ABERTURA_DA_F1.md).
 - **MUD-2026-001 — Registro de Mudança:** rastreia a regularização documental aprovada para abertura excepcional da F1. [Abrir registro](governanca/MUD-2026-001_REGISTRO_DE_ABERTURA_EXCEPCIONAL_DA_F1.md).
+- **MUD-2026-002 — Registro de Mudança:** registra a primeira entrega técnica de F1.1 — contexto Tenant simulado. [Abrir registro](governanca/MUD-2026-002_REGISTRO_DA_PRIMEIRA_ENTREGA_F1_1.md).
+- **VER-2026-002 — Registro de Versão:** identifica a primeira entrega técnica de F1.1 em Desenvolvimento, sincronizada com Lovable e ainda não homologada. [Abrir registro](governanca/VER-2026-002_REGISTRO_DA_PRIMEIRA_ENTREGA_F1_1.md).
 
 - **BACKLOG-F1-001 — Backlog Controlado da F1: Fundação da Plataforma**, versão 1.1: consolida as entregas F1.1 a F1.7, os identificadores IMPL da Matriz Operacional, dependências, pendências, critérios de aceite e testes. Artefato subordinado aos documentos mestres; a abertura da F1 foi autorizada separadamente pela DEC-F0-003, sem declaração de encerramento operacional integral da F0. [Abrir documento](governanca/BACKLOG_CONTROLADO_F1_FUNDACAO_DA_PLATAFORMA.md).
 - **F0-CTL-005 — Especificação do Modelo de Ambientes**, versão 1.1: dois ambientes operacionais, com Homologação formal em Desenvolvimento.

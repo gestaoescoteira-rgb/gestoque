@@ -318,4 +318,4 @@ A aprovação documental não comprova, isoladamente, que o controle esteja auto
 |---|---|---|---|
 | 1.0 | 2026-12-03 | Procedimento inicial de controle de versões | Substituída |
 | 1.1 | 2026-12-03 | Alinhamento ao modelo de dois ambientes operacionais e Homologação formal em Desenvolvimento; critérios de identificação e rastreabilidade de versões | Substituída |
-| 1.2 | 2026-12-04 | Rotina pré-publicação, conferência GitHub/Lovable, confirmação posterior e classificação explícita da evidência quando o SHA do deployment não estiver disponível | Aprovada e publicada |
+| 1.2 | 2026-12-03 | Rotina pré-publicação, conferência GitHub/Lovable, confirmação posterior e classificação explícita da evidência quando o SHA do deployment não estiver disponível | Aprovada e publicada |

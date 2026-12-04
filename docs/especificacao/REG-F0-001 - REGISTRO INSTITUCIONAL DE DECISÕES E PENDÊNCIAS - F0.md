@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.3  
-**Status:** Aprovado pelo proprietário e publicado — versão 1.3  
+**Versão:** 1.4  
+**Status:** Aprovado pelo proprietário e publicado — versão 1.4  
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -233,6 +233,7 @@ A regra geral de passagem para a F1 dependerá de avaliação das evidências e 
 | 1.1 | Revisão da DEC-F0-002: dois ambientes operacionais, homologação formal no ambiente de Desenvolvimento do Lovable e publicação manual em Produção pelo proprietário | Aprovada e publicada em 2026-12-03 |
 | 1.2 | Harmonização do M-GOV-001 por adendo de revisão 1.1; atualização dos procedimentos F0-CTL-007 e F0-CTL-008; criação dos modelos operacionais de mudança, homologação e versões/publicações | Aprovada e publicada em 2026-12-03 |
 | 1.3 | Registro da DEC-F0-003: autorização excepcional de abertura da F1 para a nova implementação do zero, com dispensa de avaliação retrospectiva de evidências anteriores, sem declarar encerramento operacional integral da F0 | Aprovada e publicada em 2026-12-03 |
+| 1.4 | Registro da DEC-F1-002: aprovação de vínculos autorizados de uma mesma identidade com múltiplos Tenants, preservando contexto explícito, autorização independente e rastreabilidade | Aprovada e publicada em 2026-12-04 |
 
 ---
 
@@ -277,3 +278,14 @@ A decisão está formalizada em [DEC-F0-003 — Autorização Excepcional de Abe
 **Estado vigente:** F1 autorizada para início; Gate F0 dispensado excepcionalmente para esta abertura, sem declaração de encerramento operacional integral; Gate F1 e homologação formal pelo proprietário permanecem obrigatórios antes da passagem para F2.
 
 A autorização não resolve pendências específicas, não libera fases posteriores, não autoriza banco real e não permite publicação automática em Produção.
+
+
+## 15. Registro da DEC-F1-002 — vínculos de usuários com múltiplos Tenants
+
+Em 2026-12-04, o proprietário aprovou a possibilidade de uma mesma identidade de usuário possuir vínculos autorizados com mais de um Tenant, sem acesso global automático. Cada vínculo deverá ser explícito e individualmente autorizado; a atuação deverá ocorrer em contexto de Tenant determinado, com preservação da identidade, isolamento e rastreabilidade.
+
+A decisão está formalizada em [DEC-F1-002 — Decisão sobre Vínculos de Usuários com Múltiplos Tenants](DEC-F1-002_DECISAO_SOBRE_VINCULOS_DE_USUARIOS_COM_MULTIPLOS_TENANTS.md).
+
+**Efeito institucional:** fica resolvida a pendência conceitual de múltiplos vínculos registrada na seção 4.3 do DOC-033. O documento original e seus arquivos oficiais permanecem preservados; a DEC-F1-002 constitui complemento vigente para essa matéria específica.
+
+**Limites:** permanecem pendentes os detalhes de autenticação, sessões, concessão e revogação de vínculos, autorização técnica, perfis, permissões e mecanismo de seleção/troca de Tenant. A decisão não escolhe tecnologia, banco, provedor ou modelo físico, não comprova isolamento G0 implementado e não homologa qualquer entrega técnica.

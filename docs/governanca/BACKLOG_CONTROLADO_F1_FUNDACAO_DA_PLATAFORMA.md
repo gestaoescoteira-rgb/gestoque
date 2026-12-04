@@ -1,0 +1,403 @@
+# GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
+
+**Identificador:** BACKLOG-F1-001  
+**Versão:** 1.0  
+**Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
+**Fase relacionada:** F1 — Fundação da Plataforma  
+**Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
+**Autoridade:** Subordinado ao Documento Mestre de Requisitos, ao Roadmap Mestre, à Matriz Operacional de Implementação, à Matriz de Perfis e às especificações oficiais aplicáveis.
+
+---
+
+## 1. Finalidade
+
+Este documento consolida o backlog controlado da F1 — Fundação da Plataforma, relacionando as entregas do Roadmap Mestre aos identificadores da Matriz Operacional, às especificações DOC-001 a DOC-042, às decisões e às pendências registradas.
+
+Seu objetivo é orientar a preparação, a futura especificação detalhada, a implementação controlada e a avaliação do Gate F1, preservando a autoridade das fontes documentais.
+
+Este backlog **não substitui** os documentos mestres ou as especificações de origem, não cria decisões arquiteturais, não resolve pendências por inferência e não autoriza o início da F1.
+
+## 2. Condição institucional de início
+
+A F1 somente poderá começar após avaliação e aprovação formal do Gate F0 pelo proprietário do GESTOQUE, conforme o Roadmap Mestre e o F0-CTL-008.
+
+A publicação deste backlog não representa:
+- encerramento do Gate F0;
+- autorização para iniciar a F1;
+- aprovação automática de perfis, permissões, escopos ou mecanismos técnicos;
+- autorização para alterar o código da aplicação;
+- homologação ou publicação de uma versão funcional.
+
+O Gate F0 permanece pendente e a F1 permanece não autorizada até decisão formal em contrário.
+
+## 3. Fontes e hierarquia documental
+
+### 3.1 Documentos mestres
+
+- Documento Mestre de Requisitos v1.0 — baseline aprovada para desenvolvimento controlado.
+- Roadmap Mestre de Desenvolvimento v1.0 — sequência de fases, entregas e critérios de passagem.
+- Matriz Operacional de Implementação v1.0 — identificadores IMPL, classificação, prioridade, dependências e gate.
+- Matriz de Perfis v1.0 — matriz conceitual de perfis, permissões, escopos, responsabilidades e restrições.
+
+Os PDFs mestres são as fontes oficiais. Cópias DOCX/RTF são utilizadas como apoio à leitura e ao trabalho documental, sem autoridade independente.
+
+### 3.2 Especificações principais
+
+- DOC-001 — Descoberta e Requisitos.
+- DOC-003 — Requisitos Funcionais, Regras de Negócio e Matriz de Autoridade.
+- DOC-009 — Arquitetura Funcional e Matriz de Módulos, Permissões e Escopo.
+- DOC-016 — Arquitetura de Autorizações, Escopos e Responsabilidades.
+- DOC-017 — Arquitetura de Segurança, Auditoria e Rastreabilidade.
+- DOC-033 — Arquitetura de Gestão de Usuários, Perfis, Convites, Vínculos e Ciclo de Vida de Acesso.
+- DOC-034 — Arquitetura de Convites, Onboarding, Recuperação de Acesso e Gestão de Credenciais.
+- DOC-041 — Arquitetura de Confiabilidade, Idempotência, Falhas, Retentativas e Reconciliação.
+- DOC-042 — Arquitetura de Backup, Recuperação, Continuidade e Resiliência.
+- FECHAMENTO DA REVISÃO ARQUITETURAL DOC-001 a DOC-042.
+- REG-F0-001 — Registro Institucional de Decisões e Pendências — F0.
+- M-GOV-001 e Adendo de Revisão 1.1.
+- F0-CTL-008 — Procedimento de Critérios de Passagem e Encerramento da F0.
+
+Em caso de divergência, prevalecem as fontes oficiais conforme a hierarquia documental estabelecida no REG-F0-001 e no índice institucional.
+
+## 4. Escopo oficial da F1
+
+O Roadmap Mestre organiza a fase nas seguintes entregas:
+
+| Entrega | Escopo normativo |
+|---|---|
+| F1.1 — Multi-tenancy | Tenant, identificação, isolamento, contexto de Tenant e controle estrutural |
+| F1.2 — Root | Identidade Root, administração global, acesso aos Tenants, contexto, preservação da identidade real e auditoria do contexto assumido |
+| F1.3 — Break-Glass | Estrutura conforme regra formalizada; não inventar mecanismo técnico antes da definição |
+| F1.4 — Usuários | Identidade, convite, ativação, suspensão, inativação, recuperação e ciclo de vida |
+| F1.5 — Perfis e permissões | Estrutura de perfil, permissão e escopo; matriz definitiva validada antes da liberação ampla |
+| F1.6 — Auditoria | Eventos, identidade, Tenant, entidade, ação, resultado e histórico |
+| F1.7 — Segurança de acesso | Validar autenticação, autorização, escopo, acesso direto, URLs, consultas e exportações |
+
+F1.7 é uma entrega de validação transversal. Não constitui módulo independente nem recebe identificador IMPL novo neste documento.
+
+## 5. Backlog normativo — identificadores IMPL
+
+Os identificadores, classificações, prioridades, dependências e gates abaixo reproduzem a Matriz Operacional de Implementação. Não são reclassificados por este backlog.
+
+| ID oficial | Componente | Classificação | Prioridade | Dependência oficial | Gate |
+|---|---|---:|---:|---|---|
+| IMPL-004 | Tenant | C | P0 | F0 | F1 |
+| IMPL-005 | Isolamento Tenant | C/G0 | P0 | IMPL-004 | F1 |
+| IMPL-006 | Root | C/G0 | P0 | IMPL-004 | F1 |
+| IMPL-007 | Contexto Root/Tenant | C | P0 | IMPL-006 | F1 |
+| IMPL-008 | Usuários | A | P0 | IMPL-004 | F1 |
+| IMPL-009 | Perfis | P | P0 | IMPL-008 | F1 |
+| IMPL-010 | Permissões | P | P0 | IMPL-009 | F1 |
+| IMPL-011 | Escopos | P | P0 | IMPL-010 | F1 |
+| IMPL-012 | Auditoria | C/G0 | P0 | IMPL-004 | F1 |
+
+### 5.1 IMPL-004 — Tenant
+
+**Entrega relacionada:** F1.1.
+
+**Escopo:** representar o Tenant e seu contexto institucional, permitindo identificar a organização à qual pertencem os dados e operações aplicáveis.
+
+**Critérios de aceite para detalhamento e teste:**
+1. O contexto de Tenant é identificado nas operações em que se aplica.
+2. Dados e operações mantêm associação consistente ao Tenant.
+3. A ausência ou ambiguidade do contexto não resulta em acesso liberado por padrão.
+4. O contexto utilizado pode ser rastreado nas operações relevantes.
+
+### 5.2 IMPL-005 — Isolamento Tenant
+
+**Entrega relacionada:** F1.1. **Elemento G0.**
+
+**Escopo:** assegurar isolamento estrutural entre Tenants, conforme DEC-001 e os documentos de arquitetura.
+
+**Critérios de aceite para detalhamento e teste:**
+1. Um Tenant não acessa dados de outro por consultas ordinárias.
+2. Acesso direto, URLs, filtros, operações e exportações não contornam o isolamento.
+3. Tentativas de acesso cruzado são negadas.
+4. A proteção não depende exclusivamente da interface visual.
+5. As verificações de isolamento produzem evidências reproduzíveis.
+
+### 5.3 IMPL-006 — Root
+
+**Entrega relacionada:** F1.2. **Elemento G0.**
+
+**Escopo:** identidade própria da plataforma e autoridade global nos limites definidos pela arquitetura.
+
+**Critérios de aceite para detalhamento e teste:**
+1. A identidade Root é distinta das identidades de usuários de Tenant.
+2. A atuação global é identificável e auditável.
+3. A existência de autoridade global não elimina controles, justificativas ou restrições aplicáveis.
+4. Root não é convertido em perfil operacional cotidiano de Tenant por conveniência técnica.
+
+### 5.4 IMPL-007 — Contexto Root/Tenant
+
+**Entrega relacionada:** F1.2.
+
+**Escopo:** permitir o contexto de atuação do Root em Tenant sem perder a identificação da identidade real da plataforma.
+
+**Critérios de aceite para detalhamento e teste:**
+1. O Tenant em contexto é identificável.
+2. A identidade real do Root permanece preservada.
+3. A operação executada no contexto é rastreável.
+4. O contexto não amplia permissões além das autorizadas.
+5. O registro de auditoria permite distinguir atuação global e atuação em contexto de Tenant.
+
+### 5.5 IMPL-008 — Usuários
+
+**Entrega relacionada:** F1.4.
+
+**Escopo:** ciclo de vida de identidade e acesso, respeitando DOC-033 e DOC-034.
+
+**Abrangência conceitual:**
+- identidade e cadastro;
+- convite, aceite e onboarding;
+- ativação e primeiro acesso;
+- suspensão, inativação, reativação e encerramento de acesso;
+- recuperação de acesso e gestão de credenciais;
+- sessões e autenticação, conforme parâmetros formalmente definidos;
+- vínculos com Tenant e contexto ativo;
+- preservação do histórico e auditoria.
+
+**Critérios de aceite para detalhamento e teste:**
+1. User não se confunde com Associated, Requestor ou Financial Responsible.
+2. Identidade, autenticação, autorização e escopo permanecem dimensões distintas.
+3. O ciclo de vida do acesso é rastreável.
+4. Suspensão ou inativação não apaga o histórico.
+5. O contexto de Tenant respeita o isolamento.
+6. Convites e recuperação seguem regras aprovadas, sem presumir fornecedor ou mecanismo técnico.
+
+DOC-033 e DOC-034 permanecem conceituais/em validação; seus princípios orientam o detalhamento, mas não autorizam decisões técnicas não aprovadas.
+
+### 5.6 IMPL-009 — Perfis
+
+**Entrega relacionada:** F1.5.
+
+**Escopo:** estruturar perfis e funções sem presumir que cada perfil conceitual corresponda necessariamente a um papel técnico único.
+
+**Critérios de aceite para detalhamento e teste:**
+1. O catálogo definitivo é validado.
+2. A atribuição de perfil é rastreável.
+3. Perfil não equivale a permissão irrestrita.
+4. Alterações de perfil preservam histórico.
+5. A matriz é aprovada antes da liberação ampla.
+
+### 5.7 IMPL-010 — Permissões
+
+**Entrega relacionada:** F1.5.
+
+**Escopo:** estruturar permissões por operação e contexto, conforme a matriz aprovada.
+
+**Critérios de aceite para detalhamento e teste:**
+1. Operações relevantes possuem autorização identificável.
+2. Permissão é distinta de perfil, escopo, responsabilidade e estado operacional.
+3. A autorização é aplicada também no processamento e acesso aos dados, não apenas na interface.
+4. A incerteza de autorização não libera automaticamente a operação.
+
+### 5.8 IMPL-011 — Escopos
+
+**Entrega relacionada:** F1.5.
+
+**Escopo:** aplicar limites de atuação sobre registros, associados, grupos, Tenants e plataforma, conforme a matriz validada.
+
+**Critérios de aceite para detalhamento e teste:**
+1. A atribuição de escopo é validada por perfil e operação.
+2. Escopo não cria permissão inexistente.
+3. Consultas, URLs e exportações respeitam o escopo.
+4. E0–E4 e S0–S4 não são tratados como escalas equivalentes.
+
+### 5.9 IMPL-012 — Auditoria
+
+**Entrega relacionada:** F1.6. **Elemento G0.**
+
+**Escopo:** núcleo de auditoria com eventos, identidade, Tenant, entidade, ação, resultado e histórico.
+
+**Critérios de aceite para detalhamento e teste:**
+1. Operações relevantes registram autoria, contexto e resultado.
+2. A identidade real é preservada, inclusive na atuação Root/Tenant.
+3. Eventos relevantes permitem rastreabilidade da operação.
+4. O histórico não é apagado ou reescrito silenciosamente.
+5. A proteção e retenção observam a política que vier a ser formalizada.
+
+A política de retenção e proteção permanece pendente em PEN-003.
+
+## 6. Entregas sem identificador IMPL próprio
+
+### 6.1 F1.3 — Break-Glass
+
+A Matriz de Perfis identifica o conceito Break-Glass como estrutura excepcional (P-09, C/A), e os registros de decisões confirmam sua existência como mecanismo separado. O procedimento operacional permanece pendente.
+
+**Pendência condicionante:** PEN-001.
+
+Antes de definir a implementação, devem ser formalizados:
+- condições de acionamento;
+- autoridade e autorização;
+- justificativa e evidências;
+- duração e limites de escopo;
+- encerramento e revogação;
+- auditoria e revisão posterior.
+
+O Break-Glass não substitui Root, recuperação de senha, login administrativo comum ou fluxo ordinário. Não se cria identificador IMPL neste backlog porque a Matriz Operacional não apresenta um identificador próprio para essa entrega.
+
+### 6.2 F1.7 — Segurança de acesso
+
+Entrega transversal do Roadmap Mestre, sem identificador IMPL independente.
+
+A validação deve cobrir:
+- autenticação;
+- autorização;
+- escopo;
+- acesso direto;
+- URLs;
+- consultas;
+- exportações;
+- tentativas de acesso indevido;
+- tentativas de acesso cruzado entre Tenants.
+
+Os testes de segurança são relacionados ao IMPL-076 e devem verificar os componentes e fluxos da F1.
+
+## 7. Componentes transversais da Matriz Operacional
+
+| ID oficial | Componente | Classificação | Prioridade | Dependência oficial | Gate |
+|---|---|---:|---:|---|---|
+| IMPL-065 | Auditoria transversal | C/G0 | P0 | Todos | Todos |
+| IMPL-067 | Idempotência | A | P0 | F1 | Todos |
+| IMPL-073 | Backup | A | P0 | F1 | F10 |
+| IMPL-074 | Recuperação | P | P0 | IMPL-073 | F10 |
+| IMPL-076 | Testes de segurança | A | P0 | F1 | Todos |
+| IMPL-077 | Testes de regressão | A | P0 | Todas | Todos |
+| IMPL-078 | UAT | A | P0 | Gates | Todos |
+
+### 7.1 Regras de interpretação
+
+- **IMPL-065:** auditoria transversal é requisito estrutural aplicável a todas as fases; não se limita à entrega F1.6.
+- **IMPL-067:** idempotência é princípio de confiabilidade aplicável desde a F1. DOC-041 não define tecnologia, fornecedor, protocolo ou mecanismo físico. A solução técnica exige especificação própria.
+- **IMPL-073:** a Matriz Operacional registra dependência F1 e gate F10. A F1 deve preservar os requisitos arquiteturais de backup, mas isso não significa declarar concluída na F1 a entrega de continuidade e backup prevista para F10.
+- **IMPL-074:** recuperação está classificada como P, depende de IMPL-073 e tem gate F10. Não deve ser transformada em critério de encerramento da F1.
+- **IMPL-076 e IMPL-077:** testes de segurança e regressão são transversais.
+- **IMPL-078:** UAT é aplicável aos gates; a homologação formal permanece sob responsabilidade exclusiva do proprietário.
+
+## 8. Pendências condicionantes
+
+Os identificadores e estados abaixo preservam o Registro de Pendências publicado no repositório de desenvolvimento.
+
+| Pendência | Tema | Situação registrada | Tratamento no backlog F1 |
+|---|---|---|---|
+| PEN-001 | Procedimento operacional Break-Glass | Pendente | Bloqueia a definição técnica e a conclusão de F1.3 |
+| PEN-002 | Dupla autorização para ações críticas | Pendente | Definir operações, autoridades e evidências antes de implementar os fluxos que dependam dela |
+| PEN-003 | Retenção e proteção da auditoria | Pendente | Formalizar política; requisitos de auditoria devem ser considerados desde a fundação |
+| PEN-004 | Congelamento e descongelamento | Pendente — F0 | Permanece no Gate F0; não transferir para F1 |
+| PEN-009 | Catálogo definitivo de perfis | Validação | Condiciona o fechamento de IMPL-009 |
+| PEN-010 | Matriz definitiva de permissões | Validação | Condiciona o fechamento de IMPL-010 |
+| PEN-011 | Atribuição definitiva dos escopos E0–E4 | Validação | Condiciona o fechamento de IMPL-011 |
+| PEN-012 | Usuário vinculado a múltiplos Tenants | Pendente | Definir ciclo de vida e contexto ativo sem enfraquecer isolamento |
+| PEN-013 | Delegações e responsabilidades | Pendente | Tratar o necessário à F1; demais aspectos podem permanecer para F2 conforme dependências |
+
+PEN-005 a PEN-008 são controles de F0. Seus estados documentais e operacionais devem ser avaliados no Gate F0, sem presumir encerramento pela publicação de procedimentos.
+
+As pendências PEN-014 em diante pertencem predominantemente a F2 e fases posteriores. Não devem ser importadas para o escopo F1 sem dependência demonstrada nos documentos oficiais.
+
+## 9. Distinções arquiteturais obrigatórias
+
+### 9.1 Identidade e autorização
+
+Preservar a separação:
+
+**Identidade ≠ Autenticação ≠ Perfil ≠ Permissão ≠ Vínculo ≠ Escopo ≠ Responsabilidade ≠ Estado operacional.**
+
+Autenticar não autoriza automaticamente qualquer operação. Ter perfil não concede acesso irrestrito.
+
+### 9.2 E0–E4 e S0–S4
+
+- DOC-016 apresenta E0–E4 como níveis conceituais de escopo sobre registros e relações.
+- DOC-009 apresenta S0–S4 em sua própria matriz de escopo funcional.
+
+As classificações possuem contextos documentais distintos. Não equiparar níveis de mesmo número nem fundir matrizes sem decisão e especificação.
+
+### 9.3 Proprietário e Root
+
+A autoridade institucional do proprietário e a autoridade operacional do Root não devem ser presumidas como equivalentes. A relação formal entre ambas permanece sujeita à definição documental pertinente. Este backlog não cria delegação ou equivalência de autoridade.
+
+### 9.4 Princípios técnicos não são escolhas de tecnologia
+
+Este backlog não escolhe banco de dados, provedor de autenticação, infraestrutura, mecanismo de isolamento, protocolo, solução de auditoria, estratégia de backup ou mecanismo de idempotência. Tais escolhas dependem de especificação e aprovação próprias, respeitando os documentos oficiais.
+
+## 10. Critérios de teste do Gate F1
+
+O Roadmap Mestre exige testes obrigatórios para:
+
+1. isolamento entre Tenants;
+2. Root;
+3. contexto Root/Tenant;
+4. auditoria;
+5. usuários;
+6. permissões;
+7. escopos;
+8. tentativas de acesso indevido;
+9. tentativas de acesso cruzado entre Tenants.
+
+A matriz de testes deverá vincular cada caso a:
+- requisito e documento de origem;
+- identificador IMPL;
+- decisão aplicável;
+- pendência relacionada, quando houver;
+- cenário positivo e negativo;
+- resultado esperado;
+- evidência reproduzível;
+- versão submetida a teste;
+- resultado e responsável pela execução.
+
+Os critérios de aceite deste backlog são uma estrutura de operacionalização e rastreabilidade. Não substituem requisitos, regras, estados ou critérios específicos dos documentos de origem.
+
+## 11. Critérios de encerramento e passagem do Gate F1
+
+A F1 somente poderá ser submetida à homologação quando:
+- os componentes previstos para a fase estiverem implementados conforme especificações aprovadas;
+- os bloqueios aplicáveis estiverem resolvidos ou formalmente tratados sem violar a arquitetura;
+- os testes obrigatórios do Roadmap Mestre tiverem evidências verificáveis;
+- os testes de segurança e regressão pertinentes tiverem sido executados;
+- a versão submetida estiver identificada e rastreável;
+- as evidências e pendências remanescentes estiverem registradas;
+- o proprietário realizar a homologação formal.
+
+O resultado esperado pelo Roadmap Mestre é **FUNDAÇÃO HOMOLOGADA**. Somente após essa condição e a decisão formal correspondente poderá ser considerada a passagem para F2.
+
+## 12. Classificação de prontidão — avaliação de planejamento
+
+A tabela abaixo é uma avaliação de planejamento deste backlog, não uma alteração das classificações oficiais C/A/P/B/I/H da Matriz Operacional.
+
+| Entrega | Prontidão documental | Condição principal |
+|---|---|---|
+| F1.1 — Multi-tenancy | Fundamentos confirmados | Gate F0 e especificação técnica controlada |
+| F1.2 — Root | Fundamentos confirmados | Preservar identidade, contexto e autoridade; esclarecer relação institucional quando aplicável |
+| F1.3 — Break-Glass | Regra operacional pendente | Resolver PEN-001 antes da definição técnica |
+| F1.4 — Usuários | Arquitetura conceitual disponível | Validar DOC-033/DOC-034 e resolver PEN-012 conforme escopo |
+| F1.5 — Perfis e permissões | Validação pendente | Resolver PEN-009, PEN-010 e PEN-011 |
+| F1.6 — Auditoria | Núcleo conceitual confirmado | Formalizar proteção e retenção conforme PEN-003 |
+| F1.7 — Segurança de acesso | Requisitos transversais identificados | Testar autorização, escopo, URLs, consultas, exportações e isolamento |
+
+## 13. Controle de mudanças deste backlog
+
+Qualquer alteração deste documento deverá:
+1. identificar a fonte normativa que justifica a mudança;
+2. preservar identificadores e classificações originais;
+3. distinguir correção editorial, consolidação e mudança de requisito;
+4. registrar impacto em decisões, pendências, matrizes e roadmap;
+5. observar o procedimento institucional de controle de mudanças;
+6. obter aprovação do proprietário quando alterar conteúdo institucional ou estrutural.
+
+## 14. Declaração de estado
+
+Este documento consolida o planejamento controlado da F1. Sua publicação não encerra controles F0, não aprova o Gate F0, não autoriza o início da F1 e não libera implementação.
+
+**Estado institucional registrado nesta versão:**
+- Gate F0: pendente;
+- F1: não autorizada;
+- implementação decorrente deste backlog: não iniciada por este documento;
+- homologação da F1: não realizada.
+
+---
+
+## 15. Histórico de versões
+
+| Versão | Data | Alteração |
+|---|---|---|
+| 1.0 | 03/12/2026 | Consolidação inicial do Backlog Controlado da F1, com rastreabilidade às fontes oficiais, dependências, pendências e critérios de avaliação. |

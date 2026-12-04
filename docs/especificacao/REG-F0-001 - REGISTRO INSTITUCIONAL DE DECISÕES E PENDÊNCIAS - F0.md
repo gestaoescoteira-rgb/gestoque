@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.0  
-**Status:** Aprovado pelo proprietário para publicação  
+**Versão:** 1.1  
+**Status:** Aprovado pelo proprietário e publicado — versão 1.1  
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -78,19 +78,26 @@ Colaboradores podem realizar testes e avaliações técnicas, mas a aceitação 
 
 **Status:** Confirmada.
 
-### DEC-F0-002 — Separação dos ambientes
+### DEC-F0-002 — Modelo de ambientes e etapas de disponibilização (redação revisada em 2026-12-03)
 
-**Decisão:** O GESTOQUE deverá operar com três ambientes logicamente separados:
+**Decisão:** O GESTOQUE terá dois ambientes operacionais:
 
-1. Desenvolvimento;
-2. Homologação;
-3. Produção.
+1. **Desenvolvimento:** projeto de desenvolvimento no Lovable, sincronizado com o GitHub;
+2. **Produção:** versão publicada no Lovable.
 
-A separação deverá preservar a finalidade de cada ambiente e evitar que atividades de desenvolvimento ou testes sejam confundidas com operações de produção.
+A **Homologação** será uma etapa formal de governança realizada pelo proprietário dentro do próprio ambiente de Desenvolvimento do Lovable, sem exigir ambiente técnico separado.
 
-**Status:** Confirmada.
+O fluxo de governança permanece **Desenvolvimento → Homologação → Produção**. A homologação formal é responsabilidade exclusiva do proprietário, conforme DEC-F0-001.
 
-**Observação:** Os detalhes técnicos de implantação, acesso, dados, sincronização e promoção entre ambientes ainda precisam ser especificados.
+A publicação em Produção ocorrerá exclusivamente por comando manual executado pelo proprietário no Lovable, a seu critério. A versão atualmente publicada já se encontra tecnicamente em Produção e permanecerá nesse estado até nova publicação. Sincronização com o GitHub ou homologação não publica automaticamente a aplicação.
+
+Na etapa inicial, desenvolvimento e homologação utilizarão dados simulados/fictícios, sem conexão com banco de dados real. A integração com banco real será tratada posteriormente, conforme especificações e aprovação próprias.
+
+**Status:** Confirmada — redação revisada e aprovada pelo proprietário em 2026-12-03.
+
+**Histórico e prevalência:** Esta redação substitui a decisão anterior que previa três ambientes logicamente separados e a premissa de ambiente técnico de homologação independente. A revisão não apaga o histórico da decisão anterior; estabelece a regra vigente para o projeto.
+
+**Observação:** Permanecem sujeitos a especificação os detalhes técnicos de identificação da versão homologada, evidências, controle de acesso, sincronização, publicação, reversão e operação dos ambientes.
 
 ### DEC-F0-003 — Autoridade sobre mudanças estruturais
 
@@ -160,7 +167,7 @@ A ausência de definição não autoriza a adoção silenciosa de uma regra prov
 | F0-CTL-002 | Registro de decisões | Decisões confirmadas e aprovadas |
 | F0-CTL-003 | Registro de pendências | Pendências identificadas e classificadas |
 | F0-CTL-004 | Regras de governança G0–G4 | Classificação e autoridade documentadas |
-| F0-CTL-005 | Ambientes | Modelo de desenvolvimento, homologação e produção especificado |
+| F0-CTL-005 | Ambientes | Modelo de Desenvolvimento e Produção especificado; Homologação formal realizada em Desenvolvimento |
 | F0-CTL-006 | Controle de mudanças | Processo de proposta, aprovação, execução e registro |
 | F0-CTL-007 | Controle de versões | Identificação de versão, commits e rastreabilidade |
 | F0-CTL-008 | Critérios de passagem | Evidências e aprovação formal para encerramento da fase |
@@ -222,7 +229,8 @@ A passagem para a F1 dependerá de avaliação das evidências e aprovação exp
 | Versão | Descrição | Status |
 |---|---|---|
 | 0.1 | Proposta inicial do registro institucional | Substituída |
-| 1.0 | Consolidação das decisões confirmadas, classificação DOCX/PDF, pendências e controles F0 | Aprovada pelo proprietário para publicação |
+| 1.0 | Consolidação das decisões confirmadas, classificação DOCX/PDF, pendências e controles F0 | Substituída pela revisão 1.1 |
+| 1.1 | Revisão da DEC-F0-002: dois ambientes operacionais, homologação formal no ambiente de Desenvolvimento do Lovable e publicação manual em Produção pelo proprietário | Aprovada e publicada em 2026-12-03 |
 
 ---
 
@@ -231,3 +239,10 @@ A passagem para a F1 dependerá de avaliação das evidências e aprovação exp
 **Regra de publicação:** Esta versão foi aprovada pelo proprietário e publicada no repositório oficial.
 
 **Regra de vigência:** Este registro integra a documentação institucional de governança do GESTOQUE, respeitando a hierarquia documental e os documentos mestres oficiais.
+
+
+## 12. Registro de revisão da DEC-F0-002
+
+A revisão aprovada em 2026-12-03 substitui a premissa anterior de três ambientes técnicos independentes e a previsão de homologação em ambiente separado do Lovable, constantes de versões anteriores de especificações, inclusive trechos dos DOC-003 e DOC-004. Esses documentos e seus históricos permanecem preservados; para o modelo de ambientes vigente, prevalece a DEC-F0-002 revisada e a especificação F0-CTL-005 versão 1.1. Esta atualização do registro não altera os PDFs mestres nem os DOC-003/DOC-004; eventual revisão desses artefatos deverá seguir controle documental próprio.
+
+A nova decisão não elimina a etapa de Homologação, não reduz a responsabilidade exclusiva do proprietário e não autoriza publicação automática. Distingue a etapa formal de homologação do ambiente técnico em que ela ocorre.

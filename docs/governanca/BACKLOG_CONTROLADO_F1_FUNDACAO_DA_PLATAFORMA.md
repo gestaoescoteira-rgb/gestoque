@@ -28,7 +28,7 @@ A publicação deste backlog não representa:
 - autorização para alterar o código da aplicação;
 - homologação ou publicação de uma versão funcional.
 
-O Gate F0 permanece pendente e a F1 permanece não autorizada até decisão formal em contrário.
+A F1 está autorizada para início conforme DEC-F0-003. Os controles operacionais remanescentes da F0 continuam registrados e não são declarados concluídos por esta autorização.
 
 ## 3. Fontes e hierarquia documental
 
@@ -366,7 +366,7 @@ A tabela abaixo é uma avaliação de planejamento deste backlog, não uma alter
 
 | Entrega | Prontidão documental | Condição principal |
 |---|---|---|
-| F1.1 — Multi-tenancy | Fundamentos confirmados | Gate F0 e especificação técnica controlada |
+| F1.1 — Multi-tenancy | Fundamentos confirmados | DEC-F0-003 e especificação técnica controlada; preservar isolamento G0 desde o primeiro incremento |
 | F1.2 — Root | Fundamentos confirmados | Preservar identidade, contexto e autoridade; esclarecer relação institucional quando aplicável |
 | F1.3 — Break-Glass | Regra operacional pendente | Resolver PEN-001 antes da definição técnica |
 | F1.4 — Usuários | Arquitetura conceitual disponível | Validar DOC-033/DOC-034 e resolver PEN-012 conforme escopo |

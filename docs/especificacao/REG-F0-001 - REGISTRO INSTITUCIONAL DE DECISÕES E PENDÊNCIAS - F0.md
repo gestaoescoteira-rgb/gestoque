@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.1  
-**Status:** Aprovado pelo proprietário e publicado — versão 1.1  
+**Versão:** 1.2  
+**Status:** Aprovado pelo proprietário e publicado — versão 1.2  
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -231,6 +231,7 @@ A passagem para a F1 dependerá de avaliação das evidências e aprovação exp
 | 0.1 | Proposta inicial do registro institucional | Substituída |
 | 1.0 | Consolidação das decisões confirmadas, classificação DOCX/PDF, pendências e controles F0 | Substituída pela revisão 1.1 |
 | 1.1 | Revisão da DEC-F0-002: dois ambientes operacionais, homologação formal no ambiente de Desenvolvimento do Lovable e publicação manual em Produção pelo proprietário | Aprovada e publicada em 2026-12-03 |
+| 1.2 | Harmonização do M-GOV-001 por adendo de revisão 1.1; atualização dos procedimentos F0-CTL-007 e F0-CTL-008; criação dos modelos operacionais de mudança, homologação e versões/publicações | Aprovada e publicada em 2026-12-03 |
 
 ---
 
@@ -246,3 +247,19 @@ A passagem para a F1 dependerá de avaliação das evidências e aprovação exp
 A revisão aprovada em 2026-12-03 substitui a premissa anterior de três ambientes técnicos independentes e a previsão de homologação em ambiente separado do Lovable, constantes de versões anteriores de especificações, inclusive trechos dos DOC-003 e DOC-004. Esses documentos e seus históricos permanecem preservados; para o modelo de ambientes vigente, prevalece a DEC-F0-002 revisada e a especificação F0-CTL-005 versão 1.1. Esta atualização do registro não altera os PDFs mestres nem os DOC-003/DOC-004; eventual revisão desses artefatos deverá seguir controle documental próprio.
 
 A nova decisão não elimina a etapa de Homologação, não reduz a responsabilidade exclusiva do proprietário e não autoriza publicação automática. Distingue a etapa formal de homologação do ambiente técnico em que ela ocorre.
+
+
+## 13. Registro de harmonização documental — revisão 1.2
+
+A revisão 1.2 registra a harmonização dos artefatos de governança com a DEC-F0-002 vigente, preservando as decisões e os históricos anteriores.
+
+Foram publicados:
+
+- **M-GOV-001 — revisão 1.1 por adendo:** regulariza o status de aprovação pelo proprietário e substitui, para o modelo de ambientes vigente, a premissa de três ambientes técnicos independentes. O arquivo-base RTF/DOCX/PDF de versão 1.0 permanece preservado; o adendo de revisão 1.1 é a referência complementar vigente para o status e a seção 14.
+- **F0-CTL-007 — versão 1.1:** alinha a identificação de versões ao modelo de dois ambientes operacionais e Homologação como etapa formal em Desenvolvimento.
+- **F0-CTL-008 — versão 1.1:** alinha os critérios de avaliação ao modelo vigente e registra como confirmada a aprovação do M-GOV-001.
+- **Modelos operacionais:** publicados os modelos de Registro de Mudança, Registro de Homologação e Registro de Versões e Publicações.
+
+A publicação desses artefatos não comprova a execução operacional dos controles. Permanecem pendentes as evidências de aplicação, rastreabilidade da versão publicada, critérios de congelamento/descongelamento e esclarecimento formal da relação entre autoridade institucional do proprietário e autoridade operacional do Root.
+
+A revisão 1.2 não declara encerrados os controles F0.4 a F0.8, não aprova o Gate F0 e não autoriza o início da F1.

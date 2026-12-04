@@ -1,7 +1,7 @@
 # MUD-2026-004 — REGISTRO DE MUDANÇA
 ## F1.1 — Primeira camada de backend e banco fictício em memória
 
-**Versão:** 1.2  
+**Versão:** 1.3  
 **Data:** 2026-12-04  
 **Solicitante:** Proprietário do GESTOQUE  
 **Responsável técnico:** Assistente técnico do projeto  
@@ -199,3 +199,25 @@ Esta implementação não cria identidade autenticada, não estabelece a origem 
 Não foram solicitados ao Lovable testes, lint, build, formatação, instalação de dependências ou alterações. Nenhum teste, lint ou build foi executado nesta revisão. O código foi revisado estaticamente e os commits foram consultados no GitHub. Portanto, a compilação e o comportamento executável desta revisão permanecem **não verificados**.
 
 A homologação formal do proprietário permanece pendente. Nenhuma publicação em Produção foi realizada.
+
+
+## 11. Adendo de revisão 1.3 — separação entre seleção demonstrativa e contexto operacional
+
+**Data:** 2026-12-04  
+**Commits de referência no repositório de desenvolvimento:**
+- `34e4e3003f5505af8588b88080d4f2b77c533f51` — serviço de Tenant;
+- `cceba62faee80d5064c80a757fbdd8253ce29c76` — testes do serviço.
+
+A revisão corrige uma ambiguidade na fronteira do serviço: a consulta de um Tenant pelo seletor demonstrativo não deve criar um `TenantContext` a partir do identificador enviado pelo navegador.
+
+O serviço `getDemoTenantById` agora realiza somente uma busca direta na tabela fictícia de Tenants, valida identificador vazio e rejeita identificadores não encontrados. A criação e exigência de `TenantContext` permanecem no fluxo separado `getTenantForContext`.
+
+### Limites preservados
+
+A alteração não cria sessão, identidade autenticada, autorização ou contexto operacional confiável. O identificador recebido pelo seletor continua sendo entrada não confiável e só pode localizar registros fictícios previamente carregados. O fluxo não deve ser reutilizado para dados privados ou operações de negócio.
+
+Nenhum mecanismo de autenticação, Root, Break-Glass, permissão ou isolamento G0 foi implementado. A origem confiável do contexto permanece dependência arquitetural a resolver antes de operações reais multi-tenant.
+
+### Verificação
+
+A alteração foi feita diretamente no GitHub. Não foram executados testes, lint, build ou formatação, nem solicitadas execuções ao Lovable. A revisão foi estática; o comportamento executável permanece não verificado. Não foi feita homologação ou publicação em Produção.

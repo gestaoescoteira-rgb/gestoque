@@ -33,9 +33,15 @@ A pasta `especificacao/` contém os documentos oficiais de especificação, arqu
 **Nota de rastreabilidade:** não há arquivo DOC-037 no conjunto documental publicado; sua ausência foi preservada, sem renumeração ou criação de documento substituto.
 
 ### Registros e matrizes institucionais de governança
+- **F0-CTL-005 — Especificação do Modelo de Ambientes**, versão 1.1: dois ambientes operacionais, com Homologação formal em Desenvolvimento.
+- **F0-CTL-006 — Procedimento de Controle de Mudanças**, versão 1.0.
+- **F0-CTL-007 — Procedimento de Controle de Versões**, versão 1.1.
+- **F0-CTL-008 — Procedimento de Critérios de Passagem e Encerramento da F0**, versão 1.1, documento canônico.
+- **Modelos operacionais:** [Registro de Mudança](governanca/MODELO_REGISTRO_DE_MUDANCA.md), [Registro de Homologação](governanca/MODELO_REGISTRO_DE_HOMOLOGACAO.md) e [Registro de Versões e Publicações](governanca/MODELO_REGISTRO_DE_VERSOES_E_PUBLICACOES.md).
 
-- **REG-F0-001 — Registro Institucional de Decisões e Pendências — F0**, versão 1.0: registra decisões confirmadas, autoridade documental, responsabilidades, pendências e controles para a Fase F0.
-- **M-GOV-001 — Matriz Consolidada de Governança, Classificação e Controle G0–G4**, versão 1.0 ([PDF oficial](<M-GOV-001%20%E2%80%94%20MATRIZ%20CONSOLIDADA%20DE%20GOVERNAN%C3%87A,%20CLASSIFICA%C3%87%C3%83O%20E%20CONTROLE%20G0%E2%80%93G4.pdf>)): matriz institucional aprovada para consolidar a classificação, a autoridade, a proteção e os controles das zonas G0–G4. Sua publicação não declara, por si só, congelamento técnico dos elementos protegidos nem encerra o controle F0-CTL-004.
+
+- **REG-F0-001 — Registro Institucional de Decisões e Pendências — F0**, versão 1.2: registra decisões confirmadas, autoridade documental, responsabilidades, pendências e controles para a Fase F0.
+- **M-GOV-001 — Matriz Consolidada de Governança, Classificação e Controle G0–G4**, documento-base versão 1.0 ([PDF-base](<M-GOV-001%20%E2%80%94%20MATRIZ%20CONSOLIDADA%20DE%20GOVERNAN%C3%87A,%20CLASSIFICA%C3%87%C3%83O%20E%20CONTROLE%20G0%E2%80%93G4.pdf>)) e [Adendo de Revisão 1.1](M-GOV-001_ADENDO_REVISAO_1.1.md): o adendo confirma a aprovação expressa do proprietário e atualiza a seção 14 para o modelo vigente de dois ambientes operacionais, com Homologação formal em Desenvolvimento. O adendo prevalece exclusivamente quanto ao status e à seção 14; os arquivos-base RTF/DOCX/PDF permanecem preservados. A aprovação documental não comprova a implementação técnica nem encerra o F0-CTL-004.
 
 ### Espelho operacional e correspondência dos controles F0
 

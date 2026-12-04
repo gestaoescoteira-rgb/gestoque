@@ -2,7 +2,7 @@
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
 **Versão:** 1.3  
-**Status:** Aprovado pelo proprietário e publicado — versão 1.2  
+**Status:** Aprovado pelo proprietário e publicado — versão 1.3  
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -15,7 +15,7 @@ Este documento registra as decisões institucionais confirmadas, as pendências 
 
 Seu objetivo é impedir que decisões estruturais sejam presumidas, implementadas informalmente ou tomadas por ferramentas e colaboradores sem a autoridade correspondente.
 
-Este registro complementa os documentos mestres existentes. Não os substitui, não altera seus requisitos e não autoriza, por si só, o início de novas fases de desenvolvimento.
+Este registro complementa os documentos mestres existentes. Não os substitui nem altera seus requisitos. A autorização de início de fase depende de decisão expressa do proprietário e de registro institucional correspondente; a exceção específica para a nova F1 está formalizada na DEC-F0-003.
 
 ## 2. Hierarquia e autoridade documental
 

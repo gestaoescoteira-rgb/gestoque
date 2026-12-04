@@ -3,7 +3,7 @@
 **Projeto:** GESTOQUE  
 **Fase:** F0 — Governança e Preparação  
 **Controle:** F0-CTL-008 — Critérios de Passagem  
-**Versão documental:** 1.1  
+**Versão documental:** 1.2  
 **Status:** Aprovado pelo proprietário e publicado — documento canônico, versão 1.1  
 **Natureza:** Procedimento institucional de avaliação, evidências e autorização de passagem de fase
 
@@ -328,9 +328,9 @@ O encerramento documental do F0-CTL-008 não significa que o Gate F0 tenha sido 
 
 **Encerramento do F0-CTL-008:** não declarado.
 
-**Gate F0:** não aprovado por este documento.
+**Gate F0:** excepcionalmente dispensado como condição prévia para o início da nova F1, exclusivamente nos termos da DEC-F0-003. Essa dispensa não declara o encerramento operacional integral dos controles F0.
 
-**Autorização para F1:** não concedida por este documento.
+**Autorização para F1:** concedida expressamente pelo proprietário em 2026-12-03, conforme DEC-F0-003. A autorização não equivale à homologação da F1 nem autoriza a passagem para F2.
 
 ---
 
@@ -343,3 +343,15 @@ O encerramento documental do F0-CTL-008 não significa que o Gate F0 tenha sido 
 |---|---|---|---|
 | 1.0 | 2026-12-03 | Procedimento canônico inicial de critérios de passagem e encerramento da F0 | Substituída |
 | 1.1 | 2026-12-03 | Alinhamento ao modelo vigente de ambientes e regularização da situação de aprovação do M-GOV-001 | Aprovada e publicada |
+| 1.2 | 2026-12-03 | Registro da exceção DEC-F0-003: dispensa do Gate F0 como condição prévia para a nova F1, sem declarar encerramento operacional integral dos controles F0 | Aprovada e publicada |
+
+
+## 16. Exceção institucional específica — DEC-F0-003
+
+O proprietário autorizou expressamente, em 2026-12-03, o início da nova implementação do GESTOQUE pela F1, dispensando a avaliação retrospectiva de evidências operacionais referentes à implementação anterior.
+
+Para esta nova implementação, o Gate F0 fica excepcionalmente dispensado como condição prévia para o início da F1. A decisão está formalizada na [DEC-F0-003](../especificacao/DEC-F0-003_AUTORIZACAO_EXCEPCIONAL_DE_ABERTURA_DA_F1.md) e no registro de mudança [MUD-2026-001](MUD-2026-001_REGISTRO_DE_ABERTURA_EXCEPCIONAL_DA_F1.md).
+
+A exceção não altera os critérios gerais deste procedimento para futuras passagens, não declara os controles F0 operacionalmente concluídos e não presume evidências inexistentes. Os controles e fundamentos G0 continuam obrigatórios durante a construção. As pendências que dependam de definição específica permanecem bloqueadoras para os componentes correspondentes.
+
+A F1 deverá cumprir integralmente seu próprio gate e receber homologação formal do proprietário antes de qualquer passagem para F2. A decisão não autoriza publicação em Produção.

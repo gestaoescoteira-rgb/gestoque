@@ -1,0 +1,139 @@
+# MUD-2026-004 — REGISTRO DE MUDANÇA
+## F1.1 — Primeira camada de backend e banco fictício em memória
+
+**Versão:** 1.0  
+**Data:** 2026-12-04  
+**Solicitante:** Proprietário do GESTOQUE  
+**Responsável técnico:** Assistente técnico do projeto  
+**Situação:** Implementação registrada; testes e build aprovados; lint aprovado com avisos; homologação formal pendente  
+**Mudança anterior relacionada:** MUD-2026-003  
+**Decisão relacionada:** DEC-F1-001  
+**Requisitos:** F1.1; IMPL-004; IMPL-005
+
+## 1. Fontes documentais consultadas
+
+Foram consultadas as pastas `docs/mestre/` e `docs/especificacao/` do repositório institucional, bem como os registros de governança aplicáveis.
+
+Fontes consideradas nesta entrega:
+
+- Documento Mestre de Requisitos v1.0 — requisitos de multi-tenancy e fundamentos G0.
+- Roadmap Mestre de Desenvolvimento v1.0 — F1 e entrega F1.1.
+- Matriz Operacional de Implementação v1.0 — IMPL-004 (Tenant) e IMPL-005 (Isolamento Tenant).
+- Matriz de Perfis — documento conceitual em consolidação; nenhuma matriz definitiva de permissões foi implementada.
+- DOC-001 — Descoberta e Requisitos.
+- DOC-004 — Concepção do Produto e Arquitetura Conceitual.
+- DOC-005 — Modelo de Dados Conceitual e Entidades v0.3; implementação física e mecanismo de persistência não definidos.
+- DOC-006 — Regras de Negócio e Processos Operacionais.
+- DOC-007 — Especificação Funcional.
+- DOC-009 — Arquitetura Funcional e Matriz de Módulos, Permissões e Escopo.
+- DOC-016 — Arquitetura de Autorizações, Escopos e Responsabilidades.
+- DOC-017 — Arquitetura de Segurança, Auditoria e Rastreabilidade.
+- DOC-041 — Arquitetura de Confiabilidade, Idempotência, Falhas, Retentativas e Reconciliação.
+- Fechamento da Revisão Arquitetural DOC-001 a DOC-042.
+- DEC-F0-003, DEC-F1-001, M-GOV-001 e Adendo 1.1.
+- BACKLOG-F1-001 e AGENTS.md do repositório de desenvolvimento.
+
+A decisão DEC-F1-001 autoriza a camada fictícia inicial e define o Supabase como destino futuro sujeito a especificação e autorização próprias. Esta mudança não altera os documentos mestres nem define modelo físico.
+
+## 2. Necessidade e escopo
+
+Dar o primeiro passo de execução da diretriz aprovada: retirar a leitura do Tenant de demonstração diretamente do frontend e fazê-la atravessar uma função de servidor, serviço de domínio e adaptador de dados fictício.
+
+A entrega limita-se à fundação multi-tenant F1.1 e não implementa cadastro de associados, usuários, autenticação, Root, Break-Glass, perfis, permissões ou auditoria operacional.
+
+## 3. Alterações implementadas
+
+No repositório `gestaoescoteira-rgb/gestoquer-stock-starter`, branch `main`:
+
+- criado `src/server/data/in-memory-table.ts`, com tabela genérica em memória e operações controladas de listagem, busca, inclusão, atualização e exclusão;
+- criado `src/server/data/development-database.ts`, com fábrica de banco fictício e carga inicial exclusiva do Tenant de demonstração;
+- criado `src/server/services/tenant-service.ts`, que resolve o Tenant por meio do adaptador fictício e exige contexto;
+- criada a função de servidor TanStack Start em `src/domain/tenant/tenant.functions.ts`;
+- conectado o loader da rota inicial à função de servidor;
+- atualizado o texto da tela para identificar explicitamente o backend e o banco fictício;
+- adicionados testes unitários para operações da tabela e resolução do Tenant;
+- preservados os testes anteriores de escopo e atribuição de Tenant;
+- ajustada a organização da função de servidor para respeitar a proteção de importações do build TanStack Start;
+- formatados os arquivos da fatia F1.1 conforme o Prettier do projeto.
+
+A interface atualmente utiliza a operação de leitura do Tenant de demonstração. As operações genéricas de alteração da tabela estão disponíveis na camada fictícia e cobertas por testes, mas ainda não foram expostas como fluxos funcionais de usuário.
+
+## 4. Arquitetura e limites preservados
+
+Fluxo implementado:
+
+**Frontend → função de servidor TanStack Start → serviço de Tenant → adaptador de banco fictício em memória.**
+
+A camada de dados está separada da interface e do serviço de domínio para permitir substituição futura pelo adaptador Supabase, quando essa integração receber especificação e autorização próprias.
+
+Limites explícitos:
+
+- os dados são exclusivamente fictícios;
+- o armazenamento é em memória e não oferece persistência durável;
+- os dados podem ser reinicializados quando o processo ou isolate do servidor reiniciar;
+- não há conexão, credencial, SDK ou projeto Supabase;
+- a função exposta atende somente à leitura do Tenant fixo de demonstração;
+- não há autenticação ou autorização real;
+- o contexto de demonstração fixo não equivale a identidade autenticada nem a autorização de usuário;
+- o filtro e os testes em memória não comprovam isolamento G0 efetivo;
+- não há auditoria operacional imutável;
+- a simulação não comprova segurança, integridade ou prontidão para Produção.
+
+Os fundamentos G0 continuam protegidos. A segurança não poderá depender exclusivamente da interface, conforme DOC-009, DOC-016 e DOC-017. O isolamento efetivo deverá ser demonstrado na arquitetura real de execução e dados antes de qualquer declaração de conformidade.
+
+## 5. Arquivos e commits
+
+Arquivos adicionados:
+- `src/server/data/in-memory-table.ts`
+- `src/server/data/development-database.ts`
+- `src/server/data/in-memory-table.test.ts`
+- `src/server/services/tenant-service.ts`
+- `src/server/services/tenant-service.test.ts`
+- `src/domain/tenant/tenant.functions.ts`
+
+Arquivos atualizados:
+- `src/routes/index.tsx`
+- `src/domain/tenant/tenant-scope.ts`
+- `src/domain/tenant/tenant-scope.test.ts`
+- `src/domain/tenant/demo-tenant.ts`
+- `src/domain/tenant/tenant.ts`
+
+Arquivo removido:
+- `src/server/functions/tenant.ts` — função realocada para o módulo de função TanStack Start fora do caminho de importação bloqueado.
+
+HEAD verificado no GitHub e sincronizado com Lovable:
+
+`a9047b439f26f6f535a00a6dbd860caab5f3f671`
+
+## 6. Testes e evidências
+
+Validação executada no ambiente Lovable, sem autorização para modificar arquivos, instalar dependências ou publicar:
+
+| Verificação | Resultado |
+|---|---|
+| `npm run test` | Aprovado — 4 arquivos, 17 testes |
+| `npm run lint` | Aprovado — 0 erros e 6 avisos preexistentes de `react-refresh/only-export-components` em componentes UI |
+| `npm run build` | Aprovado — cliente, SSR e Nitro |
+| `git status` | Limpo antes e depois das verificações |
+
+O build confirmou a correção da importação bloqueada observada na validação intermediária. Os seis avisos de lint permanecem em componentes de UI gerados/preexistentes e não impedem a execução do comando.
+
+SHA do HEAD do GitHub e `latest_commit_sha` do Lovable foram verificados iguais: `a9047b439f26f6f535a00a6dbd860caab5f3f671`. O projeto informou estado `ready`.
+
+## 7. Homologação e Produção
+
+- Homologação formal pelo proprietário: pendente.
+- Publicação desta mudança em Produção: não realizada.
+- Conexão a banco real: não realizada.
+- Supabase: não conectado.
+- Dados reais: não utilizar no ambiente fictício.
+
+A sincronização GitHub/Lovable e a aprovação técnica dos testes não constituem homologação formal nem autorização de publicação.
+
+## 8. Resultado e continuidade
+
+Foi concluída a primeira fatia de backend e banco fictício para F1.1, com fronteira de execução no servidor, adaptador de dados separado, Tenant de demonstração e testes automatizados.
+
+A entrega não encerra F1.1, não comprova o requisito G0 de isolamento real, não resolve pendências de autenticação/autorização e não autoriza passagem para F1.2 ou F2.
+
+Próximos incrementos deverão permanecer vinculados às especificações e pendências aprovadas, sem introduzir entidades, perfis, mecanismos de Root ou Break-Glass por hipótese.

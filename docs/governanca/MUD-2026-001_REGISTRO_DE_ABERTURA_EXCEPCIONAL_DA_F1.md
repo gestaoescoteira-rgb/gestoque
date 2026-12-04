@@ -89,8 +89,9 @@ A regularização documental foi concluída nos repositórios institucionais e d
 | BACKLOG-F1-001 v1.1 | `d23bdd3ab2b2203727a6e990465faa82cf6acb20` |
 | Roadmap institucional | `ed0bfb201c4a525da891d0165dc04210f1048cee` |
 | Roadmap de desenvolvimento | `2ecab9c241278c383c1f77d25c426b2d217957eb` |
-| Índice institucional | `582d6ca4698449bee3575fa37af643703e2aba21` |
-| Índice de desenvolvimento | `d46279db19eeeaf23bafaf42971c093769cdc66f` |
+| Registro MUD-2026-001 | `ff16b8331ea9ea8f5ad5adb9026eb98b3b6d9ee0` |
+| Índice institucional (última atualização) | `c7d8864f97f967b00e390daf2c2f35ce24ed7e18` |
+| Índice de desenvolvimento (última atualização) | `9dae96ee02d992198c77c81c15a6f1c4c8deb4c9` |
 
 Os links dos artefatos constam nos índices documentais atualizados. Nenhum arquivo ou histórico anterior foi removido.
 

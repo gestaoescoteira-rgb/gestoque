@@ -3,8 +3,8 @@
 **Projeto:** GESTOQUE  
 **Fase:** F0 — Governança e Preparação  
 **Controle:** F0-CTL-008 — Critérios de Passagem  
-**Versão documental:** 1.0  
-**Status:** Aprovado pelo proprietário e publicado — documento canônico do F0-CTL-008  
+**Versão documental:** 1.1  
+**Status:** Aprovado pelo proprietário e publicado — documento canônico, versão 1.1  
 **Natureza:** Procedimento institucional de avaliação, evidências e autorização de passagem de fase
 
 ---
@@ -90,23 +90,30 @@ Deverão existir registros que permitam distinguir:
 
 As pendências bloqueadoras deverão estar resolvidas ou formalmente encaminhadas de maneira compatível com a arquitetura aprovada.
 
-### 4.4 Modelo de ambientes
+### 4.4 Modelo de ambientes e homologação
 
-Deverão estar definidos os ambientes:
+O modelo vigente contempla dois ambientes operacionais:
 
 - Desenvolvimento;
-- Homologação;
 - Produção.
+
+A Homologação constitui uma etapa formal de governança realizada pelo proprietário dentro do ambiente de Desenvolvimento do Lovable, sem exigir ambiente técnico independente.
+
+O fluxo institucional permanece Desenvolvimento → Homologação → Produção, conforme DEC-F0-002 e F0-CTL-005.
 
 Evidências esperadas:
 
-- especificação aprovada;
-- finalidade e restrições de cada ambiente;
-- responsabilidades;
-- fluxo de promoção;
-- evidência técnica de separação dos ambientes, quando exigida para o Gate.
+- especificação aprovada do modelo de ambientes;
+- identificação da versão submetida à homologação;
+- registros e resultados dos testes pertinentes;
+- decisão formal do proprietário;
+- identificação da versão efetivamente publicada em Produção;
+- rastreabilidade entre versão homologada e versão publicada, quando tecnicamente comprovável;
+- registro explícito de eventual impossibilidade de comprovar essa correspondência.
 
-A existência de uma especificação não será considerada prova suficiente de implantação técnica.
+A especificação aprovada não será considerada prova suficiente da operacionalização técnica dos controles.
+
+Não será exigida a implantação de um terceiro ambiente técnico de Homologação, pois essa premissa foi substituída pela DEC-F0-002 revisada.
 
 ### 4.5 Controle de mudanças
 
@@ -282,18 +289,21 @@ A decisão deverá ser preservada no histórico documental do projeto.
 
 ## 12. Pendências que não serão presumidas como resolvidas
 
-A avaliação do Gate deverá verificar expressamente, entre outras, as seguintes situações:
+A avaliação do Gate F0 deverá verificar expressamente, entre outras, as seguintes situações:
 
-1. Divergência de status do M-GOV-001 entre seu arquivo RTF e o índice documental.
-2. Evidências técnicas de separação dos ambientes.
-3. Institucionalização operacional do controle de mudanças.
-4. Mecanismo efetivo de acompanhamento de versões.
-5. Relação formal entre autoridade institucional do proprietário e autoridade operacional do Root.
-6. Mecanismo definitivo para mudanças excepcionais em elementos protegidos.
-7. Pendências críticas identificadas no REG-F0-001.
-8. Preparação e validação dos artefatos exigidos para a F1.
+1. Evidências de aplicação efetiva das zonas de governança G0–G4.
+2. Critérios e mecanismos de congelamento e descongelamento de elementos protegidos.
+3. Relação formal entre a autoridade institucional do proprietário e a autoridade operacional do Root.
+4. Evidências da realização de homologação formal pelo proprietário.
+5. Identificação verificável da versão atualmente publicada em Produção e sua correspondência com o código-fonte.
+6. Institucionalização operacional do controle de mudanças.
+7. Mecanismo efetivo de acompanhamento e rastreabilidade de versões.
+8. Pendências críticas identificadas no REG-F0-001.
+9. Preparação e validação dos artefatos exigidos para a F1.
 
-A publicação deste documento não resolve automaticamente essas pendências.
+A aprovação expressa do M-GOV-001 pelo proprietário em 03/12/2026 está confirmada. A antiga indicação de minuta no arquivo de trabalho será regularizada por revisão documental correspondente, não constituindo pendência de aprovação ainda em aberto.
+
+A publicação dos documentos e a aprovação de suas redações não resolvem automaticamente as pendências operacionais acima.
 
 ## 13. Critérios de encerramento do F0-CTL-008
 
@@ -325,3 +335,11 @@ O encerramento documental do F0-CTL-008 não significa que o Gate F0 tenha sido 
 ---
 
 **FIM DO DOCUMENTO — F0-CTL-008**
+
+
+## 15. Histórico de revisão
+
+| Versão | Data | Descrição | Status |
+|---|---|---|---|
+| 1.0 | 2026-12-03 | Procedimento canônico inicial de critérios de passagem e encerramento da F0 | Substituída |
+| 1.1 | 2026-12-03 | Alinhamento ao modelo vigente de ambientes e regularização da situação de aprovação do M-GOV-001 | Aprovada e publicada |

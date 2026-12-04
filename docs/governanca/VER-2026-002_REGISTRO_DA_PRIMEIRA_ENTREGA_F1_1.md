@@ -20,8 +20,8 @@ O commit identifica o estado do código no GitHub. Não representa, isoladamente
 ## 2. Sincronização com Lovable
 
 Na verificação de 2026-12-03:
-- `latest_commit_sha` do Lovable: `1c5b04167cfb4a877260e93e9337768775923583`;
-- HEAD do GitHub (`main`): `1c5b04167cfb4a877260e93e9337768775923583`;
+- `latest_commit_sha` do Lovable: `755895f0ef83955f9d98947d211730d3fea141d9`;
+- HEAD do GitHub (`main`): `755895f0ef83955f9d98947d211730d3fea141d9`;
 - estado informado pelo projeto Lovable: `ready`.
 
 A igualdade comprova a sincronização consultada naquele momento, não a identidade de um deployment publicado.

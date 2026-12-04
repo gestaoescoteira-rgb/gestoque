@@ -33,6 +33,8 @@ A pasta `especificacao/` contém os documentos oficiais de especificação, arqu
 **Nota de rastreabilidade:** não há arquivo DOC-037 no conjunto documental publicado; sua ausência foi preservada, sem renumeração ou criação de documento substituto.
 
 ### Registros e matrizes institucionais de governança
+
+- **BACKLOG-F1-001 — Backlog Controlado da F1: Fundação da Plataforma**, versão 1.0: consolida as entregas F1.1 a F1.7, os identificadores IMPL da Matriz Operacional, dependências, pendências, critérios de aceite e testes. Artefato subordinado aos documentos mestres; sua publicação não autoriza o início da F1 nem encerra o Gate F0. [Abrir documento](governanca/BACKLOG_CONTROLADO_F1_FUNDACAO_DA_PLATAFORMA.md).
 - **F0-CTL-005 — Especificação do Modelo de Ambientes**, versão 1.1: dois ambientes operacionais, com Homologação formal em Desenvolvimento.
 - **F0-CTL-006 — Procedimento de Controle de Mudanças**, versão 1.0.
 - **F0-CTL-007 — Procedimento de Controle de Versões**, versão 1.1.

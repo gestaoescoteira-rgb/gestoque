@@ -34,16 +34,19 @@ A pasta `especificacao/` contém os documentos oficiais de especificação, arqu
 
 ### Registros e matrizes institucionais de governança
 
-- **BACKLOG-F1-001 — Backlog Controlado da F1: Fundação da Plataforma**, versão 1.0: consolida as entregas F1.1 a F1.7, os identificadores IMPL da Matriz Operacional, dependências, pendências, critérios de aceite e testes. Artefato subordinado aos documentos mestres; sua publicação não autoriza o início da F1 nem encerra o Gate F0. [Abrir documento](governanca/BACKLOG_CONTROLADO_F1_FUNDACAO_DA_PLATAFORMA.md).
+- **DEC-F0-003 — Autorização Excepcional de Abertura da F1**, versão 1.0: decisão expressa do proprietário, em 2026-12-03, que autoriza a nova implementação do zero e dispensa excepcionalmente a avaliação retrospectiva de evidências anteriores como condição prévia para iniciar a F1. Não declara encerramento operacional integral dos controles F0. [Abrir decisão](especificacao/DEC-F0-003_AUTORIZACAO_EXCEPCIONAL_DE_ABERTURA_DA_F1.md).
+- **MUD-2026-001 — Registro de Mudança:** rastreia a regularização documental aprovada para abertura excepcional da F1. [Abrir registro](governanca/MUD-2026-001_REGISTRO_DE_ABERTURA_EXCEPCIONAL_DA_F1.md).
+
+- **BACKLOG-F1-001 — Backlog Controlado da F1: Fundação da Plataforma**, versão 1.1: consolida as entregas F1.1 a F1.7, os identificadores IMPL da Matriz Operacional, dependências, pendências, critérios de aceite e testes. Artefato subordinado aos documentos mestres; a abertura da F1 foi autorizada separadamente pela DEC-F0-003, sem declaração de encerramento operacional integral da F0. [Abrir documento](governanca/BACKLOG_CONTROLADO_F1_FUNDACAO_DA_PLATAFORMA.md).
 - **F0-CTL-005 — Especificação do Modelo de Ambientes**, versão 1.1: dois ambientes operacionais, com Homologação formal em Desenvolvimento.
 - **F0-CTL-006 — Procedimento de Controle de Mudanças**, versão 1.0.
 - **F0-CTL-007 — Procedimento de Controle de Versões**, versão 1.1.
-- **F0-CTL-008 — Procedimento de Critérios de Passagem e Encerramento da F0**, versão 1.1, documento canônico.
+- **F0-CTL-008 — Procedimento de Critérios de Passagem e Encerramento da F0**, versão 1.2, documento canônico.
 - **Modelos operacionais:** [Registro de Mudança](governanca/MODELO_REGISTRO_DE_MUDANCA.md), [Registro de Homologação](governanca/MODELO_REGISTRO_DE_HOMOLOGACAO.md) e [Registro de Versões e Publicações](governanca/MODELO_REGISTRO_DE_VERSOES_E_PUBLICACOES.md).
 - **Primeiro registro de versão/publicação:** [VER-2026-001](governanca/VER-2026-001_REGISTRO_INICIAL_DE_VERSAO_E_PUBLICACAO.md), com identificação do último commit sincronizado e ressalva de que o commit efetivamente publicado em Produção ainda não foi comprovado.
 
 
-- **REG-F0-001 — Registro Institucional de Decisões e Pendências — F0**, versão 1.2: registra decisões confirmadas, autoridade documental, responsabilidades, pendências e controles para a Fase F0.
+- **REG-F0-001 — Registro Institucional de Decisões e Pendências — F0**, versão 1.3: registra decisões confirmadas, autoridade documental, responsabilidades, pendências e controles para a Fase F0.
 - **M-GOV-001 — Matriz Consolidada de Governança, Classificação e Controle G0–G4**, documento-base versão 1.0 ([PDF-base](<M-GOV-001%20%E2%80%94%20MATRIZ%20CONSOLIDADA%20DE%20GOVERNAN%C3%87A,%20CLASSIFICA%C3%87%C3%83O%20E%20CONTROLE%20G0%E2%80%93G4.pdf>)) e [Adendo de Revisão 1.1](M-GOV-001_ADENDO_REVISAO_1.1.md): o adendo confirma a aprovação expressa do proprietário e atualiza a seção 14 para o modelo vigente de dois ambientes operacionais, com Homologação formal em Desenvolvimento. O adendo prevalece exclusivamente quanto ao status e à seção 14; os arquivos-base RTF/DOCX/PDF permanecem preservados. A aprovação documental não comprova a implementação técnica nem encerra o F0-CTL-004.
 
 ### Espelho operacional e correspondência dos controles F0

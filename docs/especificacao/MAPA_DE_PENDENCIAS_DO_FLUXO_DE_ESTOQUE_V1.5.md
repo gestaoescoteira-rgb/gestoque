@@ -1,0 +1,291 @@
+# GESTOQUE — Mapa de Pendências e Decisões do Fluxo de Estoque
+
+**Identificador:** MAP-FLUXO-ESTOQUE-001  
+**Versão:** 1.5  
+**Data:** 2026-12-05
+**Histórico:** v0.2 registra saldo individual por variação comercializável; v0.3 registra capacidade de controle por lote, configurável conforme o produto; v0.4 registra a adoção de unidades de medida definidas por produto; v0.5 registra conversões explícitas cadastradas por produto, sem presunção automática; v0.6 registra fracionamento condicionado à natureza da unidade de medida; v0.7 estabelece precisão decimal configurável por produto, compatível com sua unidade de medida; v0.8 proíbe arredondamento silencioso e exige correção explícita quando a quantidade exceder a precisão configurada; v0.9 estabelece quantidade estritamente positiva por movimentação, bloqueio de resultados incompatíveis em conversões/cálculos e alteração prospectiva e auditável da precisão; v1.0 estabelece identificação única de produtos por Tenant, identificação e saldo independentes por variação e regras de inativação/exclusão com preservação de histórico; v1.1 estabelece código interno automático com identificadores externos complementares, critérios de atributos/variações e histórico auditável de alterações cadastrais; v1.2 estabelece unicidade de código de barras por Tenant, alertas de possível duplicidade sem fusão automática e alteração controlada da identidade/composição de produto já movimentado; v1.3 estabelece categorias hierárquicas por Tenant, descontinuação controlada e indicação informativa de produtos substitutos; v1.4 define o tratamento do estoque remanescente, das operações preexistentes e da reativação de produtos descontinuados; v1.5 define estrutura hierárquica sem ciclos, arquivamento de categorias referenciadas e reclassificação rastreável de produtos.  
+**Status:** DOCUMENTO DE TRABALHO — DIAGNÓSTICO DE PENDÊNCIAS PARA DELIBERAÇÃO DO PROPRIETÁRIO  
+**Autoridade:** Subordinado aos quatro documentos mestres e às especificações oficiais  
+**Referências principais:** DOC-015; DOC-021 a DOC-026; MAT-036; Consolidação de Trabalho do Fluxo de Estoque v0.1; ADENDO-FLUXO-ESTOQUE-001 v0.1; revisões de trabalho DOC-015 e DOC-021 a DOC-026 v0.2.
+
+> Este mapa organiza decisões já registradas e pendências identificadas. Não substitui documentos de origem, não aprova regras novas, não altera a MAT-036, não concede permissões e não autoriza implementação. As decisões expressas pelo proprietário devem ser incorporadas às revisões integrais dos documentos correspondentes. Itens que dependem de deliberação permanecem abertos.
+
+## 1. Objetivo
+
+Estabelecer uma visão única das matérias que precisam ser incorporadas ou resolvidas antes da consolidação integral dos documentos do fluxo de estoque. O mapa separa:
+
+1. decisões já expressas pelo proprietário;
+2. pendências que afetam diretamente a integridade física e operacional do estoque;
+3. pendências de integração comercial, financeira e econômica;
+4. pendências de alçada, autorização e segregação de funções dependentes da MAT-036.
+
+A existência de uma decisão conceitual não significa que sua especificação técnica esteja concluída.
+
+## 2. Decisões do proprietário já registradas
+
+As matérias abaixo não devem ser reabertas como se estivessem sem decisão. Devem ser incorporadas de forma consistente aos sete documentos:
+
+1. **Reserva física e obrigação financeira são independentes.** A reserva identifica a destinação das unidades a um pedido; o pagamento trata da obrigação financeira. O pagamento não libera automaticamente a reserva.
+2. **Reserva sem expiração automática.** A reserva somente termina por entrega definitiva, cancelamento ou outro evento formal autorizado.
+3. **Fluxo ordinário e liberação excepcional.** O caminho ordinário pode avançar após a confirmação/baixa do pagamento. O responsável pelo estoque pode autorizar excepcionalmente a liberação operacional mesmo sem pagamento, sem extinguir a obrigação financeira. A unidade permanece vinculada ao pedido até evento formal de encerramento.
+4. **Controle por localização física.** O estoque deverá admitir loja e outros locais físicos, com transferências internas rastreáveis.
+5. **Guarda temporária.** A guarda externa continua integrando o estoque físico sob controle do Tenant. Pode permitir uso quando autorizada, mas não é entrega definitiva nem baixa física ordinária. Somente o responsável pelo estoque solicita o retorno e confirma o retorno físico.
+6. **Entrega definitiva e baixa ordinária.** São registradas por um único evento de negócio, preservando a identificação da autorização de baixa pelo responsável pelo estoque e a confirmação do recebimento pelo chefe de seção ou responsável pelo associado.
+7. **Entrega parcial.** Cada parcela efetivamente entregue gera evento próprio; o saldo não entregue permanece comprometido, salvo liberação formal.
+8. **Devolução parcial.** Gera evento próprio vinculado à entrega original. O item retornado fica em avaliação/bloqueio até inspeção e confirmação de condição utilizável.
+9. **Cancelamento sob guarda temporária.** O cancelamento não gera baixa automática. O responsável pelo estoque analisa a situação, solicita o retorno, confirma o retorno físico e avalia a condição. Se não houver retorno, registra-se ocorrência; não se presume perda.
+10. **Perda formal.** A baixa patrimonial excepcional exige processo formal efetivado e dupla custódia do responsável pelo estoque e de um diretor. A mera inadimplência, cancelamento ou guarda temporária não produz baixa por perda.
+11. **Efeitos da perda.** Na efetivação formal e autorizada, são registrados a baixa patrimonial/operacional, o encerramento da obrigação vinculada, o reconhecimento do custo da perda pelo Custo Médio imediatamente anterior e o encerramento da reserva. Se houve pagamento, o valor correspondente deve ser devolvido ao pagador por evento próprio, preservando o pagamento original.
+12. **Custo Médio.** Mantém-se o método já estabelecido. A saída por perda usa o Custo Médio imediatamente anterior à baixa.
+13. **Inventário.** Deve ocorrer pelo menos uma vez a cada período de 12 meses, podendo o responsável pelo Tenant configurar periodicidade mais frequente. Inclui estoque sob custódia externa.
+14. **Corte e conciliação.** O procedimento de trabalho compreende abertura formal, snapshot imutável no corte, controle das movimentações ordinárias, registro excepcional das movimentações posteriores, contagem, conciliação para a hora efetiva da contagem, análise/recontagem e ajuste somente por novo movimento autorizado e auditável.
+15. **Estoque negativo.** Uma operação válida não deverá produzir saldo negativo. Os mecanismos técnicos de concorrência e integridade ainda precisam ser especificados.
+16. **Saldo por variação.** O proprietário confirmou que cada variação comercializável do produto deverá possuir identificação própria e saldo independente. Exemplo: camisetas P, M e G mantêm quantidades independentes. Reserva, movimentação e inventário deverão identificar a variação correspondente; a soma das variações poderá compor uma visão agregada do produto principal, sem substituir os saldos individuais.
+17. **Controle por lote como capacidade configurável.** O proprietário confirmou que o sistema deverá oferecer controle por lote, ativável conforme a necessidade de cada produto. Quando habilitado, o lote deverá permitir rastrear as unidades desde sua aquisição/recebimento e relacioná-las aos movimentos e à localização, apoiando consulta de origem, custo histórico e qualidade. Produtos sem necessidade de rastreabilidade por lote poderão operar sem essa dimensão. A adoção do controle por lote não altera o método de valorização pelo Custo Médio nem implica método FIFO/PEPS.
+18. **Unidade de medida definida por produto.** O proprietário confirmou que cada produto deverá possuir unidade de medida de estoque definida e coerente com sua natureza, como unidade, par, pacote, caixa, metro ou quilograma. Entradas, saídas, reservas e inventários deverão utilizar essa unidade de forma consistente, sem somar ou comparar quantidades de unidades incompatíveis. Fracionamento, precisão decimal e regras para embalagens/compostos permanecem pendentes de especificação.
+19. **Conversões explícitas e cadastradas por produto.** O proprietário confirmou que conversões entre unidades somente poderão ocorrer quando houver equivalência objetiva cadastrada explicitamente para o produto. Exemplo: uma caixa cadastrada como equivalente a 12 unidades poderá ser convertida conforme essa regra. Não haverá conversões automáticas presumidas nem aplicação de equivalência genérica sem cadastro e validação. A unidade original informada na aquisição/recebimento deverá permanecer rastreável; os detalhes de versionamento da conversão, arredondamento e tratamento de alterações após movimentações permanecem pendentes.
+21. **Identificação única do produto por Tenant.** Cada produto deverá possuir identificador/código único dentro do Tenant. O identificador não poderá ser reutilizado após exclusão ou inativação do produto. O formato, a geração e a possibilidade de códigos alternativos para consulta permanecem pendentes de especificação.
+22. **Identificação e saldo por variação comercializável.** Cada variação comercializável deverá possuir identificação própria e saldo independente. O produto principal poderá apresentar total agregado das variações, sem substituir a rastreabilidade e os saldos individuais.
+23. **Inativação e exclusão de produtos.** Produtos com movimentações ou histórico não poderão ser excluídos definitivamente; deverão ser inativados, preservando integralmente o histórico. A exclusão de produto sem movimentações somente poderá ocorrer após confirmação de inexistência de referências, vínculos ou dependências. O identificador anteriormente utilizado permanecerá reservado e não poderá ser atribuído a outro produto. Os critérios técnicos de exclusão lógica/física e retenção permanecem sujeitos à especificação.
+24. **Fracionamento condicionado à unidade de medida.** O proprietário confirmou que quantidades fracionadas serão permitidas somente para produtos cuja unidade de medida comporte fracionamento, como quilograma ou metro. Produtos controlados por unidade indivisível, como camisetas ou distintivos, não aceitarão quantidades fracionárias. A regra deverá ser aplicada de modo consistente a recebimentos, reservas, movimentações, entregas, devoluções e inventários. A precisão decimal será configurável por produto, de acordo com sua unidade de medida e necessidade operacional. Produtos indivisíveis deverão manter precisão inteira. A escala máxima, os limites mínimos de quantidade e o método de arredondamento permanecem pendentes de especificação.
+
+
+25. **Código interno e identificadores externos.** Cada produto deverá receber automaticamente um código interno único dentro do Tenant. O código interno será a referência própria do GESTOQUE e não poderá ser reutilizado após inativação ou exclusão. O cadastro poderá manter identificadores externos adicionais, como código de fornecedor, fabricante ou código de barras, sem substituir o identificador interno. Regras de unicidade, escopo e tratamento de colisões entre identificadores externos deverão ser especificadas.
+26. **Variações e atributos de produto.** O cadastro deverá permitir a caracterização de variações por tamanho, cor, modelo ou outra característica pertinente. Somente atributos que distingam uma variação comercializável e alterem a unidade efetivamente controlada no estoque gerarão identificações e saldos independentes. Atributos meramente descritivos ou informativos não deverão criar saldos separados. A combinação de atributos que compõe uma variação deverá ser identificável de forma consistente.
+27. **Histórico de alterações cadastrais.** Alterações de nome, descrição, categoria, unidade de medida e atributos deverão preservar histórico rastreável. Alterações que possam afetar a integridade do estoque, especialmente unidade de medida e conversões, estarão sujeitas a validações adicionais e não poderão modificar retroativamente movimentações, saldos históricos ou documentos já registrados. O histórico deverá identificar, no mínimo, o dado alterado, os valores anterior e novo, o responsável, a data/hora e a justificativa. Os critérios técnicos de versionamento, bloqueio e vigência permanecem sujeitos à especificação.
+
+
+28. **Unicidade de código de barras por Tenant.** Um mesmo código de barras não poderá identificar dois produtos ativos dentro do mesmo Tenant. A validação deverá ocorrer no cadastro e nas alterações dos identificadores. A regra não presume unicidade global entre Tenants. Permanecem pendentes a gestão de códigos múltiplos por produto, a normalização dos formatos e o tratamento de códigos reutilizados por fabricantes/fornecedores em contextos distintos.
+29. **Detecção de possíveis duplicidades.** O sistema deverá alertar sobre possíveis produtos duplicados quando identificar semelhança relevante de nome, referência externa ou combinação de atributos. O alerta deverá apoiar a análise do responsável, sem excluir, fundir, sobrescrever ou bloquear automaticamente registros apenas pela semelhança. Critérios de comparação, limiares e procedimento de resolução permanecem pendentes.
+30. **Alteração de identidade comercial ou composição de variações após movimentação.** Quando o produto já possuir movimentações, alterações que modifiquem sua identidade comercial ou a composição de suas variações deverão ocorrer por procedimento controlado, com preservação do produto original, de seus identificadores e de todo o histórico. Não será permitido transformar silenciosamente movimentos antigos em movimentos de outro produto ou de uma nova composição de variações. A solução deverá definir quando cabe nova versão cadastral, novo produto ou encerramento/inativação do anterior, mantendo vínculos e rastreabilidade.
+
+
+31. **Categorias e subcategorias por Tenant.** O catálogo deverá permitir categorias e subcategorias hierárquicas configuráveis por Tenant. Cada categoria poderá ter no máximo uma categoria superior (pai), formando uma árvore sem ciclos; referências entre categorias deverão permanecer restritas ao mesmo Tenant. Cada produto deverá estar associado a uma categoria principal vigente. A estrutura deverá permitir organização e consulta sem confundir categoria com variação comercializável ou com saldo de estoque. Permanecem pendentes limites máximos de profundidade e eventual suporte a classificações secundárias. As regras de arquivamento e movimentação de produtos entre categorias foram deliberadas na v1.5.
+32. **Descontinuação de produtos.** O produto poderá ser marcado como descontinuado quando deixar de ser comercializado. A descontinuação não apagará cadastro, identificadores, movimentações ou histórico. Produtos descontinuados não poderão receber novas aquisições nem integrar novos pedidos, mas permanecerão consultáveis para fins históricos e poderão participar da conclusão de operações já existentes, quando autorizada e compatível com as regras aplicáveis. O tratamento de reservas, estoque remanescente, devoluções e reativação deverá ser detalhado.
+33. **Produto substituto.** Poderá ser associado ao produto descontinuado um produto substituto, para orientação de consulta e operação futura. A relação será informativa e não transferirá automaticamente saldo, reservas, pedidos, custos, obrigações financeiras, identificadores ou histórico. Eventual substituição em operação já iniciada dependerá de procedimento explícito, autorização e rastreabilidade, conforme regras próprias ainda a especificar.
+
+
+34. **Estoque remanescente de produto descontinuado.** A descontinuação não elimina nem zera o saldo físico existente. O estoque remanescente deverá permanecer visível e rastreável, mas não poderá ser destinado a novos pedidos ordinários. Sua venda ou outra destinação dependerá de procedimento explícito e autorizado, sem contornar a condição de produto descontinuado. A regra não autoriza baixa, transferência, liquidação ou descarte automáticos.
+35. **Reservas e operações anteriores à descontinuação.** Reservas, pedidos e demais operações formalmente iniciadas antes da descontinuação deverão ser preservados. Poderão ser concluídos, cancelados ou tratados por procedimento formal compatível com sua situação física, comercial e financeira. A descontinuação não produzirá cancelamento, liberação de reserva ou reversão automática.
+36. **Reativação de produto descontinuado.** Um produto descontinuado poderá ser reativado por ação explícita e autorizada. A reativação preservará o mesmo produto e seu código interno, identificadores, variações, vínculos, movimentações e histórico; não deverá criar um novo produto nem reiniciar seu histórico. A reativação não será automática e não poderá reescrever operações ocorridas durante o período de descontinuação.
+
+
+37. **Estrutura hierárquica de categorias.** Cada categoria poderá ter no máximo uma categoria superior (pai), formando uma árvore hierárquica. Não serão admitidos ciclos na hierarquia. Categorias e suas relações deverão pertencer ao mesmo Tenant, sem associação cruzada entre Tenants. A profundidade máxima da hierarquia permanece sujeita a definição específica; esta decisão não fixa um limite numérico.
+38. **Arquivamento de categorias referenciadas.** Categoria que já tenha sido utilizada ou referenciada não poderá ser excluída definitivamente; deverá ser arquivada, preservando sua identidade e referências históricas. Categoria arquivada não poderá receber novas associações de produtos. Se ainda estiver atribuída a produtos ativos, esses produtos deverão ser reclassificados para categorias vigentes por ação explícita antes do arquivamento. O arquivamento não altera registros históricos nem reclassifica automaticamente produtos.
+39. **Mudança da categoria principal de produto.** A mudança da categoria principal será permitida por ação explícita e rastreável. O histórico deverá preservar categoria anterior e nova, responsável, data/hora e justificativa. A reclassificação não poderá alterar retroativamente movimentações, saldos, reservas, custos ou documentos históricos.
+
+## 3. Pendências que bloqueiam a especificação física e operacional do estoque
+
+| ID | Matéria pendente | Documento(s) principal(is) | Impacto |
+|---|---|---|---|
+| EST-P01 | Modelo definitivo das dimensões do estoque, estados, precedência e transições, evitando dupla dedução entre bloqueio, reserva, separação e custódia | DOC-015 | Bloqueia máquina de estados e cálculo de disponibilidade |
+| EST-P02 | Unidade de controle do produto: unidade de medida, tamanho/variação, lote e eventual número de série; definir quais dimensões são obrigatórias por tipo de produto | DOC-015, DOC-022, DOC-025 | **Parcialmente resolvida:** variações comercializáveis terão identificação e saldo próprios; unidade de medida definida por produto; conversões explícitas; fracionamento e precisão condicionados/configurados por produto; lote configurável. Permanecem pendentes embalagens e kits, versionamento e alteração de conversões, critérios para variações não dimensionais, número de série e critérios objetivos para exigir/ativar lote por produto. A identificação única por Tenant, a geração automática do código interno e a não reutilização foram decididas; identificadores externos complementares poderão ser cadastrados. Permanecem pendentes os formatos concretos, regras de unicidade/colisão dos identificadores externos e critérios técnicos para combinação/versionamento de atributos. |
+| EST-P03 | Catálogo e hierarquia de localizações; identificação de locais, guarda externa e custodiante; granularidade necessária | DOC-022, DOC-025 | Bloqueia saldo por local, transferências e inventário |
+| EST-P04 | Ciclo de aquisição/recebimento: estados, conferência, divergência, documentos e tratamento de recebimento parcial | DOC-022 | Bloqueia entrada íntegra no estoque |
+| EST-P05 | Fórmula operacional definitiva de disponibilidade e tratamento de sobreposição entre unidades bloqueadas, comprometidas, em separação ou sob custódia | DOC-015, DOC-022, DOC-025 | Bloqueia atendimento e prevenção de dupla destinação |
+| EST-P06 | Regras de retorno de fornecedor e de cliente, inspeção, recuperação, avaria e destino das unidades devolvidas | DOC-021, DOC-022, DOC-024 | Bloqueia reentrada e valorização de devoluções |
+| EST-P07 | Efeito de devoluções e ajustes no Custo Médio, precisão interna e arredondamento | DOC-021, DOC-022, DOC-024, DOC-025 | Bloqueia valorização confiável de saídas e saldos |
+| EST-P08 | Processo de perda: etapas, evidências, apuração, critérios de caracterização, documentos e registro de não retorno | DOC-021, DOC-024, DOC-025, DOC-026 | Bloqueia baixa patrimonial excepcional e efeitos financeiros |
+| EST-P09 | Ajustes ordinários: motivos, classificação, limites, materialidade, aprovação e eventual dupla autorização | DOC-024, DOC-025, MAT-036 | Bloqueia correções controladas de saldo |
+| EST-P10 | Inventário: responsáveis, dupla contagem, critérios de recontagem, classificação de divergências e retenção dos registros | DOC-025 | Bloqueia procedimento completo de inventário |
+| EST-P11 | Corte do inventário: tratamento técnico de concorrência, movimentações excepcionais, bloqueios e reconciliação do saldo esperado | DOC-025, DOC-041 | Bloqueia integridade da contagem em operação |
+| EST-P12 | Prevenção técnica de saldo negativo e concorrência entre saídas, reservas, transferências e ajustes | DOC-015, DOC-022, DOC-025, DOC-041 | Bloqueia integridade transacional |
+| EST-P13 | Tratamento de doações, produtos gratuitos e procedimentos comerciais/operacionais específicos para produtos descontinuados | DOC-021, DOC-022, DOC-024, MAT-036 | **Parcialmente resolvida:** a v1.4 define preservação do estoque remanescente, das operações preexistentes e a reativação explícita. Permanecem pendentes doações, produtos gratuitos, procedimento autorizado para venda/destinação do saldo remanescente e alçadas/permissões aplicáveis. |
+
+## 4. Pendências de integração comercial, financeira e econômica
+
+Estas matérias não devem ser resolvidas artificialmente dentro da máquina de estoque, mas precisam ser harmonizadas para que os eventos de estoque não gerem efeitos comerciais ou financeiros indevidos.
+
+| ID | Matéria pendente | Documento(s) principal(is) | Dependência |
+|---|---|---|---|
+| FIN-P01 | Momento e unidade de geração da obrigação financeira | DOC-023, DOC-026 | Regra comercial e individualização por associado |
+| FIN-P02 | Critérios de confirmação do pagamento e conciliação | DOC-026 | Evidências, responsáveis e fluxo financeiro |
+| FIN-P03 | Vencimento, prazo, inadimplência e estados financeiros | DOC-026 | Política financeira do Tenant |
+| FIN-P04 | Tratamento de pagamento excedente, créditos e transferência de crédito | DOC-024, DOC-026 | Titularidade, escopo e autorização |
+| FIN-P05 | Forma, prazo e procedimento de restituição ao pagador | DOC-024, DOC-026 | Evento de devolução financeira e conciliação |
+| FIN-P06 | Política de cancelamento após pagamento e efeitos sobre obrigação, crédito, estorno e restituição | DOC-023, DOC-024, DOC-026 | Regras comerciais e financeiras |
+| FIN-P07 | Momento de reconhecimento da venda e da receita, inclusive pagamento posterior e entrega parcial | DOC-021, DOC-023, DOC-026 | Política econômica/contábil |
+| FIN-P08 | Efeitos de devoluções, perdas, avarias e ajustes sobre receita, custo e resultado | DOC-021, DOC-023, DOC-024, DOC-026 | Política econômica/contábil |
+| FIN-P09 | Descontos, preços excepcionais, doações e produtos recebidos gratuitamente | DOC-021, DOC-023, DOC-024 | Política comercial e de custo |
+| FIN-P10 | Estornos, reabertura e conciliação de operações concluídas | DOC-024, DOC-026 | Política financeira e segregação |
+
+## 5. Pendências de autoridade e segregação
+
+A MAT-036 mestre v0.1 permanece preservada e as revisões de trabalho não constituem matriz definitiva. Portanto, as seguintes matérias não podem ser inferidas dos nomes dos perfis ou das responsabilidades conceituais:
+
+1. atribuição definitiva de permissões para reservar, liberar, separar, entregar, ajustar, inventariar, classificar avaria e efetivar perda;
+2. alçadas e limites para ajustes ordinários;
+3. composição e independência da dupla custódia para perda e demais operações críticas;
+4. responsáveis pela contagem, recontagem, aprovação e encerramento de inventário;
+5. segregação entre execução física, autorização, confirmação e auditoria;
+6. escopos organizacionais e de dados aplicáveis a cada operação.
+
+A dupla custódia da perda já foi definida conceitualmente pelo proprietário, mas a tradução em perfis, permissões, escopos e controles técnicos depende da conclusão da MAT-036 e das pendências PEN-009, PEN-010 e PEN-011.
+
+## 6. Sequência de consolidação proposta
+
+1. **Consolidar o modelo físico:** unidade de controle, variações/lotes, localizações, dimensões, disponibilidade e reserva.
+2. **Consolidar entradas e saídas:** aquisição, recebimento, transferências, separação, guarda, entrega/baixa, devolução e perda.
+3. **Consolidar custo e integridade:** Custo Médio, devoluções, ajustes, estoque negativo e concorrência.
+4. **Consolidar inventário:** periodicidade, corte, contagem, recontagem, conciliação, ajustes e retenção.
+5. **Harmonizar os eventos financeiros/comerciais:** obrigação, pagamento, venda, receita, estorno, crédito e restituição.
+6. **Compatibilizar alçadas:** MAT-036, segregação de funções e auditoria.
+7. **Emitir revisões integrais dos sete documentos**, preservando as versões v0.1 e as minutas delta v0.2. As versões integrais permanecerão como minutas para revisão e aprovação do proprietário; não serão tratadas como documentos oficiais aprovados antes dessa aprovação.
+8. **Revisar a coerência cruzada** entre DOC-015 e DOC-021 a DOC-026, documentos mestres e backlog. Somente após deliberação e aprovação formal das regras aplicáveis poderá ser avaliada a autorização de implementação.
+
+## 7. Critério de bloqueio de implementação
+
+A implementação do fluxo de estoque permanece **NÃO AUTORIZADA** enquanto:
+- existirem pendências EST-P01 a EST-P12 que afetem saldo, disponibilidade, reserva, movimentação, devolução, perda, inventário ou integridade;
+- regras financeiras/comerciais pendentes forem necessárias para determinar os efeitos de entrega, cancelamento, perda, restituição ou reconhecimento econômico;
+- alçadas críticas não estiverem compatibilizadas com a MAT-036;
+- as revisões integrais não tiverem sido revisadas e aprovadas pelo proprietário.
+
+Este mapa não altera o Roadmap Mestre, não antecipa gates e não autoriza início de implementação por sua publicação.
+
+## 8. Fontes consultadas e ressalvas de leitura
+
+Foram consultados no repositório institucional:
+- quatro RTFs correspondentes aos documentos mestres 000_1 a 000_4, como apoio de leitura;
+- DOC-015 e DOC-021 a DOC-026 em extrações TXT disponíveis;
+- Consolidação de Trabalho do Fluxo de Estoque v0.1;
+- ADENDO-FLUXO-ESTOQUE-001 v0.1;
+- revisões de trabalho DOC-015 e DOC-021 a DOC-026 v0.2;
+- MAT-036 revisões de trabalho v0.2 a v0.5 e índice documental;
+- Backlog Controlado F1 e Roadmap institucional.
+
+Os PDFs dos quatro documentos mestres permanecem as fontes oficiais. A consulta textual aos RTFs e às extrações TXT serviu como apoio; não se declara nesta revisão uma validação visual/integral de cada página dos PDFs. As extrações TXT não substituem os PDFs nem integram a baseline documental oficial.
+
+**Conclusão:** o fluxo já possui decisões conceituais relevantes aprovadas, mas ainda existem pendências de especificação física, financeira, econômica e de autoridade. A consolidação integral e a resolução das pendências bloqueadoras precedem qualquer implementação.
+
+
+## 9. Histórico de deliberações
+
+
+### v1.5 — Estrutura, arquivamento e reclassificação de categorias
+
+O proprietário aprovou conjuntamente:
+
+1. **Hierarquia em árvore por Tenant.** Cada categoria poderá ter no máximo uma categoria superior (pai), formando uma árvore sem ciclos. Relações entre categorias deverão respeitar o limite do Tenant. A profundidade máxima não foi fixada e permanece pendente.
+2. **Arquivamento de categorias utilizadas.** Categorias já utilizadas/referenciadas não poderão ser excluídas definitivamente. O arquivamento preservará identidade e referências históricas e impedirá novas associações. Caso existam produtos ativos associados, estes deverão ser reclassificados explicitamente para categorias vigentes antes do arquivamento. Não haverá reclassificação automática.
+3. **Mudança da categoria principal.** A reclassificação será explícita e rastreável, registrando categoria anterior e nova, responsável, data/hora e justificativa. Não poderá alterar retroativamente movimentos, saldos, reservas, custos ou documentos históricos.
+
+Permanecem pendentes o limite máximo de profundidade da hierarquia e eventual suporte a múltiplas classificações secundárias. A decisão não altera os documentos mestres, não define permissões/alçadas na MAT-036 e não autoriza implementação do fluxo de estoque.
+
+
+
+
+### v1.4 — Estoque remanescente, operações preexistentes e reativação
+
+O proprietário aprovou conjuntamente:
+
+1. **Estoque remanescente.** A descontinuação preserva o saldo físico existente e sua rastreabilidade. O saldo permanece visível, mas não poderá ser destinado a novos pedidos ordinários. Venda ou outra destinação dependerá de procedimento explícito e autorizado, sem baixa, transferência, liquidação ou descarte automáticos.
+2. **Operações preexistentes.** Reservas, pedidos e demais operações formalmente iniciadas antes da descontinuação serão preservados. Poderão ser concluídos, cancelados ou tratados por procedimento formal, conforme suas condições físicas, comerciais e financeiras. Não haverá cancelamento, liberação de reserva ou reversão automática pela simples descontinuação.
+3. **Reativação.** A reativação exigirá ação explícita e autorizada. O produto será reativado com o mesmo código interno, identificadores, variações, vínculos e histórico, sem criação de novo produto ou reescrita retroativa de operações.
+
+Permanecem pendentes a definição das alçadas e permissões de autorização na MAT-036, os procedimentos operacionais para venda/destinação do saldo remanescente, os critérios de conclusão ou cancelamento das operações preexistentes e os controles técnicos de reativação. A decisão não altera a MAT-036, não concede permissões e não autoriza implementação do fluxo de estoque.
+
+
+
+### v0.2 — Controle individual por variação
+
+O proprietário confirmou que cada variação comercializável deverá possuir saldo próprio. Para produtos com tamanhos, cores ou outras variações que alterem a unidade efetivamente comercializada, o saldo, a reserva, os movimentos e a contagem deverão identificar a variação. A visão agregada do produto poderá somar suas variações, mas não poderá permitir que uma variação compense a falta física de outra.
+
+A decisão não define, por si só, o modelo de SKU/código interno, unidade de medida, lote, série ou quais atributos serão tratados como variação controlada. Esses pontos permanecem para consolidação documental.
+
+
+
+
+### v0.4 — Unidade de medida por produto
+
+O proprietário confirmou que a unidade de medida de estoque será definida por produto, conforme sua natureza (por exemplo: unidade, par, pacote, caixa, metro ou quilograma). Entradas, saídas, reservas e inventários deverão respeitar a unidade definida, impedindo agregações ou comparações entre unidades incompatíveis.
+
+Permanecem pendentes: conversões entre unidades, fracionamento e precisão decimal, equivalência entre embalagens e unidade-base, produtos compostos/kits e eventuais mudanças de unidade após movimentações. A decisão não presume conversão automática nem define como tratar saldos históricos quando uma unidade for alterada.
+
+### v0.3 — Controle por lote configurável
+
+O proprietário confirmou que o sistema deverá oferecer controle por lote, configurável conforme a necessidade de cada produto. Quando habilitado, o lote deverá permitir rastrear unidades desde a aquisição/recebimento e relacioná-las a movimentações e localizações, apoiando a identificação de origem, custo histórico e qualidade. Produtos para os quais essa rastreabilidade não seja necessária poderão operar sem controle por lote.
+
+Esta decisão não define a política de obrigatoriedade por categoria/produto, o identificador e a composição do lote, o tratamento de lotes recebidos parcialmente, nem o detalhamento de inspeção e qualidade. Esses pontos permanecem pendentes de especificação. O controle por lote não substitui o Custo Médio nem determina FIFO/PEPS.
+
+
+### v0.5 — Conversões explícitas por produto
+
+O proprietário confirmou que o sistema poderá converter unidades somente com base em equivalências objetivas cadastradas explicitamente para cada produto. Exemplo: para um produto específico, uma caixa pode ser cadastrada como equivalente a 12 unidades. O sistema não deverá presumir equivalências nem aplicar conversões genéricas sem cadastro.
+
+A unidade originalmente informada na aquisição/recebimento deverá permanecer rastreável. Permanecem pendentes a forma de versionar conversões, o tratamento de alterações após movimentações, a precisão e o arredondamento, o fracionamento e as regras de embalagens e kits. Esta decisão não define conversão automática entre produtos distintos nem autoriza aproximações de quantidade.
+
+
+### v0.6 — Fracionamento conforme a unidade de medida
+
+O proprietário confirmou que o sistema permitirá quantidades fracionadas apenas para produtos cuja unidade de medida comporte essa representação, como quilograma e metro. Produtos cuja unidade represente item indivisível, como camisetas e distintivos, deverão operar com quantidades inteiras.
+
+A regra vale para as operações de estoque, inclusive recebimento, reserva, movimentação, entrega, devolução e inventário. Permanecem pendentes a precisão decimal, a escala admitida por unidade, os limites mínimos de quantidade e o método de arredondamento. A decisão não autoriza frações arbitrárias nem define automaticamente quantas casas decimais serão utilizadas.
+
+
+### v0.7 — Precisão decimal configurável por produto
+
+O proprietário confirmou que a precisão das quantidades deverá ser configurável por produto, respeitando a unidade de medida e a necessidade operacional. Exemplos ilustrativos: um produto controlado em quilogramas poderá admitir três casas decimais; um produto controlado em metros poderá admitir duas. Esses exemplos não fixam valores universais nem obrigatórios.
+
+A configuração deverá ser coerente com a regra de fracionamento: produtos indivisíveis permanecem com quantidades inteiras; produtos fracionáveis utilizam a precisão definida para aquele produto. A precisão deverá ser aplicada consistentemente às operações de recebimento, reserva, movimentação, entrega, devolução e inventário.
+
+Permanecem pendentes a definição dos limites mínimo e máximo de precisão por unidade, quantidade mínima operacional, política para resíduos de cálculo e tratamento de diferenças em cálculos internos. É vedado arredondamento silencioso.
+
+
+### v0.8 — Bloqueio de arredondamento silencioso
+
+O proprietário confirmou que o sistema não poderá arredondar silenciosamente quantidades que excedam a precisão configurada para o produto. Quando uma quantidade informada ou calculada não respeitar a precisão admitida, a operação deverá ser bloqueada e o usuário deverá receber indicação clara para corrigir explicitamente o valor antes de prosseguir.
+
+O valor originalmente informado deverá permanecer identificável para fins de rastreabilidade; uma correção não poderá ser apresentada como se fosse o valor original. Não haverá truncamento, arredondamento automático ou alteração oculta da quantidade. Permanecem pendentes a política para resíduos de cálculos internos, limites de precisão e quantidade mínima operacional, além de regras específicas para operações compostas.
+
+
+### v0.9 — Validação de quantidades, conversões e alteração de precisão
+
+O proprietário aprovou conjuntamente as seguintes regras:
+
+1. **Quantidade positiva por movimentação.** Toda movimentação deverá informar quantidade estritamente maior que zero. Quantidade zero ou negativa será rejeitada. A natureza da operação (entrada, saída, transferência, devolução, ajuste ou outra) determinará o efeito sobre o saldo; não se utilizará sinal negativo no campo de quantidade para representar uma saída. Estornos, devoluções e correções deverão ser registrados por eventos próprios, identificados conforme sua natureza e vinculados ao evento de origem quando aplicável.
+2. **Conversões e cálculos compatíveis com a precisão.** Conversões entre unidades e cálculos operacionais deverão respeitar a precisão configurada para o produto. Se o resultado não puder ser representado nessa precisão sem arredondamento ou truncamento silencioso, a operação deverá ser bloqueada e exigir resolução explícita antes de prosseguir. O sistema deverá preservar a rastreabilidade dos valores de origem e do resultado calculado.
+3. **Alteração prospectiva da precisão.** Havendo movimentações registradas para o produto, a alteração da precisão valerá somente para operações futuras. Deverá ser registrada com autor, data/hora e justificativa. Valores, eventos e saldos históricos não poderão ser recalculados ou modificados retroativamente em razão dessa alteração.
+
+A aprovação dessas regras não define limites numéricos de precisão, quantidade mínima operacional além de ser maior que zero, método de resolução de resultados incompatíveis ou requisitos técnicos de auditoria. Esses detalhes permanecem sujeitos à especificação e às alçadas aplicáveis. A decisão não autoriza implementação do fluxo de estoque.
+
+
+### v1.0 — Identificação, variações e ciclo de vida do produto
+
+O proprietário aprovou conjuntamente as seguintes regras:
+
+1. **Identificador único por Tenant.** Cada produto deverá possuir código/identificador único dentro do respectivo Tenant. O identificador não poderá ser reutilizado após a inativação ou exclusão do produto. A unicidade é contextual ao Tenant, não necessariamente global entre todos os Tenants. Formato, geração e códigos alternativos de pesquisa permanecem pendentes.
+2. **Identificação e saldo independentes por variação.** Cada variação comercializável deverá possuir identificação própria e saldo independente. Reservas, movimentações, entregas, devoluções e inventários deverão referenciar a variação específica. O produto principal poderá exibir total agregado, sem eliminar a visão individual por variação.
+3. **Inativação e exclusão.** Produto com movimentações ou histórico não poderá ser excluído definitivamente; deverá ser inativado, preservando seu histórico. Produto sem movimentações poderá ser excluído somente após verificação de inexistência de referências, vínculos ou dependências. O identificador utilizado permanecerá reservado e não poderá ser atribuído a outro produto. A modalidade técnica de exclusão e os critérios de retenção deverão ser especificados sem comprometer rastreabilidade e integridade referencial.
+
+Essas decisões não definem o formato do código, a estratégia de geração, a estrutura técnica de variações nem o mecanismo físico de exclusão. Também não autorizam implementação do fluxo de estoque.
+
+
+### v1.1 — Identificação cadastral, variações e histórico de alterações
+
+O proprietário aprovou conjuntamente:
+
+1. **Código interno automático e identificadores externos.** Cada produto receberá código interno gerado automaticamente, único por Tenant e não reutilizável. Códigos de fornecedor, fabricante e código de barras poderão ser mantidos como identificadores externos complementares, sem substituir o código interno.
+2. **Atributos e variações.** O cadastro poderá representar tamanho, cor, modelo e outras características. Somente atributos que distingam uma variação comercializável e alterem a unidade efetivamente controlada gerarão identificação e saldo independentes. Atributos meramente descritivos não criarão saldos separados.
+3. **Histórico cadastral.** Alterações cadastrais deverão preservar histórico rastreável, incluindo dado alterado, valores anterior e novo, responsável, data/hora e justificativa. Alterações de unidade, conversões e demais dados que afetem a integridade do estoque não poderão modificar retroativamente movimentos, saldos ou documentos registrados.
+
+### v1.2 — Unicidade de código de barras, duplicidades e identidade de produto movimentado
+
+O proprietário aprovou conjuntamente:
+
+1. **Código de barras único entre produtos ativos do Tenant.** Um código de barras não poderá estar associado a dois produtos ativos no mesmo Tenant.
+2. **Alerta de possível duplicidade.** Semelhanças relevantes de nome, referência externa ou combinação de atributos deverão gerar alerta para análise. O alerta não autoriza exclusão, fusão ou sobrescrita automática.
+3. **Mudança controlada de identidade/composição.** Alterações que modifiquem a identidade comercial ou a composição de variações de produto já movimentado exigirão procedimento controlado, preservando o registro original, identificadores, movimentações e histórico. Não haverá reclassificação retroativa silenciosa.
+
+As decisões não definem normalização de códigos, algoritmos de similaridade, limiares de alerta ou critérios técnicos para escolher entre nova versão cadastral, novo produto ou inativação. Esses detalhes permanecem sujeitos à especificação. A aprovação não autoriza implementação do fluxo de estoque.
+
+
+### v1.3 — Organização do catálogo, descontinuação e substituição
+
+O proprietário aprovou conjuntamente:
+
+1. **Categorias hierárquicas configuráveis por Tenant.** O catálogo permitirá categorias e subcategorias hierárquicas. Cada produto terá uma categoria principal. Categoria não se confunde com variação comercializável nem com saldo.
+2. **Descontinuação preservando histórico.** Produtos descontinuados não poderão integrar novas aquisições ou novos pedidos. Cadastro, identificadores, movimentações e histórico serão preservados. Permanecerão consultáveis e poderão participar da conclusão de operações preexistentes quando autorizada e compatível com as regras aplicáveis.
+3. **Produto substituto como relação informativa.** Será possível indicar produto substituto, sem transferência automática de saldo, reservas, pedidos, custos, obrigações, identificadores ou histórico. Substituições em operações já iniciadas exigirão procedimento explícito e rastreável.
+
+Permanecem pendentes os limites máximos de profundidade da hierarquia e eventual suporte a classificações secundárias. O tratamento do estoque e das reservas remanescentes, devoluções e reativação foi detalhado na v1.4; as regras de estrutura, arquivamento e reclassificação de categorias foram detalhadas na v1.5. Também permanece pendente o procedimento de substituição em operações em andamento. Estas decisões não autorizam implementação.

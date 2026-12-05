@@ -1,0 +1,544 @@
+# GESTOQUE — MAT-036: Consolidação de Trabalho da Matriz de Perfis, Permissões e Escopos
+
+**Identificador:** MAT-036  
+**Versão desta revisão de trabalho:** 0.5  
+**Documento mestre de referência:** MAT-036 v0.1 — Matriz de Perfis  
+**Status:** MINUTA DE REVISÃO FINANCEIRA DA MATRIZ PRELIMINAR — NÃO APROVADA  
+**Data da aprovação da versão anterior:** 2026-12-04  
+**Data desta minuta:** 2026-12-04  
+**Fase relacionada:** F1 — Fundação da Plataforma  
+**Natureza:** Consolidação preliminar para especificação e deliberação  
+**Autoridade:** Proprietário do GESTOQUE
+
+> **Aviso de autoridade documental:** este arquivo registra uma revisão de trabalho aprovada, não substitui nem altera o PDF mestre MAT-036 v0.1. As atribuições por perfil e as relações entre módulos aqui apresentadas são preliminares e orientadoras. Este documento não constitui matriz definitiva de autorização, não encerra PEN-009, PEN-010 ou PEN-011 e não autoriza implementação de autorização real ou simulada.
+
+---
+
+## 1. Objetivo e enquadramento
+
+Esta revisão consolida, em um único artefato de trabalho, os elementos conceituais da Matriz de Perfis e das especificações relacionadas, organizando:
+
+- os perfis candidatos e suas responsabilidades;
+- a distinção entre identidade, vínculo, perfil/função, permissão e escopo;
+- o catálogo funcional de módulos e ações;
+- uma distribuição preliminar de responsabilidades por perfil;
+- as restrições transversais que deverão orientar a futura matriz definitiva;
+- as decisões e pendências que ainda exigem deliberação.
+
+A revisão foi elaborada em coerência com os documentos mestres e com DOC-009, DOC-010, DOC-013, DOC-014, DOC-015, DOC-016, DOC-017, DOC-033 e DOC-034, além das decisões e propostas F1 já aprovadas. A versão 0.5 aprofunda especificamente a separação de responsabilidades no domínio financeiro, sem alterar o catálogo PER-001 a PER-040.
+
+A aprovação do proprietário autoriza o uso desta consolidação como referência de trabalho para detalhamento e deliberação. Não converte hipóteses preliminares em permissões definitivas.
+
+## 2. Modelo conceitual de autorização
+
+A autorização não deverá ser tratada como simples visibilidade de menus, telas ou botões. A decisão de permitir uma operação deverá considerar, conforme sua natureza:
+
+1. identidade autenticada;
+2. Tenant e contexto operacional efetivamente validados;
+3. vínculo válido e aplicável;
+4. perfil ou responsabilidade institucionalmente atribuída;
+5. permissão específica para a ação;
+6. escopo organizacional/relacional aplicável (E);
+7. escopo de dados aplicável (S);
+8. estado atual da entidade e transição permitida;
+9. regras de negócio, alçadas e segregação de funções;
+10. restrições informacionais e autorizações adicionais;
+11. registro de auditoria e rastreabilidade.
+
+A seleção de um perfil na interface não concede atribuições. O perfil não substitui a permissão; o escopo não cria permissão; a autenticação não concede autorização. A validação deverá ocorrer no servidor, e a falha ou ambiguidade deverá resultar em negação.
+
+A revisão preserva o contrato institucional da DEC-F1-003: identidade, vínculo, Tenant solicitado, contexto efetivo e autorização são conceitos distintos e devem ser validados na sequência aplicável.
+
+## 3. Dimensões de escopo — E0–E4 e S0–S4
+
+Em conformidade com a PROP-F1-002, as duas classificações são dimensões independentes e devem ser avaliadas em conjunto quando aplicáveis.
+
+### 3.1 Escopo organizacional/relacional — E
+
+| Código | Alcance conceitual |
+|---|---|
+| E0 | Próprio registro e relações diretamente vinculadas à identidade |
+| E1 | Associados para os quais existe vínculo ou responsabilidade autorizada |
+| E2 | Grupo/Seção e pessoas abrangidas pela unidade organizacional autorizada |
+| E3 | Âmbito organizacional do Tenant, sujeito às permissões e restrições |
+| E4 | Âmbito de governança da Plataforma, sujeito a autorização e auditoria próprias |
+
+### 3.2 Escopo de dados — S
+
+| Código | Alcance conceitual |
+|---|---|
+| S0 | Dados diretamente relacionados ao próprio usuário |
+| S1 | Pedidos próprios, conforme regra aplicável |
+| S2 | Dados necessários ao escopo da função operacional |
+| S3 | Dados autorizados de todo o Tenant, sem afastar permissões e restrições |
+| S4 | Dados de alcance global da Plataforma, sujeitos à governança própria |
+
+**Não existe equivalência automática entre códigos de mesmo número.** E1 não equivale a S1; E2 não equivale a S2; E3 não concede S3; E4 não concede S4. Um alcance organizacional não amplia automaticamente o conjunto de dados acessíveis, e um escopo de dados não cria vínculo organizacional.
+
+## 4. Catálogo candidato de perfis e responsabilidades
+
+A consolidação distingue o catálogo ordinário de perfis, as responsabilidades decorrentes de vínculo e os regimes especiais de governança.
+
+| Perfil candidato ordinário | Responsabilidade conceitual |
+|---|---|
+| Solicitante | Iniciar e acompanhar solicitações dentro do escopo autorizado |
+| Chefe de Seção | Exercer responsabilidades sobre sua seção e os Associados abrangidos |
+| Responsável pelo Estoque | Executar operações de estoque conforme atribuições e permissões concedidas |
+| Responsável Financeiro | Exercer responsabilidades financeiras expressamente atribuídas |
+| Administração do Grupo | Exercer administração e coordenação do Grupo, distinta da Chefia de Seção |
+| Administrador do Tenant | Administrar usuários, vínculos, parâmetros e configurações institucionais do Tenant, conforme governança |
+
+**Responsável por Associado — responsabilidade decorrente de vínculo:** não constitui perfil. Representa a pessoa que atua em nome de determinado Associado por vínculo válido, podendo ser seu pai ou sua mãe. O vínculo identifica a representação, mas não concede acesso irrestrito nem permissões gerais. Cada ação em nome do Associado dependerá das permissões, dos escopos, da finalidade e das regras aplicáveis.
+
+**Responsável Comercial e Auditor/Consulta — permissões, não perfis:** não integram o catálogo de perfis próprios. As ações comerciais e as ações de consulta ou auditoria deverão ser permissões específicas atribuídas a perfis cuja autoridade seja compatível. Essas permissões não criam perfil adicional nem ampliam automaticamente o escopo.
+
+**Root e Break-Glass — fora do catálogo ordinário:** Root permanece em regime próprio de governança privilegiada da Plataforma, com identidade e rastreabilidade preservadas. Break-Glass permanece como regime excepcional, distinto de Root e dos perfis ordinários. Seus mecanismos, limites e condições continuam sujeitos a especificação própria.
+
+A lista de perfis ordinários permanece candidata. Esta revisão não congela sua composição definitiva, suas permissões ou seus escopos.
+
+### 4.1 Acumulação de perfis entre domínios
+
+Uma mesma identidade poderá acumular perfis de domínios diferentes, inclusive operacional, financeiro e administrativo, desde que cada atribuição seja expressamente concedida, válida e limitada ao escopo correspondente. A acumulação não gera autorização irrestrita nem transferência de permissões entre Tenants.
+
+A acumulação não poderá eliminar a independência exigida em operações críticas. Quando a regra aplicável exigir segregação, a mesma identidade não poderá ocupar etapas incompatíveis da mesma operação, como executar e aprovar a própria operação. A matriz definitiva deverá identificar incompatibilidades por operação, risco e alçada; não se presume que toda combinação seja automaticamente permitida.
+
+Devem permanecer distintos:
+
+- **Atribuição:** concessão institucional de perfil ou responsabilidade.
+- **Atuação:** exercício de responsabilidade atribuída em uma operação.
+- **Permissão:** autorização específica para uma ação.
+- **Escopo:** limite organizacional/relacional e de dados dentro do qual a ação poderá ocorrer.
+- **Autorização:** validação conjunta dos elementos aplicáveis no contexto concreto.
+
+A identidade permanece única. A atuação em uma operação não cria identidade paralela nem transporta permissões entre Tenants.
+
+### 4.2 Separação entre Administração do Grupo e Administração do Tenant
+
+A Administração do Grupo e a Chefia de Seção são perfis distintos. A Administração do Grupo representa coordenação e administração do Grupo; a Chefia de Seção exerce responsabilidades próprias da Seção. Nenhuma das duas atribuições concede automaticamente poderes de Administração do Tenant.
+
+A Administração do Tenant trata da administração institucional do Tenant, incluindo usuários, vínculos e configurações, nos limites da governança aplicável. Não implica acesso irrestrito a dados financeiros, estoque ou Associados.
+
+### 4.3 Separação dos domínios de permissão
+
+As permissões deverão ser organizadas e concedidas separadamente em três domínios:
+
+- **Operacional:** produtos, catálogo, estoque, pedidos, separação, entrega, vendas e demais operações de execução.
+- **Financeiro:** obrigações, valores, pagamentos, recebimentos, conferências, confirmações, despesas, custos, receitas e resultados.
+- **Administrativo:** usuários, vínculos, atribuições, configurações e administração institucional do Grupo ou do Tenant, conforme autoridade definida.
+
+Uma atribuição em um domínio não concede automaticamente permissões nos demais. Um perfil poderá receber permissões de mais de um domínio somente por concessões expressas e compatíveis com sua autoridade. Consultar não equivale a alterar; executar não equivale a aprovar; administrar não equivale a acesso irrestrito a dados operacionais ou financeiros.
+
+A matriz deverá discriminar ações comerciais e de consulta/auditoria como permissões específicas, vinculadas a perfis compatíveis, e não como perfis autônomos.
+
+## 5. Catálogo funcional de módulos e ações
+
+A consolidação utiliza a organização funcional do DOC-009. A presença de um módulo nesta lista não concede acesso automático a qualquer perfil.
+
+| Domínio | Módulo | Área funcional |
+|---|---|---|
+| Governança | G0 | Governança da Plataforma |
+| Identidade e acesso | M1 | Identidade e Acesso |
+| Pessoas | M2 | Associados |
+| Produtos | M3 | Catálogo |
+| Comercial | M4 | Preços |
+| Operação | M5 | Estoque |
+| Comercial | M6 | Loja |
+| Comercial | M7 | Pedidos |
+| Financeiro | M8 | Pagamentos |
+| Operação | M9 | Separação |
+| Operação | M10 | Entrega |
+| Comercial | M11 | Vendas |
+| Financeiro | M12 | Receitas |
+| Financeiro | M13 | Custos |
+| Financeiro | M14 | Resultado |
+| Gestão | M15 | Relatórios |
+| Administração | M16 | Configurações |
+| Governança | M17 | Auditoria |
+
+As ações gerais a distinguir incluem: visualizar, listar, consultar, criar, editar, aprovar, rejeitar, cancelar, confirmar, concluir, administrar, exportar e auditar.
+
+As ações específicas devem ser discriminadas por entidade e operação. Exemplos relevantes:
+
+- Pedido e Item do Pedido possuem ciclos de vida próprios. Aprovar, colocar em espera, reavaliar, cancelar item e cancelar pedido não são ações intercambiáveis.
+- Pagamento informado, conferido e confirmado são etapas distintas. Pagamento não se confunde com aprovação de pedido nem com autorização excepcional para pagamento posterior.
+- Consulta de estoque não concede permissão para movimentar, ajustar ou corrigir estoque.
+- Edição de produto não concede automaticamente permissão para alterar preço, custo ou estoque.
+- Exportação exige autorização específica; não decorre automaticamente da permissão de consulta ou listagem.
+- Relatórios devem respeitar os escopos e restrições dos dados subjacentes, inclusive contra acesso indireto por filtros, pesquisa ou exportação.
+
+## 6. Distribuição preliminar de responsabilidades por perfil
+
+As indicações abaixo são uma proposta de organização funcional para orientar o detalhamento. Não constituem concessão de permissões. A autorização efetiva dependerá da matriz definitiva, dos escopos, das regras de negócio, do contexto Tenant e das restrições aplicáveis.
+
+| Perfil | Domínios/módulos candidatos | Limites e observações |
+|---|---|---|
+| Solicitante | M3, M4, M6 e M7; acompanhamento de informações de M8 quando autorizado | Atua sobre pedidos próprios ou de Associados para os quais exista autorização específica. Não aprova automaticamente o próprio pedido nem confirma o próprio pagamento. |
+| Chefe de Seção | M2, M6 e M7, conforme atribuições da Seção | Limitado à unidade organizacional e às pessoas abrangidas. Não recebe acesso financeiro global por força do cargo. |
+| Responsável pelo Estoque | M3, M5, M9 e M10, conforme a operação atribuída | Consulta, movimentação, ajuste, separação e entrega são permissões distintas. Não recebe acesso automático a custos, margens, resultados ou pagamentos. |
+| Responsável Financeiro | M8, M12, M13, M14 e relatórios financeiros autorizados | Limitado às obrigações, Associados e operações de seu escopo. Informar, conferir e confirmar pagamentos são responsabilidades distintas; alçadas e segregação permanecem a definir. |
+| Administração do Grupo | Administração operacional e módulos expressamente atribuídos, com relatórios autorizados | Não equivale à Administração do Tenant. Não implica acesso irrestrito a dados financeiros, estoque ou dados pessoais. |
+| Administrador do Tenant | M1 e M16 e funções administrativas expressamente atribuídas | Limitado ao próprio Tenant. Não recebe governança G0 nem acesso a outros Tenants. Acesso a dados operacionais e financeiros depende de permissão específica. |
+| Root | G0 e funções globais de governança e auditoria expressamente autorizadas | Identidade própria, contexto de Tenant quando aplicável e rastreabilidade. Root não é usuário comum de Tenant nem autorização irrestrita para operações operacionais. |
+| Break-Glass | Acesso emergencial estritamente delimitado, se e quando formalmente definido | Não é perfil operacional ordinário. Custódia, ativação, duração, justificativa, dupla autorização, encerramento e revisão posterior permanecem pendentes. |
+
+### 6.1 Responsabilidades operacionais e financeiras
+
+Solicitante, executor, aprovador, conferente e confirmador descrevem responsabilidades exercidas em operações concretas; não precisam corresponder sempre a perfis exclusivos. Uma identidade pode exercer responsabilidades diferentes em operações distintas, desde que a regra aplicável permita.
+
+No domínio financeiro, devem permanecer distintas as responsabilidades de:
+
+- **Informante:** apresenta informação ou evidência de pagamento.
+- **Conferente:** verifica a informação e a evidência.
+- **Confirmador:** confirma o pagamento quando autorizado.
+
+A proposta não determina que todas as operações exijam três pessoas diferentes. A independência deverá ser definida por operação, risco, valor, alçada e regra aplicável. Quando houver segregação obrigatória, a mesma identidade não poderá exercer etapas incompatíveis da mesma operação.
+
+## 6.2 Matriz preliminar de permissões por operação
+
+### 6.2.1 Natureza e legenda
+
+Esta matriz traduz o catálogo funcional de permissões PER-001 a PER-040 da MAT-036 mestre v0.1 para os perfis ordinários candidatos ajustados nesta revisão. Ela é uma **proposta de compatibilidade por perfil**, não uma concessão de autoridade nem uma matriz definitiva.
+
+A marcação nas colunas de perfil significa:
+
+- **R — referência documental:** a arquitetura de origem identifica expressamente a capacidade como compatível com a responsabilidade conceitual do perfil. Não é concessão técnica nem autorização automática.
+- **C — condicional:** a capacidade poderá ser atribuída somente por concessão expressa, escopo válido, estado compatível e regras/alçadas aplicáveis.
+- **P — pendente:** as fontes não permitem concluir se o perfil deverá receber a permissão; requer deliberação.
+- **— — não presumida:** não há concessão automática decorrente daquele perfil. Não significa proibição absoluta se uma decisão futura permitir atribuição específica.
+
+Perfis abreviados: **SOL** Solicitante; **CS** Chefe de Seção; **EST** Responsável pelo Estoque; **FIN** Responsável Financeiro; **AG** Administração do Grupo; **AT** Administrador do Tenant.
+
+O status de catálogo **A**, **A/P**, **C**, **C/A**, **C Root** ou **C/G0 protegido** é reproduzido da MAT-036 mestre. Esses status descrevem a maturidade conceitual da permissão no documento mestre; **não** significam que ela esteja concedida a um perfil.
+
+### 6.2.2 Domínio operacional
+
+| Código mestre | Permissão | Status mestre | SOL | CS | EST | FIN | AG | AT |
+|---|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| PER-001 | Consultar produtos | A | R | C | R | P | C | C |
+| PER-002 | Consultar preços | A | R | C | C* | P | C | C |
+| PER-003 | Criar pedido | A | R | C | P | P | C | C |
+| PER-004 | Alterar pedido | A/P | C | C | P | P | C | C |
+| PER-005 | Cancelar item | A/P | C | C | C | P | C | C |
+| PER-006 | Consultar estoque | A | — | C | R | — | C | C |
+| PER-007 | Registrar entrada de estoque | A/P | — | P | C | — | P | C |
+| PER-008 | Registrar saída de estoque | A/P | — | P | C | — | P | C |
+| PER-009 | Aprovar item | A | — | P | C | C | C | C |
+| PER-010 | Colocar item em reposição | A | — | P | R | — | C | C |
+| PER-011 | Cancelar item | A | C | C | C | P | C | C |
+| PER-017 | Separar item | A | — | P | R | — | C | C |
+| PER-018 | Registrar entrega | A | — | P | — | — | C | C |
+| PER-019 | Registrar venda | A | P | P | P | P | C | C |
+| PER-023 | Realizar inventário | A | — | P | R | — | C | C |
+| PER-024 | Registrar ajuste de estoque | A/P | — | P | C | — | P | C |
+| PER-025 | Registrar perda/dano | A/P | — | P | C | — | P | C |
+| PER-026 | Registrar devolução | A/P | — | P | C | P | C | C |
+
+* Para o Responsável pelo Estoque, a consulta eventualmente atribuída limita-se à informação comercial necessária à operação, como preço de venda. Não inclui custo, margem ou resultado.
+
+**Restrições operacionais que prevalecem:** consultar não permite movimentar; editar produto não permite alterar preço, custo ou estoque; aprovar item não aprova automaticamente todos os itens do pedido; cancelar item não cancela o pedido integral; separar não equivale a entregar. As permissões devem respeitar o estado de cada entidade e item.
+
+### 6.2.3 Domínio financeiro
+
+| Código mestre | Permissão | Status mestre | SOL | CS | EST | FIN | AG | AT |
+|---|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| PER-012 | Consultar obrigação financeira | A | C | — | — | R | P | C |
+| PER-013 | Informar pagamento | A | C | P | — | C | P | — |
+| PER-014 | Analisar pagamento | A/P | — | P | — | C | P | — |
+| PER-015 | Confirmar pagamento | A/P | — | — | — | C | P | — |
+| PER-016 | Autorizar pagamento posterior | A/P | — | P | — | C | P | — |
+| PER-020 | Consultar custo | A/P | — | — | — | C | P | — |
+| PER-021 | Consultar margem | A/P | — | — | — | C | P | — |
+| PER-022 | Consultar resultado | A/P | — | — | — | C | P | — |
+| PER-027 | Registrar estorno | A/P | — | — | — | C | P | — |
+
+**Nota sobre as alterações de compatibilidade:** a versão 0.5 deixa de presumir que informar pagamento seja capacidade de referência (R) do Responsável Financeiro e passa a tratá-la como condicional (C). Também deixa de presumir que o Administrador do Tenant receba, por sua função administrativa, permissões de execução financeira; por isso as células AT destas operações ficam como não presumidas (—). Isso não impede futura concessão expressa se houver fundamento institucional e escopo compatível.
+
+**Condições financeiras essenciais:**
+
+1. O vínculo de representação do Associado (inclusive pai ou mãe) não equivale, por si só, à responsabilidade financeira.
+2. A pessoa que solicita não se torna automaticamente responsável por pagar, conferir ou confirmar. A informação de pagamento poderá ser apresentada por pessoa legitimada para aquela obrigação, mas sua legitimidade e seu alcance precisam ser definidos na regra aplicável.
+3. Acesso a uma obrigação deve respeitar o Associado, o Tenant e o escopo financeiro correspondente; não autoriza quitação cruzada.
+4. Informar, analisar/conferir e confirmar pagamento são ações distintas. A matriz definitiva deverá dizer se a mesma identidade pode acumular etapas e em quais condições. Quando houver segregação obrigatória, informante, conferente e confirmador deverão ser identidades distintas na mesma operação.
+5. A permissão PER-015 de confirmar pagamento não deve ser atribuída automaticamente a quem informou ou analisou o mesmo pagamento. A regra universal ou por faixa de valor ainda não está definida.
+6. Autorizar pagamento posterior (PER-016) não equivale a confirmar pagamento, quitar obrigação, gerar receita ou efetuar baixa financeira. A autorização deve ser vinculada aos itens/valores abrangidos e respeitar limites e validade quando definidos.
+7. PER-027 — Registrar estorno — representa, nesta minuta, o registro rastreável do evento de estorno após a autorização exigida. Não concede, por si só, poder de autorizar, executar ou aprovar estorno. A decomposição dessas ações e os respectivos responsáveis permanecem pendentes.
+8. Alçadas, valores-limite, dupla autorização, estornos e reversões permanecem pendentes de definição.
+
+### 6.2.3.1 Papéis de atuação financeira por operação
+
+Os termos abaixo descrevem responsabilidades exercidas em uma operação concreta; não criam perfis adicionais:
+
+| Papel de atuação | Responsabilidade delimitada | Não significa |
+|---|---|---|
+| Informante | Apresentar informação de pagamento e, se aplicável, evidência associada | Que o pagamento foi conferido, confirmado ou quitado |
+| Conferente | Examinar informação/evidência e registrar resultado da análise | Que pode confirmar o próprio exame ou autorizar estorno |
+| Confirmador | Confirmar o pagamento quando a regra e a autorização permitirem | Que pode alterar a obrigação, conceder crédito ou reconhecer receita |
+| Solicitante de liberação posterior | Solicitar avanço operacional com obrigação ainda pendente | Que pode aprovar a própria solicitação |
+| Autorizador de liberação posterior | Conceder autorização limitada, quando formalmente habilitado | Que realizou pagamento ou quitou saldo |
+| Registrador de estorno | Registrar o evento e sua referência à operação original, após autorização aplicável | Que possui autoridade para aprovar ou executar o estorno |
+
+A correspondência entre esses papéis e os perfis SOL, CS, FIN, AG e AT não está definitivamente estabelecida. A coluna FIN como C indica compatibilidade condicionada, não exclusividade nem concessão. As marcações P permanecem sem decisão. A mesma identidade poderá acumular responsabilidades em operações diferentes; a compatibilidade na mesma operação depende das regras de segregação ainda pendentes.
+
+### 6.2.3.2 Segregação e trilha de auditoria
+
+No mínimo, a especificação financeira definitiva deverá permitir reconstruir, quando aplicável: quem informou, quem conferiu, quem confirmou, quem solicitou liberação posterior, quem autorizou, quem registrou o estorno, qual obrigação/Associado/Item/Pedido foi afetado, os valores envolvidos, o estado anterior e posterior, a justificativa e a referência à autorização.
+
+A minuta não fixa quantidade universal de pessoas nem exige três agentes em toda transação. A exigência de identidades distintas deverá ser definida por operação, risco, alçada e decisão formal. Na ausência de regra de acumulação validada para uma operação crítica, não se deverá inferir que a mesma identidade possa executar etapas incompatíveis.
+
+
+
+### 6.2.4 Domínio administrativo e governança
+
+| Código mestre | Permissão | Status mestre | SOL | CS | EST | FIN | AG | AT |
+|---|---|---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| PER-028 | Consultar relatórios | A | C | C | C | C | C | C |
+| PER-029 | Exportar dados | A/P | P | P | C | C | C | C |
+| PER-030 | Administrar usuários | A/P | — | — | — | — | P | C |
+| PER-031 | Administrar vínculos | A/P | — | — | — | — | P | C |
+| PER-032 | Administrar configurações | A/P | — | — | — | — | P | C |
+| PER-033 | Administrar Tenant | C/A | — | — | — | — | — | C |
+
+
+**Condições administrativas e de governança:**
+
+- Administração do Grupo não se confunde com Administração do Tenant. A matriz não presume que AG possa administrar usuários, vínculos ou configurações institucionais do Tenant.
+- Administrar usuários não permite elevar a própria autoridade, conceder Root, alterar G0 ou contornar a segregação.
+- Administrar Tenant não concede automaticamente permissões operacionais ou financeiras. As células C exigem atribuição específica para cada operação.
+- Relatórios e exportações deverão respeitar o domínio, os campos, os registros e o escopo subjacentes. A permissão genérica PER-028 não cria consulta universal; PER-029 não decorre de consulta.
+- As capacidades de consulta/auditoria são permissões atribuíveis a perfis compatíveis; não constituem perfil Auditor/Consulta.
+
+### 6.2.5 Regimes especiais fora do catálogo ordinário
+
+| Código mestre | Permissão | Status mestre | Root | Administração do Grupo / Administrador do Tenant | Tratamento preliminar |
+|---|---|---:|:---:|:---:|---|
+| PER-034 | Administrar licença | C Root | R | — | Exclusiva do regime de governança Root, conforme autorização própria |
+| PER-035 | Administrar governança | C Root | R | — | Exclusiva do regime de governança Root, sem poder irrestrito sobre G0 |
+| PER-036 | Alterar G0 | C/G0 protegido | — | — | Não atribuível por perfil ordinário nem presumida para Root; permanece sujeita ao processo formal de mudança e aos controles G0 |
+| PER-037 | Consultar auditoria | A | R | C | Root consulta no âmbito da governança; perfis administrativos somente poderão receber consulta delimitada ao seu âmbito e finalidade |
+| PER-038 | Administrar congelamentos | C/A | C | P | Poder de governança condicionado a autorização própria; participação do Administrador do Tenant e da Administração do Grupo permanece pendente |
+| PER-039 | Assumir contexto Tenant | C Root | R | — | Regime Root contextual, preservando identidade real, Tenant acessado e rastreabilidade |
+| PER-040 | Utilizar Break-Glass | C/A | — | — | Regime emergencial separado; não é perfil ordinário nem extensão automática de Root |
+
+Root e Break-Glass não são colunas de perfil ordinário. A tabela acima não cria poderes novos: registra os limites já estabelecidos nas fontes. A custódia, ativação, duração, dupla autorização e revisão de Break-Glass continuam pendentes.
+
+### 6.2.6 Responsabilidade de representação do Associado como dimensão transversal
+
+Responsável por Associado não aparece como perfil na matriz. O vínculo válido de representação — que poderá ser exercido pelo pai ou pela mãe — poderá fundamentar o escopo relacional aplicável ao Associado representado, mas não cria uma permissão funcional autônoma. Para cada operação, continuam necessários perfil ou autoridade compatível, permissão específica, contexto Tenant, escopo, finalidade e estado válido.
+
+O vínculo de representação não concede automaticamente:
+- consulta a todos os Associados;
+- responsabilidade financeira;
+- aprovação de pedidos;
+- confirmação de pagamentos;
+- acesso a custos, margens ou resultados;
+- administração de usuários, vínculos ou configurações.
+
+### 6.2.7 Leitura correta da matriz
+
+As marcações R e C identificam compatibilidade conceitual para orientar a futura concessão. Não são autorizações efetivas. P indica decisão ainda não tomada; não deve ser convertida em permissão por conveniência. A marcação — impede inferir concessão automática, sem antecipar proibição definitiva.
+
+Toda autorização concreta continuará dependendo de identidade autenticada, vínculo válido, contexto efetivo do Tenant validado no servidor, atribuição vigente, permissão específica, escopos E e S, estado da entidade, regras de negócio, restrições informacionais e segregação aplicável. Falha, ausência ou ambiguidade deverão resultar em negação.
+
+### 6.3 Lacunas do catálogo de permissões por operação
+
+A comparação entre PER-001 a PER-040 e os módulos M1 a M17 revela operações que ainda não estão discriminadas com granularidade suficiente. Não serão criados códigos ou permissões definitivas nesta minuta. As lacunas a resolver incluem:
+
+| Módulo | Lacunas a detalhar antes da matriz definitiva |
+|---|---|
+| M1 — Identidade e Acesso | As 30 operações M1-001 a M1-030 estão detalhadas no CDF1-M1-002; a atribuição de ator/perfil e a matriz de autorização permanecem pendentes |
+| M2 — Associados | Consultar, criar, editar, inativar, consultar histórico e administrar vínculos de representação; separar representação de responsabilidade financeira |
+| M3 — Catálogo | Criar, editar, ativar/inativar produtos e categorias; administrar imagens e atributos |
+| M4 — Preços | Alterar, aprovar, programar e consultar histórico de preços; PER-002 cobre consulta, não o ciclo de alteração |
+| M6 — Loja | Administrar apresentação, disponibilidade e publicação de itens; operações específicas não estão suficientemente discriminadas |
+| M7 — Pedidos | Cancelar pedido integral, reabrir, reavaliar, alterar dados e administrar transições; distinguir sempre do cancelamento de item |
+| M8 — Pagamentos | Registrar pagamento parcial, recusar, conciliar, confirmar, estornar e reverter; detalhar responsabilidades e alçadas |
+| M11 — Vendas | Criar, corrigir, cancelar e consultar vendas, com ligação ao pedido, pagamento e estoque |
+| M12 — Receitas | Registrar, corrigir, classificar e consultar receitas, com origem e vínculo ao fato financeiro |
+| M13 — Custos | Registrar, corrigir, classificar e consultar custos, com restrições de sensibilidade |
+| M14 — Resultado | Consultar e, se aplicável, fechar/reprocessar resultados; definir campos, agregações e restrições |
+| M15 — Relatórios | Autorizar cada relatório por domínio, registros, campos, filtros, agregações, histórico e exportação |
+| M16 — Configurações | Discriminar configurações do Grupo e do Tenant, parâmetros, catálogo, regras operacionais e controles internos |
+| M17 — Auditoria | Consultar, filtrar e eventualmente exportar eventos; definir finalidade, sensibilidade e limites por perfil |
+
+A existência dessas lacunas não autoriza completar a matriz por inferência. Elas deverão ser resolvidas com rastreabilidade aos documentos de origem e deliberação do proprietário quando alterarem autoridade, escopo ou segregação.
+
+## 7. Restrições transversais e regras por domínio
+
+### 7.1 Pedidos e itens
+
+- Pedido e item possuem estados e decisões próprios.
+- Cancelamento de item não cancela automaticamente o pedido.
+- Aprovação de pedido não equivale a confirmação financeira.
+- A liberação para pagamento posterior é autorização excepcional separada de pagamento, quitação, desconto ou baixa.
+- A autorização deverá ser limitada ao menor escopo necessário, com responsável, justificativa, validade, situação e histórico.
+- A matriz deverá identificar quem solicita, analisa, aprova, executa, separa e entrega, conforme a operação.
+
+### 7.2 Financeiro
+
+- Obrigações são individualizadas por Associado, conforme as regras aplicáveis.
+- Acesso a uma obrigação financeira não concede acesso automático ao pedido integral.
+- Acesso operacional ao pedido não concede acesso automático a comprovantes, saldos, custos, margens, receitas, resultados ou obrigações de outros Associados.
+- Pagamento parcial, divergência, duplicidade, recusa, estorno e reversão exigem operações e registros próprios.
+- A responsabilidade financeira por um Associado não transforma a pessoa em administradora, aprovadora geral ou solicitante irrestrita.
+
+### 7.3 Estoque
+
+- Consultar estoque não autoriza entrada, saída, ajuste, correção, bloqueio, desbloqueio, separação, devolução ou baixa.
+- Movimentações relevantes devem preservar histórico, origem, responsável, data e resultado.
+- O saldo atual não substitui o histórico das movimentações.
+- A matriz deverá distinguir consulta, execução e correção de movimentação.
+
+### 7.4 Produtos, preços e catálogo
+
+- Consultar ou editar produto não implica permissão para alterar preço, custo ou estoque.
+- Alteração de preço deve ser tratada como operação própria e sujeita às alçadas que vierem a ser definidas.
+- Informações de custo e margem devem permanecer restritas às responsabilidades autorizadas.
+
+### 7.5 Relatórios e exportações
+
+- Relatórios devem aplicar as mesmas restrições de identidade, Tenant, vínculo, permissão e escopo dos dados de origem.
+- Exportar é uma permissão específica, não herdada de visualizar, listar ou consultar.
+- Pesquisa, filtros, identificadores e consultas relacionadas não podem permitir acesso indireto a dados fora do escopo.
+- Relatórios financeiros, operacionais e de Associados deverão respeitar suas restrições próprias.
+
+### 7.6 Administração e governança
+
+- Administração operacional do Grupo não equivale à administração institucional do Tenant.
+- Administrador do Tenant não recebe poderes globais G0 nem acesso a outros Tenants.
+- Root mantém identidade real, contexto acessado e rastreabilidade; não deve ser convertido em identidade comum do Tenant.
+- Break-Glass permanece separado do Root ordinário e não pode ser implementado por inferência.
+- Operações críticas podem exigir dupla autorização, mas a lista de operações e suas alçadas ainda precisa de deliberação.
+
+## 8. Atribuições que dependem de deliberação
+
+A revisão distingue o que possui fundamento documental do que ainda é proposta de distribuição.
+
+| Tema | Base documental existente | Situação nesta revisão |
+|---|---|---|
+| Identidade única e acumulação de atribuições entre domínios, com segregação por operação | PROP-F1-001 v0.3 e deliberação do proprietário | Diretriz de trabalho consolidada; conflitos específicos ainda dependem da matriz |
+| Múltiplos vínculos explícitos com Tenants | DEC-F1-002 e DEC-F1-003 | Decisão institucional aprovada |
+| Separação entre E e S | PROP-F1-002 v1.0 | Orientação aprovada; sem atribuição final por perfil |
+| Perfis candidatos ordinários | MAT-036 mestre, PROP-F1-001 v0.3 e deliberações do proprietário | Catálogo candidato ajustado; composição definitiva permanece pendente |
+| Responsável por Associado | Deliberação do proprietário e DOC-033 | Responsabilidade de representação decorrente de vínculo, inclusive pai ou mãe; não é perfil |
+| Capacidades comerciais e consulta/auditoria | Deliberação do proprietário e DOC-009/DOC-017 | Permissões específicas vinculadas a perfis compatíveis; não são perfis próprios |
+| Domínios de permissão | Deliberação do proprietário e DOC-009/DOC-016/DOC-017 | Separação operacional, financeira e administrativa como princípio; detalhamento por operação pendente |
+| Chefe de Seção e Administração do Grupo | Deliberação do proprietário | Perfis distintos |
+| Módulos e ações | DOC-009 | Catálogo funcional de referência |
+| Responsabilidades e escopos | DOC-016 e DOC-033 | Princípios preservados; atribuição definitiva pendente |
+| Segurança, autorização no servidor e auditoria | DOC-017 | Requisito transversal preservado |
+| Estados de pedido, financeiro e estoque | DOC-010, DOC-013, DOC-014 e DOC-015 | Restrições por estado preservadas |
+| Distribuição de módulos por perfil | Consolidação desta revisão | Preliminar; requer validação específica |
+| Alçadas e dupla autorização por operação | DOC-009, DOC-016 e DOC-017 | Deliberação pendente |
+| Mecanismo de Root e Break-Glass | DOC-016 e DOC-017 | Definição específica pendente |
+| Atribuição final de E e S por perfil/operação | PROP-F1-002 e especificações | Pendente |
+
+## 9. Estrutura mínima exigida para a matriz definitiva
+
+A futura matriz deverá discriminar cada combinação relevante de perfil, operação e contexto, incluindo no mínimo:
+
+1. identificador da operação;
+2. módulo e entidade;
+3. ação específica;
+4. perfil ou responsabilidade que pode exercê-la;
+5. condição de atribuição e vigência;
+6. escopo organizacional/relacional E;
+7. escopo de dados S;
+8. estados de origem e destino permitidos;
+9. pré-condições e regras de negócio;
+10. restrições informacionais;
+11. alçada ou limite, quando aplicável;
+12. necessidade de aprovação simples, dupla ou excepcional;
+13. regras de segregação entre solicitante, executor, aprovador, conferente e confirmador;
+14. comportamento de negação e tratamento de ambiguidade;
+15. eventos e evidências de auditoria esperados.
+
+As permissões devem ser definidas por operação, e não apenas por módulo. A matriz deverá cobrir também acesso direto, consultas relacionadas, filtros, relatórios, exportações e operações executadas por endpoints ou funções de servidor.
+
+## 10. Pendências preservadas e critérios de conclusão
+
+Permanecem abertas:
+
+- **PEN-009 — Catálogo definitivo de perfis.**
+- **PEN-010 — Matriz definitiva de permissões.**
+- **PEN-011 — Atribuição definitiva de escopos E0–E4.**
+
+Também permanecem dependentes de deliberação ou especificação:
+- atribuição de escopos S0–S4 por operação;
+- alçadas e limites para operações críticas;
+- operações que exigem dupla autorização;
+- regras finais de segregação;
+- composição final de Administração do Grupo e Administrador do Tenant;
+- matriz financeira por operação;
+- tratamento autorizado de estornos e reversões;
+- regras de concessão, alteração, suspensão e revogação de atribuições;
+- mecanismo de Root e regime Break-Glass;
+- aspectos técnicos de autenticação, sessão, autorização e auditoria.
+
+A atualização desta revisão de trabalho não encerra essas pendências. O fechamento de F1.5 depende da deliberação e aprovação formal da matriz definitiva e dos elementos que a condicionam.
+
+### Critérios para futura aprovação definitiva
+
+A MAT-036 somente deverá ser promovida a matriz definitiva quando:
+1. o catálogo de perfis estiver deliberado;
+2. as permissões estiverem discriminadas por módulo, entidade e operação;
+3. os escopos E e S estiverem definidos sem equivalência automática;
+4. alçadas, segregações e autorizações adicionais estiverem deliberadas;
+5. Root e Break-Glass estiverem tratados conforme governança própria;
+6. houver rastreabilidade com as especificações e decisões aplicáveis;
+7. o proprietário aprovar expressamente a versão definitiva.
+
+---
+
+## 11. Fontes documentais consideradas
+
+### Documentos mestres
+- MAT-036 v0.1 — Matriz de Perfis, PDF mestre em `docs/mestre/`.
+- Documento Mestre de Requisitos.
+- Roadmap Mestre de Desenvolvimento.
+- Matriz Operacional de Implementação.
+
+Os PDFs mestres permanecem como fontes oficiais. Cópias RTF/DOCX são instrumentos de apoio à leitura e ao trabalho, sem autoridade independente.
+
+### Especificações e decisões
+- DOC-009 — Arquitetura Funcional e Matriz de Módulos, Permissões e Escopo.
+- DOC-010 — Arquitetura dos Processos e Máquina de Estados.
+- DOC-013 — Máquina de Estados de Pedido e Item do Pedido.
+- DOC-014 — Máquina de Estados Financeiros.
+- DOC-015 — Máquina de Estados de Estoque.
+- DOC-016 — Arquitetura de Autorizações, Escopos e Responsabilidades.
+- DOC-017 — Arquitetura de Segurança, Auditoria e Rastreabilidade.
+- DOC-033 — Arquitetura de Gestão de Usuários, Perfis, Convites, Vínculos e Ciclo de Vida de Acesso.
+- DOC-034 — Arquitetura de Convites, Onboarding, Recuperação de Acesso e Gestão de Credenciais.
+- DEC-F1-001 — Diretriz de Backend e Banco Fictício com Supabase Futuro.
+- DEC-F1-002 — Decisão sobre Vínculos de Usuários com Múltiplos Tenants.
+- DEC-F1-003 — Contrato Institucional de Vínculo e Contexto Tenant.
+- PROP-F1-001 v0.3 — Proposta de Matriz Operacional de Perfis, Permissões e Escopos.
+- CDF1-M1-001 v0.1 e CDF1-M1-002 v0.1 — inventário e detalhamento das operações de Identidade e Acesso.
+- PROP-F1-002 v1.0 — Proposta de Harmonização dos Escopos Organizacionais e de Dados.
+- REG-F0-001 — Registro Institucional de Decisões e Pendências — F0.
+- BACKLOG-F1-001 — Backlog Controlado da F1.
+
+## 12. Registro de aprovação e limites
+
+As versões v0.2 e v0.3 foram aprovadas anteriormente como consolidações de trabalho. A versão 0.4 permanece preservada como revisão anterior. A versão 0.5 é uma minuta de aprofundamento financeiro, elaborada em continuidade ao encaminhamento autorizado pelo proprietário; ainda não foi submetida à aprovação da matriz.
+
+Essa aprovação:
+- autoriza a publicação deste artefato na pasta de especificações;
+- preserva a MAT-036 mestre v0.1, sem alteração;
+- registra uma proposta de compatibilidade entre perfis e permissões para análise;
+- não aprova a matriz definitiva nem transforma R/C/P em concessões efetivas;
+- não encerra PEN-009, PEN-010 ou PEN-011;
+- não autoriza implementação de autorização real ou simulada;
+- não altera as decisões e especificações de origem.
+
+**Conclusão:** MAT-036 revisão de trabalho v0.5 é minuta de aprofundamento financeiro da matriz preliminar por operação, não aprovada como matriz definitiva. Preserva a v0.4, não cria permissões além do catálogo mestre e permanece subordinada aos documentos mestres e sujeita à análise, deliberação e aprovação expressa do proprietário.
+
+
+## 13. Histórico de versões
+
+| Versão | Data | Descrição | Situação |
+|---|---|---|---|
+| 0.2 | 2026-12-04 | Consolidação preliminar de perfis, permissões e escopos | Aprovada como consolidação de trabalho |
+| 0.3 | 2026-12-04 | Ajuste do catálogo; Responsável por Associado como representação decorrente de vínculo; capacidades comerciais e de consulta/auditoria como permissões; distinção entre Chefia de Seção e Administração do Grupo; separação de domínios operacional, financeiro e administrativo; acumulação de perfis com segregação de funções | Consolidada mediante autorização do proprietário |
+| 0.4 | 2026-12-04 | Minuta preliminar de compatibilidade das permissões PER-001 a PER-040 com os perfis ordinários candidatos, separada por domínio; identificação de lacunas do catálogo e correção da representação por vínculo fora do catálogo de perfis | Minuta para análise; não aprovada como matriz definitiva |
+| 0.5 | 2026-12-04 | Aprofundamento do domínio financeiro: revisão da compatibilidade de PER-013 a PER-027, distinção entre informar, conferir, confirmar, autorizar liberação posterior e registrar estorno; inclusão de critérios preliminares de segregação e auditoria, sem criar novos códigos | Minuta para análise; não aprovada como matriz definitiva |

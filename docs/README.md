@@ -22,6 +22,8 @@ As extrações em Markdown (`.md`) dos documentos mestres são desconsideradas: 
 
 ## Harmonização do fluxo de estoque
 
+- **MAP-FLUXO-ESTOQUE-001 — Mapa de Pendências e Decisões do Fluxo de Estoque v1.21:** registra as decisões 147 a 161 sobre decisão formal, recusa, cancelamento, retirada, aprovação parcial, limites de efetivação, conflitos, duplicidades, reapreciação, evidências e rastreabilidade das responsabilidades. Preserva as decisões 132 a 146 da v1.20 e mantém pendências de alçadas, segregação e mecanismos técnicos. Não autoriza implementação. [Abrir v1.21](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.21.md). As versões anteriores permanecem preservadas.
+
 - **MAP-FLUXO-ESTOQUE-001 — Mapa de Pendências e Decisões do Fluxo de Estoque v1.10:** define comparação de nomes sem distinção de caixa/acentuação, tratamento de espaços, nome obrigatório e revalidação em restauração/movimentação. [Abrir v1.10](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.10.md). As versões anteriores permanecem preservadas.
 
 - **MAP-FLUXO-ESTOQUE-001 — Mapa de Pendências e Decisões do Fluxo de Estoque v1.9:** estabelece unicidade de nomes entre categorias irmãs, renomeação rastreável e ordenação de apresentação sem efeitos estruturais ou operacionais. [Abrir v1.9](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.9.md). As versões anteriores permanecem preservadas.

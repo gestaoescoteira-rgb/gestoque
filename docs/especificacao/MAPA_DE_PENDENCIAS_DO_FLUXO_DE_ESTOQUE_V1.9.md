@@ -93,12 +93,6 @@ As matérias abaixo não devem ser reabertas como se estivessem sem decisão. De
 50. **Renomeação rastreável de categoria.** O nome de uma categoria poderá ser alterado sem criar nova identidade, mediante ação explícita e autorizada. O histórico deverá preservar, no mínimo, nome anterior e novo, responsável, data/hora e justificativa. A renomeação não modificará automaticamente produtos, classificações, hierarquia, operações, saldos ou registros históricos; referências deverão continuar vinculadas à identidade estável da categoria.
 51. **Ordenação de apresentação de categorias.** O sistema poderá permitir definir a ordem de apresentação de categorias e subcategorias dentro de seu contexto hierárquico. A ordenação será exclusivamente de apresentação e não alterará hierarquia, identidade, categoria principal dos produtos, saldos, reservas, operações ou históricos. A ordenação deverá respeitar o Tenant e não poderá ser interpretada como prioridade operacional ou comercial.
 
-
-
-49. **Unicidade de nomes entre categorias irmãs.** Dentro do mesmo Tenant, não poderão existir duas categorias ativas com o mesmo nome sob a mesma categoria superior (inclusive no nível raiz, quando não houver categoria pai). Categorias com o mesmo nome poderão existir em ramos distintos da hierarquia. A validação deverá considerar a situação da categoria e sua posição hierárquica, sem confundir identidade pelo nome.
-50. **Renomeação rastreável de categoria.** O nome de uma categoria poderá ser alterado sem criar nova identidade, mediante ação explícita e autorizada. O histórico deverá preservar, no mínimo, nome anterior e novo, responsável, data/hora e justificativa. A renomeação não modificará automaticamente produtos, classificações, hierarquia, operações, saldos ou registros históricos; referências deverão continuar vinculadas à identidade estável da categoria.
-51. **Ordenação de apresentação de categorias.** O sistema poderá permitir definir a ordem de apresentação de categorias e subcategorias dentro de seu contexto hierárquico. A ordenação será exclusivamente de apresentação e não alterará hierarquia, identidade, categoria principal dos produtos, saldos, reservas, operações ou históricos. A ordenação deverá respeitar o Tenant e não poderá ser interpretada como prioridade operacional ou comercial.
-
 ## 3. Pendências que bloqueiam a especificação física e operacional do estoque
 
 | ID | Matéria pendente | Documento(s) principal(is) | Impacto |

@@ -82,6 +82,8 @@ Os arquivos de F0.2 e F0.3 publicados anteriormente no repositório de desenvolv
 
 As extrações em texto (`.txt`) dos PDFs de especificação são desconsideradas: não são requisito de publicação, não integram a baseline documental e não substituem os PDFs. Outros documentos institucionais em Markdown, quando expressamente aprovados e listados neste índice, são documentos oficiais conforme seu escopo e status.
 
+- **Consolidação de Trabalho do Fluxo de Estoque**, versão 0.1: organiza decisões e propostas aprovadas sobre reserva, custódia, entrega e baixa, perdas, Custo Médio, inventário e conciliação. É documento de trabalho subordinado aos documentos mestres e às especificações; não substitui nem altera DOC-015, DOC-021 a DOC-026, não encerra pendências e não autoriza implementação. [Abrir consolidação](especificacao/CONSOLIDACAO_DE_TRABALHO_DO_FLUXO_DE_ESTOQUE_V0.1.md).
+
 ## Governança documental
 
 Os documentos listados neste índice são os arquivos documentais oficiais publicados no repositório. Devem ser lidos antes de qualquer implementação ou alteração relacionada ao seu escopo. Em caso de divergência, prevalecem as regras de autoridade documental estabelecidas nos documentos mestres aprovados e nas regras de governança do projeto.

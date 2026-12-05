@@ -99,6 +99,9 @@ As sete revisões abaixo foram preparadas como documentos delta para revisão do
 
 ## Especificações e regras
 
+- **MAP-FLUXO-ESTOQUE-001 — Mapa de Pendências e Decisões do Fluxo de Estoque v1.32:** registra as decisões 312 a 341, aprovadas pelo proprietário, sobre obrigações individualizadas, confirmação de pagamentos, inadimplência, créditos, restituições, cancelamentos, reconhecimento de venda/receita, devoluções, perdas, descontos, produtos gratuitos, estornos e conciliação. As pendências financeiras e as dependências de política contábil, MAT-036 e alçadas permanecem abertas; não autoriza implementação. [Abrir v1.32](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.32.md). A v1.31 e versões anteriores permanecem preservadas.
+
+
 A pasta `especificacao/` contém os documentos oficiais de especificação, arquitetura, decisões e regras. O conjunto PDF de especificações arquiteturais previamente publicado compreende 44 documentos:
 
 - DOC-001 a DOC-036;

@@ -270,8 +270,7 @@ O status de catálogo **A**, **A/P**, **C**, **C/A**, **C Root** ou **C/G0 prote
 | PER-031 | Administrar vínculos | A/P | — | — | — | — | P | C |
 | PER-032 | Administrar configurações | A/P | — | — | — | — | P | C |
 | PER-033 | Administrar Tenant | C/A | — | — | — | — | — | C |
-| PER-037 | Consultar auditoria | A | — | P | P | P | C | C |
-| PER-038 | Administrar congelamentos | C/A | — | — | — | — | P | P |
+
 
 **Condições administrativas e de governança:**
 
@@ -283,13 +282,15 @@ O status de catálogo **A**, **A/P**, **C**, **C/A**, **C Root** ou **C/G0 prote
 
 ### 6.2.5 Regimes especiais fora do catálogo ordinário
 
-| Código mestre | Permissão | Status mestre | Tratamento preliminar |
-|---|---|---:|---|
-| PER-034 | Administrar licença | C Root | Exclusiva do regime de governança Root, conforme autorização própria |
-| PER-035 | Administrar governança | C Root | Exclusiva do regime de governança Root, sem poder irrestrito sobre G0 |
-| PER-036 | Alterar G0 | C/G0 protegido | Não atribuível por perfil ordinário; permanece sujeito ao processo formal de mudança e aos controles G0 |
-| PER-039 | Assumir contexto Tenant | C Root | Regime Root contextual, preservando identidade real, Tenant acessado e rastreabilidade |
-| PER-040 | Utilizar Break-Glass | C/A | Regime emergencial separado; não é perfil ordinário nem extensão automática de Root |
+| Código mestre | Permissão | Status mestre | Root | Administração do Grupo / Administrador do Tenant | Tratamento preliminar |
+|---|---|---:|:---:|:---:|---|
+| PER-034 | Administrar licença | C Root | R | — | Exclusiva do regime de governança Root, conforme autorização própria |
+| PER-035 | Administrar governança | C Root | R | — | Exclusiva do regime de governança Root, sem poder irrestrito sobre G0 |
+| PER-036 | Alterar G0 | C/G0 protegido | — | — | Não atribuível por perfil ordinário nem presumida para Root; permanece sujeita ao processo formal de mudança e aos controles G0 |
+| PER-037 | Consultar auditoria | A | R | C | Root consulta no âmbito da governança; perfis administrativos somente poderão receber consulta delimitada ao seu âmbito e finalidade |
+| PER-038 | Administrar congelamentos | C/A | C | P | Poder de governança condicionado a autorização própria; participação do Administrador do Tenant e da Administração do Grupo permanece pendente |
+| PER-039 | Assumir contexto Tenant | C Root | R | — | Regime Root contextual, preservando identidade real, Tenant acessado e rastreabilidade |
+| PER-040 | Utilizar Break-Glass | C/A | — | — | Regime emergencial separado; não é perfil ordinário nem extensão automática de Root |
 
 Root e Break-Glass não são colunas de perfil ordinário. A tabela acima não cria poderes novos: registra os limites já estabelecidos nas fontes. A custódia, ativação, duração, dupla autorização e revisão de Break-Glass continuam pendentes.
 

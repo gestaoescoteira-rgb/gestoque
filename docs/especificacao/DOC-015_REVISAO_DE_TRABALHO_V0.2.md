@@ -1,0 +1,54 @@
+# DOC-015 — Revisão de Trabalho v0.2: Máquina de Estados de Estoque
+
+**Base preservada:** DOC-015 v0.1 (PDF/DOCX/TXT originais)  
+**Data:** 2026-12-05  
+**Status:** MINUTA DE REVISÃO CONTROLADA — PARA REVISÃO DO PROPRIETÁRIO  
+**Referências:** Consolidação de Trabalho do Fluxo de Estoque v0.1; ADENDO-FLUXO-ESTOQUE-001 v0.1; DOC-022 a DOC-026.
+
+> Esta minuta não substitui o DOC-015 v0.1 nem altera os arquivos oficiais originais. É uma revisão delta: as seções não tratadas abaixo permanecem conforme a versão-base, sujeitas à revisão integral antes de eventual emissão de nova versão oficial. Não autoriza implementação.
+
+## 1. Atualizações conceituais a incorporar
+
+### 1.1 Dimensões distintas do estoque
+A representação do estoque não deverá concentrar em um único status informações de naturezas diferentes. Devem ser distinguidos, no mínimo:
+- quantidade física;
+- condição de utilização (utilizável, bloqueada ou em avaliação);
+- quantidade comprometida/reservada;
+- etapa operacional (separação, guarda temporária, entrega definitiva, devolução);
+- localização física;
+- custodiante;
+- eventos e histórico.
+
+A futura especificação deverá definir a combinação e precedência dessas dimensões, evitando dupla dedução de quantidades simultaneamente reservadas e bloqueadas.
+
+### 1.2 Disponibilidade e reserva
+A disponibilidade considera unidades fisicamente existentes, utilizáveis e não comprometidas, respeitadas as demais restrições. A reserva é vinculada ao pedido e ao solicitante; enquanto ativa, impede destinar as unidades a outro pedido. Não há expiração automática. A liberação depende de entrega definitiva, cancelamento ou outro evento formal autorizado.
+
+A reserva física é independente da condição financeira. Pagamento confirmado quita ou reduz a obrigação correspondente, mas não libera a reserva. Liberação excepcional pelo responsável pelo estoque não equivale a pagamento e não extingue a obrigação.
+
+### 1.3 Localização e custódia
+O estoque deverá ser controlado por localização física dentro do Tenant, incluindo loja e outros locais. Transferências internas registram origem, destino, quantidade, momento e responsáveis. Itens em guarda temporária externa continuam integrando o estoque físico controlado, com custodiante e localização/referência de guarda identificados.
+
+A guarda temporária autorizada pode permitir o uso previsto, mas não constitui entrega definitiva nem baixa física ordinária. Somente o responsável pelo estoque solicita formalmente o retorno e confirma o retorno físico.
+
+### 1.4 Entrega definitiva e baixa ordinária
+A entrega definitiva e a baixa física ordinária serão registradas em um único evento operacional, com dois efeitos rastreáveis: confirmação do recebimento e redução simultânea da quantidade física sob controle. O responsável pelo estoque autoriza a baixa; o chefe de seção ou o responsável pelo associado confirma o recebimento, conforme o caso.
+
+Entrega parcial gera evento próprio para a quantidade efetivamente entregue; o restante permanece comprometido, salvo liberação formal.
+
+### 1.5 Devolução, avaria e perda
+A devolução parcial gera novo evento vinculado à entrega original. A quantidade retornada permanece em avaliação/bloqueio até inspeção e confirmação de condição utilizável.
+
+Perda não se confunde com baixa ordinária. A baixa patrimonial excepcional exige processo formal e dupla custódia do responsável pelo estoque e de um diretor. A mera inadimplência, o cancelamento ou a guarda temporária não geram baixa automática.
+
+### 1.6 Inventário e saldo negativo
+O inventário inclui itens sob custódia externa e não produz ajuste automático. Divergências exigem análise; eventual ajuste é novo movimento justificado, autorizado e auditável. Operação válida não deverá produzir saldo negativo; os controles técnicos de concorrência permanecem pendentes.
+
+## 2. Decisões consolidadas e pontos ainda pendentes
+
+**Consolidados para a revisão:** reserva sem expiração automática; independência entre reserva e pagamento; controle por localização/custódia; entrega e baixa ordinária em evento único; entregas e devoluções parciais; baixa por perda em dupla custódia; inventário com custódia externa; vedação de saldo negativo em operação válida.
+
+**Permanecem pendentes:** modelo definitivo de estados/dimensões e precedência; momento operacional exato de criação da reserva em cada fluxo; nomenclatura e transições técnicas; alçadas de ajustes ordinários; controles de concorrência; lotes, variações e unidades de medida; especificação técnica do corte de inventário.
+
+## 3. Rastreabilidade e limites
+Esta revisão delta deriva da Consolidação v0.1 e do Adendo de Harmonização v0.1, sem alterar o status conceitual/em validação do DOC-015. Não altera a MAT-036, não concede permissões, não encerra pendências de governança e não autoriza implementação.

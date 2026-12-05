@@ -381,7 +381,7 @@ A existência dessas lacunas não autoriza completar a matriz por inferência. E
 - Break-Glass permanece separado do Root ordinário e não pode ser implementado por inferência.
 - Operações críticas podem exigir dupla autorização, mas a lista de operações e suas alçadas ainda precisa de deliberação.
 
-## 9. Atribuições que dependem de deliberação
+## 8. Atribuições que dependem de deliberação
 
 A revisão distingue o que possui fundamento documental do que ainda é proposta de distribuição.
 
@@ -404,7 +404,7 @@ A revisão distingue o que possui fundamento documental do que ainda é proposta
 | Mecanismo de Root e Break-Glass | DOC-016 e DOC-017 | Definição específica pendente |
 | Atribuição final de E e S por perfil/operação | PROP-F1-002 e especificações | Pendente |
 
-## 10. Estrutura mínima exigida para a matriz definitiva
+## 9. Estrutura mínima exigida para a matriz definitiva
 
 A futura matriz deverá discriminar cada combinação relevante de perfil, operação e contexto, incluindo no mínimo:
 
@@ -426,7 +426,7 @@ A futura matriz deverá discriminar cada combinação relevante de perfil, opera
 
 As permissões devem ser definidas por operação, e não apenas por módulo. A matriz deverá cobrir também acesso direto, consultas relacionadas, filtros, relatórios, exportações e operações executadas por endpoints ou funções de servidor.
 
-## 11. Pendências preservadas e critérios de conclusão
+## 10. Pendências preservadas e critérios de conclusão
 
 Permanecem abertas:
 
@@ -461,7 +461,7 @@ A MAT-036 somente deverá ser promovida a matriz definitiva quando:
 
 ---
 
-## 12. Fontes documentais consideradas
+## 11. Fontes documentais consideradas
 
 ### Documentos mestres
 - MAT-036 v0.1 — Matriz de Perfis, PDF mestre em `docs/mestre/`.
@@ -490,7 +490,7 @@ Os PDFs mestres permanecem como fontes oficiais. Cópias RTF/DOCX são instrumen
 - REG-F0-001 — Registro Institucional de Decisões e Pendências — F0.
 - BACKLOG-F1-001 — Backlog Controlado da F1.
 
-## 13. Registro de aprovação e limites
+## 12. Registro de aprovação e limites
 
 As versões v0.2 e v0.3 foram aprovadas anteriormente como consolidações de trabalho. A versão 0.4 é uma minuta preliminar de detalhamento por operação, elaborada em continuidade ao encaminhamento autorizado pelo proprietário; ainda não foi submetida à aprovação da matriz.
 
@@ -506,7 +506,7 @@ Essa aprovação:
 **Conclusão:** MAT-036 revisão de trabalho v0.4 é minuta preliminar de matriz por operação, não aprovada como matriz definitiva. Permanece subordinada aos documentos mestres e sujeita à análise, deliberação e aprovação expressa do proprietário.
 
 
-## 14. Histórico de versões
+## 13. Histórico de versões
 
 | Versão | Data | Descrição | Situação |
 |---|---|---|---|

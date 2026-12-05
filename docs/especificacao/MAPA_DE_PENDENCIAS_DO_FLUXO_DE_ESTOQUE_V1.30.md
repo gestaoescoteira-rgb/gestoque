@@ -1,0 +1,805 @@
+# GESTOQUE — Mapa de Pendências e Decisões do Fluxo de Estoque
+
+**Identificador:** MAP-FLUXO-ESTOQUE-001  
+**Versão:** 1.30  
+**Data:** 2026-12-05
+**Histórico:** v0.2 registra saldo individual por variação comercializável; v0.3 registra capacidade de controle por lote, configurável conforme o produto; v0.4 registra a adoção de unidades de medida definidas por produto; v0.5 registra conversões explícitas cadastradas por produto, sem presunção automática; v0.6 registra fracionamento condicionado à natureza da unidade de medida; v0.7 estabelece precisão decimal configurável por produto, compatível com sua unidade de medida; v0.8 proíbe arredondamento silencioso e exige correção explícita quando a quantidade exceder a precisão configurada; v0.9 estabelece quantidade estritamente positiva por movimentação, bloqueio de resultados incompatíveis em conversões/cálculos e alteração prospectiva e auditável da precisão; v1.0 estabelece identificação única de produtos por Tenant, identificação e saldo independentes por variação e regras de inativação/exclusão com preservação de histórico; v1.1 estabelece código interno automático com identificadores externos complementares, critérios de atributos/variações e histórico auditável de alterações cadastrais; v1.2 estabelece unicidade de código de barras por Tenant, alertas de possível duplicidade sem fusão automática e alteração controlada da identidade/composição de produto já movimentado; v1.3 estabelece categorias hierárquicas por Tenant, descontinuação controlada e indicação informativa de produtos substitutos; v1.4 define o tratamento do estoque remanescente, das operações preexistentes e da reativação de produtos descontinuados; v1.5 define estrutura hierárquica sem ciclos, arquivamento de categorias referenciadas e reclassificação rastreável de produtos; v1.6 estabelece inativação de categorias sem produtos ativos, categoria principal obrigatória para produtos ativos e exclusão restrita a categorias nunca utilizadas e sem referências; v1.7 define os efeitos da reclassificação sobre operações em andamento, produtos descontinuados e alterações da hierarquia; v1.8 disciplina arquivamento de categorias com descendentes, movimentação de subárvores e restauração de categorias arquivadas; v1.9 estabelece regras de unicidade de nomes entre irmãs, renomeação rastreável e ordenação de apresentação independente da hierarquia; v1.10 define comparação de nomes, obrigatoriedade do nome e revalidação em restauração/movimentação; v1.11 define profundidade hierárquica sem limite funcional fixo, escopo de classificação principal, bloqueios envolvendo categorias arquivadas e preservação da classificação de produtos na movimentação de subárvores; v1.12 detalha a movimentação de subárvores com descendentes arquivados, a movimentação de categorias arquivadas, a movimentação para a raiz, a preservação dos estados individuais e a validação integral sem movimentação parcial; v1.13 consolida os critérios de exclusão definitiva de categorias nunca utilizadas, não reutilização de identificadores, preservação de categorias arquivadas referenciadas, exclusão individual sem descendentes e vedação de exclusão em cascata; v1.14 estabelece princípios para cadastro de localizações por Tenant, saldo por localização, guarda externa e transferências internas, inclusive trânsito, recebimento parcial e divergências.  ; v1.15 registra as decisões 82 a 91 sobre distinção entre aquisição e recebimento, origem e registro da aquisição, recebimentos vinculados e parciais, conferência e validação antes da entrada no saldo, divergências, itens avariados/não conformes, rastreabilidade e cancelamento após recebimento parcial.; v1.16 registra as decisões 92 a 101 sobre devolução a fornecedor, bloqueio e saída física de itens devolvidos, preservação dos eventos originais, separação dos efeitos físicos e financeiros, avarias posteriores ao recebimento, entradas por doação e inventário de abertura sem simulação de aquisições.; v1.17 registra as decisões 102 a 111 sobre formalização do inventário, escopo geral ou parcial, identificação da contagem, inclusão da custódia externa, distinção entre quantidades físicas/comprometidas/bloqueadas, tratamento de divergências, recontagem, ajuste por movimento próprio, encerramento rastreável e alçadas institucionais.; v1.18 registra as decisões 112 a 121 sobre identificação e conteúdo mínimo das movimentações, vínculo com eventos de origem, preservação de eventos confirmados, reconstrução histórica de saldos, rastreabilidade de quantidades e conversões, vedação de quantidades não positivas, preservação diante de alterações cadastrais, transferências em trânsito e trilha de auditoria.; v1.19 registra as decisões 122 a 131 sobre correção integral ou parcial, vínculo e preservação do evento original, análise de dependências, vedação de edição direta após confirmação, reversão física condicionada ao fato ocorrido, compensação por evento independente e reconciliação posterior.; v1.20 registra as decisões 132 a 146 sobre classificação e solicitação de correções, análise e autorização prévias, dependências, validações de escopo e integridade, temporalidade, idempotência, falhas parciais, estados do ciclo de vida e reconciliação de encerramento; v1.21 registra as decisões 147 a 161 sobre decisão formal, recusa, cancelamento, retirada, aprovação parcial, limites da efetivação, conflitos, reapreciação, evidências e rastreabilidade das responsabilidades; v1.22 registra as decisões 162 a 176 sobre estados próprios das solicitações corretivas, transições, espera por informações e autorização, efetivação, encerramento, estados finais e histórico das mudanças; v1.23 registra as decisões 177 a 191 sobre identificação das tentativas de efetivação, classificação de falhas, resultados desconhecidos, retomada segura, prevenção de duplicidades, efeitos parciais, recuperação e reconciliação; v1.24 registra as decisões 192 a 206 sobre limites e condições das retentativas, validade da autorização, distinção entre retentativa automática e intervenção humana, esgotamento de tentativas e encerramento próprio de cada tentativa; v1.25 registra as decisões 207 a 221 sobre identidade, escopo, validade, histórico, alteração, revogação e cancelamento das autorizações, bem como sua vinculação ao Tenant e ao contexto operacional; v1.26 registra as decisões 222 a 236 sobre identificação, análise, prevenção, resolução e encerramento de conflitos entre solicitações corretivas e operações concorrentes; v1.27 registra as decisões 237 a 251 sobre dependências diretas e indiretas, pré-requisitos, ordem de tratamento, revalidação, reconciliação e encerramento das correções; v1.28 registra as decisões 252 a 266 sobre critérios de encerramento, confirmação dos efeitos, conclusão parcial, evidências, reconciliação final, divergências remanescentes e declaração delimitada de conclusão; v1.29 registra as decisões 267 a 281 sobre reapreciação após encerramento, novas evidências, solicitações posteriores, preservação dos efeitos anteriores e vínculo histórico; v1.30 registra as decisões 282 a 296 sobre triagem de ocorrências posteriores, avaliação de risco, preservação de evidências, encaminhamento e distinção entre triagem e resolução.
+**Status:** DOCUMENTO DE TRABALHO — DIAGNÓSTICO DE PENDÊNCIAS PARA DELIBERAÇÃO DO PROPRIETÁRIO  
+**Autoridade:** Subordinado aos quatro documentos mestres e às especificações oficiais  
+**Referências principais:** DOC-015; DOC-021 a DOC-026; MAT-036; Consolidação de Trabalho do Fluxo de Estoque v0.1; ADENDO-FLUXO-ESTOQUE-001 v0.1; revisões de trabalho DOC-015 e DOC-021 a DOC-026 v0.2.
+
+> Este mapa organiza decisões já registradas e pendências identificadas. Não substitui documentos de origem, não aprova regras novas, não altera a MAT-036, não concede permissões e não autoriza implementação. As decisões expressas pelo proprietário devem ser incorporadas às revisões integrais dos documentos correspondentes. Itens que dependem de deliberação permanecem abertos.
+
+## 1. Objetivo
+
+Estabelecer uma visão única das matérias que precisam ser incorporadas ou resolvidas antes da consolidação integral dos documentos do fluxo de estoque. O mapa separa:
+
+1. decisões já expressas pelo proprietário;
+2. pendências que afetam diretamente a integridade física e operacional do estoque;
+3. pendências de integração comercial, financeira e econômica;
+4. pendências de alçada, autorização e segregação de funções dependentes da MAT-036.
+
+A existência de uma decisão conceitual não significa que sua especificação técnica esteja concluída.
+
+## 2. Decisões do proprietário já registradas
+
+As matérias abaixo não devem ser reabertas como se estivessem sem decisão. Devem ser incorporadas de forma consistente aos sete documentos:
+
+1. **Reserva física e obrigação financeira são independentes.** A reserva identifica a destinação das unidades a um pedido; o pagamento trata da obrigação financeira. O pagamento não libera automaticamente a reserva.
+2. **Reserva sem expiração automática.** A reserva somente termina por entrega definitiva, cancelamento ou outro evento formal autorizado.
+3. **Fluxo ordinário e liberação excepcional.** O caminho ordinário pode avançar após a confirmação/baixa do pagamento. O responsável pelo estoque pode autorizar excepcionalmente a liberação operacional mesmo sem pagamento, sem extinguir a obrigação financeira. A unidade permanece vinculada ao pedido até evento formal de encerramento.
+4. **Controle por localização física.** O estoque deverá admitir loja e outros locais físicos, com transferências internas rastreáveis.
+5. **Guarda temporária.** A guarda externa continua integrando o estoque físico sob controle do Tenant. Pode permitir uso quando autorizada, mas não é entrega definitiva nem baixa física ordinária. Somente o responsável pelo estoque solicita o retorno e confirma o retorno físico.
+6. **Entrega definitiva e baixa ordinária.** São registradas por um único evento de negócio, preservando a identificação da autorização de baixa pelo responsável pelo estoque e a confirmação do recebimento pelo chefe de seção ou responsável pelo associado.
+7. **Entrega parcial.** Cada parcela efetivamente entregue gera evento próprio; o saldo não entregue permanece comprometido, salvo liberação formal.
+8. **Devolução parcial.** Gera evento próprio vinculado à entrega original. O item retornado fica em avaliação/bloqueio até inspeção e confirmação de condição utilizável.
+9. **Cancelamento sob guarda temporária.** O cancelamento não gera baixa automática. O responsável pelo estoque analisa a situação, solicita o retorno, confirma o retorno físico e avalia a condição. Se não houver retorno, registra-se ocorrência; não se presume perda.
+10. **Perda formal.** A baixa patrimonial excepcional exige processo formal efetivado e dupla custódia do responsável pelo estoque e de um diretor. A mera inadimplência, cancelamento ou guarda temporária não produz baixa por perda.
+11. **Efeitos da perda.** Na efetivação formal e autorizada, são registrados a baixa patrimonial/operacional, o encerramento da obrigação vinculada, o reconhecimento do custo da perda pelo Custo Médio imediatamente anterior e o encerramento da reserva. Se houve pagamento, o valor correspondente deve ser devolvido ao pagador por evento próprio, preservando o pagamento original.
+12. **Custo Médio.** Mantém-se o método já estabelecido. A saída por perda usa o Custo Médio imediatamente anterior à baixa.
+13. **Inventário.** Deve ocorrer pelo menos uma vez a cada período de 12 meses, podendo o responsável pelo Tenant configurar periodicidade mais frequente. Inclui estoque sob custódia externa.
+14. **Corte e conciliação.** O procedimento de trabalho compreende abertura formal, snapshot imutável no corte, controle das movimentações ordinárias, registro excepcional das movimentações posteriores, contagem, conciliação para a hora efetiva da contagem, análise/recontagem e ajuste somente por novo movimento autorizado e auditável.
+15. **Estoque negativo.** Uma operação válida não deverá produzir saldo negativo. Os mecanismos técnicos de concorrência e integridade ainda precisam ser especificados.
+16. **Saldo por variação.** O proprietário confirmou que cada variação comercializável do produto deverá possuir identificação própria e saldo independente. Exemplo: camisetas P, M e G mantêm quantidades independentes. Reserva, movimentação e inventário deverão identificar a variação correspondente; a soma das variações poderá compor uma visão agregada do produto principal, sem substituir os saldos individuais.
+17. **Controle por lote como capacidade configurável.** O proprietário confirmou que o sistema deverá oferecer controle por lote, ativável conforme a necessidade de cada produto. Quando habilitado, o lote deverá permitir rastrear as unidades desde sua aquisição/recebimento e relacioná-las aos movimentos e à localização, apoiando consulta de origem, custo histórico e qualidade. Produtos sem necessidade de rastreabilidade por lote poderão operar sem essa dimensão. A adoção do controle por lote não altera o método de valorização pelo Custo Médio nem implica método FIFO/PEPS.
+18. **Unidade de medida definida por produto.** O proprietário confirmou que cada produto deverá possuir unidade de medida de estoque definida e coerente com sua natureza, como unidade, par, pacote, caixa, metro ou quilograma. Entradas, saídas, reservas e inventários deverão utilizar essa unidade de forma consistente, sem somar ou comparar quantidades de unidades incompatíveis. Fracionamento, precisão decimal e regras para embalagens/compostos permanecem pendentes de especificação.
+19. **Conversões explícitas e cadastradas por produto.** O proprietário confirmou que conversões entre unidades somente poderão ocorrer quando houver equivalência objetiva cadastrada explicitamente para o produto. Exemplo: uma caixa cadastrada como equivalente a 12 unidades poderá ser convertida conforme essa regra. Não haverá conversões automáticas presumidas nem aplicação de equivalência genérica sem cadastro e validação. A unidade original informada na aquisição/recebimento deverá permanecer rastreável; os detalhes de versionamento da conversão, arredondamento e tratamento de alterações após movimentações permanecem pendentes.
+21. **Identificação única do produto por Tenant.** Cada produto deverá possuir identificador/código único dentro do Tenant. O identificador não poderá ser reutilizado após exclusão ou inativação do produto. O formato, a geração e a possibilidade de códigos alternativos para consulta permanecem pendentes de especificação.
+22. **Identificação e saldo por variação comercializável.** Cada variação comercializável deverá possuir identificação própria e saldo independente. O produto principal poderá apresentar total agregado das variações, sem substituir a rastreabilidade e os saldos individuais.
+23. **Inativação e exclusão de produtos.** Produtos com movimentações ou histórico não poderão ser excluídos definitivamente; deverão ser inativados, preservando integralmente o histórico. A exclusão de produto sem movimentações somente poderá ocorrer após confirmação de inexistência de referências, vínculos ou dependências. O identificador anteriormente utilizado permanecerá reservado e não poderá ser atribuído a outro produto. Os critérios técnicos de exclusão lógica/física e retenção permanecem sujeitos à especificação.
+24. **Fracionamento condicionado à unidade de medida.** O proprietário confirmou que quantidades fracionadas serão permitidas somente para produtos cuja unidade de medida comporte fracionamento, como quilograma ou metro. Produtos controlados por unidade indivisível, como camisetas ou distintivos, não aceitarão quantidades fracionárias. A regra deverá ser aplicada de modo consistente a recebimentos, reservas, movimentações, entregas, devoluções e inventários. A precisão decimal será configurável por produto, de acordo com sua unidade de medida e necessidade operacional. Produtos indivisíveis deverão manter precisão inteira. A escala máxima, os limites mínimos de quantidade e o método de arredondamento permanecem pendentes de especificação.
+
+
+25. **Código interno e identificadores externos.** Cada produto deverá receber automaticamente um código interno único dentro do Tenant. O código interno será a referência própria do GESTOQUE e não poderá ser reutilizado após inativação ou exclusão. O cadastro poderá manter identificadores externos adicionais, como código de fornecedor, fabricante ou código de barras, sem substituir o identificador interno. Regras de unicidade, escopo e tratamento de colisões entre identificadores externos deverão ser especificadas.
+26. **Variações e atributos de produto.** O cadastro deverá permitir a caracterização de variações por tamanho, cor, modelo ou outra característica pertinente. Somente atributos que distingam uma variação comercializável e alterem a unidade efetivamente controlada no estoque gerarão identificações e saldos independentes. Atributos meramente descritivos ou informativos não deverão criar saldos separados. A combinação de atributos que compõe uma variação deverá ser identificável de forma consistente.
+27. **Histórico de alterações cadastrais.** Alterações de nome, descrição, categoria, unidade de medida e atributos deverão preservar histórico rastreável. Alterações que possam afetar a integridade do estoque, especialmente unidade de medida e conversões, estarão sujeitas a validações adicionais e não poderão modificar retroativamente movimentações, saldos históricos ou documentos já registrados. O histórico deverá identificar, no mínimo, o dado alterado, os valores anterior e novo, o responsável, a data/hora e a justificativa. Os critérios técnicos de versionamento, bloqueio e vigência permanecem sujeitos à especificação.
+
+
+28. **Unicidade de código de barras por Tenant.** Um mesmo código de barras não poderá identificar dois produtos ativos dentro do mesmo Tenant. A validação deverá ocorrer no cadastro e nas alterações dos identificadores. A regra não presume unicidade global entre Tenants. Permanecem pendentes a gestão de códigos múltiplos por produto, a normalização dos formatos e o tratamento de códigos reutilizados por fabricantes/fornecedores em contextos distintos.
+29. **Detecção de possíveis duplicidades.** O sistema deverá alertar sobre possíveis produtos duplicados quando identificar semelhança relevante de nome, referência externa ou combinação de atributos. O alerta deverá apoiar a análise do responsável, sem excluir, fundir, sobrescrever ou bloquear automaticamente registros apenas pela semelhança. Critérios de comparação, limiares e procedimento de resolução permanecem pendentes.
+30. **Alteração de identidade comercial ou composição de variações após movimentação.** Quando o produto já possuir movimentações, alterações que modifiquem sua identidade comercial ou a composição de suas variações deverão ocorrer por procedimento controlado, com preservação do produto original, de seus identificadores e de todo o histórico. Não será permitido transformar silenciosamente movimentos antigos em movimentos de outro produto ou de uma nova composição de variações. A solução deverá definir quando cabe nova versão cadastral, novo produto ou encerramento/inativação do anterior, mantendo vínculos e rastreabilidade.
+
+
+31. **Categorias e subcategorias por Tenant.** O catálogo deverá permitir categorias e subcategorias hierárquicas configuráveis por Tenant. Cada categoria poderá ter no máximo uma categoria superior (pai), formando uma árvore sem ciclos; referências entre categorias deverão permanecer restritas ao mesmo Tenant. Cada produto deverá estar associado a uma categoria principal vigente. A estrutura deverá permitir organização e consulta sem confundir categoria com variação comercializável ou com saldo de estoque. Permanecem pendentes limites máximos de profundidade e eventual suporte a classificações secundárias. As regras de arquivamento e movimentação de produtos entre categorias foram deliberadas na v1.5.
+32. **Descontinuação de produtos.** O produto poderá ser marcado como descontinuado quando deixar de ser comercializado. A descontinuação não apagará cadastro, identificadores, movimentações ou histórico. Produtos descontinuados não poderão receber novas aquisições nem integrar novos pedidos, mas permanecerão consultáveis para fins históricos e poderão participar da conclusão de operações já existentes, quando autorizada e compatível com as regras aplicáveis. O tratamento de reservas, estoque remanescente, devoluções e reativação deverá ser detalhado.
+33. **Produto substituto.** Poderá ser associado ao produto descontinuado um produto substituto, para orientação de consulta e operação futura. A relação será informativa e não transferirá automaticamente saldo, reservas, pedidos, custos, obrigações financeiras, identificadores ou histórico. Eventual substituição em operação já iniciada dependerá de procedimento explícito, autorização e rastreabilidade, conforme regras próprias ainda a especificar.
+
+
+34. **Estoque remanescente de produto descontinuado.** A descontinuação não elimina nem zera o saldo físico existente. O estoque remanescente deverá permanecer visível e rastreável, mas não poderá ser destinado a novos pedidos ordinários. Sua venda ou outra destinação dependerá de procedimento explícito e autorizado, sem contornar a condição de produto descontinuado. A regra não autoriza baixa, transferência, liquidação ou descarte automáticos.
+35. **Reservas e operações anteriores à descontinuação.** Reservas, pedidos e demais operações formalmente iniciadas antes da descontinuação deverão ser preservados. Poderão ser concluídos, cancelados ou tratados por procedimento formal compatível com sua situação física, comercial e financeira. A descontinuação não produzirá cancelamento, liberação de reserva ou reversão automática.
+36. **Reativação de produto descontinuado.** Um produto descontinuado poderá ser reativado por ação explícita e autorizada. A reativação preservará o mesmo produto e seu código interno, identificadores, variações, vínculos, movimentações e histórico; não deverá criar um novo produto nem reiniciar seu histórico. A reativação não será automática e não poderá reescrever operações ocorridas durante o período de descontinuação.
+
+
+37. **Estrutura hierárquica de categorias.** Cada categoria poderá ter no máximo uma categoria superior (pai), formando uma árvore hierárquica. Não serão admitidos ciclos na hierarquia. Categorias e suas relações deverão pertencer ao mesmo Tenant, sem associação cruzada entre Tenants. A profundidade máxima da hierarquia permanece sujeita a definição específica; esta decisão não fixa um limite numérico.
+38. **Arquivamento de categorias referenciadas.** Categoria que já tenha sido utilizada ou referenciada não poderá ser excluída definitivamente; deverá ser arquivada, preservando sua identidade e referências históricas. Categoria arquivada não poderá receber novas associações de produtos. Se ainda estiver atribuída a produtos ativos, esses produtos deverão ser reclassificados para categorias vigentes por ação explícita antes do arquivamento. O arquivamento não altera registros históricos nem reclassifica automaticamente produtos.
+39. **Mudança da categoria principal de produto.** A mudança da categoria principal será permitida por ação explícita e rastreável. O histórico deverá preservar categoria anterior e nova, responsável, data/hora e justificativa. A reclassificação não poderá alterar retroativamente movimentações, saldos, reservas, custos ou documentos históricos.
+
+
+40. **Inativação/arquivamento de categoria sem produtos ativos.** Uma categoria que não possua produtos ativos associados poderá ser inativada/arquivada por ação explícita. Sua identidade, código e histórico de uso/referências serão preservados; o identificador não poderá ser reutilizado. A categoria arquivada não poderá receber novas associações. Se houver referências históricas, a exclusão definitiva será vedada.
+41. **Categoria principal obrigatória para produto ativo.** Todo produto ativo deverá possuir exatamente uma categoria principal vigente e pertencente ao mesmo Tenant. Produto ativo não poderá permanecer sem categoria principal, nem possuir duas categorias principais simultâneas. Classificações secundárias, se futuramente adotadas, serão dimensão separada e não substituirão essa categoria principal.
+42. **Exclusão de categoria nunca utilizada.** Uma categoria poderá ser excluída somente quando for comprovado que nunca foi utilizada, não possui produtos associados (ativos ou inativos), não integra histórico, não possui referências, vínculos ou dependências e sua remoção preserva a integridade do catálogo. O identificador excluído não poderá ser reutilizado. Havendo qualquer uso ou referência histórica, aplica-se o arquivamento, não a exclusão.
+
+43. **Reclassificação sem alteração de operações em andamento.** A mudança da categoria principal de um produto não poderá cancelar, liberar, alterar ou reescrever pedidos, reservas, entregas, devoluções, aquisições ou demais operações em andamento ou históricas. Os vínculos operacionais deverão continuar apontando para a identidade do produto/variação e para os registros de origem, sem depender da categoria vigente para preservar seu significado.
+44. **Reclassificação de produto descontinuado.** Produto descontinuado poderá ter sua categoria principal alterada para fins de organização cadastral e consulta histórica, mediante ação explícita, autorizada e rastreável. A alteração não reativará o produto, não permitirá novas aquisições/pedidos e não modificará o tratamento de estoque remanescente ou operações preexistentes.
+45. **Alteração da hierarquia de categorias.** A alteração da categoria superior (pai) deverá preservar a identidade das categorias e suas referências. Não poderá reclassificar automaticamente produtos nem modificar operações, saldos ou históricos. A operação deverá respeitar o mesmo Tenant, impedir ciclos e validar a integridade da árvore antes de ser efetivada.
+
+
+46. **Arquivamento de categoria com subcategorias.** O arquivamento de uma categoria não deverá arquivar automaticamente suas subcategorias ou demais descendentes. Cada categoria deverá ter seu próprio estado tratado por ação explícita, preservando as relações hierárquicas e referências históricas. A categoria arquivada não poderá receber novas associações de produtos; o estado das descendentes não será alterado por efeito cascata.
+47. **Movimentação de categoria com subcategorias.** Quando uma categoria que possua descendentes mudar de posição na hierarquia, toda a subárvore deverá acompanhar a nova posição estrutural, preservando a identidade e as relações internas entre as categorias. A operação não alterará categorias principais dos produtos, associações, saldos, operações ou históricos. A movimentação deverá respeitar o Tenant e impedir ciclos.
+48. **Restauração de categoria arquivada.** Uma categoria arquivada poderá ser restaurada por ação explícita e autorizada, desde que sua posição hierárquica seja válida, pertença ao mesmo Tenant e não haja conflito de integridade. A restauração não reativará produtos, não criará associações automaticamente e não modificará classificações, operações ou históricos.
+
+
+49. **Unicidade de nomes entre categorias irmãs.** Dentro do mesmo Tenant, não poderão existir duas categorias ativas com o mesmo nome sob a mesma categoria superior (inclusive no nível raiz, quando não houver categoria pai). Categorias com o mesmo nome poderão existir em ramos distintos da hierarquia. A validação deverá considerar a situação da categoria e sua posição hierárquica, sem confundir identidade pelo nome.
+50. **Renomeação rastreável de categoria.** O nome de uma categoria poderá ser alterado sem criar nova identidade, mediante ação explícita e autorizada. O histórico deverá preservar, no mínimo, nome anterior e novo, responsável, data/hora e justificativa. A renomeação não modificará automaticamente produtos, classificações, hierarquia, operações, saldos ou registros históricos; referências deverão continuar vinculadas à identidade estável da categoria.
+51. **Ordenação de apresentação de categorias.** O sistema poderá permitir definir a ordem de apresentação de categorias e subcategorias dentro de seu contexto hierárquico. A ordenação será exclusivamente de apresentação e não alterará hierarquia, identidade, categoria principal dos produtos, saldos, reservas, operações ou históricos. A ordenação deverá respeitar o Tenant e não poderá ser interpretada como prioridade operacional ou comercial.
+
+
+52. **Comparação de nomes sem distinção entre maiúsculas e minúsculas.** Para aplicar a unicidade definida na decisão 49, nomes que diferirem somente pelo uso de letras maiúsculas ou minúsculas serão considerados iguais. A regra será aplicada na criação e na renomeação e, em conjunto com a decisão 56, na restauração e movimentação. Esta regra não estabelece equivalências adicionais de caracteres.
+53. **Desconsideração de espaços excedentes na comparação.** Para fins de unicidade, espaços no início e no final do nome serão desconsiderados; sequências de espaços entre palavras serão tratadas como um único espaço na comparação. O nome informado e sua apresentação deverão preservar a forma efetivamente cadastrada, sem alteração silenciosa do texto original.
+54. **Comparação sem distinção de acentuação.** Para fins de unicidade, nomes que diferirem exclusivamente pela presença ou ausência de acentos nas letras serão considerados iguais. Exemplo: “Secao” e “Seção”. A regra não autoriza alterar automaticamente a grafia armazenada ou exibida.
+55. **Nome obrigatório e não vazio.** Toda categoria deverá possuir nome preenchido por conteúdo diferente de espaços. A validação será aplicada na criação e na renomeação; não serão aceitos valores vazios ou compostos apenas por espaços.
+56. **Revalidação de unicidade na restauração e movimentação.** Antes de restaurar uma categoria arquivada ou mover uma categoria para outro ramo, o sistema deverá verificar a unicidade do nome no Tenant e na categoria superior de destino, aplicando as regras de comparação das decisões 49 e 52 a 54. Se houver categoria ativa conflitante no destino, a operação será bloqueada até que o conflito seja resolvido por ação explícita. A validação não poderá renomear categorias nem modificar a hierarquia automaticamente.
+
+
+57. **Profundidade hierárquica sem limite funcional fixo.** A árvore de categorias poderá crescer conforme a necessidade do Tenant, sem limite funcional de negócio previamente fixado; limites técnicos de segurança, desempenho e integridade deverão ser especificados.
+58. **Uma categoria principal por produto no escopo atual.** Cada produto ativo terá exatamente uma categoria principal vigente do mesmo Tenant. Classificações secundárias não integram o escopo atual e exigirão especificação independente.
+59. **Categoria arquivada não recebe novas subcategorias.** Não será permitida criação ou movimentação de categorias para dentro de categoria arquivada; será necessário restaurá-la antes.
+60. **Restauração respeita a cadeia hierárquica.** Categoria não poderá ser restaurada enquanto sua categoria superior estiver arquivada; a restauração será explícita e de cima para baixo, sem cascata automática.
+61. **Movimentação de subárvore preserva classificação dos produtos.** A movimentação não altera a categoria principal dos produtos, identidades, saldos, operações ou históricos.
+62. **Movimentação inclui descendentes arquivados.** Ao mover uma categoria ativa, toda a subárvore será considerada, inclusive descendentes arquivados, preservando seus estados individuais.
+63. **Categoria arquivada só é movimentada após restauração.** A própria categoria arquivada não poderá ser movimentada até ser explicitamente restaurada; isso não impede que uma categoria ativa mova uma subárvore que contenha descendentes arquivados.
+64. **Movimentação para a raiz.** Será permitida mediante ação explícita e validação de Tenant, integridade, ciclos e unicidade no nível raiz.
+65. **Movimentação não altera estados individuais.** Nenhum descendente será automaticamente arquivado, restaurado ou inativado pela movimentação.
+66. **Movimentação integral sem parcialidade.** Todas as validações deverão ocorrer antes da efetivação; falha em qualquer validação impede toda a movimentação da subárvore.
+67. **Exclusão de categoria nunca utilizada.** A exclusão definitiva somente será permitida se a categoria nunca tiver sido utilizada e não possuir associações, referências, dependências ou histórico.
+68. **Identificador não reutilizável.** O identificador de categoria excluída permanecerá reservado e não poderá ser reutilizado dentro do Tenant.
+69. **Arquivamento não habilita exclusão.** Categoria arquivada com histórico, referências, vínculos ou qualquer uso anterior deverá permanecer preservada; arquivamento não constitui critério suficiente para exclusão definitiva.
+70. **Exclusão de categoria com descendentes vedada.** Categoria que possua qualquer descendente não poderá ser excluída, mesmo que os descendentes estejam arquivados. Eventual exclusão de categorias deverá ser individual e cada registro deverá satisfazer os critérios próprios.
+71. **Proibição de exclusão em cascata.** Excluir uma categoria nunca poderá apagar, arquivar ou modificar automaticamente seus descendentes.
+
+72. **Localizações vinculadas ao Tenant.** Cada Tenant terá seu próprio cadastro de localizações físicas, sem compartilhamento ou associação cruzada entre Tenants.
+73. **Identidade própria das localizações.** Cada localização terá identificador próprio e estável, que não poderá ser reutilizado após sua exclusão ou inativação.
+74. **Cadastro de diferentes tipos de localização.** O cadastro deverá permitir identificar, no mínimo, loja, depósito, almoxarifado, seção e local de guarda temporária externa. Outros tipos poderão ser configurados pelo Tenant.
+75. **Saldo individual por localização.** O saldo deverá ser controlado individualmente por produto, variação comercializável e localização. Quando o controle por lote estiver habilitado, o lote também deverá ser identificado.
+76. **Guarda externa como localização controlada.** Materiais sob guarda temporária externa continuarão compondo o estoque físico do Tenant, vinculados à localização e ao custodiante. A guarda não será considerada entrega definitiva nem baixa física.
+77. **Transferência como evento próprio.** Toda transferência entre localizações deverá gerar evento próprio, identificando origem, destino, produto, variação, quantidade, responsável, data/hora e justificativa.
+78. **Transferência dentro do mesmo Tenant.** A origem e o destino deverão pertencer ao mesmo Tenant. Não haverá transferência entre Tenants pelo fluxo ordinário de movimentação interna.
+79. **Estoque em trânsito.** Após a saída da localização de origem, a quantidade transferida deverá permanecer identificada como em trânsito, sem ficar disponível para novos pedidos até a confirmação do recebimento no destino.
+80. **Transferências parciais.** Uma transferência poderá ser recebida parcialmente. Cada parcela confirmada deverá gerar registro próprio, mantendo a quantidade restante em trânsito até sua conclusão ou tratamento formal de divergência.
+81. **Divergência no recebimento.** Se a quantidade recebida divergir da quantidade transferida, o sistema deverá registrar a divergência e bloquear a disponibilização da parcela divergente até análise e resolução formal. Não haverá ajuste automático de estoque.
+
+82. **Aquisição e recebimento são processos distintos.** Aquisição representa a compra ou obtenção do produto; recebimento representa a conferência física e documental do que efetivamente chegou. O registro de aquisição, por si só, não incrementa o saldo de estoque.
+83. **Origem identificada da aquisição.** Cada aquisição deverá identificar sua origem, incluindo fornecedor, doação ou outra modalidade formalmente admitida pelo Tenant. A modalidade de origem deverá ser explícita e rastreável, sem presumir que toda entrada decorra de compra.
+84. **Registro individual da aquisição.** Cada aquisição deverá possuir identificador próprio e registrar os documentos de origem disponíveis, os itens, produtos e variações, quantidades, valores e vínculos necessários à rastreabilidade. Os documentos e campos obrigatórios específicos de cada modalidade permanecem sujeitos à especificação.
+85. **Recebimento vinculado à aquisição ou a procedimento de entrada autorizado.** O recebimento ordinário deverá referenciar a aquisição correspondente. Entradas sem aquisição vinculada somente poderão ocorrer por procedimentos próprios, formalmente definidos para doações ou outras modalidades autorizadas, preservando origem e rastreabilidade.
+86. **Recebimento parcial.** Uma aquisição poderá ser recebida em parcelas. Cada parcela efetivamente conferida e validada deverá gerar registro próprio de recebimento, mantendo identificáveis as quantidades já recebidas e as ainda pendentes.
+87. **Entrada no saldo somente após conferência e validação.** Apenas a quantidade efetivamente recebida, conferida e validada poderá ingressar no estoque. Quantidades adquiridas, faturadas, informadas como enviadas ou ainda não recebidas não compõem o saldo físico disponível.
+88. **Divergências entre aquisição e recebimento.** Diferenças de quantidade, produto, variação, lote quando aplicável ou condição física deverão ser registradas e submetidas a análise. Não haverá correção automática da aquisição, do documento de origem ou do saldo para eliminar a divergência.
+89. **Itens avariados ou não conformes.** A quantidade recebida com avaria ou não conformidade deverá ser identificada e bloqueada, sem integrar o saldo disponível, até decisão formal sobre seu destino. A quantidade conforme poderá ser validada separadamente, inclusive em um mesmo recebimento parcial.
+90. **Rastreabilidade ponta a ponta do recebimento.** O registro deverá permitir relacionar aquisição, documento de origem, recebimento, produto, variação, lote quando aplicável, localização física, quantidade e responsável pela conferência/validação. A rastreabilidade deverá preservar os vínculos entre as parcelas de uma mesma aquisição.
+91. **Cancelamento de aquisição com recebimento parcial.** O cancelamento da aquisição não apagará nem reverterá automaticamente parcelas já recebidas e validadas. As quantidades ainda não recebidas e os produtos já ingressados deverão receber tratamentos distintos, por eventos próprios e rastreáveis, preservando os registros de origem e recebimento.
+
+92. **Devolução a fornecedor como evento próprio.** A devolução deverá ser registrada por evento próprio, vinculado ao recebimento e à aquisição de origem, preservando a rastreabilidade dos produtos e das quantidades envolvidos.
+93. **Devolução parcial a fornecedor.** A devolução poderá abranger apenas parte dos itens recebidos. O registro deverá identificar produto, variação, lote quando aplicável e quantidade efetivamente devolvida, mantendo identificáveis as quantidades remanescentes.
+94. **Bloqueio prévio dos itens destinados à devolução.** Antes da saída, os itens destinados à devolução deverão ser identificados e bloqueados para impedir sua utilização em pedidos ou outras movimentações incompatíveis.
+95. **Registro da saída física da devolução.** A saída física somente será registrada quando houver confirmação da entrega ao transportador ou ao fornecedor, conforme procedimento aplicável. A definição dos comprovantes, responsáveis e estados intermediários permanece pendente.
+96. **Preservação do recebimento original.** A devolução não apagará, substituirá nem alterará retroativamente o recebimento original. Deverá gerar movimentação própria, vinculada ao evento de origem e com trilha de auditoria.
+97. **Avaria identificada após o recebimento.** Avarias ou não conformidades identificadas posteriormente deverão gerar ocorrência própria e avaliação do destino. A abertura da ocorrência não produzirá baixa automática nem disponibilização do item.
+98. **Separação dos efeitos físicos e financeiros da devolução.** Os movimentos físicos da devolução e seus efeitos financeiros deverão ser registrados separadamente, mantendo vínculos com a aquisição e os documentos de origem. Valores, créditos, estornos, restituições, prazos e conciliação permanecem sujeitos às decisões financeiras aplicáveis.
+99. **Entrada por doação com procedimento próprio.** Doações deverão ingressar por procedimento próprio, identificando o doador quando conhecido, a descrição da origem, a quantidade recebida e a conferência realizada. A entrada deverá ser rastreável e não poderá ser registrada como compra fictícia.
+100. **Inventário de abertura do estoque.** O estoque inicial da implantação deverá ser reconhecido por procedimento específico de inventário de abertura, com contagem física, localização e responsável identificados. Não se deverá simular aquisição, fornecedor, documento de compra ou recebimento que não tenham ocorrido.
+101. **Entradas excepcionais com justificativa e autorização.** Toda entrada que não decorra de aquisição deverá possuir justificativa, origem identificada, evento próprio e autorização conforme alçadas institucionais aplicáveis. A lista de modalidades admitidas e as respectivas alçadas permanecem pendentes de definição formal.
+
+102. **Abertura formal e identificação do inventário.** Todo inventário deverá possuir identificador próprio e registro de abertura, contendo no mínimo seu escopo, data de abertura, responsável designado e localização ou conjunto de localizações abrangidas.
+103. **Inventário geral ou parcial.** O inventário poderá abranger todo o estoque ou parte dele, com escopo delimitado por produto, categoria e/ou localização. A abrangência efetiva deverá ser registrada na abertura, sem presumir que uma contagem parcial represente todo o estoque do Tenant.
+104. **Identificação da contagem física.** Cada registro de contagem deverá identificar produto, variação comercializável, lote quando o controle por lote estiver habilitado, localização e quantidade física contada, preservando a unidade de medida e a precisão configuradas para o produto.
+105. **Inclusão de itens em custódia externa.** Itens mantidos sob guarda externa deverão integrar o inventário. A contagem deverá identificar a localização ou referência de guarda e o custodiante, preservando a distinção entre confirmação física direta e evidência documental ou confirmação do custodiante, conforme procedimento a especificar.
+106. **Separação das dimensões de quantidade.** O inventário deverá preservar separadamente a quantidade física contada, a quantidade comprometida/reservada e a quantidade bloqueada. A contagem não libera reservas, não remove bloqueios e não transforma automaticamente quantidade física em disponibilidade.
+107. **Divergência sem ajuste automático.** Diferenças entre o saldo esperado e a quantidade contada deverão gerar registro próprio de divergência para análise. A divergência, isoladamente, não altera o saldo, não caracteriza automaticamente perda e não autoriza ajuste.
+108. **Recontagem quando necessária.** Divergências poderão exigir recontagem antes da decisão de ajuste. A necessidade, o resultado e a relação entre a contagem original e a recontagem deverão ser registrados. Os critérios de materialidade, obrigatoriedade e quantidade de recontagens permanecem pendentes de especificação.
+109. **Ajuste como movimento próprio.** Qualquer ajuste decorrente do inventário deverá ser registrado como novo movimento de estoque, vinculado ao inventário e à divergência que o fundamentou, com quantidade, motivo, justificativa, responsável, data/hora e autorização rastreáveis. É vedada a sobrescrita do saldo ou a alteração retroativa dos movimentos originais.
+110. **Encerramento e preservação do histórico.** O encerramento do inventário deverá preservar a abertura, escopo, responsáveis, snapshot/corte aplicável, contagens, recontagens, divergências, análises, decisões, ajustes e respectivos responsáveis, mantendo a trilha de auditoria e a possibilidade de reconstrução do resultado.
+111. **Alçadas e segregação para ajustes.** A aprovação e execução de ajustes deverão observar alçadas institucionais e segregação de responsabilidades. Esta decisão não define perfis, permissões, dupla autorização, limites de valor ou substitutos; tais elementos dependem da MAT-036 e das decisões institucionais de autoridade ainda pendentes.
+
+112. **Identificação própria da movimentação.** Toda movimentação de estoque deverá possuir identificador próprio e único dentro do Tenant, preservado durante todo o seu ciclo de vida e nas referências feitas por outros registros.
+113. **Conteúdo mínimo do registro.** Toda movimentação deverá registrar, conforme sua natureza, tipo de evento, produto, variação comercializável, lote quando aplicável, quantidade, unidade de medida, localização de origem e/ou destino, data/hora e responsável. Campos de origem ou destino serão exigidos conforme a natureza da operação; a especificação operacional deverá detalhar os campos obrigatórios por tipo.
+114. **Vínculo com o evento de origem.** A movimentação deverá referenciar o evento que a fundamenta, quando aplicável, como recebimento, transferência, entrega, devolução, perda ou ajuste. O vínculo deverá permitir rastrear a cadeia de origem e os eventos relacionados, sem confundir eventos físicos, comerciais e financeiros distintos.
+115. **Preservação de movimentações confirmadas.** Movimentações confirmadas não poderão ser apagadas, sobrescritas ou alteradas retroativamente. Erros deverão ser tratados por novo evento corretivo, de reversão ou compensação, conforme a natureza e o procedimento autorizado, mantendo o vínculo com o registro original e preservando ambos no histórico.
+116. **Reconstrução histórica do saldo.** O histórico deverá permitir reconstruir o saldo de produto, variação, lote quando aplicável e localização em determinado momento, a partir do registro inicial e da sequência cronológica de eventos válidos, consideradas as transferências e quantidades em trânsito.
+117. **Rastreabilidade da quantidade e das conversões.** A movimentação deverá preservar a quantidade originalmente informada, sua unidade de origem e, quando houver conversão explícita cadastrada, a equivalência e o resultado aplicado. A conversão não poderá apagar o valor de origem nem reescrever movimentações anteriores.
+118. **Quantidade estritamente positiva.** Eventos ordinários de movimentação deverão registrar quantidade estritamente maior que zero. Quantidades iguais a zero ou negativas serão rejeitadas. A direção e o efeito no saldo decorrerão do tipo de evento (entrada, saída, transferência, devolução, ajuste ou outro), e não do uso de sinal negativo no campo de quantidade.
+119. **Imutabilidade histórica diante de alterações cadastrais.** Alterações posteriores em produto, unidade de medida, variação ou localização não poderão reescrever ou reinterpretar movimentações já registradas. A identidade e os dados necessários à compreensão histórica deverão permanecer recuperáveis.
+120. **Transferência e trânsito sem duplicidade.** Transferências entre localizações deverão preservar a relação entre a saída da origem, a quantidade em trânsito e a confirmação de recebimento no destino. A quantidade em trânsito não poderá ser contada simultaneamente como saldo disponível na origem e no destino, nem ser antecipada no saldo do destino antes da confirmação correspondente.
+121. **Trilha de auditoria dos eventos.** A trilha deverá permitir identificar criação, confirmação, cancelamento, correção ou compensação de cada evento, bem como o responsável e a data/hora correspondentes, respeitando identidade, Tenant, autorização, escopo e regras de retenção ainda pendentes. A auditoria deverá permanecer distinta do estado operacional e não poderá ser apagada ou alterada por quem apenas possui permissão para modificar dados operacionais.
+
+122. **Referência obrigatória ao evento original.** Toda correção de movimentação deverá identificar expressamente o evento original a que se refere, por seu identificador próprio, preservando o vínculo entre ambos e a possibilidade de consulta conjunta.
+123. **Preservação do evento original.** A correção não apagará, substituirá ou ocultará o evento original, nem alterará a história para aparentar que ele nunca ocorreu. O registro original permanecerá consultável com seu conteúdo e situação histórica, acompanhado do evento corretivo e de sua relação.
+124. **Correção integral ou parcial.** O tratamento corretivo deverá indicar se alcança integral ou parcialmente a quantidade do evento original. Em correções parciais, deverá registrar a quantidade efetivamente abrangida, a quantidade ainda não corrigida e o efeito produzido, respeitando unidade, precisão, lote, variação e localização aplicáveis.
+125. **Limite acumulado de correção.** A quantidade acumulada objeto de correções vinculadas não poderá ultrapassar a quantidade passível de correção do evento original. O sistema deverá considerar correções e compensações anteriores para impedir duplicidade ou excesso. O cálculo deverá respeitar a natureza do evento e não poderá presumir que eventos de entrada e saída tenham tratamento físico simétrico.
+126. **Justificativa e autoria da correção.** Toda correção deverá registrar motivo, justificativa, responsável, data/hora, evento original relacionado, quantidade abrangida e autorização aplicável. A exigência de justificativa não substitui a verificação de autoridade, escopo e estado.
+127. **Análise de eventos dependentes.** Antes de corrigir uma movimentação, deverá ser verificado se ela fundamentou ou afetou outros eventos ou operações, como transferências, reservas, separações, entregas, devoluções, inventários ou efeitos financeiros. As dependências identificadas deverão ser tratadas de modo coerente e rastreável antes da conclusão da correção, sem invalidar silenciosamente eventos posteriores.
+128. **Vedação de edição direta após confirmação.** Movimentações confirmadas não poderão ser corrigidas por edição direta, mesmo quando o erro for identificado imediatamente após a confirmação. O tratamento deverá ocorrer por evento corretivo, reversão ou compensação formalmente registrado.
+129. **Reversão vinculada ao fato físico efetivo.** A reversão será um evento próprio, vinculado ao evento original, e deverá refletir o fato físico que efetivamente ocorreu. Não se presumirá retorno físico de produto, nem será criado movimento de entrada apenas para neutralizar contabilmente uma saída quando o item não retornou. Efeitos comerciais e financeiros deverão permanecer em seus domínios e eventos próprios.
+130. **Compensação como evento independente.** A compensação será registrada como evento independente, com identificador próprio e vínculo ao evento original e à correção que a motivou. Seu efeito deverá ser explícito, justificado e autorizado, sem apagar o histórico nem confundir compensação lógica/operacional com retorno físico.
+131. **Reconciliação após correção ou compensação.** Após a conclusão do tratamento corretivo, deverá ser possível verificar a consistência dos saldos afetados e dos registros dependentes, registrando resultado, divergências remanescentes, responsável e data/hora da reconciliação. A reconciliação identifica e documenta a consistência ou divergência; não realiza correção silenciosa nem substitui autorização para novos movimentos.
+
+132. **Classificação da natureza do erro.** Toda solicitação de correção deverá identificar a natureza do erro, distinguindo, no mínimo, erro cadastral, quantitativo, de localização, unidade de medida, vínculo de origem ou efeito físico. A classificação orientará as verificações necessárias, sem determinar automaticamente o tratamento ou a autorização.
+133. **Distinção entre correção cadastral e patrimonial.** Correções exclusivamente cadastrais, sem efeito sobre quantidade ou localização física, deverão ser diferenciadas das correções que alterem o resultado patrimonial do estoque. A classificação como cadastral não autoriza edição de movimentação confirmada nem dispensa auditoria, vínculo e justificativa.
+134. **Solicitação separada da efetivação.** A solicitação de correção deverá possuir registro próprio, separado do evento que efetiva a correção, permitindo análise e autorização prévias. A solicitação, por si só, não altera saldo, localização ou estado da movimentação original.
+135. **Ausência de efeitos antes da efetivação.** Correção não autorizada ou não efetivada não poderá alterar saldos, quantidades, localização ou registros dependentes, nem ser apresentada como concluída. Seu estado deverá indicar claramente que os efeitos ainda não foram produzidos.
+136. **Dependências não conciliadas.** Se houver eventos dependentes ainda não conciliados, a correção deverá permanecer pendente até que o tratamento dessas dependências seja definido. Não serão permitidos efeitos parciais silenciosos ou que deixem a cadeia de eventos em estado inconsistente.
+137. **Tratamento dos registros dependentes.** Quando a correção afetar registros dependentes, estes deverão ser tratados por eventos ou registros próprios relacionados, preservando sequência histórica, vínculos e rastreabilidade. Não se presume que todos os eventos posteriores devam ser automaticamente cancelados ou refeitos.
+138. **Validações de integridade e escopo.** A correção deverá respeitar as regras de validação de Tenant, produto, variação, lote, unidade, precisão, localização e quantidade aplicáveis à movimentação correspondente. A correção não poderá contornar restrições de integridade ou de estado.
+139. **Isolamento entre Tenants.** Uma correção não poderá transferir efeitos entre Tenants nem utilizar movimentações, saldos ou registros de outro Tenant para compensar divergências locais. Os vínculos do evento original e de todos os eventos corretivos deverão permanecer no mesmo contexto institucional válido.
+140. **Temporalidade do fato e do registro.** Deverão ser distinguidas a data/hora em que o fato físico ocorreu e a data/hora em que a solicitação, autorização e efetivação da correção foram registradas. Os registros deverão preservar os instantes efetivos de cada etapa, sem substituir um pelo outro.
+141. **Períodos encerrados e efeitos retroativos.** Correções posteriores não poderão alterar silenciosamente períodos ou saldos históricos já encerrados. Qualquer efeito retroativo deverá ser identificado expressamente, justificado, autorizado conforme alçada aplicável e preservado como evento posterior vinculado ao período e ao evento de origem. Critérios de reabertura e fechamento permanecem pendentes.
+142. **Identidade própria da solicitação.** Cada solicitação de correção deverá possuir identificador próprio e não reutilizável, permitindo rastrear seu ciclo de vida e reconhecer reapresentações da mesma solicitação. O identificador da solicitação será distinto do identificador do evento corretivo efetivado.
+143. **Prevenção de efeitos duplicados.** A repetição de uma confirmação ou solicitação decorrente de falha de comunicação não poderá produzir duas correções ou duas movimentações físicas para o mesmo fato. O mecanismo técnico de idempotência, a chave de deduplicação e o tratamento de colisões permanecem a especificar no âmbito do DOC-041.
+144. **Falha durante a correção.** Em caso de falha durante o processamento, o sistema deverá preservar e identificar o resultado conhecido, distinguindo ausência de efeitos, efetivação parcial e efetivação completa. A operação não poderá ser reapresentada como integralmente concluída sem confirmação; a recuperação deverá evitar duplicidade e permitir reconciliação.
+145. **Ciclo de vida da correção.** O ciclo deverá distinguir, no mínimo, solicitação, análise, autorização, efetivação, recusa e cancelamento, mantendo histórico de transições, responsáveis, datas/horas e justificativas aplicáveis. Estados intermediários adicionais e regras de transição por tipo de correção permanecem sujeitos à especificação operacional.
+146. **Critério de encerramento.** Uma correção somente poderá ser considerada encerrada após confirmação de seus efeitos e verificação dos saldos e registros dependentes, ou após registro formal das divergências remanescentes e do tratamento autorizado para sua continuidade. A reconciliação não poderá produzir ajuste silencioso nem substituir autorização de novo movimento.
+147. **Decisão formal da solicitação.** Toda solicitação de correção deverá receber uma decisão formal: aprovada, aprovada parcialmente, recusada ou cancelada.
+148. **Registro da recusa.** A recusa deverá registrar o motivo, a justificativa, o responsável pela decisão e a data/hora.
+149. **Ausência de efeitos da solicitação recusada.** Uma solicitação recusada não poderá produzir efeitos sobre o saldo, a localização ou a movimentação original.
+150. **Registro do cancelamento.** O cancelamento de uma solicitação deverá registrar quem o realizou, quando e por qual motivo.
+151. **Retirada pelo solicitante.** A solicitação poderá ser retirada pelo solicitante enquanto não tiver sido efetivada, respeitadas as regras de autorização e segregação que serão definidas na MAT-036.
+152. **Imutabilidade do evento corretivo efetivado.** Depois de efetivada uma correção, não será permitido cancelar retroativamente o evento corretivo; eventual necessidade de desfazer seus efeitos exigirá nova movimentação formal vinculada.
+153. **Precisão da aprovação.** A aprovação deverá identificar precisamente o evento original, a natureza do erro, as quantidades e os efeitos autorizados.
+154. **Limites da efetivação.** A efetivação não poderá exceder o conteúdo e os limites aprovados. Alterações relevantes na solicitação exigirão nova análise e autorização.
+155. **Conteúdo da aprovação parcial.** A aprovação parcial deverá identificar expressamente o que foi aprovado, o que foi recusado e o que permanece pendente.
+156. **Análise conjunta de solicitações concorrentes.** Solicitações concorrentes que pretendam corrigir a mesma quantidade do mesmo evento deverão ser identificadas e analisadas conjuntamente, evitando correções sobrepostas.
+157. **Prevenção de efeitos incompatíveis ou duplicados.** O sistema deverá impedir que duas solicitações aprovadas produzam efeitos incompatíveis ou duplicados sobre a mesma parcela de uma movimentação original.
+158. **Identificação de solicitações repetidas.** Quando uma solicitação nova reproduzir uma solicitação anterior já existente, o sistema deverá permitir identificar a relação e impedir processamento duplicado.
+159. **Reapreciação de matéria recusada.** Uma nova solicitação sobre matéria anteriormente recusada deverá referenciar a solicitação anterior e apresentar os novos elementos ou justificativas que fundamentam a reapreciação.
+160. **Vínculo e preservação de evidências.** Evidências e documentos apresentados para fundamentar uma correção deverão permanecer vinculados à solicitação e ao evento corretivo correspondente, preservando seu histórico.
+161. **Rastreabilidade das responsabilidades.** O histórico deverá permitir identificar separadamente quem solicitou, quem analisou, quem autorizou, quem efetivou e quem verificou a correção. Esta decisão exige rastreabilidade individual das etapas, mas não determina segregação obrigatória entre pessoas; essa definição depende da MAT-036 e das alçadas institucionais.
+162. **Estado próprio da solicitação.** Toda solicitação de correção deverá possuir estado próprio, independente do estado da movimentação original e dos efeitos patrimoniais eventualmente produzidos.
+163. **Estados mínimos do ciclo de vida.** Os estados deverão distinguir, no mínimo: solicitada, em análise, aguardando informação ou evidência, aguardando autorização, aprovada, aprovada parcialmente, recusada, cancelada, em efetivação, efetivada e encerrada.
+164. **Correspondência entre estado e situação efetiva.** O estado deverá representar a situação efetiva da solicitação, não podendo indicar aprovação, efetivação ou encerramento antes da ocorrência e confirmação correspondentes.
+165. **Registro inicial da solicitação.** A solicitação deverá iniciar no estado de solicitada, com identificação do solicitante, data/hora, evento original e descrição da correção pretendida.
+166. **Início formal da análise.** A passagem para em análise deverá registrar o início da avaliação e o responsável por essa etapa.
+167. **Espera por informações ou evidências.** Quando forem necessárias informações ou evidências adicionais, a solicitação deverá permanecer identificada como aguardando informação ou evidência, registrando o que falta e a respectiva solicitação.
+168. **Retorno à análise após complementação.** O recebimento das informações solicitadas deverá ser registrado, permitindo o retorno da solicitação à análise sem apagar o histórico da espera.
+169. **Espera por autorização.** Quando a análise estiver concluída, mas depender de autorização, a solicitação deverá passar para aguardando autorização, preservando a conclusão da análise e sua fundamentação.
+170. **Autorização delimitada.** A aprovação integral ou parcial deverá produzir uma autorização delimitada, identificando os efeitos permitidos e mantendo pendentes os itens não autorizados.
+171. **Condições para iniciar a efetivação.** A solicitação aprovada somente poderá passar para em efetivação quando as condições e validações necessárias estiverem satisfeitas.
+172. **Confirmação da efetivação.** A passagem para efetivada deverá ocorrer somente após confirmação dos efeitos corretivos e dos registros relacionados, sem confundir tentativa de execução com efetivação concluída.
+173. **Encerramento distinto da efetivação.** O encerramento deverá ser uma etapa distinta da efetivação, realizada após verificação dos resultados, das dependências e das divergências remanescentes.
+174. **Estados finais sem efeitos corretivos.** Solicitações recusadas ou canceladas deverão constituir estados finais sem efeitos corretivos, preservando integralmente a movimentação original e o histórico da solicitação.
+175. **Vedação de reabertura por edição.** Uma solicitação encerrada não poderá ser reaberta por alteração direta de seu histórico. Necessidade posterior deverá gerar nova solicitação vinculada à anterior, com justificativa.
+176. **Histórico das transições.** Toda mudança de estado deverá registrar estado anterior, estado novo, responsável, data/hora e justificativa ou motivo, preservando a sequência completa das transições.
+177. **Identificação própria da operação de efetivação.** Toda operação de efetivação corretiva deverá possuir identificação própria, vinculada à solicitação e à autorização correspondente.
+178. **Classificação das falhas por etapa.** O sistema deverá distinguir falha anterior ao início da efetivação, falha durante o processamento e falha após possível conclusão dos efeitos.
+179. **Verificação antes de concluir pela não efetivação.** Uma falha não poderá ser interpretada automaticamente como ausência de efetivação; o sistema deverá verificar o resultado antes de permitir nova tentativa.
+180. **Resultado de execução não confirmado.** Quando não for possível determinar o resultado de uma operação, a tentativa deverá permanecer identificada como execução não confirmada, sem permitir repetição que possa duplicar efeitos. Esse estado pertence à tentativa/operação de efetivação e não substitui nem altera, por si só, o estado da solicitação corretiva definido nas decisões 162 a 176.
+181. **Retomada vinculada à tentativa original.** A retomada de uma operação interrompida deverá utilizar a identificação original da tentativa, preservando o histórico da falha e da retomada.
+182. **Verificação de efeitos antes de nova tentativa.** Uma nova tentativa deverá verificar se os efeitos já foram produzidos, evitando duplicidade de movimentos, correções ou compensações.
+183. **Confirmação tardia sem duplicação.** A confirmação tardia de uma operação deverá atualizar seu resultado de forma rastreável, sem criar uma segunda efetivação.
+184. **Encaminhamento para reconciliação quando a retomada não for segura.** Se uma operação não puder ser retomada com segurança, deverá ser encaminhada para análise e reconciliação, sem correção automática do saldo.
+185. **Identificação dos registros dependentes afetados.** Falhas que afetem registros dependentes deverão identificar quais registros foram concluídos, quais permaneceram pendentes e quais precisam de reconciliação.
+186. **Ordem lógica e pré-requisitos.** A recuperação deverá preservar a ordem lógica dos eventos e impedir que registros dependentes sejam concluídos antes dos respectivos pré-requisitos.
+187. **Tratamento explícito de efetivação parcial.** Uma operação parcialmente efetivada deverá ter seus efeitos identificados individualmente, sem ser apresentada como integralmente concluída.
+188. **Compensação de efeitos parciais.** A compensação de efeitos parciais deverá exigir evento próprio, justificativa e autorização aplicável, preservando a operação original.
+189. **Registro de falhas e retomadas.** O sistema deverá registrar falhas técnicas relevantes, tentativas, retomadas, resultados e responsáveis, sem permitir que registros técnicos substituam a auditoria institucional.
+190. **Reconciliação de operações interrompidas.** A reconciliação deverá comparar o resultado esperado com os efeitos efetivamente registrados, identificando divergências sem ajuste automático.
+191. **Condição para encerramento da operação interrompida.** Uma operação interrompida somente poderá ser encerrada após confirmação de conclusão, cancelamento válido ou tratamento formal das divergências remanescentes.
+192. **Vínculo da retentativa à operação original.** Toda retentativa deverá estar vinculada à operação original e à solicitação corretiva que a originou.
+193. **Preservação dos limites da autorização.** Uma retentativa não poderá criar nova autorização nem ampliar os efeitos autorizados originalmente.
+194. **Validade das condições autorizadas.** A retentativa deverá respeitar os limites da autorização original e as condições ainda válidas no momento da execução.
+195. **Bloqueio diante de autorização inválida.** Se a autorização original tiver sido cancelada, revogada ou se tornado inválida, a retentativa deverá ser bloqueada até nova decisão formal.
+196. **Distinção entre retentativa automática e retomada humana.** O sistema deverá distinguir retentativa automática, quando tecnicamente segura e previamente autorizada pela regra aplicável, de retomada que exija intervenção humana.
+197. **Vedação de retentativa automática com resultado incerto.** Nenhuma retentativa automática poderá ocorrer quando houver dúvida sobre a efetivação dos efeitos anteriores.
+198. **Parâmetros de tentativas sujeitos à especificação.** A quantidade de tentativas e os critérios de interrupção deverão ser configuráveis e formalmente especificados, sem estabelecer agora valores numéricos.
+199. **Esgotamento sem encerramento automático da solicitação.** O esgotamento das tentativas permitidas deverá encaminhar a operação para análise, sem produzir encerramento automático da solicitação corretiva.
+200. **Registro de intervenção humana.** A intervenção humana para retomada deverá registrar responsável, justificativa, análise do resultado anterior e decisão tomada.
+201. **Revalidação antes da retomada.** A retomada deverá revalidar Tenant, autorização, integridade dos registros, dependências e condições de negócio aplicáveis.
+202. **Mudança de condições e bloqueio da retomada automática.** Alterações nas condições originais da operação deverão impedir a retomada automática quando puderem modificar os efeitos autorizados.
+203. **Cancelamento da tentativa sem efeitos implícitos sobre a solicitação.** O cancelamento de uma tentativa não poderá ser tratado como cancelamento da solicitação corretiva nem como reversão automática de efeitos já produzidos.
+204. **Preservação de tentativas abandonadas ou interrompidas.** Tentativas abandonadas ou definitivamente interrompidas deverão permanecer no histórico, com motivo, resultado conhecido e vínculos preservados.
+205. **Resultado explícito no encerramento da tentativa.** O encerramento de uma tentativa deverá registrar se houve conclusão integral, conclusão parcial, ausência de efeitos ou resultado inconclusivo.
+206. **Independência entre conclusão da tentativa e encerramento da solicitação.** A conclusão da tentativa não encerrará automaticamente a solicitação corretiva; esta deverá seguir as verificações e condições de encerramento já definidas.
+207. **Identificação própria da autorização.** Toda autorização de correção deverá possuir identificação própria e vínculo inequívoco com a solicitação, os itens e os efeitos autorizados.
+208. **Conteúdo e rastreabilidade da autorização.** A autorização deverá registrar seu escopo, limites, condições, responsável, data/hora e justificativa.
+209. **Correspondência entre autorização e execução.** A execução deverá validar se a autorização corresponde exatamente à operação e aos efeitos pretendidos.
+210. **Vedação de reutilização da autorização.** A autorização não poderá ser reutilizada para outra solicitação, outro evento original ou efeitos não abrangidos.
+211. **Histórico imutável da autorização.** A autorização deverá preservar seu histórico, inclusive alterações, restrições, cancelamentos e revogações, sem sobrescrita retroativa.
+212. **Reavaliação de alterações posteriores à autorização.** Qualquer alteração da solicitação após a autorização deverá ser avaliada para determinar se permanece dentro do escopo autorizado.
+213. **Nova autorização para ampliação material.** Alteração que amplie ou modifique materialmente os efeitos pretendidos deverá exigir nova análise e autorização formal.
+214. **Registro de alteração sem impacto material.** Alteração meramente descritiva, sem impacto sobre escopo, efeitos ou risco, deverá ser registrada sem modificar retroativamente a autorização.
+215. **Validação da autorização no momento da efetivação.** A execução deverá validar a autorização no momento da efetivação, não bastando que estivesse válida na data da análise.
+216. **Condições temporais expressas.** A autorização deverá respeitar eventuais condições temporais expressamente definidas, sem presumir prazo de validade quando não houver decisão aplicável.
+217. **Revalidação após mudança de Tenant ou contexto.** Mudança de Tenant ou de contexto operacional deverá invalidar a tentativa em curso até que o contexto correto seja novamente validado.
+218. **Vinculação da autorização ao Tenant e contexto concedentes.** A autorização deverá permanecer vinculada ao Tenant e ao contexto em que foi concedida, sem transferência automática entre Tenants.
+219. **Bloqueio por perda de condição necessária.** A perda de vínculo, permissão ou condição necessária deverá bloquear a execução ainda não efetivada, sem apagar a autorização ou o histórico.
+220. **Registro próprio de revogação ou cancelamento.** A revogação ou o cancelamento da autorização deverá produzir registro próprio, com responsável, data/hora, motivo e efeitos sobre operações pendentes.
+221. **Nova decisão após revogação.** Após revogação, qualquer continuidade deverá depender de nova decisão formal, sem reaproveitamento automático da autorização anterior.
+
+
+222. **Identificação de solicitações corretivas concorrentes.** O sistema deverá identificar solicitações corretivas simultâneas que incidam sobre a mesma movimentação original ou sobre efeitos dela dependentes.
+223. **Visibilidade de solicitações relacionadas em análise.** A existência de solicitação corretiva em análise deverá ser apresentada às demais solicitações relacionadas, sem produzir bloqueio automático não previsto.
+224. **Verificação de decisões anteriores relacionadas.** Antes da autorização, deverá ser verificado se outra solicitação relacionada já foi autorizada, efetivada, cancelada ou recusada.
+225. **Análise de incompatibilidade material.** Solicitações com efeitos incompatíveis sobre o mesmo evento ou saldo deverão ser encaminhadas para análise de conflito antes da autorização.
+226. **Respeito aos efeitos corretivos já efetivados.** Uma autorização não poderá produzir efeitos que contrariem correção ou compensação já efetivada sobre o mesmo evento, sem análise formal da relação entre elas.
+227. **Escopo da análise de conflito.** A análise de conflito deverá considerar o evento original, correções anteriores, compensações, dependências e situação atual dos registros afetados.
+228. **Registro dos elementos do conflito.** A identificação de conflito deverá registrar as solicitações envolvidas, os efeitos potencialmente incompatíveis e o responsável pela análise.
+229. **Bloqueio enquanto houver conflito material não resolvido.** Enquanto conflito material não resolvido puder alterar a validade da decisão, a efetivação deverá permanecer bloqueada.
+230. **Decisão formal de resolução do conflito.** A resolução do conflito deverá indicar qual solicitação prossegue, quais são canceladas ou ajustadas e quais autorizações precisam ser reavaliadas.
+231. **Histórico de solicitações retiradas ou alteradas.** A alteração ou retirada de uma solicitação conflitante deverá ser registrada sem apagar sua participação no histórico do conflito.
+232. **Revalidação dos registros relacionados antes da efetivação.** A efetivação deverá revalidar a situação dos registros relacionados para impedir que mudanças ocorridas após a autorização produzam efeitos incompatíveis.
+233. **Proteção contra concorrência na efetivação.** A verificação de conflito e a efetivação deverão possuir proteção contra concorrência que permita duplicidade ou aplicação de decisões incompatíveis.
+234. **Mudança de condição entre validação e efetivação.** Se a condição dos registros mudar entre a validação e a efetivação, a operação deverá ser interrompida ou reavaliada antes de produzir efeitos.
+235. **Preservação dos eventos confirmados na resolução de conflito.** A resolução de conflito não poderá alterar retroativamente movimentações confirmadas; eventuais correções deverão utilizar novos eventos vinculados aos originais.
+236. **Encerramento rastreável do conflito.** O encerramento de conflito deverá preservar análise, decisão, autorizações, solicitações relacionadas, efeitos efetivados e justificativas, com rastreabilidade completa.
+
+
+237. **Identificação de dependências das solicitações corretivas.** Toda solicitação corretiva deverá identificar os registros e eventos dos quais depende para produzir seus efeitos.
+238. **Classificação das relações entre registros.** O sistema deverá distinguir dependências obrigatórias de relações meramente informativas entre registros.
+239. **Validação dos pré-requisitos obrigatórios.** Uma correção não poderá ser efetivada enquanto seus pré-requisitos obrigatórios não estiverem concluídos e válidos.
+240. **Análise dos efeitos sobre operações posteriores.** A análise deverá identificar se a correção pretendida altera a validade ou os efeitos de operações posteriores.
+241. **Identificação de operações posteriores dependentes.** Operações posteriores dependentes de evento sob correção deverão ser identificadas antes da autorização.
+242. **Análise, sem cancelamento automático, das operações posteriores.** A existência de operações posteriores não implicará cancelamento automático; deverá haver análise dos efeitos e das alternativas de tratamento.
+243. **Análise de dependências diretas e indiretas.** A análise deverá considerar dependências diretas e indiretas, evitando limitar a avaliação apenas ao primeiro evento relacionado.
+244. **Respeito à ordem lógica das dependências.** A ordem de tratamento deverá respeitar as dependências identificadas e impedir a efetivação de efeitos incompatíveis com seus pré-requisitos.
+245. **Registro da sequência necessária à efetivação.** Quando uma correção exigir tratamento prévio de registros dependentes, a solicitação deverá registrar essa sequência como condição de efetivação.
+246. **Bloqueio por dependência não satisfeita.** A impossibilidade de concluir uma dependência deverá manter bloqueados os efeitos que dela dependam, sem produzir conclusão fictícia.
+247. **Reavaliação após mudança de dependência.** A alteração do estado de uma dependência após a autorização deverá provocar reavaliação antes da efetivação.
+248. **Rastreabilidade entre eventos relacionados.** A correção deverá preservar a rastreabilidade entre o evento original, os eventos dependentes e os novos eventos corretivos ou compensatórios.
+249. **Reconciliação do conjunto de efeitos relacionados.** A reconciliação deverá avaliar o conjunto de efeitos relacionados, não apenas o registro diretamente corrigido.
+250. **Registro das condições das dependências no encerramento.** O encerramento da solicitação deverá registrar quais dependências foram satisfeitas, recusadas, canceladas ou permaneceram pendentes.
+251. **Vedação de declaração de consistência integral com dependências pendentes.** A conclusão de uma correção não deverá declarar consistência integral quando ainda houver efeitos dependentes sem tratamento ou reconciliação.
+
+
+252. **Critérios prévios de encerramento.** Toda solicitação corretiva deverá possuir critérios de encerramento definidos antes de sua conclusão.
+253. **Abrangência dos critérios de encerramento.** Os critérios de encerramento deverão considerar os efeitos físicos, operacionais, financeiros e cadastrais envolvidos, conforme aplicabilidade.
+254. **Distinção entre efeitos realizados e não realizados.** A conclusão deverá distinguir efeitos efetivamente realizados daqueles apenas autorizados, planejados ou pendentes.
+255. **Verificação dos efeitos autorizados.** O encerramento deverá verificar se todos os efeitos autorizados foram efetivados ou formalmente tratados como não realizados.
+256. **Bloqueio de encerramento com efeitos obrigatórios sem confirmação.** A solicitação não poderá ser encerrada como concluída enquanto houver efeito obrigatório sem confirmação ou reconciliação.
+257. **Identificação da conclusão parcial.** A conclusão parcial deverá ser identificada expressamente, indicando efeitos concluídos e pendências remanescentes.
+258. **Vínculo das evidências aos efeitos corretivos.** A solicitação deverá preservar evidências suficientes para demonstrar o fundamento, a autorização, a execução e o resultado de cada efeito corretivo.
+259. **Evidências vinculadas sem substituir registros oficiais.** As evidências deverão ser vinculadas aos eventos e às tentativas correspondentes, sem substituir os registros operacionais oficiais.
+260. **Bloqueio por insuficiência de evidência obrigatória.** A ausência ou insuficiência de evidência obrigatória deverá impedir a declaração de conclusão integral.
+261. **Registro formal do encerramento.** O encerramento deverá registrar responsável, data/hora, justificativa, resultado e situação final de cada efeito tratado.
+262. **Reconstrução do estado anterior e resultante.** A conclusão deverá permitir reconstruir o estado anterior, os efeitos corretivos realizados e o estado resultante.
+263. **Reconciliação final multidimensional.** A reconciliação final deverá considerar saldos, registros dependentes, obrigações e compensações aplicáveis, sem presumir equivalência entre eles.
+264. **Preservação de divergências remanescentes.** Divergências remanescentes deverão permanecer identificadas e vinculadas ao tratamento pendente, sem serem ocultadas pelo encerramento administrativo.
+265. **Preservação dos registros e evidências anteriores.** O encerramento não poderá apagar, sobrescrever ou alterar retroativamente solicitações, autorizações, tentativas, eventos ou evidências anteriores.
+266. **Declaração delimitada de conclusão integral.** A declaração de conclusão integral deverá indicar expressamente o escopo verificado e as limitações que ainda permaneçam fora dele.
+
+
+267. **Vedação de reabertura por edição.** Solicitação corretiva encerrada não deverá ser reaberta por simples edição de seu conteúdo original.
+268. **Registro próprio de erro, omissão ou nova evidência.** A identificação de erro, omissão ou nova evidência após o encerramento deverá gerar registro próprio vinculado à solicitação anterior.
+269. **Fundamentação da reapreciação.** A reapreciação deverá indicar expressamente o motivo, os fatos novos e os registros potencialmente afetados.
+270. **Ausência de alteração automática da decisão anterior.** A existência de nova evidência não deverá alterar automaticamente a decisão ou os efeitos da solicitação encerrada.
+271. **Verificação dos efeitos anteriores.** A reapreciação deverá verificar se os efeitos anteriores permanecem válidos, se exigem correção adicional ou se precisam de reconciliação.
+272. **Identidade e autorização próprias da nova solicitação.** A nova solicitação deverá preservar vínculo com a anterior, sem reutilizar sua identidade, autorização ou tentativa de efetivação.
+273. **Análise multidimensional dos efeitos já produzidos.** A análise deverá considerar os efeitos físicos, operacionais, financeiros e cadastrais já produzidos pela solicitação encerrada.
+274. **Consideração de efeitos irreversíveis ou consumados.** A existência de efeitos irreversíveis ou já consumados deverá ser explicitamente considerada antes de autorizar qualquer correção adicional.
+275. **Vedação de presumir reversibilidade.** A reapreciação não poderá presumir que a reversão física ou financeira ainda seja possível apenas porque o registro original foi corrigido.
+276. **Novos eventos para correções posteriores.** Toda correção posterior deverá utilizar novos eventos, vinculados aos registros anteriores e às respectivas justificativas.
+277. **Reavaliação de conflitos, dependências e autorizações.** A nova análise deverá identificar conflitos, dependências e autorizações anteriores que possam ser afetados pela reapreciação.
+278. **Registro da manutenção da decisão anterior.** Se a reapreciação não alterar o resultado anterior, a decisão de manutenção deverá ser formalmente registrada e justificada.
+279. **Nova solicitação para ação adicional.** Se a reapreciação identificar necessidade de nova ação, deverá ser aberta solicitação própria, sujeita às regras vigentes de análise e autorização.
+280. **Histórico completo da reapreciação.** O histórico deverá permitir distinguir a solicitação original, a reapreciação, as decisões posteriores e os efeitos efetivamente produzidos.
+281. **Preservação do encerramento anterior.** A reapreciação deverá preservar o encerramento anterior como fato histórico, sem substituí-lo ou apagá-lo.
+
+
+282. **Registro próprio da ocorrência posterior.** Toda ocorrência identificada após o encerramento de uma correção deverá receber registro próprio, com identificação e data/hora de conhecimento.
+283. **Classificação da natureza da ocorrência.** O registro deverá distinguir erro novo, omissão anterior, evidência superveniente e divergência decorrente de efeitos já produzidos.
+284. **Vínculo com registros potencialmente relacionados.** A ocorrência deverá identificar os registros, eventos, solicitações e encerramentos potencialmente relacionados.
+285. **Avaliação inicial de risco e impacto.** A avaliação inicial deverá determinar se há risco de novos efeitos físicos, operacionais, financeiros ou cadastrais incompatíveis.
+286. **Medidas preventivas sem alteração patrimonial presumida.** A identificação de risco deverá permitir a adoção de medidas preventivas autorizadas, sem presumir que a ocorrência, por si só, autorize alterar saldos ou movimentações.
+287. **Rastreabilidade das medidas preventivas.** Medidas preventivas deverão possuir registro próprio, justificativa, responsável, escopo e duração ou condição de encerramento, quando aplicável.
+288. **Abrangência e Tenants potencialmente afetados.** A ocorrência deverá ser classificada quanto à abrangência dos registros e Tenants potencialmente afetados, sem presumir impacto além das evidências disponíveis.
+289. **Separação entre fatos, hipóteses e pendências.** A análise deverá distinguir fatos confirmados, hipóteses, informações pendentes e conclusões ainda não verificadas.
+290. **Preservação das evidências desde a identificação.** Evidências relacionadas deverão ser preservadas desde a identificação da ocorrência, mantendo origem, vínculo, responsável e histórico de inclusão.
+291. **Registro de insuficiência de evidência.** A ausência de evidência suficiente deverá ser registrada como limitação da análise, sem ser interpretada como prova de inexistência do problema.
+292. **Encaminhamento fundamentado da ocorrência.** A ocorrência deverá indicar se exige reapreciação da solicitação anterior, nova solicitação corretiva ou apenas acompanhamento, com justificativa.
+293. **Individualização de registros e contextos.** Quando houver múltiplas solicitações ou Tenants potencialmente afetados, a análise deverá preservar a individualização dos respectivos registros e contextos.
+294. **Rastreabilidade das comunicações.** A comunicação da ocorrência aos responsáveis deverá registrar destinatários, conteúdo essencial, responsável pela comunicação e data/hora, conforme regras institucionais aplicáveis.
+295. **Encerramento formal da triagem.** O encerramento da ocorrência de triagem deverá registrar a classificação final, as decisões tomadas, os encaminhamentos e as pendências remanescentes.
+296. **Distinção entre triagem e resolução.** O encerramento da triagem não deverá ser confundido com a resolução do erro, a efetivação de correção ou a reconciliação dos efeitos afetados.
+
+## 3. Pendências que bloqueiam a especificação física e operacional do estoque
+
+| ID | Matéria pendente | Documento(s) principal(is) | Impacto |
+|---|---|---|---|
+| EST-P01 | Modelo definitivo das dimensões do estoque, estados, precedência e transições, evitando dupla dedução entre bloqueio, reserva, separação e custódia | DOC-015 | Bloqueia máquina de estados e cálculo de disponibilidade |
+| EST-P02 | Unidade de controle do produto: unidade de medida, tamanho/variação, lote e eventual número de série; definir quais dimensões são obrigatórias por tipo de produto | DOC-015, DOC-022, DOC-025 | **Parcialmente resolvida:** variações comercializáveis terão identificação e saldo próprios; unidade de medida definida por produto; conversões explícitas; fracionamento e precisão condicionados/configurados por produto; lote configurável. Permanecem pendentes embalagens e kits, versionamento e alteração de conversões, critérios para variações não dimensionais, número de série e critérios objetivos para exigir/ativar lote por produto. A identificação única por Tenant, a geração automática do código interno e a não reutilização foram decididas; identificadores externos complementares poderão ser cadastrados. Permanecem pendentes os formatos concretos, regras de unicidade/colisão dos identificadores externos e critérios técnicos para combinação/versionamento de atributos. |
+| EST-P03 | Catálogo e hierarquia de localizações; identificação de locais, guarda externa e custodiante; granularidade necessária | DOC-022, DOC-025 | Bloqueia saldo por local, transferências e inventário |
+| EST-P04 | Ciclo de aquisição/recebimento: estados técnicos, documentos obrigatórios por modalidade, critérios detalhados de conferência/aceite e tratamento de entradas excepcionais | DOC-022, DOC-021, DOC-024 | **Parcialmente resolvida:** decisões 82–91 e 99–101 definem distinção entre aquisição e recebimento, origem, vínculo, parcelas, validação, divergências, avarias, rastreabilidade, cancelamento parcial, procedimento de doação e exigência de justificativa/evento/autorização para entradas excepcionais. Permanecem pendentes estados técnicos, documentos e campos obrigatórios por modalidade, critérios detalhados de aceite, catálogo de modalidades excepcionais e alçadas aplicáveis. Devolução a fornecedor foi detalhada nas decisões 92–98 e permanece relacionada a EST-P06 e FIN-P05/06. |
+| EST-P05 | Fórmula operacional definitiva de disponibilidade e tratamento de sobreposição entre unidades bloqueadas, comprometidas, em separação ou sob custódia | DOC-015, DOC-022, DOC-025 | Bloqueia atendimento e prevenção de dupla destinação |
+| EST-P06 | Regras de retorno de fornecedor e de cliente, inspeção, recuperação, avaria e destino das unidades devolvidas | DOC-021, DOC-022, DOC-024 | **Parcialmente resolvida:** decisões 92–97 definem devolução a fornecedor como evento próprio vinculado à aquisição/recebimento, admitem devolução parcial, exigem bloqueio prévio, preservam o recebimento original e distinguem ocorrência de avaria de baixa física. Permanecem pendentes critérios de inspeção/aceite, estados intermediários, comprovantes e responsáveis pela confirmação da saída, tratamento de devoluções de clientes, recuperação e destino final das unidades. |
+| EST-P07 | Efeito de devoluções e ajustes no Custo Médio, precisão interna e arredondamento | DOC-021, DOC-022, DOC-024, DOC-025 | Bloqueia valorização confiável de saídas e saldos |
+| EST-P08 | Processo de perda: etapas, evidências, apuração, critérios de caracterização, documentos e registro de não retorno | DOC-021, DOC-024, DOC-025, DOC-026 | Bloqueia baixa patrimonial excepcional e efeitos financeiros |
+| EST-P09 | Ajustes ordinários: motivos, classificação, limites, materialidade, aprovação e eventual dupla autorização | DOC-024, DOC-025, MAT-036 | **Parcialmente resolvida:** decisões 107, 109 e 111 estabelecem que divergência não ajusta saldo automaticamente, que o ajuste será novo movimento vinculado ao inventário/divergência com justificativa e rastreabilidade, e que a autorização seguirá alçadas e segregação institucionais. Permanecem pendentes motivos e classificações completas, limites, materialidade, perfis, permissões, dupla autorização e alçadas, dependentes da MAT-036. |
+| EST-P10 | Inventário: responsáveis, dupla contagem, critérios de recontagem, classificação de divergências e retenção dos registros | DOC-025 | **Parcialmente resolvida:** decisões 100 e 102–110 definem inventário de abertura, identificação própria, abertura formal, escopo geral/parcial, dados da contagem por produto/variação/lote/localização, inclusão de custódia externa, separação de quantidades físicas/comprometidas/bloqueadas, divergência sem ajuste automático, recontagem rastreável, ajuste como movimento próprio e preservação do histórico. Permanecem pendentes dupla contagem, critérios de materialidade e obrigatoriedade de recontagem, classificação de divergências, política de retenção e detalhamento das responsabilidades. |
+| EST-P11 | Corte do inventário: tratamento técnico de concorrência, movimentações excepcionais, bloqueios e reconciliação do saldo esperado | DOC-025, DOC-041 | **Parcialmente resolvida:** decisões 102–110 exigem escopo e abertura formal, preservação do snapshot/corte aplicável, registro de movimentações posteriores, conciliação para o momento da contagem e trilha completa de divergências/recontagens/ajustes. Permanecem pendentes mecanismos técnicos de concorrência, bloqueios operacionais, tratamento de exceções e integridade transacional do corte. |
+| EST-P12 | Prevenção técnica de saldo negativo e concorrência entre saídas, reservas, transferências e ajustes | DOC-015, DOC-022, DOC-025, DOC-041 | Bloqueia integridade transacional |
+| EST-P13 | Tratamento de doações, produtos gratuitos e procedimentos comerciais/operacionais específicos para produtos descontinuados | DOC-021, DOC-022, DOC-024, MAT-036 | **Parcialmente resolvida:** a v1.4 define preservação do estoque remanescente, das operações preexistentes e a reativação explícita. Permanecem pendentes doações, produtos gratuitos, procedimento autorizado para venda/destinação do saldo remanescente e alçadas/permissões aplicáveis. |
+| EST-P14 | Especificação operacional e técnica de identidade dos eventos, correções/compensações, idempotência, reconstrução histórica, integridade da auditoria, retenção, concorrência, dependências e encerramento das correções | DOC-017, DOC-022, DOC-024, DOC-025, DOC-041 | **Parcialmente resolvida:** decisões 112–266 estabelecem identidade e conteúdo dos eventos, vínculo e preservação do original, classificação e ciclo de vida das correções, operações e tentativas de efetivação, limites e condições das autorizações e retentativas, identificação e resolução conceitual de conflitos, dependências diretas e indiretas, pré-requisitos, ordem lógica, revalidação, reconciliação conjunta, critérios de encerramento, distinção entre efeitos realizados e pendentes, conclusão parcial, vínculo e suficiência de evidências, preservação de divergências e declaração delimitada de conclusão. Permanecem pendentes a matriz completa de estados e transições, critérios técnicos de concorrência, atomicidade e proteção contra duplicidade, modelagem e avaliação técnica de dependências, mecanismos de idempotência/deduplicação, formatos e critérios de evidências, política de retenção, alçadas e segregação, reconstrução/reconciliação e garantias técnicas de integridade da auditoria, conforme DOC-017, DOC-022, DOC-024, DOC-025 e DOC-041. |
+
+## 4. Pendências de integração comercial, financeira e econômica
+
+Estas matérias não devem ser resolvidas artificialmente dentro da máquina de estoque, mas precisam ser harmonizadas para que os eventos de estoque não gerem efeitos comerciais ou financeiros indevidos.
+
+| ID | Matéria pendente | Documento(s) principal(is) | Dependência |
+|---|---|---|---|
+| FIN-P01 | Momento e unidade de geração da obrigação financeira | DOC-023, DOC-026 | Regra comercial e individualização por associado |
+| FIN-P02 | Critérios de confirmação do pagamento e conciliação | DOC-026 | Evidências, responsáveis e fluxo financeiro |
+| FIN-P03 | Vencimento, prazo, inadimplência e estados financeiros | DOC-026 | Política financeira do Tenant |
+| FIN-P04 | Tratamento de pagamento excedente, créditos e transferência de crédito | DOC-024, DOC-026 | Titularidade, escopo e autorização |
+| FIN-P05 | Forma, prazo e procedimento de restituição ao pagador | DOC-024, DOC-026 | Evento de devolução financeira e conciliação |
+| FIN-P06 | Política de cancelamento após pagamento e efeitos sobre obrigação, crédito, estorno e restituição | DOC-023, DOC-024, DOC-026 | Regras comerciais e financeiras |
+| FIN-P07 | Momento de reconhecimento da venda e da receita, inclusive pagamento posterior e entrega parcial | DOC-021, DOC-023, DOC-026 | Política econômica/contábil |
+| FIN-P08 | Efeitos de devoluções, perdas, avarias e ajustes sobre receita, custo e resultado | DOC-021, DOC-023, DOC-024, DOC-026 | Política econômica/contábil |
+| FIN-P09 | Descontos, preços excepcionais, doações e produtos recebidos gratuitamente | DOC-021, DOC-023, DOC-024 | Política comercial e de custo |
+| FIN-P10 | Estornos, reabertura e conciliação de operações concluídas | DOC-024, DOC-026 | Política financeira e segregação |
+
+## 5. Pendências de autoridade e segregação
+
+A MAT-036 mestre v0.1 permanece preservada e as revisões de trabalho não constituem matriz definitiva. Portanto, as seguintes matérias não podem ser inferidas dos nomes dos perfis ou das responsabilidades conceituais:
+
+1. atribuição definitiva de permissões para reservar, liberar, separar, entregar, ajustar, inventariar, classificar avaria e efetivar perda;
+2. alçadas e limites para ajustes ordinários;
+3. composição e independência da dupla custódia para perda e demais operações críticas;
+4. responsáveis pela contagem, recontagem, aprovação e encerramento de inventário;
+5. segregação entre execução física, autorização, confirmação e auditoria;
+6. escopos organizacionais e de dados aplicáveis a cada operação.
+
+A dupla custódia da perda já foi definida conceitualmente pelo proprietário, mas a tradução em perfis, permissões, escopos e controles técnicos depende da conclusão da MAT-036 e das pendências PEN-009, PEN-010 e PEN-011.
+
+## 6. Sequência de consolidação proposta
+
+1. **Consolidar o modelo físico:** unidade de controle, variações/lotes, localizações, dimensões, disponibilidade e reserva.
+2. **Consolidar entradas e saídas:** aquisição, recebimento, transferências, separação, guarda, entrega/baixa, devolução e perda.
+3. **Consolidar custo e integridade:** Custo Médio, devoluções, ajustes, estoque negativo e concorrência.
+4. **Consolidar inventário:** periodicidade, corte, contagem, recontagem, conciliação, ajustes e retenção.
+5. **Harmonizar os eventos financeiros/comerciais:** obrigação, pagamento, venda, receita, estorno, crédito e restituição.
+6. **Compatibilizar alçadas:** MAT-036, segregação de funções e auditoria.
+7. **Emitir revisões integrais dos sete documentos**, preservando as versões v0.1 e as minutas delta v0.2. As versões integrais permanecerão como minutas para revisão e aprovação do proprietário; não serão tratadas como documentos oficiais aprovados antes dessa aprovação.
+8. **Revisar a coerência cruzada** entre DOC-015 e DOC-021 a DOC-026, documentos mestres e backlog. Somente após deliberação e aprovação formal das regras aplicáveis poderá ser avaliada a autorização de implementação.
+
+## 7. Critério de bloqueio de implementação
+
+A implementação do fluxo de estoque permanece **NÃO AUTORIZADA** enquanto:
+- existirem pendências EST-P01 a EST-P12 que afetem saldo, disponibilidade, reserva, movimentação, devolução, perda ou inventário;
+- permanecerem sem solução os requisitos bloqueadores de integridade, idempotência, prevenção de duplicidade, tratamento de falhas e reconciliação registrados na EST-P14;
+- regras financeiras/comerciais pendentes forem necessárias para determinar os efeitos de entrega, cancelamento, perda, restituição ou reconhecimento econômico;
+- alçadas críticas não estiverem compatibilizadas com a MAT-036;
+- as revisões integrais não tiverem sido revisadas e aprovadas pelo proprietário.
+
+Este mapa não altera o Roadmap Mestre, não antecipa gates e não autoriza início de implementação por sua publicação.
+
+## 8. Fontes consultadas e ressalvas de leitura
+
+Foram consultados no repositório institucional:
+- quatro RTFs correspondentes aos documentos mestres 000_1 a 000_4, como apoio de leitura;
+- DOC-015 e DOC-021 a DOC-026 em extrações TXT disponíveis;
+- Consolidação de Trabalho do Fluxo de Estoque v0.1;
+- ADENDO-FLUXO-ESTOQUE-001 v0.1;
+- revisões de trabalho DOC-015, DOC-022 e DOC-025 v0.2;
+- MAT-036 revisões de trabalho v0.2 a v0.5 e índice documental;
+- Backlog Controlado F1 e Roadmap institucional.
+
+Os PDFs dos quatro documentos mestres permanecem as fontes oficiais. A consulta textual aos RTFs e às extrações TXT serviu como apoio; não se declara nesta revisão uma validação visual/integral de cada página dos PDFs. As extrações TXT não substituem os PDFs nem integram a baseline documental oficial.
+
+**Conclusão:** o fluxo já possui decisões conceituais relevantes aprovadas, mas ainda existem pendências de especificação física, financeira, econômica e de autoridade. A consolidação integral e a resolução das pendências bloqueadoras precedem qualquer implementação.
+
+
+
+Para a atualização v1.15, foram reconsultados o Mapa v1.14, as quatro cópias RTF dos documentos mestres, DOC-015 revisão de trabalho v0.2, DOC-022 revisão de trabalho v0.2, DOC-025 revisão de trabalho v0.2, a Consolidação de Trabalho do Fluxo de Estoque v0.1, o Adendo de Harmonização v0.1, o Backlog Controlado F1 v1.3 e o índice `docs/README.md`. Os PDFs mestres permanecem as fontes oficiais; a recuperação nesta operação confirmou sua presença no repositório, mas não constituiu leitura integral validada de seu conteúdo.
+
+
+Para a atualização v1.16, foram reconsultados os quatro RTFs dos documentos mestres, o Mapa v1.15, a Consolidação de Trabalho do Fluxo de Estoque v0.1, o Adendo de Harmonização v0.1, as revisões de trabalho DOC-015 v0.2, DOC-022 v0.2 e DOC-025 v0.2, o Backlog Controlado F1 v1.3 e o índice `docs/README.md`. Os PDFs mestres permanecem fontes oficiais; sua presença foi confirmada, mas não houve validação de leitura integral de seu conteúdo nesta operação.
+
+
+Para a atualização v1.17, foram reconsultados os quatro RTFs dos documentos mestres, o Mapa v1.16, a Consolidação de Trabalho do Fluxo de Estoque v0.1, o Adendo de Harmonização v0.1, as revisões de trabalho DOC-015 v0.2, DOC-022 v0.2 e DOC-025 v0.2, o Backlog Controlado F1 v1.3 e o índice `docs/README.md`. Os PDFs mestres permanecem fontes oficiais; sua presença foi confirmada, mas não houve validação de leitura integral de seu conteúdo nesta operação.
+
+
+Para a atualização v1.18, foram reconsultados os quatro RTFs dos documentos mestres, o Mapa v1.17, a Consolidação de Trabalho do Fluxo de Estoque v0.1, o Adendo de Harmonização v0.1, as revisões de trabalho DOC-015 v0.2, DOC-021 v0.2, DOC-022 v0.2, DOC-024 v0.2, DOC-025 v0.2 e DOC-026 v0.2, os textos DOC-017 v0.1 e DOC-041 v0.1, o Backlog Controlado F1 v1.3 e o índice `docs/README.md`. Os PDFs mestres permanecem fontes oficiais; sua presença foi confirmada, mas não houve validação de leitura integral de seu conteúdo nesta operação.
+
+
+Para a atualização v1.19, foram reconsultados os quatro RTFs dos documentos mestres, o Mapa v1.18, a Consolidação de Trabalho do Fluxo de Estoque v0.1, o Adendo de Harmonização v0.1, as revisões de trabalho DOC-015 v0.2, DOC-021 v0.2, DOC-022 v0.2, DOC-024 v0.2, DOC-025 v0.2 e DOC-026 v0.2, os textos DOC-017 v0.1 e DOC-041 v0.1, o Backlog Controlado F1 v1.3 e o índice `docs/README.md`. Os PDFs mestres permanecem fontes oficiais; sua presença foi confirmada, mas não houve validação de leitura integral de seu conteúdo nesta operação.
+
+
+Para a atualização v1.20, foram reconsultados os quatro RTFs dos documentos mestres, o Mapa v1.19, a Consolidação de Trabalho do Fluxo de Estoque v0.1, o Adendo de Harmonização v0.1, as revisões de trabalho DOC-015 v0.2, DOC-022 v0.2, DOC-024 v0.2 e DOC-025 v0.2, os textos DOC-017 v0.1 e DOC-041 v0.1, o Backlog Controlado F1 v1.3 e o índice `docs/README.md`. Os PDFs mestres permanecem fontes oficiais; sua presença foi confirmada, mas não houve validação de leitura integral de seu conteúdo nesta operação.
+
+## 9. Histórico de deliberações
+
+### v1.20 — Ciclo de vida e controle das correções
+
+O proprietário aprovou conjuntamente as decisões 132 a 146:
+
+1. Classificar a natureza do erro (cadastral, quantitativo, localização, unidade, origem ou efeito físico).
+2. Diferenciar correção cadastral sem efeito patrimonial de correção que altera quantidade/localização, sem dispensar auditoria.
+3. Manter solicitação própria, separada da efetivação, com análise e autorização prévias.
+4. Não produzir efeitos antes da autorização e efetivação; não apresentar solicitação pendente como concluída.
+5. Manter correção pendente quando houver dependências não conciliadas, sem efeitos parciais silenciosos.
+6. Tratar registros dependentes por eventos/registros próprios relacionados, sem cancelamento ou reprocessamento automático presumido.
+7. Aplicar validações de Tenant, produto, variação, lote, unidade, precisão, localização, quantidade e estado.
+8. Impedir transferência ou compensação de efeitos entre Tenants.
+9. Distinguir instante do fato físico, solicitação, autorização e efetivação.
+10. Impedir alteração silenciosa de períodos encerrados; efeitos retroativos exigem identificação, justificativa e autorização, permanecendo critérios de reabertura pendentes.
+11. Atribuir identificador próprio e não reutilizável à solicitação, distinto do evento corretivo.
+12. Impedir efeitos duplicados por repetição de solicitações/confirmações; mecanismo técnico permanece pendente no DOC-041.
+13. Distinguir falha sem efeitos, efetivação parcial e completa, com recuperação sem duplicidade.
+14. Registrar ciclo de vida mínimo: solicitação, análise, autorização, efetivação, recusa e cancelamento.
+15. Encerrar somente após confirmação dos efeitos e reconciliação, ou registro formal de divergências remanescentes e tratamento autorizado.
+
+A EST-P14 permanece parcialmente resolvida. Não foram definidos mecanismos técnicos de idempotência, deduplicação, transação/recuperação, estados detalhados, critérios de reabertura de períodos, política de retenção ou alçadas/permissões. PEN-009, PEN-010 e PEN-011 e a MAT-036 permanecem aplicáveis.
+
+A atualização complementa DOC-017 (autorização, integridade de transições e auditoria), DOC-022 (movimentos e localização), DOC-024 (eventos corretivos e exceções), DOC-025 (ajustes e reconciliação) e DOC-041 (idempotência, falhas, retentativas e reconciliação). Não altera esses documentos originais nem autoriza implementação do fluxo de estoque.
+
+
+
+### v1.19 — Correção, reversão, compensação e reconciliação de movimentações
+
+O proprietário aprovou conjuntamente as decisões 122 a 131:
+
+1. Toda correção identifica expressamente o evento original por seu identificador.
+2. O evento original permanece preservado e consultável; a correção não apaga, substitui ou oculta o fato histórico.
+3. O tratamento indica correção integral ou parcial e registra a quantidade abrangida e remanescente.
+4. Correções acumuladas não podem ultrapassar a quantidade passível de correção do evento original, considerando correções/compensações anteriores e a natureza do evento.
+5. Toda correção registra motivo, justificativa, responsável, data/hora, quantidade e autorização aplicável.
+6. Antes da correção, são identificados eventos e operações dependentes, cujo tratamento deverá manter coerência e rastreabilidade.
+7. É vedada edição direta de movimentação confirmada, mesmo quando o erro é identificado imediatamente.
+8. A reversão é evento próprio e reflete o fato físico efetivo; não presume retorno de item que não retornou e não mistura efeitos comerciais/financeiros.
+9. A compensação é evento independente, identificado, justificado e vinculado ao original e à correção.
+10. Após correção/compensação, deve ser possível reconciliar saldos e registros dependentes, documentando resultado e divergências remanescentes, sem correção silenciosa.
+
+A EST-P14 permanece parcialmente resolvida. As decisões não estabelecem alçadas, perfis, permissões, critérios completos de correção, estados/transições técnicos, idempotência, política de retenção ou mecanismos de integridade. A reconciliação não substitui autorização para novo movimento.
+
+A atualização complementa DOC-017 (proteção de alterações e auditoria), DOC-024 (cancelamentos, devoluções, estornos e exceções), DOC-025 (ajustes e conciliação) e DOC-041 (reconciliação, idempotência e prevenção de duplicidade). Não altera esses documentos originais nem MAT-036, não encerra pendências bloqueadoras e não autoriza implementação do fluxo de estoque.
+
+
+
+### v1.18 — Identidade, rastreabilidade e integridade das movimentações
+
+O proprietário aprovou conjuntamente as decisões 112 a 121:
+
+1. Cada movimentação terá identificador próprio e único por Tenant.
+2. O registro conterá os dados essenciais conforme sua natureza: tipo, produto, variação, lote quando aplicável, quantidade, unidade, origem/destino quando pertinentes, data/hora e responsável.
+3. Movimentações serão vinculadas ao evento de origem quando aplicável, mantendo a distinção entre eventos físicos, comerciais e financeiros.
+4. Movimentações confirmadas não serão apagadas, sobrescritas ou alteradas retroativamente; correções ocorrerão por novos eventos corretivos, de reversão ou compensação, vinculados ao original.
+5. O histórico deverá permitir reconstruir saldos por produto, variação, lote quando aplicável e localização em determinado momento.
+6. Quantidade originalmente informada, unidade de origem e conversão explícita aplicada permanecerão rastreáveis.
+7. Eventos ordinários exigirão quantidade estritamente positiva; direção e efeito no saldo decorrerão do tipo de evento, não de sinal negativo.
+8. Alterações cadastrais posteriores não reescreverão movimentações históricas.
+9. Transferências preservarão a saída, o trânsito e o recebimento, sem duplicidade nem antecipação do saldo no destino.
+10. A trilha de auditoria identificará criação, confirmação, cancelamento, correção/compensação, responsáveis e data/hora, respeitando as regras de acesso e retenção ainda pendentes.
+
+A decisão 121 reforça os princípios já previstos no DOC-017 sobre auditoria independente do estado operacional e proteção dos registros. As decisões 114–116 e 120 complementam os vínculos entre eventos e a reconstrução de saldos já tratados conceitualmente no DOC-022 e no DOC-041. A EST-P14 é incluída como pendência parcial para detalhamento operacional e técnico de estados, correções, idempotência, duplicidade, reconciliação, integridade e retenção.
+
+A v1.18 não define tecnologia, modelo físico de dados, mecanismo de auditoria, política de retenção, idempotência técnica ou alçadas. Não altera MAT-036, não encerra pendências bloqueadoras e não autoriza implementação do fluxo de estoque.
+
+
+
+### v1.17 — Inventário, divergências, recontagem e ajustes
+
+O proprietário aprovou conjuntamente as decisões 102 a 111:
+
+1. Todo inventário terá identificador próprio e abertura formal com escopo, data, responsável e localizações abrangidas.
+2. O inventário poderá ser geral ou parcial, por produto, categoria e/ou localização, com abrangência registrada.
+3. A contagem identificará produto, variação, lote quando habilitado, localização, quantidade e unidade/precisão aplicáveis.
+4. O estoque em custódia externa integrará o inventário, identificando referência de guarda e custodiante, com distinção entre confirmação física e evidência documental.
+5. Quantidade física, comprometida/reservada e bloqueada permanecerão dimensões separadas; contagem não libera reserva ou bloqueio.
+6. Divergências serão registradas para análise, sem alteração automática de saldo ou caracterização automática de perda.
+7. Recontagens poderão ser exigidas, com registro e vínculo à contagem original; critérios de exigência permanecem pendentes.
+8. Ajustes serão novos movimentos vinculados ao inventário e à divergência, justificados e rastreáveis, sem sobrescrita ou alteração retroativa.
+9. O encerramento preservará abertura, escopo, corte/snapshot, contagens, recontagens, divergências, análises, decisões, ajustes e responsáveis.
+10. Aprovação e execução de ajustes observarão alçadas e segregação institucionais, sem definir perfis ou permissões ainda pendentes na MAT-036.
+
+EST-P09, EST-P10 e EST-P11 passam a parcialmente resolvidas, mantendo suas pendências remanescentes. A versão não define critérios de materialidade, dupla contagem, regras completas de recontagem, perfis, permissões, dupla autorização ou alçadas. Não altera MAT-036, não encerra pendências bloqueadoras e não autoriza implementação do fluxo de estoque.
+
+
+
+### v1.16 — Devolução a fornecedor, avarias, doações e inventário de abertura
+
+O proprietário aprovou conjuntamente as decisões 92 a 101:
+
+1. Devolução a fornecedor como evento próprio vinculado à aquisição e ao recebimento de origem.
+2. Admissão de devolução parcial, individualizada por produto, variação, lote quando aplicável e quantidade.
+3. Bloqueio dos itens destinados à devolução antes da saída física.
+4. Registro da saída física somente após confirmação da entrega ao transportador ou fornecedor, conforme procedimento aplicável; comprovantes, responsáveis e estados intermediários permanecem pendentes.
+5. Preservação integral do recebimento original, sem apagamento ou alteração retroativa.
+6. Registro próprio de avarias ou não conformidades identificadas após o recebimento, sem baixa automática.
+7. Separação dos registros físicos e financeiros da devolução, sem antecipar regras de valores, créditos, estornos, restituições ou conciliação.
+8. Procedimento próprio para doações, com origem, doador quando conhecido, quantidade e conferência, sem caracterização fictícia como compra.
+9. Inventário de abertura para reconhecimento do estoque inicial, com contagem, localização e responsável, sem simular aquisição ou recebimento inexistente.
+10. Entradas excepcionais com justificativa, origem, evento próprio e autorização conforme alçadas institucionais, ainda pendentes de definição.
+
+EST-P04, EST-P06 e EST-P10 passam a parcialmente resolvidas, preservando suas pendências remanescentes. Os efeitos financeiros continuam subordinados às decisões aplicáveis e às pendências FIN-P; esta versão não define lançamentos, valores, créditos, estornos, restituições ou alçadas. As decisões não alteram DOCs originais, não encerram as pendências bloqueadoras e não autorizam implementação do fluxo de estoque.
+
+
+
+### v1.15 — Aquisição, recebimento e entrada de produtos
+
+O proprietário aprovou conjuntamente as decisões 82 a 91:
+
+1. Aquisição e recebimento são processos distintos.
+2. A origem da aquisição deve ser identificada, incluindo fornecedor, doação ou modalidade formalmente admitida.
+3. Cada aquisição possui registro e identificador próprios, com itens, quantidades, valores e documentos de origem disponíveis.
+4. O recebimento ordinário é vinculado à aquisição; entradas sem vínculo dependem de procedimento próprio autorizado.
+5. Recebimentos parciais geram registros individualizados, preservando quantidades recebidas e pendentes.
+6. Somente quantidades recebidas, conferidas e validadas ingressam no saldo.
+7. Divergências entre aquisição e recebimento são registradas e analisadas, sem correção automática.
+8. Itens avariados ou não conformes permanecem bloqueados até decisão formal de destino; parcelas conformes podem ser validadas separadamente.
+9. A rastreabilidade relaciona aquisição, documentos, recebimento, produto, variação, lote quando aplicável, localização, quantidade e responsável.
+10. O cancelamento de aquisição com recebimento parcial não apaga nem reverte automaticamente as parcelas já recebidas; quantidades pendentes e produtos ingressados recebem tratamento próprio.
+
+A atualização torna EST-P04 parcialmente resolvida, mantendo pendentes os estados técnicos, documentos e campos obrigatórios por modalidade, critérios detalhados de aceite, devoluções a fornecedor e procedimentos específicos de entrada excepcional. As decisões não encerram as demais pendências, não alteram a MAT-036 e não autorizam implementação do fluxo de estoque.
+
+### v1.14 — Localizações físicas e transferências internas
+
+O proprietário aprovou as decisões 72 a 81. Cada Tenant terá cadastro próprio de localizações; cada localização terá identidade estável; serão admitidos tipos configuráveis, incluindo locais de guarda temporária externa; o saldo será individualizado por localização; guarda externa continuará integrando o estoque físico; transferências serão eventos próprios restritos ao mesmo Tenant; quantidades transferidas permanecerão em trânsito até confirmação; recebimentos parciais serão registrados por parcela; divergências ficarão bloqueadas para análise, sem ajuste automático. As decisões detalham parcialmente EST-P03 e aspectos de movimentação relacionados a EST-P05, EST-P11 e EST-P12, sem encerrar essas pendências.
+
+### v1.13 — Exclusão e retenção de categorias
+
+O proprietário aprovou conjuntamente as decisões 67 a 71. A exclusão definitiva fica restrita a categorias nunca utilizadas e sem associações, referências, dependências ou histórico. Identificadores não são reutilizáveis; arquivamento não habilita exclusão; categorias com descendentes não podem ser excluídas; e não existe exclusão em cascata. As regras são complementares às decisões 38, 40 e 42 e preservam a identidade e a rastreabilidade do catálogo.
+
+### v1.12 — Regras complementares para movimentação de subárvores
+
+O proprietário aprovou conjuntamente:
+
+1. **Inclusão de descendentes arquivados na movimentação.** Ao movimentar uma categoria ativa, toda a sua subárvore será considerada, incluindo descendentes arquivados. A operação preservará a identidade, as relações internas e o estado individual (ativo ou arquivado) de cada descendente. A inclusão de descendentes arquivados não os restaura nem altera seu estado.
+2. **Movimentação de categoria arquivada somente após restauração.** Uma categoria que esteja arquivada não poderá ser movimentada enquanto permanecer nesse estado. Sua movimentação dependerá de restauração explícita e válida, respeitando a regra de restauração da cadeia hierárquica. Esta restrição não impede que uma categoria ativa mova sua subárvore e carregue descendentes arquivados, conforme a decisão 62.
+3. **Movimentação para a raiz.** Será permitido mover uma categoria para a raiz do catálogo, isto é, deixá-la sem categoria superior, desde que a ação seja explícita e autorizada e que sejam satisfeitas as validações de Tenant, integridade, ciclos e unicidade de nomes aplicáveis ao nível raiz.
+4. **Preservação dos estados individuais.** A movimentação de uma subárvore não arquivará, restaurará ou inativará automaticamente seus descendentes. O estado de cada categoria permanecerá inalterado, independentemente de sua posição antes ou depois da movimentação.
+5. **Validação integral e ausência de movimentação parcial.** Antes de efetivar a movimentação, o sistema deverá validar o Tenant, a prevenção de ciclos, a integridade de todas as relações da subárvore, a elegibilidade do destino, a unicidade de nomes ativos no destino e a preservação das referências. Se qualquer validação falhar, nenhuma categoria da subárvore será movimentada. A operação deverá produzir resultado integral: ou a subárvore inteira é movimentada, ou nenhuma alteração estrutural é efetivada.
+
+Estas decisões complementam as versões v1.5 a v1.11. A decisão 62 aplica-se à movimentação de uma categoria ativa e inclui descendentes arquivados sem alterar seus estados; a decisão 63 impede movimentar diretamente uma categoria arquivada; portanto, não há contradição entre as duas regras. A decisão 64 reconhece a raiz como destino válido, sujeita às regras de unicidade do nível raiz. A decisão 66 estabelece atomicidade como requisito de negócio; o mecanismo técnico para garanti-la deverá ser especificado posteriormente, sem presumir tecnologia ou implementação. As decisões não definem alçadas/permissões da MAT-036, não autorizam implementação do fluxo de estoque e não alteram documentos mestres ou especificações originais.
+
+### v1.11 — Profundidade hierárquica, classificação principal e integridade de categorias arquivadas
+
+O proprietário aprovou conjuntamente:
+
+1. **Profundidade sem limite funcional fixo.** A hierarquia de categorias poderá possuir tantos níveis quantos forem necessários ao Tenant, sem limite funcional de negócio previamente fixado. Permanecem obrigatórios os limites técnicos de segurança, desempenho e integridade que vierem a ser especificados; esses limites não poderão ser apresentados como uma restrição conceitual arbitrária nem definidos silenciosamente na implementação.
+2. **Uma única categoria principal no escopo atual.** Cada produto ativo continuará associado a exatamente uma categoria principal vigente do mesmo Tenant. Não haverá associação simultânea a múltiplas categorias secundárias no escopo atual do catálogo. Eventuais etiquetas ou dimensões complementares de classificação deverão ser tratadas em especificação independente, sem substituir nem multiplicar a categoria principal.
+3. **Categoria arquivada não recebe novas subcategorias.** Não será permitida a criação ou movimentação de categorias para dentro de uma categoria arquivada. Para utilizá-la como categoria superior de destino, será necessário restaurá-la previamente, mediante ação explícita e validação de integridade.
+4. **Restauração respeita a cadeia hierárquica.** Uma categoria não poderá ser restaurada enquanto sua categoria superior estiver arquivada. A restauração deverá ocorrer de cima para baixo: primeiro a categoria superior e, depois, a categoria descendente, cada qual por ação explícita e sujeita às validações aplicáveis. Não haverá restauração automática em cascata.
+5. **Movimentação de subárvore preserva classificação dos produtos.** Mover uma categoria e suas descendentes entre ramos não altera a categoria principal atribuída aos produtos, mesmo que a posição hierárquica da subárvore seja modificada. Identidades, relações internas da subárvore, classificações dos produtos, saldos, operações e históricos permanecem preservados, respeitados o Tenant e a prevenção de ciclos.
+
+Estas decisões complementam as regras das versões v1.5 a v1.10. A decisão 57 resolve a pendência conceitual de profundidade máxima: não haverá limite funcional fixo, embora limites técnicos ainda devam ser especificados. A decisão 58 delimita o catálogo atual a uma categoria principal por produto, sem classificações secundárias neste escopo; eventual mecanismo de etiquetas/classificações complementares exigirá especificação própria. As decisões não definem alçadas/permissões da MAT-036, não autorizam implementação do fluxo de estoque e não alteram os documentos mestres ou as especificações originais.
+
+### v1.10 — Validação e comparação de nomes de categorias
+
+O proprietário aprovou conjuntamente:
+
+1. **Comparação sem distinção de maiúsculas/minúsculas:** nomes que diferirem apenas pela caixa das letras serão considerados iguais para unicidade.
+2. **Tratamento de espaços:** espaços iniciais e finais serão desconsiderados e sequências de espaços entre palavras serão tratadas como um único espaço na comparação. A grafia cadastrada não será alterada silenciosamente.
+3. **Comparação sem distinção de acentuação:** nomes que diferirem apenas pela presença/ausência de acentos serão considerados iguais para unicidade, sem alterar a grafia armazenada ou exibida.
+4. **Nome obrigatório:** toda categoria deverá possuir nome não vazio e diferente de espaços, tanto na criação quanto na renomeação.
+5. **Revalidação em restauração/movimentação:** a unicidade será novamente verificada no Tenant e na categoria superior de destino. Conflito com categoria ativa bloqueará a operação até resolução explícita, sem renomeação ou reorganização automática.
+
+As regras de comparação complementam a decisão 49 e serão aplicadas conjuntamente. Não definem algoritmo, biblioteca, locale ou representação técnica de normalização; esses detalhes permanecem sujeitos à especificação técnica. Não alteram as regras de identidade, arquivamento e hierarquia já aprovadas, não definem permissões/alçadas da MAT-036 e não autorizam implementação do fluxo de estoque.
+
+### v1.9 — Nomenclatura, renomeação e ordenação de categorias
+
+O proprietário aprovou conjuntamente:
+
+1. **Unicidade de nomes entre categorias irmãs.** Não poderão existir categorias ativas com o mesmo nome sob o mesmo pai e Tenant; no nível raiz, a regra considera o conjunto de categorias sem pai. Nomes iguais poderão existir em ramos distintos.
+2. **Renomeação rastreável.** A categoria poderá ser renomeada sem alteração de identidade. Nome anterior e novo, responsável, data/hora e justificativa deverão ser preservados. A renomeação não altera produtos, hierarquia, operações, saldos ou históricos; referências permanecem vinculadas à identidade da categoria.
+3. **Ordenação de apresentação.** Será possível ordenar categorias e subcategorias para apresentação, sem efeito sobre hierarquia, identidade, classificação de produtos ou operações. A ordenação respeitará o Tenant e não representará prioridade operacional/comercial.
+
+A aprovação não define permissões/alçadas da MAT-036, algoritmo de normalização/comparação de nomes, nem autoriza implementação do fluxo de estoque.
+
+### v1.8 — Ciclo de vida de categorias com descendentes e restauração
+
+O proprietário aprovou conjuntamente:
+
+1. **Arquivamento sem cascata.** Arquivar uma categoria não arquiva automaticamente suas subcategorias ou descendentes. O estado de cada categoria será tratado explicitamente, preservando relações hierárquicas e referências históricas. A categoria arquivada não recebe novas associações de produtos; as descendentes não mudam de estado automaticamente.
+2. **Movimentação de subárvore.** Ao mover uma categoria que possua descendentes, toda a subárvore acompanha a nova posição estrutural, preservando identidades e relações internas. Não há reclassificação de produtos nem alteração de saldos, operações ou históricos. A movimentação respeita o Tenant e não pode criar ciclos.
+3. **Restauração de categoria arquivada.** A restauração exige ação explícita e autorizada, posição hierárquica válida, mesmo Tenant e validação de integridade. Não reativa produtos, não cria associações automaticamente e não altera classificações, operações ou históricos.
+
+A aprovação não define as alçadas/permissões da MAT-036, não autoriza restauração automática de descendentes e não libera a implementação do fluxo de estoque.
+
+### v1.7 — Reclassificação, operações em andamento e hierarquia de categorias
+
+O proprietário aprovou conjuntamente:
+
+1. **Preservação das operações em andamento.** Alterar a categoria principal de um produto não cancela, libera, altera ou reescreve pedidos, reservas, entregas, devoluções, aquisições ou operações históricas/em andamento. A continuidade e a rastreabilidade das operações permanecem vinculadas à identidade do produto/variação e aos respectivos registros de origem.
+2. **Reclassificação de produto descontinuado.** Produto descontinuado poderá ter sua categoria alterada para organização cadastral e consulta histórica, mediante ação explícita, autorizada e rastreável. Isso não reativa o produto nem permite novas aquisições/pedidos, tampouco altera o tratamento de estoque remanescente ou operações preexistentes.
+3. **Alteração da hierarquia.** Mudar a categoria pai preservará a identidade das categorias e referências, sem reclassificar produtos ou modificar operações, saldos ou históricos automaticamente. A validação deverá respeitar o Tenant e impedir ciclos antes da efetivação.
+
+A aprovação não define alçadas ou permissões da MAT-036, não autoriza alteração automática de produtos e não libera a implementação do fluxo de estoque.
+
+### v1.6 — Inativação, categoria principal obrigatória e exclusão de categorias
+
+O proprietário aprovou conjuntamente:
+
+1. **Inativação/arquivamento sem produtos ativos.** Categoria sem produtos ativos associados poderá ser inativada/arquivada por ação explícita. Sua identidade, código e histórico serão preservados; o identificador não será reutilizado e a categoria arquivada não aceitará novas associações. Se houver referências históricas, não poderá ser excluída definitivamente.
+2. **Categoria principal obrigatória.** Todo produto ativo deverá possuir exatamente uma categoria principal vigente do mesmo Tenant. Não poderá ficar sem categoria principal nem possuir duas categorias principais simultâneas. Eventuais classificações secundárias serão dimensão distinta.
+3. **Exclusão excepcional de categoria nunca utilizada.** A exclusão somente será admitida se a categoria nunca tiver sido utilizada e não possuir associação, referência, vínculo, histórico ou dependência de qualquer tipo, mediante validação de integridade. O identificador excluído permanecerá reservado e não poderá ser reutilizado. Qualquer uso ou referência histórica exige arquivamento, não exclusão.
+
+A decisão não fixa alçadas/permissões da MAT-036, não define classificações secundárias e não autoriza implementação do fluxo de estoque.
+
+
+
+
+### v1.5 — Estrutura, arquivamento e reclassificação de categorias
+
+O proprietário aprovou conjuntamente:
+
+1. **Hierarquia em árvore por Tenant.** Cada categoria poderá ter no máximo uma categoria superior (pai), formando uma árvore sem ciclos. Relações entre categorias deverão respeitar o limite do Tenant. A profundidade máxima não foi fixada e permanece pendente.
+2. **Arquivamento de categorias utilizadas.** Categorias já utilizadas/referenciadas não poderão ser excluídas definitivamente. O arquivamento preservará identidade e referências históricas e impedirá novas associações. Caso existam produtos ativos associados, estes deverão ser reclassificados explicitamente para categorias vigentes antes do arquivamento. Não haverá reclassificação automática.
+3. **Mudança da categoria principal.** A reclassificação será explícita e rastreável, registrando categoria anterior e nova, responsável, data/hora e justificativa. Não poderá alterar retroativamente movimentos, saldos, reservas, custos ou documentos históricos.
+
+Permanecem pendentes o limite máximo de profundidade da hierarquia e eventual suporte a múltiplas classificações secundárias. As regras complementares de inativação, categoria principal obrigatória e exclusão restrita a categorias nunca utilizadas foram definidas na v1.6. A decisão não altera os documentos mestres, não define permissões/alçadas na MAT-036 e não autoriza implementação do fluxo de estoque.
+
+
+
+
+### v1.4 — Estoque remanescente, operações preexistentes e reativação
+
+O proprietário aprovou conjuntamente:
+
+1. **Estoque remanescente.** A descontinuação preserva o saldo físico existente e sua rastreabilidade. O saldo permanece visível, mas não poderá ser destinado a novos pedidos ordinários. Venda ou outra destinação dependerá de procedimento explícito e autorizado, sem baixa, transferência, liquidação ou descarte automáticos.
+2. **Operações preexistentes.** Reservas, pedidos e demais operações formalmente iniciadas antes da descontinuação serão preservados. Poderão ser concluídos, cancelados ou tratados por procedimento formal, conforme suas condições físicas, comerciais e financeiras. Não haverá cancelamento, liberação de reserva ou reversão automática pela simples descontinuação.
+3. **Reativação.** A reativação exigirá ação explícita e autorizada. O produto será reativado com o mesmo código interno, identificadores, variações, vínculos e histórico, sem criação de novo produto ou reescrita retroativa de operações.
+
+Permanecem pendentes a definição das alçadas e permissões de autorização na MAT-036, os procedimentos operacionais para venda/destinação do saldo remanescente, os critérios de conclusão ou cancelamento das operações preexistentes e os controles técnicos de reativação. A decisão não altera a MAT-036, não concede permissões e não autoriza implementação do fluxo de estoque.
+
+
+
+### v0.2 — Controle individual por variação
+
+O proprietário confirmou que cada variação comercializável deverá possuir saldo próprio. Para produtos com tamanhos, cores ou outras variações que alterem a unidade efetivamente comercializada, o saldo, a reserva, os movimentos e a contagem deverão identificar a variação. A visão agregada do produto poderá somar suas variações, mas não poderá permitir que uma variação compense a falta física de outra.
+
+A decisão não define, por si só, o modelo de SKU/código interno, unidade de medida, lote, série ou quais atributos serão tratados como variação controlada. Esses pontos permanecem para consolidação documental.
+
+
+
+
+### v0.4 — Unidade de medida por produto
+
+O proprietário confirmou que a unidade de medida de estoque será definida por produto, conforme sua natureza (por exemplo: unidade, par, pacote, caixa, metro ou quilograma). Entradas, saídas, reservas e inventários deverão respeitar a unidade definida, impedindo agregações ou comparações entre unidades incompatíveis.
+
+Permanecem pendentes: conversões entre unidades, fracionamento e precisão decimal, equivalência entre embalagens e unidade-base, produtos compostos/kits e eventuais mudanças de unidade após movimentações. A decisão não presume conversão automática nem define como tratar saldos históricos quando uma unidade for alterada.
+
+### v0.3 — Controle por lote configurável
+
+O proprietário confirmou que o sistema deverá oferecer controle por lote, configurável conforme a necessidade de cada produto. Quando habilitado, o lote deverá permitir rastrear unidades desde a aquisição/recebimento e relacioná-las a movimentações e localizações, apoiando a identificação de origem, custo histórico e qualidade. Produtos para os quais essa rastreabilidade não seja necessária poderão operar sem controle por lote.
+
+Esta decisão não define a política de obrigatoriedade por categoria/produto, o identificador e a composição do lote, o tratamento de lotes recebidos parcialmente, nem o detalhamento de inspeção e qualidade. Esses pontos permanecem pendentes de especificação. O controle por lote não substitui o Custo Médio nem determina FIFO/PEPS.
+
+
+### v0.5 — Conversões explícitas por produto
+
+O proprietário confirmou que o sistema poderá converter unidades somente com base em equivalências objetivas cadastradas explicitamente para cada produto. Exemplo: para um produto específico, uma caixa pode ser cadastrada como equivalente a 12 unidades. O sistema não deverá presumir equivalências nem aplicar conversões genéricas sem cadastro.
+
+A unidade originalmente informada na aquisição/recebimento deverá permanecer rastreável. Permanecem pendentes a forma de versionar conversões, o tratamento de alterações após movimentações, a precisão e o arredondamento, o fracionamento e as regras de embalagens e kits. Esta decisão não define conversão automática entre produtos distintos nem autoriza aproximações de quantidade.
+
+
+### v0.6 — Fracionamento conforme a unidade de medida
+
+O proprietário confirmou que o sistema permitirá quantidades fracionadas apenas para produtos cuja unidade de medida comporte essa representação, como quilograma e metro. Produtos cuja unidade represente item indivisível, como camisetas e distintivos, deverão operar com quantidades inteiras.
+
+A regra vale para as operações de estoque, inclusive recebimento, reserva, movimentação, entrega, devolução e inventário. Permanecem pendentes a precisão decimal, a escala admitida por unidade, os limites mínimos de quantidade e o método de arredondamento. A decisão não autoriza frações arbitrárias nem define automaticamente quantas casas decimais serão utilizadas.
+
+
+### v0.7 — Precisão decimal configurável por produto
+
+O proprietário confirmou que a precisão das quantidades deverá ser configurável por produto, respeitando a unidade de medida e a necessidade operacional. Exemplos ilustrativos: um produto controlado em quilogramas poderá admitir três casas decimais; um produto controlado em metros poderá admitir duas. Esses exemplos não fixam valores universais nem obrigatórios.
+
+A configuração deverá ser coerente com a regra de fracionamento: produtos indivisíveis permanecem com quantidades inteiras; produtos fracionáveis utilizam a precisão definida para aquele produto. A precisão deverá ser aplicada consistentemente às operações de recebimento, reserva, movimentação, entrega, devolução e inventário.
+
+Permanecem pendentes a definição dos limites mínimo e máximo de precisão por unidade, quantidade mínima operacional, política para resíduos de cálculo e tratamento de diferenças em cálculos internos. É vedado arredondamento silencioso.
+
+
+### v0.8 — Bloqueio de arredondamento silencioso
+
+O proprietário confirmou que o sistema não poderá arredondar silenciosamente quantidades que excedam a precisão configurada para o produto. Quando uma quantidade informada ou calculada não respeitar a precisão admitida, a operação deverá ser bloqueada e o usuário deverá receber indicação clara para corrigir explicitamente o valor antes de prosseguir.
+
+O valor originalmente informado deverá permanecer identificável para fins de rastreabilidade; uma correção não poderá ser apresentada como se fosse o valor original. Não haverá truncamento, arredondamento automático ou alteração oculta da quantidade. Permanecem pendentes a política para resíduos de cálculos internos, limites de precisão e quantidade mínima operacional, além de regras específicas para operações compostas.
+
+
+### v0.9 — Validação de quantidades, conversões e alteração de precisão
+
+O proprietário aprovou conjuntamente as seguintes regras:
+
+1. **Quantidade positiva por movimentação.** Toda movimentação deverá informar quantidade estritamente maior que zero. Quantidade zero ou negativa será rejeitada. A natureza da operação (entrada, saída, transferência, devolução, ajuste ou outra) determinará o efeito sobre o saldo; não se utilizará sinal negativo no campo de quantidade para representar uma saída. Estornos, devoluções e correções deverão ser registrados por eventos próprios, identificados conforme sua natureza e vinculados ao evento de origem quando aplicável.
+2. **Conversões e cálculos compatíveis com a precisão.** Conversões entre unidades e cálculos operacionais deverão respeitar a precisão configurada para o produto. Se o resultado não puder ser representado nessa precisão sem arredondamento ou truncamento silencioso, a operação deverá ser bloqueada e exigir resolução explícita antes de prosseguir. O sistema deverá preservar a rastreabilidade dos valores de origem e do resultado calculado.
+3. **Alteração prospectiva da precisão.** Havendo movimentações registradas para o produto, a alteração da precisão valerá somente para operações futuras. Deverá ser registrada com autor, data/hora e justificativa. Valores, eventos e saldos históricos não poderão ser recalculados ou modificados retroativamente em razão dessa alteração.
+
+A aprovação dessas regras não define limites numéricos de precisão, quantidade mínima operacional além de ser maior que zero, método de resolução de resultados incompatíveis ou requisitos técnicos de auditoria. Esses detalhes permanecem sujeitos à especificação e às alçadas aplicáveis. A decisão não autoriza implementação do fluxo de estoque.
+
+
+### v1.0 — Identificação, variações e ciclo de vida do produto
+
+O proprietário aprovou conjuntamente as seguintes regras:
+
+1. **Identificador único por Tenant.** Cada produto deverá possuir código/identificador único dentro do respectivo Tenant. O identificador não poderá ser reutilizado após a inativação ou exclusão do produto. A unicidade é contextual ao Tenant, não necessariamente global entre todos os Tenants. Formato, geração e códigos alternativos de pesquisa permanecem pendentes.
+2. **Identificação e saldo independentes por variação.** Cada variação comercializável deverá possuir identificação própria e saldo independente. Reservas, movimentações, entregas, devoluções e inventários deverão referenciar a variação específica. O produto principal poderá exibir total agregado, sem eliminar a visão individual por variação.
+3. **Inativação e exclusão.** Produto com movimentações ou histórico não poderá ser excluído definitivamente; deverá ser inativado, preservando seu histórico. Produto sem movimentações poderá ser excluído somente após verificação de inexistência de referências, vínculos ou dependências. O identificador utilizado permanecerá reservado e não poderá ser atribuído a outro produto. A modalidade técnica de exclusão e os critérios de retenção deverão ser especificados sem comprometer rastreabilidade e integridade referencial.
+
+Essas decisões não definem o formato do código, a estratégia de geração, a estrutura técnica de variações nem o mecanismo físico de exclusão. Também não autorizam implementação do fluxo de estoque.
+
+
+### v1.1 — Identificação cadastral, variações e histórico de alterações
+
+O proprietário aprovou conjuntamente:
+
+1. **Código interno automático e identificadores externos.** Cada produto receberá código interno gerado automaticamente, único por Tenant e não reutilizável. Códigos de fornecedor, fabricante e código de barras poderão ser mantidos como identificadores externos complementares, sem substituir o código interno.
+2. **Atributos e variações.** O cadastro poderá representar tamanho, cor, modelo e outras características. Somente atributos que distingam uma variação comercializável e alterem a unidade efetivamente controlada gerarão identificação e saldo independentes. Atributos meramente descritivos não criarão saldos separados.
+3. **Histórico cadastral.** Alterações cadastrais deverão preservar histórico rastreável, incluindo dado alterado, valores anterior e novo, responsável, data/hora e justificativa. Alterações de unidade, conversões e demais dados que afetem a integridade do estoque não poderão modificar retroativamente movimentos, saldos ou documentos registrados.
+
+### v1.2 — Unicidade de código de barras, duplicidades e identidade de produto movimentado
+
+O proprietário aprovou conjuntamente:
+
+1. **Código de barras único entre produtos ativos do Tenant.** Um código de barras não poderá estar associado a dois produtos ativos no mesmo Tenant.
+2. **Alerta de possível duplicidade.** Semelhanças relevantes de nome, referência externa ou combinação de atributos deverão gerar alerta para análise. O alerta não autoriza exclusão, fusão ou sobrescrita automática.
+3. **Mudança controlada de identidade/composição.** Alterações que modifiquem a identidade comercial ou a composição de variações de produto já movimentado exigirão procedimento controlado, preservando o registro original, identificadores, movimentações e histórico. Não haverá reclassificação retroativa silenciosa.
+
+As decisões não definem normalização de códigos, algoritmos de similaridade, limiares de alerta ou critérios técnicos para escolher entre nova versão cadastral, novo produto ou inativação. Esses detalhes permanecem sujeitos à especificação. A aprovação não autoriza implementação do fluxo de estoque.
+
+
+### v1.3 — Organização do catálogo, descontinuação e substituição
+
+O proprietário aprovou conjuntamente:
+
+1. **Categorias hierárquicas configuráveis por Tenant.** O catálogo permitirá categorias e subcategorias hierárquicas. Cada produto terá uma categoria principal. Categoria não se confunde com variação comercializável nem com saldo.
+2. **Descontinuação preservando histórico.** Produtos descontinuados não poderão integrar novas aquisições ou novos pedidos. Cadastro, identificadores, movimentações e histórico serão preservados. Permanecerão consultáveis e poderão participar da conclusão de operações preexistentes quando autorizada e compatível com as regras aplicáveis.
+3. **Produto substituto como relação informativa.** Será possível indicar produto substituto, sem transferência automática de saldo, reservas, pedidos, custos, obrigações, identificadores ou histórico. Substituições em operações já iniciadas exigirão procedimento explícito e rastreável.
+
+Permanecem pendentes os limites máximos de profundidade da hierarquia e eventual suporte a classificações secundárias. O tratamento do estoque e das reservas remanescentes, devoluções e reativação foi detalhado na v1.4; as regras de estrutura, arquivamento e reclassificação de categorias foram detalhadas nas versões v1.5 e v1.6; os efeitos da reclassificação sobre operações, produtos descontinuados e hierarquia foram complementados na v1.7; o ciclo de vida das categorias com descendentes e a restauração foram detalhados na v1.8. Também permanece pendente o procedimento de substituição em operações em andamento. Estas decisões não autorizam implementação.

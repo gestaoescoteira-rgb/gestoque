@@ -46,7 +46,7 @@ No repositório `gestaoescoteira-rgb/gestoquer-stock-starter`, branch `main`:
 - criado `src/domain/access/demo-access.ts`, com uma identidade fictícia e dois vínculos explícitos com os dois Tenants fictícios existentes;
 - ampliado `src/server/data/development-database.ts` para armazenar, em memória, Tenants, identidades e vínculos fictícios;
 - criado `src/server/services/access-context-service.ts`, que resolve o Tenant solicitado no servidor a partir da identidade de demonstração mantida no próprio servidor e de um vínculo válido;
-- criado `src/server/services/access-context-service.test.ts`, com cenários de múltiplos vínculos, identidade inativa, vínculo inativo, vigência futura/expirada, data inválida, ausência de vínculo e ambiguidade.
+- criado `src/server/services/access-context-service.test.ts`, com cenários de múltiplos vínculos, identidade inativa, vínculo inativo, vínculo pertencente a outra identidade, vigência futura/expirada, data inválida, ausência de vínculo e ambiguidade.
 
 A resolução exige que o Tenant exista, que a identidade fictícia esteja ativa e que exista exatamente um vínculo ativo e vigente entre essa identidade e o Tenant solicitado. Ausência, invalidade ou ambiguidade resulta em negação.
 
@@ -81,9 +81,10 @@ Commits da mudança:
 - `18f4b0d067340323029881b6fd282c5346e1b04a` — testes iniciais;
 - `9c6c3de24939421c2a0b06025a32354b03bca63e` — ampliação do banco fictício;
 - `a98a9543f5b758a6c193f1c39b048c3732dc3c47` — ampliação dos cenários de negação;
-- `9a230d6d49d000a53ee7c7063a13f7350ef47bfb` — explicitação da tipagem dos vínculos fictícios.
+- `9a230d6d49d000a53ee7c7063a13f7350ef47bfb` — explicitação da tipagem dos vínculos fictícios;
+- `6127a0f864d5f76e44dbbe4906c8b9648da50371` — teste adicional para rejeitar vínculo pertencente a outra identidade.
 
-HEAD consultado no GitHub: `9a230d6d49d000a53ee7c7063a13f7350ef47bfb`.
+HEAD consultado no GitHub após o teste adicional: `6127a0f864d5f76e44dbbe4906c8b9648da50371`.
 
 ## 6. Verificação técnica
 

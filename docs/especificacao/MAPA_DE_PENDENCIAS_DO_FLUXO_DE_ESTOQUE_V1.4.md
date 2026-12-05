@@ -85,7 +85,7 @@ As matérias abaixo não devem ser reabertas como se estivessem sem decisão. De
 | EST-P10 | Inventário: responsáveis, dupla contagem, critérios de recontagem, classificação de divergências e retenção dos registros | DOC-025 | Bloqueia procedimento completo de inventário |
 | EST-P11 | Corte do inventário: tratamento técnico de concorrência, movimentações excepcionais, bloqueios e reconciliação do saldo esperado | DOC-025, DOC-041 | Bloqueia integridade da contagem em operação |
 | EST-P12 | Prevenção técnica de saldo negativo e concorrência entre saídas, reservas, transferências e ajustes | DOC-015, DOC-022, DOC-025, DOC-041 | Bloqueia integridade transacional |
-| EST-P13 | Tratamento de doações, produtos gratuitos, produtos descontinuados e produtos com variações específicas | DOC-021, DOC-022, DOC-024 | Impacta custo, saldo e regras de catálogo |
+| EST-P13 | Tratamento de doações, produtos gratuitos e procedimentos comerciais/operacionais específicos para produtos descontinuados | DOC-021, DOC-022, DOC-024, MAT-036 | **Parcialmente resolvida:** a v1.4 define preservação do estoque remanescente, das operações preexistentes e a reativação explícita. Permanecem pendentes doações, produtos gratuitos, procedimento autorizado para venda/destinação do saldo remanescente e alçadas/permissões aplicáveis. |
 
 ## 4. Pendências de integração comercial, financeira e econômica
 

@@ -22,6 +22,8 @@ As extrações em Markdown (`.md`) dos documentos mestres são desconsideradas: 
 
 ## Harmonização do fluxo de estoque
 
+- **MAP-FLUXO-ESTOQUE-001 — Mapa de Pendências e Decisões do Fluxo de Estoque v1.1:** registra código interno automático por Tenant e identificadores externos complementares, critérios para atributos que geram variações/saldos próprios e histórico auditável de alterações cadastrais sem reescrita retroativa. [Abrir v1.1](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.1.md). A v1.0 e as versões anteriores permanecem preservadas.
+
 - **ADENDO-FLUXO-ESTOQUE-001 — Adendo de Harmonização do Fluxo de Estoque**, versão 0.1, publicado em 2026-12-05: registra a harmonização conceitual aprovada pelo proprietário para DOC-015 e DOC-021 a DOC-026, com regras comuns e orientações específicas por documento. Preserva os arquivos originais e seus históricos; mantém os documentos abrangidos em status conceitual/em validação; não substitui os PDFs/DOCX originais, não encerra pendências da MAT-036, não define alçadas adicionais e não autoriza implementação. [Abrir adendo de harmonização](especificacao/ADENDO_HARMONIZACAO_DOC-015_E_DOC-021_A_DOC-026_FLUXO_ESTOQUE_V0.1.md).
 
 - **MAP-FLUXO-ESTOQUE-001 — Mapa de Pendências e Decisões do Fluxo de Estoque v1.0:** registra identificador único por Tenant, identificação/saldo próprios por variação e regras de inativação/exclusão com preservação do histórico. [Abrir v1.0](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.0.md). As versões anteriores permanecem preservadas.

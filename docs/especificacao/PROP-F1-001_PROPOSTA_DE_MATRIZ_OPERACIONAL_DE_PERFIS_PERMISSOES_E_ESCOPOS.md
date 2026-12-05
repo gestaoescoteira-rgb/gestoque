@@ -83,6 +83,8 @@ A proposta preserva os perfis candidatos identificados na MAT-036:
 
 **Capacidades comerciais e de consulta/auditoria:** Responsável Comercial e Auditor/Consulta não serão perfis próprios. Ações comerciais e ações de consulta/auditoria serão permissões específicas atribuídas a perfis com autoridade compatível, sem criação automática de perfil ou ampliação de escopo.
 
+Chefe de Seção e Administração do Grupo são perfis distintos, com responsabilidades próprias. A Chefia de Seção não se confunde com a administração e coordenação do Grupo.
+
 A relação apresenta candidatos ordinários e não congela a composição final, as permissões ou os escopos. Root e Break-Glass permanecem fora do catálogo ordinário. Responsável por Associado é responsabilidade decorrente de vínculo, e capacidades comerciais ou de consulta/auditoria são permissões específicas, não perfis.
 
 ### 3.2 Separação dos domínios de permissão

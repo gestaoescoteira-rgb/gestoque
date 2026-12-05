@@ -224,8 +224,10 @@ O status de catálogo **A**, **A/P**, **C**, **C/A**, **C Root** ou **C/G0 prote
 | PER-008 | Registrar saída de estoque | A/P | — | P | C | — | P | C |
 | PER-009 | Aprovar item | A | — | P | C | C | C | C |
 | PER-010 | Colocar item em reposição | A | — | P | R | — | C | C |
-| PER-011 | Cancelar item | A | C | C | C | P | C | C |
+| ~~PER-011~~ | Duplicidade de PER-005 — descontinuar, preservando o histórico; não representa permissão funcional distinta | — | — | — | — | — | — | — |
 | PER-017 | Separar item | A | — | P | R | — | C | C |
+
+**Regularização aprovada da duplicidade PER-005/PER-011:** o confronto com a matriz mestre e DOC-009/DOC-013 não identificou operações distintas; ambos os códigos descrevem o mesmo cancelamento de item. PER-005 permanece como identificador funcional. PER-011 será descontinuado como duplicidade, sem reutilização do código e com preservação do histórico documental. Esta regularização aplica-se a esta revisão de trabalho e ao controle da PEN-010; não altera a matriz mestre MAT-036 v0.1 nem constitui aprovação da matriz definitiva de permissões.
 | PER-018 | Registrar entrega | A | — | P | — | — | C | C |
 | PER-019 | Registrar venda | A | P | P | P | P | C | C |
 | PER-023 | Realizar inventário | A | — | P | R | — | C | C |

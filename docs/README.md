@@ -140,7 +140,7 @@ As extrações em texto (`.txt`) dos PDFs de especificação são desconsiderada
 
 - **Consolidação de Trabalho do Fluxo de Estoque**, versão 0.1: organiza decisões e propostas aprovadas sobre reserva, custódia, entrega e baixa, perdas, Custo Médio, inventário e conciliação. É documento de trabalho subordinado aos documentos mestres e às especificações; não substitui nem altera DOC-015, DOC-021 a DOC-026, não encerra pendências e não autoriza implementação. [Abrir consolidação](especificacao/CONSOLIDACAO_DE_TRABALHO_DO_FLUXO_DE_ESTOQUE_V0.1.md).
 
-- **Mapa de Pendências e Decisões do Fluxo de Estoque**, versão 1.12: registra as decisões do proprietário até a decisão 66, incluindo movimentação de subárvores com descendentes arquivados, movimentação de categorias arquivadas, destino na raiz, preservação de estados individuais e validação integral sem movimentação parcial. Documento de trabalho subordinado aos documentos mestres; não encerra as pendências bloqueadoras nem autoriza implementação. [Abrir mapa](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.12.md).
+- **Mapa de Pendências e Decisões do Fluxo de Estoque**, versão 1.13: registra as decisões do proprietário até a decisão 71, incluindo critérios de exclusão e retenção de categorias, identificadores não reutilizáveis e vedação de exclusão em cascata. Documento de trabalho subordinado aos documentos mestres; não encerra as pendências bloqueadoras nem autoriza implementação. [Abrir mapa](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.13.md).
 
 ## Governança documental
 

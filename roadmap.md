@@ -43,16 +43,53 @@ Foram disponibilizados modelos institucionais para [Registro de Mudança](https:
 ## Preparação da F1 (item 27 do Roadmap Mestre)
 
 - [ ] I — Matriz de Entidades da primeira versão
-- [ ] II — Matriz de Perfis e Permissões (MAT-036 está em V0.1, ainda não congelada) — validação do responsável do projeto
+- [ ] II — Matriz definitiva de Perfis e Permissões (MAT-036 mestre v0.1 preservada; revisão de trabalho v0.2 publicada, ainda não congelada) — validação do responsável do projeto
 - [ ] III — Matriz de Estados (estado atual → ação → condição → próximo estado → permissão → auditoria)
 - [ ] IV — Matriz de Requisitos (requisito → regra → entidade → processo → estado → permissão → teste)
 - [ ] V — Backlog da F1 em tarefas controladas
+
+## Atualização de acompanhamento da F1 — 2026-12-04
+
+Esta seção registra o avanço documental e técnico conhecido até esta data. É um espelho executivo subordinado ao Roadmap Mestre, ao backlog controlado e às decisões aprovadas. Não altera critérios de gate nem declara homologação.
+
+### F1.1 — Multi-tenancy e estrutura Tenant
+- Estrutura de domínio Tenant, contexto tipado e serviços de consulta implementados no repositório de desenvolvimento.
+- Adaptador de dados em memória e adaptador com escopo Tenant explícito implementados como fundação técnica.
+- Dois Tenants demonstrativos disponíveis.
+- Limite: os mecanismos atuais são simulações de desenvolvimento; não comprovam isolamento G0 real, persistência durável ou autorização de produção.
+
+### F1.4 — Identidade e vínculos
+- Estruturas simuladas de identidade, vínculo e contexto Tenant implementadas no backend de desenvolvimento.
+- Resolução simulada valida identidade ativa, vínculo correspondente, situação e vigência, com recusa de ausência ou ambiguidade.
+- Limite: não há autenticação, sessão, concessão/revogação operacional, autorização real ou fluxo completo de ciclo de vida de usuário.
+
+### F1.5 — Perfis, permissões e escopos
+- PROP-F1-001 v0.2 publicada como proposta de trabalho.
+- PROP-F1-002 v1.0 publicada para harmonizar E0–E4 (escopo organizacional/relacional) e S0–S4 (escopo de dados), sem equivalência automática.
+- MAT-036 revisão de trabalho v0.2 publicada; MAT-036 mestre v0.1 preservada.
+- CDF1-M1-001 v0.1 publicado como inventário preliminar de 30 operações de identidade e acesso.
+- PEN-009, PEN-010 e PEN-011 permanecem abertas. PEN-002 e PEN-003 também permanecem pendentes.
+- Limite: os documentos publicados não congelam a matriz definitiva e não autorizam implementação de autorização real ou simulada. Nenhuma permissão ou escopo definitivo foi atribuído.
+
+### Estado das demais entregas F1
+- F1.2 Root: não iniciada; decisões e especificação próprias necessárias.
+- F1.3 Break-Glass: não iniciada; PEN-001 permanece bloqueadora da definição técnica.
+- F1.6 Auditoria: não iniciada como entrega funcional; requisitos de proteção e retenção permanecem sujeitos à PEN-003.
+- F1.7 Segurança de acesso: validação transversal ainda não realizada; simulações não satisfazem G0.
+- Gate F1: não homologado. F2 não está autorizada.
+
+### Registro técnico e validação
+- Código e testes escritos estão no repositório de desenvolvimento; os testes ainda não foram executados.
+- Lint e build não foram executados.
+- Revisão estática não equivale a teste, build, homologação ou evidência de segurança.
+- Sincronização atual com Lovable deve ser confirmada separadamente; commits no GitHub não equivalem a publicação.
+- Supabase permanece adiado, conforme diretriz aprovada; o banco de desenvolvimento continua fictício/em memória.
 
 ## Fases seguintes
 
 | Fase | Entrega | Depende de | Marco | Situação |
 | --- | --- | --- | --- | --- |
-| F1 | Fundação: Tenant, Root, break-glass, usuários, perfis/permissões/escopo, auditoria, segurança de acesso | F0 — dispensa excepcional DEC-F0-003 | M1 Plataforma Segura | Autorizada para início |
+| F1 | Fundação: Tenant, Root, break-glass, usuários, perfis/permissões/escopo, auditoria, segurança de acesso | F0 — dispensa excepcional DEC-F0-003 | M1 Plataforma Segura | Em desenvolvimento; base Tenant e contexto simulado implementados; M1 em detalhamento documental |
 | F2 | Cadastros: associados, vínculos, responsabilidade financeira, seções/ramos, configurações do Tenant | F1 | M2 Base Operacional | Não iniciada |
 | F3 | Catálogo, preços, aquisições, estoque, Custo Médio, inventário inicial | F2 | M2 Base Operacional | Não iniciada |
 | F4 | Loja e pedidos: pedido multiassociado, aprovação parcial, estados do item, reposição, cancelamento | F3 | M3 Loja Funcional | Não iniciada |

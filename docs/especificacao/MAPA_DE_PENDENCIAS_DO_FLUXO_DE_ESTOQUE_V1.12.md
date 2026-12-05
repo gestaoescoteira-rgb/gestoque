@@ -189,7 +189,15 @@ Os PDFs dos quatro documentos mestres permanecem as fontes oficiais. A consulta 
 
 ### v1.12 — Regras complementares para movimentação de subárvores
 
-O proprietário aprovou conjuntamente as decisões 62 a 66, registradas nesta versão.
+O proprietário aprovou conjuntamente:
+
+1. **Inclusão de descendentes arquivados na movimentação.** Ao movimentar uma categoria ativa, toda a sua subárvore será considerada, incluindo descendentes arquivados. A operação preservará a identidade, as relações internas e o estado individual (ativo ou arquivado) de cada descendente. A inclusão de descendentes arquivados não os restaura nem altera seu estado.
+2. **Movimentação de categoria arquivada somente após restauração.** Uma categoria que esteja arquivada não poderá ser movimentada enquanto permanecer nesse estado. Sua movimentação dependerá de restauração explícita e válida, respeitando a regra de restauração da cadeia hierárquica. Esta restrição não impede que uma categoria ativa mova sua subárvore e carregue descendentes arquivados, conforme a decisão 62.
+3. **Movimentação para a raiz.** Será permitido mover uma categoria para a raiz do catálogo, isto é, deixá-la sem categoria superior, desde que a ação seja explícita e autorizada e que sejam satisfeitas as validações de Tenant, integridade, ciclos e unicidade de nomes aplicáveis ao nível raiz.
+4. **Preservação dos estados individuais.** A movimentação de uma subárvore não arquivará, restaurará ou inativará automaticamente seus descendentes. O estado de cada categoria permanecerá inalterado, independentemente de sua posição antes ou depois da movimentação.
+5. **Validação integral e ausência de movimentação parcial.** Antes de efetivar a movimentação, o sistema deverá validar o Tenant, a prevenção de ciclos, a integridade de todas as relações da subárvore, a elegibilidade do destino, a unicidade de nomes ativos no destino e a preservação das referências. Se qualquer validação falhar, nenhuma categoria da subárvore será movimentada. A operação deverá produzir resultado integral: ou a subárvore inteira é movimentada, ou nenhuma alteração estrutural é efetivada.
+
+Estas decisões complementam as versões v1.5 a v1.11. A decisão 62 aplica-se à movimentação de uma categoria ativa e inclui descendentes arquivados sem alterar seus estados; a decisão 63 impede movimentar diretamente uma categoria arquivada; portanto, não há contradição entre as duas regras. A decisão 64 reconhece a raiz como destino válido, sujeita às regras de unicidade do nível raiz. A decisão 66 estabelece atomicidade como requisito de negócio; o mecanismo técnico para garanti-la deverá ser especificado posteriormente, sem presumir tecnologia ou implementação. As decisões não definem alçadas/permissões da MAT-036, não autorizam implementação do fluxo de estoque e não alteram documentos mestres ou especificações originais.
 
 ### v1.11 — Profundidade hierárquica, classificação principal e integridade de categorias arquivadas
 

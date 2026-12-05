@@ -262,7 +262,8 @@ A dupla custódia da perda já foi definida conceitualmente pelo proprietário, 
 ## 7. Critério de bloqueio de implementação
 
 A implementação do fluxo de estoque permanece **NÃO AUTORIZADA** enquanto:
-- existirem pendências EST-P01 a EST-P12 que afetem saldo, disponibilidade, reserva, movimentação, devolução, perda, inventário ou integridade;
+- existirem pendências EST-P01 a EST-P12 que afetem saldo, disponibilidade, reserva, movimentação, devolução, perda ou inventário;
+- permanecerem sem solução os requisitos bloqueadores de integridade, idempotência, prevenção de duplicidade, tratamento de falhas e reconciliação registrados na EST-P14;
 - regras financeiras/comerciais pendentes forem necessárias para determinar os efeitos de entrega, cancelamento, perda, restituição ou reconhecimento econômico;
 - alçadas críticas não estiverem compatibilizadas com a MAT-036;
 - as revisões integrais não tiverem sido revisadas e aprovadas pelo proprietário.

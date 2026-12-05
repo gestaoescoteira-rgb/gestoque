@@ -22,6 +22,8 @@ As extrações em Markdown (`.md`) dos documentos mestres são desconsideradas: 
 
 ## Harmonização do fluxo de estoque
 
+- **MAP-FLUXO-ESTOQUE-001 — Mapa de Pendências e Decisões do Fluxo de Estoque v1.8:** disciplina arquivamento sem cascata, movimentação de subárvore preservando identidades e restauração controlada de categorias arquivadas. [Abrir v1.8](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.8.md). As versões anteriores permanecem preservadas.
+
 - **MAP-FLUXO-ESTOQUE-001 — Mapa de Pendências e Decisões do Fluxo de Estoque v1.7:** define a preservação das operações em andamento na reclassificação, permite reclassificar produto descontinuado sem reativá-lo e disciplina alterações da hierarquia sem efeitos automáticos sobre produtos ou operações. [Abrir v1.7](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.7.md). As versões anteriores permanecem preservadas.
 
 - **MAP-FLUXO-ESTOQUE-001 — Mapa de Pendências e Decisões do Fluxo de Estoque v1.6:** estabelece inativação/arquivamento de categorias sem produtos ativos, categoria principal obrigatória para produtos ativos e exclusão excepcional de categorias nunca utilizadas e sem referências. [Abrir v1.6](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.6.md). As versões anteriores permanecem preservadas.

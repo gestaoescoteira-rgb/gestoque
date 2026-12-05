@@ -1,9 +1,10 @@
 # GESTOQUE — PROPOSTA DE MATRIZ OPERACIONAL DE PERFIS, PERMISSÕES E ESCOPOS
 
 **Identificador:** PROP-F1-001  
-**Versão:** 0.2  
+**Versão:** 0.3  
 **Status:** APROVADA PELO PROPRIETÁRIO COMO PROPOSTA DE TRABALHO  
 **Data da aprovação:** 2026-12-04  
+**Data desta consolidação:** 2026-12-04  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Proposta orientadora para consolidação da MAT-036; não constitui matriz definitiva de autorização.
 
@@ -67,19 +68,38 @@ A existência de um perfil não concede automaticamente todas as operações rel
 
 A proposta preserva os perfis candidatos identificados na MAT-036:
 
-| Perfil candidato | Responsabilidade conceitual |
+| Perfil candidato ordinário | Responsabilidade conceitual |
 |---|---|
 | Solicitante | Criar e acompanhar solicitações dentro do escopo autorizado |
-| Responsável por Associado | Atuar sobre Associados para os quais possui vínculo autorizado |
 | Chefe de Seção | Exercer responsabilidades sobre sua seção e os Associados abrangidos |
-| Responsável pelo Estoque | Executar operações de estoque conforme permissões concedidas |
+| Responsável pelo Estoque | Exercer responsabilidades operacionais de estoque conforme permissões concedidas |
 | Responsável Financeiro | Exercer responsabilidades financeiras expressamente atribuídas |
-| Administração do Grupo | Exercer atividades administrativas e operacionais autorizadas |
-| Administrador do Tenant | Administrar configurações e estrutura institucional do Tenant |
-| Root | Exercer governança global da plataforma |
-| Break-Glass | Regime excepcional de acesso emergencial, distinto do Root |
+| Administração do Grupo | Exercer administração e coordenação do Grupo, distinta da Chefia de Seção |
+| Administrador do Tenant | Administrar usuários, vínculos, parâmetros e configurações institucionais do Tenant, conforme governança |
 
-A existência desses perfis candidatos não significa que sua composição, suas permissões ou seus escopos estejam definitivamente aprovados.
+**Fora do catálogo ordinário:** Root permanece em regime próprio de governança privilegiada da Plataforma; Break-Glass permanece como regime excepcional de acesso emergencial, distinto de perfil ordinário e de Root. Seus mecanismos e limites continuam sujeitos às especificações próprias.
+
+**Responsabilidade decorrente de vínculo — representação do Associado:** Responsável por Associado não será perfil. É a pessoa que representa determinado Associado em razão de vínculo válido, podendo essa pessoa ser seu pai ou sua mãe. O vínculo identifica a representação; não concede, isoladamente, acesso irrestrito nem todas as permissões. As ações em nome do Associado dependem das permissões, escopos, finalidade e regras aplicáveis.
+
+**Capacidades comerciais e de consulta/auditoria:** Responsável Comercial e Auditor/Consulta não serão perfis próprios. Ações comerciais e ações de consulta/auditoria serão permissões específicas atribuídas a perfis com autoridade compatível, sem criação automática de perfil ou ampliação de escopo.
+
+A relação apresenta candidatos ordinários e não congela a composição final, as permissões ou os escopos. Root e Break-Glass permanecem fora do catálogo ordinário. Responsável por Associado é responsabilidade decorrente de vínculo, e capacidades comerciais ou de consulta/auditoria são permissões específicas, não perfis.
+
+### 3.2 Separação dos domínios de permissão
+
+As permissões deverão ser organizadas e concedidas separadamente em três domínios, sem herança automática entre eles:
+
+- **Operacional:** produtos, catálogo, estoque, pedidos, separação, entrega, vendas e demais operações de execução.
+- **Financeiro:** obrigações, valores, pagamentos, recebimentos, conferências, confirmações, despesas, custos, receitas e resultados.
+- **Administrativo:** usuários, vínculos, atribuições, configurações e administração institucional do Tenant ou do Grupo, conforme autoridade definida.
+
+Um perfil poderá receber permissões em mais de um domínio somente por concessões expressas e compatíveis com sua autoridade. A atribuição em um domínio não concede automaticamente permissões nos demais. Consultar não equivale a alterar; executar não equivale a aprovar; administrar não equivale a acesso irrestrito aos dados operacionais ou financeiros.
+
+### 3.3 Acumulação de perfis e segregação
+
+Uma mesma identidade poderá acumular perfis de domínios diferentes, inclusive operacional, financeiro e administrativo, desde que cada atribuição seja concedida separadamente, válida e limitada ao escopo correspondente. A acumulação não poderá eliminar a independência exigida em operações críticas. Quando uma regra exigir segregação, a mesma identidade não poderá ocupar etapas incompatíveis da mesma operação, como executar e aprovar a própria operação.
+
+A permissão de acumular perfis não significa que toda combinação será necessariamente compatível. A matriz definitiva deverá identificar conflitos por operação, alçada e risco.
 
 ### 3.1 Administração operacional e Administração do Tenant
 
@@ -320,4 +340,12 @@ Nenhuma dessas decisões concede autorização automática para implementar a ma
 
 ---
 
-**Conclusão:** PROP-F1-001 v0.2 está aprovada como proposta orientadora. Não encerra PEN-009, PEN-010 ou PEN-011, não substitui a MAT-036 e não autoriza implementação de autorização baseada em uma matriz ainda não aprovada.
+**Conclusão:** PROP-F1-001 v0.3 consolida as diretrizes adicionais aprovadas pelo proprietário e permanece aprovada como proposta orientadora. Não encerra PEN-009, PEN-010 ou PEN-011, não substitui a MAT-036 e não autoriza implementação de autorização baseada em uma matriz ainda não aprovada.
+
+
+## Histórico de versões
+
+| Versão | Data | Descrição | Situação |
+|---|---|---|---|
+| 0.2 | 2026-12-04 | Proposta orientadora inicial | Aprovada como proposta de trabalho |
+| 0.3 | 2026-12-04 | Inclusão da representação do Associado por vínculo; retirada de Responsável Comercial e Auditor/Consulta do catálogo de perfis; separação dos domínios de permissões; acumulação de perfis entre domínios com preservação da segregação de funções | Consolidada mediante autorização do proprietário |

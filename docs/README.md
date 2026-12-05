@@ -24,6 +24,8 @@ As extrações em Markdown (`.md`) dos documentos mestres são desconsideradas: 
 
 - **ADENDO-FLUXO-ESTOQUE-001 — Adendo de Harmonização do Fluxo de Estoque**, versão 0.1, publicado em 2026-12-05: registra a harmonização conceitual aprovada pelo proprietário para DOC-015 e DOC-021 a DOC-026, com regras comuns e orientações específicas por documento. Preserva os arquivos originais e seus históricos; mantém os documentos abrangidos em status conceitual/em validação; não substitui os PDFs/DOCX originais, não encerra pendências da MAT-036, não define alçadas adicionais e não autoriza implementação. [Abrir adendo de harmonização](especificacao/ADENDO_HARMONIZACAO_DOC-015_E_DOC-021_A_DOC-026_FLUXO_ESTOQUE_V0.1.md).
 
+- **MAP-FLUXO-ESTOQUE-001 — Mapa de Pendências e Decisões do Fluxo de Estoque**, versão 0.1: organiza decisões já expressas, pendências físicas/operacionais, financeiras/econômicas e de autoridade. Mantém a implementação do fluxo de estoque bloqueada até consolidação integral, deliberação das pendências e aprovação das revisões. [Abrir mapa de pendências](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V0.1.md).
+
 ### Revisões controladas do fluxo de estoque — minutas v0.2
 
 As sete revisões abaixo foram preparadas como documentos delta para revisão do proprietário, preservando integralmente os DOCX/PDF/TXT originais v0.1. As partes não tratadas em cada minuta permanecem referenciadas à versão-base e ainda exigem consolidação editorial integral antes de eventual emissão de novas versões oficiais. Todas permanecem em status de minuta; não alteram a MAT-036, não concedem permissões, não encerram pendências e não autorizam implementação.

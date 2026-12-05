@@ -286,7 +286,7 @@ Os identificadores e estados abaixo preservam o Registro de Pendências publicad
 | PEN-003 | Retenção e proteção da auditoria | Pendente | Formalizar política; requisitos de auditoria devem ser considerados desde a fundação |
 | PEN-004 | Congelamento e descongelamento | Pendente — F0 | Permanece no Gate F0; não transferir para F1 |
 | PEN-009 | Catálogo definitivo de perfis | Resolvida — catálogo aprovado pela DEC-F1-004 | Catálogo ordinário de seis perfis aprovado; implementação continua sujeita às permissões, escopos e regras aplicáveis |
-| PEN-010 | Matriz definitiva de permissões | Validação | Condiciona o fechamento de IMPL-010 |
+| PEN-010 | Matriz definitiva de permissões | Validação — em andamento | Catálogo reconciliado quanto à duplicidade PER-005/PER-011: manter PER-005 e descontinuar PER-011 como duplicidade, sem reutilização e com histórico preservado. Permanecem pendentes a discriminação das operações ainda ausentes, a definição das atribuições por perfil, condições, escopos, alçadas, segregações e regras de autorização; condiciona o fechamento de IMPL-010 |
 | PEN-011 | Atribuição definitiva dos escopos E0–E4 | Validação | Condiciona o fechamento de IMPL-011 |
 | PEN-012 | Usuário vinculado a múltiplos Tenants | Possibilidade resolvida pela DEC-F1-002; contrato institucional de vínculo e contexto formalizado pela DEC-F1-003 | Implementação técnica de identidade, vínculo, concessão/revogação, sessão, autorização, escopos e troca de contexto permanece pendente conforme especificações aplicáveis; preservar isolamento |
 | PEN-013 | Delegações e responsabilidades | Pendente | Tratar o necessário à F1; demais aspectos podem permanecer para F2 conforme dependências |
@@ -405,6 +405,7 @@ Este documento consolida o planejamento controlado da F1. A autorização para i
 | 1.2 | 04/12/2026 | Registro da DEC-F1-002: possibilidade aprovada de vínculos autorizados de uma identidade com múltiplos Tenants; PEN-012 resolvida conceitualmente, com mecanismos técnicos ainda pendentes. |
 | 1.3 | 04/12/2026 | Registro da DEC-F1-003: contrato institucional de vínculo, validação de contexto Tenant e autorização; PEN-012 atualizada para refletir a formalização conceitual, mantendo pendências técnicas. |
 | 1.4 | 05/12/2026 | Registro da DEC-F1-004: aprovação do catálogo ordinário de seis perfis; PEN-009 resolvida conceitualmente, mantendo PEN-010 e PEN-011 abertas e F1.5 em validação. |
+| 1.5 | 05/12/2026 | Regularização aprovada da duplicidade PER-005/PER-011 na revisão de trabalho da PEN-010: manter PER-005; descontinuar PER-011 sem reutilização e preservar histórico. Matriz mestre MAT-036 v0.1 preservada; PEN-010 permanece em validação. |
 
 
 ## 16. Autorização de início e limites vigentes

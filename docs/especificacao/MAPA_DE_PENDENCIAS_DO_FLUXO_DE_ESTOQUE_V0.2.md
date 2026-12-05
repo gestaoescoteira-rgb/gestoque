@@ -1,0 +1,136 @@
+# GESTOQUE — Mapa de Pendências e Decisões do Fluxo de Estoque
+
+**Identificador:** MAP-FLUXO-ESTOQUE-001  
+**Versão:** 0.2  
+**Data:** 2026-12-05
+**Histórico:** v0.2 registra a decisão do proprietário sobre controle individual de saldo por variação comercializável.  
+**Status:** DOCUMENTO DE TRABALHO — DIAGNÓSTICO DE PENDÊNCIAS PARA DELIBERAÇÃO DO PROPRIETÁRIO  
+**Autoridade:** Subordinado aos quatro documentos mestres e às especificações oficiais  
+**Referências principais:** DOC-015; DOC-021 a DOC-026; MAT-036; Consolidação de Trabalho do Fluxo de Estoque v0.1; ADENDO-FLUXO-ESTOQUE-001 v0.1; revisões de trabalho DOC-015 e DOC-021 a DOC-026 v0.2.
+
+> Este mapa organiza decisões já registradas e pendências identificadas. Não substitui documentos de origem, não aprova regras novas, não altera a MAT-036, não concede permissões e não autoriza implementação. As decisões expressas pelo proprietário devem ser incorporadas às revisões integrais dos documentos correspondentes. Itens que dependem de deliberação permanecem abertos.
+
+## 1. Objetivo
+
+Estabelecer uma visão única das matérias que precisam ser incorporadas ou resolvidas antes da consolidação integral dos documentos do fluxo de estoque. O mapa separa:
+
+1. decisões já expressas pelo proprietário;
+2. pendências que afetam diretamente a integridade física e operacional do estoque;
+3. pendências de integração comercial, financeira e econômica;
+4. pendências de alçada, autorização e segregação de funções dependentes da MAT-036.
+
+A existência de uma decisão conceitual não significa que sua especificação técnica esteja concluída.
+
+## 2. Decisões do proprietário já registradas
+
+As matérias abaixo não devem ser reabertas como se estivessem sem decisão. Devem ser incorporadas de forma consistente aos sete documentos:
+
+1. **Reserva física e obrigação financeira são independentes.** A reserva identifica a destinação das unidades a um pedido; o pagamento trata da obrigação financeira. O pagamento não libera automaticamente a reserva.
+2. **Reserva sem expiração automática.** A reserva somente termina por entrega definitiva, cancelamento ou outro evento formal autorizado.
+3. **Fluxo ordinário e liberação excepcional.** O caminho ordinário pode avançar após a confirmação/baixa do pagamento. O responsável pelo estoque pode autorizar excepcionalmente a liberação operacional mesmo sem pagamento, sem extinguir a obrigação financeira. A unidade permanece vinculada ao pedido até evento formal de encerramento.
+4. **Controle por localização física.** O estoque deverá admitir loja e outros locais físicos, com transferências internas rastreáveis.
+5. **Guarda temporária.** A guarda externa continua integrando o estoque físico sob controle do Tenant. Pode permitir uso quando autorizada, mas não é entrega definitiva nem baixa física ordinária. Somente o responsável pelo estoque solicita o retorno e confirma o retorno físico.
+6. **Entrega definitiva e baixa ordinária.** São registradas por um único evento de negócio, preservando a identificação da autorização de baixa pelo responsável pelo estoque e a confirmação do recebimento pelo chefe de seção ou responsável pelo associado.
+7. **Entrega parcial.** Cada parcela efetivamente entregue gera evento próprio; o saldo não entregue permanece comprometido, salvo liberação formal.
+8. **Devolução parcial.** Gera evento próprio vinculado à entrega original. O item retornado fica em avaliação/bloqueio até inspeção e confirmação de condição utilizável.
+9. **Cancelamento sob guarda temporária.** O cancelamento não gera baixa automática. O responsável pelo estoque analisa a situação, solicita o retorno, confirma o retorno físico e avalia a condição. Se não houver retorno, registra-se ocorrência; não se presume perda.
+10. **Perda formal.** A baixa patrimonial excepcional exige processo formal efetivado e dupla custódia do responsável pelo estoque e de um diretor. A mera inadimplência, cancelamento ou guarda temporária não produz baixa por perda.
+11. **Efeitos da perda.** Na efetivação formal e autorizada, são registrados a baixa patrimonial/operacional, o encerramento da obrigação vinculada, o reconhecimento do custo da perda pelo Custo Médio imediatamente anterior e o encerramento da reserva. Se houve pagamento, o valor correspondente deve ser devolvido ao pagador por evento próprio, preservando o pagamento original.
+12. **Custo Médio.** Mantém-se o método já estabelecido. A saída por perda usa o Custo Médio imediatamente anterior à baixa.
+13. **Inventário.** Deve ocorrer pelo menos uma vez a cada período de 12 meses, podendo o responsável pelo Tenant configurar periodicidade mais frequente. Inclui estoque sob custódia externa.
+14. **Corte e conciliação.** O procedimento de trabalho compreende abertura formal, snapshot imutável no corte, controle das movimentações ordinárias, registro excepcional das movimentações posteriores, contagem, conciliação para a hora efetiva da contagem, análise/recontagem e ajuste somente por novo movimento autorizado e auditável.
+15. **Estoque negativo.** Uma operação válida não deverá produzir saldo negativo. Os mecanismos técnicos de concorrência e integridade ainda precisam ser especificados.
+16. **Saldo por variação.** O proprietário confirmou que cada variação comercializável do produto deverá possuir saldo próprio. Exemplo: camisetas P, M e G mantêm quantidades independentes. Reserva, movimentação e inventário deverão identificar a variação correspondente; a soma das variações poderá compor uma visão agregada do produto, sem substituir os saldos individuais.
+
+## 3. Pendências que bloqueiam a especificação física e operacional do estoque
+
+| ID | Matéria pendente | Documento(s) principal(is) | Impacto |
+|---|---|---|---|
+| EST-P01 | Modelo definitivo das dimensões do estoque, estados, precedência e transições, evitando dupla dedução entre bloqueio, reserva, separação e custódia | DOC-015 | Bloqueia máquina de estados e cálculo de disponibilidade |
+| EST-P02 | Unidade de controle do produto: unidade de medida, tamanho/variação, lote e eventual número de série; definir quais dimensões são obrigatórias por tipo de produto | DOC-015, DOC-022, DOC-025 | **Parcialmente resolvida:** cada variação comercializável terá saldo próprio. Permanecem pendentes unidade de medida, critérios para variações não dimensionais, lote, número de série e aplicabilidade por tipo de produto. |
+| EST-P03 | Catálogo e hierarquia de localizações; identificação de locais, guarda externa e custodiante; granularidade necessária | DOC-022, DOC-025 | Bloqueia saldo por local, transferências e inventário |
+| EST-P04 | Ciclo de aquisição/recebimento: estados, conferência, divergência, documentos e tratamento de recebimento parcial | DOC-022 | Bloqueia entrada íntegra no estoque |
+| EST-P05 | Fórmula operacional definitiva de disponibilidade e tratamento de sobreposição entre unidades bloqueadas, comprometidas, em separação ou sob custódia | DOC-015, DOC-022, DOC-025 | Bloqueia atendimento e prevenção de dupla destinação |
+| EST-P06 | Regras de retorno de fornecedor e de cliente, inspeção, recuperação, avaria e destino das unidades devolvidas | DOC-021, DOC-022, DOC-024 | Bloqueia reentrada e valorização de devoluções |
+| EST-P07 | Efeito de devoluções e ajustes no Custo Médio, precisão interna e arredondamento | DOC-021, DOC-022, DOC-024, DOC-025 | Bloqueia valorização confiável de saídas e saldos |
+| EST-P08 | Processo de perda: etapas, evidências, apuração, critérios de caracterização, documentos e registro de não retorno | DOC-021, DOC-024, DOC-025, DOC-026 | Bloqueia baixa patrimonial excepcional e efeitos financeiros |
+| EST-P09 | Ajustes ordinários: motivos, classificação, limites, materialidade, aprovação e eventual dupla autorização | DOC-024, DOC-025, MAT-036 | Bloqueia correções controladas de saldo |
+| EST-P10 | Inventário: responsáveis, dupla contagem, critérios de recontagem, classificação de divergências e retenção dos registros | DOC-025 | Bloqueia procedimento completo de inventário |
+| EST-P11 | Corte do inventário: tratamento técnico de concorrência, movimentações excepcionais, bloqueios e reconciliação do saldo esperado | DOC-025, DOC-041 | Bloqueia integridade da contagem em operação |
+| EST-P12 | Prevenção técnica de saldo negativo e concorrência entre saídas, reservas, transferências e ajustes | DOC-015, DOC-022, DOC-025, DOC-041 | Bloqueia integridade transacional |
+| EST-P13 | Tratamento de doações, produtos gratuitos, produtos descontinuados e produtos com variações específicas | DOC-021, DOC-022, DOC-024 | Impacta custo, saldo e regras de catálogo |
+
+## 4. Pendências de integração comercial, financeira e econômica
+
+Estas matérias não devem ser resolvidas artificialmente dentro da máquina de estoque, mas precisam ser harmonizadas para que os eventos de estoque não gerem efeitos comerciais ou financeiros indevidos.
+
+| ID | Matéria pendente | Documento(s) principal(is) | Dependência |
+|---|---|---|---|
+| FIN-P01 | Momento e unidade de geração da obrigação financeira | DOC-023, DOC-026 | Regra comercial e individualização por associado |
+| FIN-P02 | Critérios de confirmação do pagamento e conciliação | DOC-026 | Evidências, responsáveis e fluxo financeiro |
+| FIN-P03 | Vencimento, prazo, inadimplência e estados financeiros | DOC-026 | Política financeira do Tenant |
+| FIN-P04 | Tratamento de pagamento excedente, créditos e transferência de crédito | DOC-024, DOC-026 | Titularidade, escopo e autorização |
+| FIN-P05 | Forma, prazo e procedimento de restituição ao pagador | DOC-024, DOC-026 | Evento de devolução financeira e conciliação |
+| FIN-P06 | Política de cancelamento após pagamento e efeitos sobre obrigação, crédito, estorno e restituição | DOC-023, DOC-024, DOC-026 | Regras comerciais e financeiras |
+| FIN-P07 | Momento de reconhecimento da venda e da receita, inclusive pagamento posterior e entrega parcial | DOC-021, DOC-023, DOC-026 | Política econômica/contábil |
+| FIN-P08 | Efeitos de devoluções, perdas, avarias e ajustes sobre receita, custo e resultado | DOC-021, DOC-023, DOC-024, DOC-026 | Política econômica/contábil |
+| FIN-P09 | Descontos, preços excepcionais, doações e produtos recebidos gratuitamente | DOC-021, DOC-023, DOC-024 | Política comercial e de custo |
+| FIN-P10 | Estornos, reabertura e conciliação de operações concluídas | DOC-024, DOC-026 | Política financeira e segregação |
+
+## 5. Pendências de autoridade e segregação
+
+A MAT-036 mestre v0.1 permanece preservada e as revisões de trabalho não constituem matriz definitiva. Portanto, as seguintes matérias não podem ser inferidas dos nomes dos perfis ou das responsabilidades conceituais:
+
+1. atribuição definitiva de permissões para reservar, liberar, separar, entregar, ajustar, inventariar, classificar avaria e efetivar perda;
+2. alçadas e limites para ajustes ordinários;
+3. composição e independência da dupla custódia para perda e demais operações críticas;
+4. responsáveis pela contagem, recontagem, aprovação e encerramento de inventário;
+5. segregação entre execução física, autorização, confirmação e auditoria;
+6. escopos organizacionais e de dados aplicáveis a cada operação.
+
+A dupla custódia da perda já foi definida conceitualmente pelo proprietário, mas a tradução em perfis, permissões, escopos e controles técnicos depende da conclusão da MAT-036 e das pendências PEN-009, PEN-010 e PEN-011.
+
+## 6. Sequência de consolidação proposta
+
+1. **Consolidar o modelo físico:** unidade de controle, variações/lotes, localizações, dimensões, disponibilidade e reserva.
+2. **Consolidar entradas e saídas:** aquisição, recebimento, transferências, separação, guarda, entrega/baixa, devolução e perda.
+3. **Consolidar custo e integridade:** Custo Médio, devoluções, ajustes, estoque negativo e concorrência.
+4. **Consolidar inventário:** periodicidade, corte, contagem, recontagem, conciliação, ajustes e retenção.
+5. **Harmonizar os eventos financeiros/comerciais:** obrigação, pagamento, venda, receita, estorno, crédito e restituição.
+6. **Compatibilizar alçadas:** MAT-036, segregação de funções e auditoria.
+7. **Emitir revisões integrais dos sete documentos**, preservando as versões v0.1 e as minutas delta v0.2. As versões integrais permanecerão como minutas para revisão e aprovação do proprietário; não serão tratadas como documentos oficiais aprovados antes dessa aprovação.
+8. **Revisar a coerência cruzada** entre DOC-015 e DOC-021 a DOC-026, documentos mestres e backlog. Somente após deliberação e aprovação formal das regras aplicáveis poderá ser avaliada a autorização de implementação.
+
+## 7. Critério de bloqueio de implementação
+
+A implementação do fluxo de estoque permanece **NÃO AUTORIZADA** enquanto:
+- existirem pendências EST-P01 a EST-P12 que afetem saldo, disponibilidade, reserva, movimentação, devolução, perda, inventário ou integridade;
+- regras financeiras/comerciais pendentes forem necessárias para determinar os efeitos de entrega, cancelamento, perda, restituição ou reconhecimento econômico;
+- alçadas críticas não estiverem compatibilizadas com a MAT-036;
+- as revisões integrais não tiverem sido revisadas e aprovadas pelo proprietário.
+
+Este mapa não altera o Roadmap Mestre, não antecipa gates e não autoriza início de implementação por sua publicação.
+
+## 8. Fontes consultadas e ressalvas de leitura
+
+Foram consultados no repositório institucional:
+- quatro RTFs correspondentes aos documentos mestres 000_1 a 000_4, como apoio de leitura;
+- DOC-015 e DOC-021 a DOC-026 em extrações TXT disponíveis;
+- Consolidação de Trabalho do Fluxo de Estoque v0.1;
+- ADENDO-FLUXO-ESTOQUE-001 v0.1;
+- revisões de trabalho DOC-015 e DOC-021 a DOC-026 v0.2;
+- MAT-036 revisões de trabalho v0.2 a v0.5 e índice documental;
+- Backlog Controlado F1 e Roadmap institucional.
+
+Os PDFs dos quatro documentos mestres permanecem as fontes oficiais. A consulta textual aos RTFs e às extrações TXT serviu como apoio; não se declara nesta revisão uma validação visual/integral de cada página dos PDFs. As extrações TXT não substituem os PDFs nem integram a baseline documental oficial.
+
+**Conclusão:** o fluxo já possui decisões conceituais relevantes aprovadas, mas ainda existem pendências de especificação física, financeira, econômica e de autoridade. A consolidação integral e a resolução das pendências bloqueadoras precedem qualquer implementação.
+
+
+## 9. Histórico de deliberações
+
+### v0.2 — Controle individual por variação
+
+O proprietário confirmou que cada variação comercializável deverá possuir saldo próprio. Para produtos com tamanhos, cores ou outras variações que alterem a unidade efetivamente comercializada, o saldo, a reserva, os movimentos e a contagem deverão identificar a variação. A visão agregada do produto poderá somar suas variações, mas não poderá permitir que uma variação compense a falta física de outra.
+
+A decisão não define, por si só, o modelo de SKU/código interno, unidade de medida, lote, série ou quais atributos serão tratados como variação controlada. Esses pontos permanecem para consolidação documental.

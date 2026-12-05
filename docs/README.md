@@ -22,6 +22,8 @@ As extrações em Markdown (`.md`) dos documentos mestres são desconsideradas: 
 
 ## Harmonização do fluxo de estoque
 
+- **MAP-FLUXO-ESTOQUE-001 — Mapa de Pendências e Decisões do Fluxo de Estoque v1.3:** estabelece categorias hierárquicas por Tenant, descontinuação de produtos com preservação do histórico e indicação informativa de produtos substitutos sem transferência automática de dados ou saldos. [Abrir v1.3](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.3.md). As versões anteriores permanecem preservadas.
+
 - **MAP-FLUXO-ESTOQUE-001 — Mapa de Pendências e Decisões do Fluxo de Estoque v1.2:** estabelece unicidade de código de barras por Tenant, alertas de possível duplicidade sem fusão automática e alteração controlada da identidade/composição de produto já movimentado. [Abrir v1.2](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.2.md). A v1.1 e versões anteriores permanecem preservadas.
 
 - **MAP-FLUXO-ESTOQUE-001 — Mapa de Pendências e Decisões do Fluxo de Estoque v1.1:** registra código interno automático por Tenant e identificadores externos complementares, critérios para atributos que geram variações/saldos próprios e histórico auditável de alterações cadastrais sem reescrita retroativa. [Abrir v1.1](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.1.md). A v1.0 e as versões anteriores permanecem preservadas.

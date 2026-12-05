@@ -285,7 +285,7 @@ Os identificadores e estados abaixo preservam o Registro de Pendências publicad
 | PEN-002 | Dupla autorização para ações críticas | Pendente | Definir operações, autoridades e evidências antes de implementar os fluxos que dependam dela |
 | PEN-003 | Retenção e proteção da auditoria | Pendente | Formalizar política; requisitos de auditoria devem ser considerados desde a fundação |
 | PEN-004 | Congelamento e descongelamento | Pendente — F0 | Permanece no Gate F0; não transferir para F1 |
-| PEN-009 | Catálogo definitivo de perfis | Validação | Condiciona o fechamento de IMPL-009 |
+| PEN-009 | Catálogo definitivo de perfis | Resolvida — catálogo aprovado pela DEC-F1-004 | Catálogo ordinário de seis perfis aprovado; implementação continua sujeita às permissões, escopos e regras aplicáveis |
 | PEN-010 | Matriz definitiva de permissões | Validação | Condiciona o fechamento de IMPL-010 |
 | PEN-011 | Atribuição definitiva dos escopos E0–E4 | Validação | Condiciona o fechamento de IMPL-011 |
 | PEN-012 | Usuário vinculado a múltiplos Tenants | Possibilidade resolvida pela DEC-F1-002; contrato institucional de vínculo e contexto formalizado pela DEC-F1-003 | Implementação técnica de identidade, vínculo, concessão/revogação, sessão, autorização, escopos e troca de contexto permanece pendente conforme especificações aplicáveis; preservar isolamento |
@@ -370,7 +370,7 @@ A tabela abaixo é uma avaliação de planejamento deste backlog, não uma alter
 | F1.2 — Root | Fundamentos confirmados | Preservar identidade, contexto e autoridade; esclarecer relação institucional quando aplicável |
 | F1.3 — Break-Glass | Regra operacional pendente | Resolver PEN-001 antes da definição técnica |
 | F1.4 — Usuários | Arquitetura conceitual disponível | Validar DOC-033/DOC-034; considerar múltiplos vínculos conforme DEC-F1-002 e aplicar o contrato institucional DEC-F1-003; manter pendentes os mecanismos técnicos |
-| F1.5 — Perfis e permissões | Validação pendente | Resolver PEN-009, PEN-010 e PEN-011 |
+| F1.5 — Perfis e permissões | Validação parcial | PEN-009 resolvida pela DEC-F1-004; resolver PEN-010 e PEN-011 |
 | F1.6 — Auditoria | Núcleo conceitual confirmado | Formalizar proteção e retenção conforme PEN-003 |
 | F1.7 — Segurança de acesso | Requisitos transversais identificados | Testar autorização, escopo, URLs, consultas, exportações e isolamento |
 
@@ -404,6 +404,7 @@ Este documento consolida o planejamento controlado da F1. A autorização para i
 | 1.1 | 03/12/2026 | Harmonização com a DEC-F0-003: abertura excepcional da nova F1 sem avaliação retrospectiva de evidências anteriores, preservando pendências e controles F0 aplicáveis. |
 | 1.2 | 04/12/2026 | Registro da DEC-F1-002: possibilidade aprovada de vínculos autorizados de uma identidade com múltiplos Tenants; PEN-012 resolvida conceitualmente, com mecanismos técnicos ainda pendentes. |
 | 1.3 | 04/12/2026 | Registro da DEC-F1-003: contrato institucional de vínculo, validação de contexto Tenant e autorização; PEN-012 atualizada para refletir a formalização conceitual, mantendo pendências técnicas. |
+| 1.4 | 05/12/2026 | Registro da DEC-F1-004: aprovação do catálogo ordinário de seis perfis; PEN-009 resolvida conceitualmente, mantendo PEN-010 e PEN-011 abertas e F1.5 em validação. |
 
 
 ## 16. Autorização de início e limites vigentes

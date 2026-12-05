@@ -1,7 +1,7 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.5  
+**Versão:** 1.6  
 **Status:** Aprovado pelo proprietário e publicado — versão 1.5  
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
@@ -235,6 +235,7 @@ A regra geral de passagem para a F1 dependerá de avaliação das evidências e 
 | 1.3 | Registro da DEC-F0-003: autorização excepcional de abertura da F1 para a nova implementação do zero, com dispensa de avaliação retrospectiva de evidências anteriores, sem declarar encerramento operacional integral da F0 | Aprovada e publicada em 2026-12-03 |
 | 1.4 | Registro da DEC-F1-002: aprovação de vínculos autorizados de uma mesma identidade com múltiplos Tenants, preservando contexto explícito, autorização independente e rastreabilidade | Aprovada e publicada em 2026-12-04 |
 | 1.5 | Registro da DEC-F1-003: formalização do contrato institucional de vínculo, validação do contexto Tenant, autorização no processamento efetivo e negação por falha ou ambiguidade | Aprovada e publicada em 2026-12-04 |
+| 1.6 | Registro da aprovação do proprietário ao CDF1-M1-002 v0.1 já publicado, sem alteração do conteúdo do caderno e sem encerramento das pendências da matriz definitiva | Aprovada e publicada em 2026-12-04 |
 
 ---
 
@@ -301,3 +302,16 @@ A decisão está formalizada em [DEC-F1-003 — Contrato Institucional de Víncu
 **Efeito institucional:** operações tenantizadas deverão validar no servidor a identidade, o vínculo aplicável, o contexto efetivo e a autorização correspondente antes do processamento. Seleção de Tenant na interface é apenas solicitação de contexto. Ausência, ambiguidade, vínculo inválido ou autorização insuficiente deverão resultar em negação, sem liberação implícita.
 
 **Limites:** a decisão não define método/provedor de autenticação, sessão, modelo físico, banco, mecanismo técnico de autorização, catálogo definitivo de perfis/permissões/escopos, processo técnico de concessão/revogação ou mecanismo de auditoria. A seleção demonstrativa atual não constitui contexto operacional validado. DOC-005, DOC-016, DOC-017, DOC-033 e DOC-034 permanecem preservados; a DEC-F1-003 é complemento institucional para o contrato aqui definido. Não há homologação técnica ou autorização de publicação em Produção.
+
+
+## 17. Registro da aprovação do CDF1-M1-002 — Detalhamento Operacional das Operações de Identidade e Acesso
+
+Em 2026-12-04, após a publicação do CDF1-M1-002 — Detalhamento Operacional das Operações de Identidade e Acesso, versão 0.1, nos formatos PDF, DOCX e RTF, o proprietário confirmou expressamente a aprovação da minuta já publicada.
+
+A aprovação incide sobre o conteúdo da versão 0.1 existente nos três formatos. Não houve revisão, substituição ou alteração do conteúdo do CDF1-M1-002 nesta atualização do registro. O índice documental identifica o caderno como aprovado pelo proprietário.
+
+**Efeito institucional:** o CDF1-M1-002 passa a constar formalmente como documento aprovado pelo proprietário, preservando sua função de detalhamento operacional das 30 operações M1-001 a M1-030 e sua relação complementar com o CDF1-M1-001 — Inventário de Operações de Identidade e Acesso.
+
+**Limites preservados:** a aprovação do detalhamento não congela a MAT-036 definitiva, não encerra PEN-009 (catálogo definitivo de perfis), PEN-010 (matriz definitiva de permissões) ou PEN-011 (atribuição definitiva de escopos), não resolve as demais decisões técnicas pendentes e não autoriza, isoladamente, a implementação de autorização real ou simulada. Permanecem aplicáveis as decisões, dependências e critérios de aceite do Roadmap Mestre, da Matriz Operacional e do Backlog Controlado da F1.
+
+Os arquivos PDF, DOCX e RTF do CDF1-M1-002 permanecem preservados, sem alteração de conteúdo ou histórico. Esta revisão atualiza exclusivamente o registro institucional de decisões e o índice documental.

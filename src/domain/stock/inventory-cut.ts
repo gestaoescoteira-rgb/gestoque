@@ -168,8 +168,7 @@ export function recordMovementAfterCut(
   }
 
   const existing = inventory.movementsAfterCut.find(
-    (item) =>
-      item.movementId === movement.movementId || item.operationId === movement.operationId,
+    (item) => item.movementId === movement.movementId || item.operationId === movement.operationId,
   );
   if (existing) {
     if (

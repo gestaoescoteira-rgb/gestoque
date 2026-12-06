@@ -1,7 +1,4 @@
-import {
-  resolveSimulatedTenantContext,
-  type SimulatedTenantContext,
-} from "@/domain/access/access";
+import { resolveSimulatedTenantContext, type SimulatedTenantContext } from "@/domain/access/access";
 import { demoIdentity } from "@/domain/access/demo-access";
 import { createTenantId } from "@/domain/tenant/tenant";
 
@@ -36,10 +33,5 @@ export function resolveDemoTenantContext(
     throw new Error("The server-side fictional identity was not found.");
   }
 
-  return resolveSimulatedTenantContext(
-    identity,
-    tenantId,
-    database.memberships.list(),
-    now,
-  );
+  return resolveSimulatedTenantContext(identity, tenantId, database.memberships.list(), now);
 }

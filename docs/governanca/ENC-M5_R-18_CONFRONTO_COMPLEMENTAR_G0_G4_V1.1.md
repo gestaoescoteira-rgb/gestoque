@@ -51,18 +51,20 @@ A redação aprovada em AG-07 estabelece, em síntese:
 
 A decisão é princípio de governança aprovado, não prova de que exista mecanismo técnico implementado ou de que todos os titulares e alçadas estejam definidos.
 
-## 4. Pendências remanescentes de R-18
+## 4. Estado final dos resíduos documentais de R-18
 
-| Subitem | Pendência | Evidência necessária | Estado |
-|---|---|---|---|
-| R18-A | Confronto integral do texto oficial dos PDFs 000_1 a 000_4 e M-GOV-001, incluindo referências G0–G4 | Leitura verificável dos PDFs e confronto seção a seção com RTF e especificações | Aguardando validação das fontes oficiais |
-| R18-B | Harmonização de taxonomias entre 000_1, 000_3, M-GOV-001 e DOC-008/DOC-019 | Revisões coordenadas, mapa de equivalência contextual e aprovação expressa | Aguardando revisão normativa |
-| R18-C | Correspondência entre zonas G0–G4 e gates/marcos do roadmap/matriz operacional | Mapeamento individual que não confunda zona de proteção com marco de passagem | Aguardando mapeamento e validação |
-| R18-D | Titulares e limites operacionais de Root/Governança | Definição institucional e operacional compatível com F0-CTL-006, PER-036 e governança vigente | Aguardando especificação |
-| R18-E | Mecanismo de registro conjunto de aprovação institucional e autorização operacional | Fluxo, identidade real, evidências, versão/commit, testes e trilha | Aguardando especificação |
-| R18-F | Segregação, autoaprovação, exceções e Break-Glass | Regras específicas por operação/risco, sem presunções gerais | Aguardando deliberação e especificação |
-| R18-G | Congelamento/descongelamento e evidências de aplicação das zonas | Critérios, autoridade, procedimento e testes | Aguardando especificação e evidência |
-| R18-H | Encerramento operacional de F0-CTL-004 | Atendimento dos controles, evidências e homologação formal do proprietário | Não declarado |
+O proprietário confirmou que os documentos da linha de base e as especificações já foram validados. Essa validação é considerada concluída nesta auditoria; não será repetida nem usada como motivo para reabrir documentos aprovados.
+
+| Subitem | Resultado | Estado |
+|---|---|---|
+| R18-A — validação das fontes oficiais | Validação documental anteriormente aprovada, conforme confirmação do proprietário | Fechado |
+| R18-B — harmonização G0–G4 | M-GOV-001 Adendo 1.2 publicado, subordinando a classificação à seção 6 do 000_1; documentos aprovados preservados | Fechado para esta rodada |
+| R18-C — zonas versus gates | Distinção mantida: G0–G4 são zonas; F0–F10 são gates; C0–C4 são camadas de configuração; E0–E4 são escopos | Fechado para esta rodada |
+| R18-D — titulares e limites operacionais | DEL-GOV-04 preservada; detalhes operacionais não definidos | Pendente prospectivo |
+| R18-E — mecanismo de aprovação/autorização | Princípio aprovado; mecanismo, identidade, evidência e trilha ainda não especificados | Pendente prospectivo |
+| R18-F — segregação, autoaprovação, exceções e Break-Glass | Não presumir regra universal; definições por operação permanecem necessárias | Pendente prospectivo |
+| R18-G — congelamento/descongelamento | Procedimento e evidências técnicas permanecem pendentes | Pendente prospectivo |
+| R18-H — encerramento operacional de F0-CTL-004 | DEC-F0-003 dispensou excepcionalmente Gate F0 para início da F1, sem declarar controles F0 encerrados | Não encerrado; não bloqueia a F1 já autorizada |
 
 ## 5. Relação com os controles institucionais
 
@@ -75,18 +77,18 @@ A decisão é princípio de governança aprovado, não prova de que exista mecan
 
 ## 6. Parecer atualizado de R-18
 
-**R-18 deixa de estar pendente quanto ao princípio decisório de independência entre aprovação institucional e autorização operacional: DEL-GOV-04 já foi aprovada e registrada em AG-07.**
+**R-18 está fechado quanto ao escopo de auditoria documental desta rodada:** as fontes oficiais e especificações já validadas pelo proprietário não serão submetidas a nova validação; a classificação G0–G4 do M-GOV-001 foi harmonizada pelo Adendo 1.2; a distinção entre zonas, gates, camadas de configuração e escopos foi preservada.
 
-**R-18 permanece parcialmente aberto** quanto à validação integral das fontes oficiais, harmonização das taxonomias, mapeamento zonas/gates, titulares e limites de Root, mecanismo operacional, segregação, exceções, congelamento/descongelamento e evidências de aplicação.
+**Permanecem como controles prospectivos de execução**, sem reabrir documentos aprovados: definição operacional de titulares e limites Root/Governança, mecanismo conjunto de aprovação e autorização, segregação e exceções, Break-Glass, congelamento/descongelamento e evidências técnicas.
 
-Não há fundamento para declarar F0-CTL-004 encerrado, nem para afirmar que a autoridade operacional está integralmente configurada. Não alterar M-GOV-001, PER-036, código, perfis, permissões ou documentos mestres nesta etapa.
+F0-CTL-004 não é declarado operacionalmente encerrado. Isso não revoga a DEC-F0-003 nem bloqueia a F1 já autorizada. Não há autorização automática para F2, Produção ou implementação M5.
 
 ## 7. Encaminhamento
 
-1. Não reapresentar DEL-GOV-04 para nova aprovação.
-2. Priorizar a validação verificável dos PDFs oficiais e o mapeamento das divergências taxonômicas (R18-A/B/C).
-3. Manter bloqueados os fluxos dependentes de titulares, mecanismos, segregação ou exceções não definidos (R18-D/E/F/G).
-4. Atualizar a matriz geral de resíduos em revisão futura, preservando seu histórico, para refletir que o princípio de R-18 foi aprovado e apenas sua operacionalização permanece aberta.
-5. Não encerrar F0-CTL-004 nem PEN-011/M5 por efeito desta atualização.
+1. Não reapresentar DEL-GOV-04 nem revalidar documentos já aprovados.
+2. Considerar R18-A/B/C fechados para a auditoria documental, com base nas validações anteriores e no Adendo 1.2 publicado.
+3. Tratar R18-D/E/F/G prospectivamente nos respectivos fluxos de F1, sem reabrir os documentos-base.
+4. Manter F0-CTL-004 como controle operacional não encerrado, conforme DEC-F0-003.
+5. PEN-011/M5 permanece aberta apenas para os resíduos operacionais e evidências explicitados na matriz de fechamento.
 
 DEL-66 a DEL-82 preservadas. PEN-011/M5 permanece aberta. Nenhuma implementação ou concessão de permissão foi realizada.

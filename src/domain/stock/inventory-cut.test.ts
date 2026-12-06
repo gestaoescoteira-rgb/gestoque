@@ -238,18 +238,22 @@ describe("inventory cut domain", () => {
     });
     const reconciled = reconcile(counted);
 
-    expect(reconcileInventoryCut(reconciled, {
-      operationId: "reconcile-1",
-      correlationId: "correlation-reconcile",
-      reconciledAt: "2026-12-06T11:00:00.000Z",
-      evidenceReference: "reconciliation-evidence-1",
-    })).toBe(reconciled);
-    expect(() => reconcileInventoryCut(reconciled, {
-      operationId: "reconcile-2",
-      correlationId: "correlation-reconcile",
-      reconciledAt: "2026-12-06T11:01:00.000Z",
-      evidenceReference: "different-evidence",
-    })).toThrow("A reconciled inventory cannot be reconciled again with different evidence.");
+    expect(
+      reconcileInventoryCut(reconciled, {
+        operationId: "reconcile-1",
+        correlationId: "correlation-reconcile",
+        reconciledAt: "2026-12-06T11:00:00.000Z",
+        evidenceReference: "reconciliation-evidence-1",
+      }),
+    ).toBe(reconciled);
+    expect(() =>
+      reconcileInventoryCut(reconciled, {
+        operationId: "reconcile-2",
+        correlationId: "correlation-reconcile",
+        reconciledAt: "2026-12-06T11:01:00.000Z",
+        evidenceReference: "different-evidence",
+      }),
+    ).toThrow("A reconciled inventory cannot be reconciled again with different evidence.");
   });
 
   it("includes external custody in the declared snapshot", () => {

@@ -17,6 +17,7 @@ export interface InventorySnapshotLine {
 
 export interface InventoryMovementAfterCut {
   readonly movementId: string;
+  readonly tenantId: TenantId;
   readonly operationId: string;
   readonly correlationId: string;
   readonly lineId: string;
@@ -25,7 +26,9 @@ export interface InventoryMovementAfterCut {
 }
 
 export interface InventoryCount {
+  readonly tenantId: TenantId;
   readonly operationId: string;
+  readonly correlationId: string;
   readonly lineId: string;
   readonly quantity: number;
   readonly countedAt: string;
@@ -122,6 +125,9 @@ export function recordMovementAfterCut(
   requireText(movement.correlationId, "Correlation ID");
   requireTimestamp(movement.occurredAt);
 
+  if (movement.tenantId !== inventory.tenantId) {
+    throw new Error("A post-cut movement must belong to the inventory Tenant.");
+  }
   if (!Number.isSafeInteger(movement.quantityDelta) || movement.quantityDelta === 0) {
     throw new Error("Movement quantity delta must be a non-zero safe integer.");
   }
@@ -137,7 +143,9 @@ export function recordMovementAfterCut(
   );
   if (existing) {
     if (
+      existing.tenantId !== movement.tenantId ||
       existing.operationId !== movement.operationId ||
+      existing.correlationId !== movement.correlationId ||
       existing.lineId !== movement.lineId ||
       existing.quantityDelta !== movement.quantityDelta ||
       existing.occurredAt !== movement.occurredAt
@@ -165,7 +173,12 @@ export function recordInventoryCount(
   }
 
   requireText(count.operationId, "Count operation ID");
+  requireText(count.correlationId, "Count correlation ID");
   requireTimestamp(count.countedAt);
+
+  if (count.tenantId !== inventory.tenantId) {
+    throw new Error("A physical count must belong to the inventory Tenant.");
+  }
   requireNonNegativeQuantity(count.quantity, "Counted quantity");
 
   if (Date.parse(count.countedAt) < Date.parse(inventory.cutAt)) {
@@ -178,6 +191,8 @@ export function recordInventoryCount(
   const existing = inventory.counts.find((item) => item.operationId === count.operationId);
   if (existing) {
     if (
+      existing.tenantId !== count.tenantId ||
+      existing.correlationId !== count.correlationId ||
       existing.lineId !== count.lineId ||
       existing.quantity !== count.quantity ||
       existing.countedAt !== count.countedAt

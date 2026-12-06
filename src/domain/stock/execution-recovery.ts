@@ -37,6 +37,7 @@ export interface ExecutionRecord {
   readonly operationId: string;
   readonly correlationId: string;
   readonly commandReference: string;
+  readonly createdAt: string;
   readonly state: ExecutionState;
   readonly reconciledEffect: ReconciledEffect | null;
   readonly events: readonly ExecutionEvent[];
@@ -68,6 +69,7 @@ export function createExecution(command: CreateExecutionCommand): ExecutionRecor
     operationId: command.operationId,
     correlationId: command.correlationId,
     commandReference: command.commandReference,
+    createdAt: command.occurredAt,
     state: "not_started",
     reconciledEffect: null,
     events: Object.freeze([]),

@@ -402,6 +402,10 @@ Este documento consolida o planejamento controlado da F1. A autorização para i
 - F1: autorizada pelo proprietário conforme DEC-F0-003;
 - implementação: autorizada, sujeita aos limites, pendências e controles deste backlog;
 - homologação da F1: não realizada.
+- domínio funcional M3 — Catálogo: fechamento documental concluído em 2026-12-05; não confundir com o MARCO M3 — Loja Funcional do Roadmap Mestre;
+- MARCO M2 — Base Operacional e MARCO M3 — Loja Funcional: não declarados concluídos;
+- Gate F1: não declarado aprovado; F2: não liberada;
+- a atualização deste backlog não amplia autorização para alterar código, Lovable ou produção.
 
 ---
 

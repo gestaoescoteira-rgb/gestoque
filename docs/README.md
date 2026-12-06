@@ -209,6 +209,14 @@ As extrações em texto (`.txt`) dos PDFs de especificação são desconsiderada
 
 - **Mapa de Pendências e Decisões do Fluxo de Estoque**, versão 1.14: registra as decisões do proprietário até a decisão 81, incluindo localizações por Tenant, saldo por localização, guarda externa e transferências internas com trânsito, recebimento parcial e tratamento de divergências. Documento de trabalho subordinado aos documentos mestres; não encerra as pendências bloqueadoras nem autoriza implementação. [Abrir mapa](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.14.md).
 
+## Harmonização documental do domínio M3 — Catálogo
+
+- **ESP-M3-FCH-001 — Fechamento cadastral do domínio M3, revisão v0.4:** revisão aprovada pelo proprietário. Corrige a matriz de restauração do estado Arquivado e consolida as decisões sobre unidades, conversões versionadas, precisão, quantidade mínima operacional, embalagens, kits e integração com operações de estoque. Não encerra pendências operacionais, não cria permissões ou alçadas e não autoriza implementação. [Abrir ESP-M3-FCH-001 v0.4](especificacao/ESP-M3-FCH-001_FECHAMENTO_CADASTRAL_DO_DOMINIO_M3_V0.4.md). A v0.3 permanece preservada.
+
+- **DOC-020 — Harmonização cadastral com o domínio M3, revisão de trabalho v0.1:** complemento aprovado para harmonizar Produto, Variação, categorias, Grupo/Ramo, imagens, ciclo de vida, unidades, conversões, embalagens e kits com as decisões M3. Preserva o documento-base e as matérias de preços, custos, pedidos, vendas e histórico comercial; não encerra pendências operacionais nem autoriza implementação. [Abrir harmonização DOC-020](especificacao/DOC-020_HARMONIZACAO_CADASTRAL_M3_REVISAO_DE_TRABALHO_V0.1.md).
+
+- **DOC-005 — Revisão conceitual M3, revisão de trabalho v0.4:** complementa o modelo conceitual com identidade própria de Variação, conversões versionadas, embalagens, kits compostos, kits previamente montados, imagens e relações com estoque. Não define schema físico, tecnologia ou implementação. [Abrir revisão DOC-005 v0.4](especificacao/DOC-005_REVISAO_CONCEITUAL_M3_V0.4.md).
+
 ## Governança documental
 
 Os documentos listados neste índice são os arquivos documentais oficiais publicados no repositório. Devem ser lidos antes de qualquer implementação ou alteração relacionada ao seu escopo. Em caso de divergência, prevalecem as regras de autoridade documental estabelecidas nos documentos mestres aprovados e nas regras de governança do projeto.

@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.5  
+**Versão:** 2.6  
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -74,6 +74,15 @@ O Roadmap Mestre organiza a fase nas seguintes entregas:
 | F1.7 — Segurança de acesso | Validar autenticação, autorização, escopo, acesso direto, URLs, consultas e exportações |
 
 F1.7 é uma entrega de validação transversal. Não constitui módulo independente nem recebe identificador IMPL novo neste documento.
+
+### 4.1 Atualização de acompanhamento — fechamento documental do domínio M3
+
+Em 2026-12-05 foi concluído o fechamento documental do domínio funcional M3 — Catálogo, conforme o [Registro de Fechamento Documental M3 v1.0](../especificacao/REGISTRO_FECHAMENTO_DOCUMENTAL_M3_CATALOGO_V1.0.md). O acompanhamento no Roadmap Mestre está registrado no [Adendo ao Roadmap Mestre — Fechamento documental M3 v0.1](ADENDO_ROADMAP_MESTRE_FECHAMENTO_DOCUMENTAL_M3_V0.1.md).
+
+O fechamento documental abrange o domínio cadastral e sua integração conceitual com o estoque. Não encerra o fluxo operacional de estoque, PEN-010, PEN-011 ou a arquitetura geral de parametrização multi-Tenant. Também não representa implementação, homologação ou liberação de fase.
+
+**Distinção obrigatória:** M3 — Catálogo é o domínio funcional tratado documentalmente na F1; não se confunde com o MARCO M3 — Loja Funcional do Roadmap Mestre. O MARCO M2 — Base Operacional também não é declarado concluído, pois inclui estoque e outros componentes além do Catálogo.
+
 
 ## 5. Backlog normativo — identificadores IMPL
 
@@ -286,7 +295,7 @@ Os identificadores e estados abaixo preservam o Registro de Pendências publicad
 | PEN-003 | Retenção e proteção da auditoria | Pendente | Formalizar política; requisitos de auditoria devem ser considerados desde a fundação |
 | PEN-004 | Congelamento e descongelamento | Pendente — F0 | Permanece no Gate F0; não transferir para F1 |
 | PEN-009 | Catálogo definitivo de perfis | Resolvida — catálogo aprovado pela DEC-F1-004 | Catálogo ordinário de seis perfis aprovado; implementação continua sujeita às permissões, escopos e regras aplicáveis |
-| PEN-010 | Matriz definitiva de permissões | Validação — em andamento | Regularização PER-005/PER-011 preservada. As 30 operações M1 estão reconciliadas e seus atores/limites foram deliberados; ver RECONCILIACAO_PEN-010_M1_V0.2.md. As deliberações de M2 — Associados (DEC-F1-008), M3 — Catálogo (DEC-F1-009), M4 — Preços (DEC-F1-005), M7 — Pedidos (DEC-F1-006) e M8 — Pagamentos (DEC-F1-007) foram aprovadas e registradas. A MAT-036 revisão de trabalho v1.3 incorpora as deliberações aprovadas de M1, M2, M3 (dezesseis deliberações), M4, M7 e M8, sem constituir matriz definitiva. A especificação técnica ESP-M3-ATR-001 v1.0 consolida os atributos mínimos obrigatórios por família, domínios identificados, composição das variações e classificações especializadas. O subtema técnico de atributos/domínios/composição fica documentalmente especificado; atividades de saneamento cadastral e integração operacional permanecem no Mapa de Pendências. A v0.1 permanece preservada como histórico. Não foram criados códigos PER nem concedidas permissões técnicas. Permanecem pendentes a matriz definitiva para todos os domínios, operações ainda não discriminadas, atribuições finais por perfil, condições/restrições, escopos, alçadas, valores-limite, dupla autorização e segregações remanescentes, além da estrutura/codificação de autorizações distintas de PER-030/PER-031 e ações sem código PER. As deliberações M2 e M3 não encerram PEN-010 nem autorizam implementação. Não presumir concessões. Condiciona o fechamento de IMPL-010 |
+| PEN-010 | Matriz definitiva de permissões | Validação — em andamento | Regularização PER-005/PER-011 preservada. As 30 operações M1 estão reconciliadas e seus atores/limites foram deliberados; ver RECONCILIACAO_PEN-010_M1_V0.2.md. As deliberações de M2 — Associados (DEC-F1-008), M3 — Catálogo (DEC-F1-009), M4 — Preços (DEC-F1-005), M7 — Pedidos (DEC-F1-006) e M8 — Pagamentos (DEC-F1-007) foram aprovadas e registradas. A MAT-036 revisão de trabalho v1.4 incorpora as deliberações aprovadas de M1, M2, M3 (dezesseis deliberações originais, harmonizadas pelo adendo próprio), M4, M7 e M8, sem constituir matriz definitiva. O domínio funcional M3 — Catálogo foi documentalmente fechado em 2026-12-05, conforme o registro próprio; esse fechamento não encerra PEN-010 nem PEN-011, não cria códigos PER ou permissões e não libera implementação. A especificação técnica ESP-M3-ATR-001 v1.0 consolida os atributos mínimos obrigatórios por família, domínios identificados, composição das variações e classificações especializadas. O subtema técnico de atributos/domínios/composição fica documentalmente especificado; atividades de saneamento cadastral e integração operacional permanecem no Mapa de Pendências. A v0.1 permanece preservada como histórico. Não foram criados códigos PER nem concedidas permissões técnicas. Permanecem pendentes a matriz definitiva para todos os domínios, operações ainda não discriminadas, atribuições finais por perfil, condições/restrições, escopos, alçadas, valores-limite, dupla autorização e segregações remanescentes, além da estrutura/codificação de autorizações distintas de PER-030/PER-031 e ações sem código PER. As deliberações M2 e M3, inclusive o fechamento documental do domínio Catálogo, não encerram PEN-010 nem autorizam implementação. Não presumir concessões. Condiciona o fechamento de IMPL-010 |
 | PEN-011 | Atribuição definitiva dos escopos E0–E4 | Validação | Condiciona o fechamento de IMPL-011 |
 | PEN-012 | Usuário vinculado a múltiplos Tenants | Possibilidade resolvida pela DEC-F1-002; contrato institucional de vínculo e contexto formalizado pela DEC-F1-003 | Implementação técnica de identidade, vínculo, concessão/revogação, sessão, autorização, escopos e troca de contexto permanece pendente conforme especificações aplicáveis; preservar isolamento |
 | PEN-013 | Delegações e responsabilidades | Pendente | Tratar o necessário à F1; demais aspectos podem permanecer para F2 conforme dependências |
@@ -370,7 +379,7 @@ A tabela abaixo é uma avaliação de planejamento deste backlog, não uma alter
 | F1.2 — Root | Fundamentos confirmados | Preservar identidade, contexto e autoridade; esclarecer relação institucional quando aplicável |
 | F1.3 — Break-Glass | Regra operacional pendente | Resolver PEN-001 antes da definição técnica |
 | F1.4 — Usuários | Arquitetura conceitual disponível | Validar DOC-033/DOC-034; considerar múltiplos vínculos conforme DEC-F1-002 e aplicar o contrato institucional DEC-F1-003; manter pendentes os mecanismos técnicos |
-| F1.5 — Perfis e permissões | Validação parcial | PEN-009 resolvida; deliberações funcionais M1, M2, M3, M4, M7 e M8 registradas; resolver matriz definitiva PEN-010 e escopos PEN-011 |
+| F1.5 — Perfis e permissões | Validação parcial | PEN-009 resolvida; deliberações funcionais M1, M2, M3, M4, M7 e M8 registradas; domínio M3 — Catálogo documentalmente fechado, sem encerrar PEN-010/PEN-011; resolver matriz definitiva e escopos |
 | F1.6 — Auditoria | Núcleo conceitual confirmado | Formalizar proteção e retenção conforme PEN-003 |
 | F1.7 — Segurança de acesso | Requisitos transversais identificados | Testar autorização, escopo, URLs, consultas, exportações e isolamento |
 
@@ -414,6 +423,7 @@ Este documento consolida o planejamento controlado da F1. A autorização para i
 | 2.1 | 05/12/2026 | Registro das deliberações aprovadas para M2 — Associados (DEC-F1-008) e atualização da revisão de trabalho para MAT-036 v1.0. PEN-010 e PEN-011 permanecem abertas; matriz definitiva, atribuições finais por perfil, escopos, alçadas, dupla autorização e implementação continuam pendentes. |
 | 2.2 | 05/12/2026 | Registro das deliberações aprovadas para M3 — Catálogo (DEC-F1-009) e atualização da revisão de trabalho para MAT-036 v1.1. PEN-010 e PEN-011 permanecem abertas; matriz definitiva, atribuições finais por perfil, escopos, alçadas, estados/transições e implementação continuam pendentes. |
 | 2.4 | 05/12/2026 | Registro da ESP-M3-ATR-001 v0.1, aprovada como especificação técnica inicial de atributos por família; DOC-020 referenciado e MAP-FLUXO-ESTOQUE-001 v1.45 registra tratamento parcial da pendência. Domínios, obrigatoriedade definitiva, combinações identificadoras e classificações especializadas permanecem pendentes; PEN-010/PEN-011 e autorização de implementação não são alteradas. |
+| 2.6 | 05/12/2026 | Atualização do acompanhamento após o fechamento documental do domínio funcional M3 — Catálogo: referência ao registro de fechamento e ao adendo do Roadmap Mestre; distinção expressa em relação ao MARCO M3 — Loja Funcional; preservação de PEN-010, PEN-011, pendências operacionais de estoque, Gate F1 e bloqueio de passagem para F2. |
 
 
 ## 16. Autorização de início e limites vigentes

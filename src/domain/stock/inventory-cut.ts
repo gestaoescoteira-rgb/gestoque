@@ -11,6 +11,10 @@ export interface InventorySnapshotLine {
   readonly locationId: string;
   readonly lotId: string | null;
   readonly quantityAtCut: number;
+  readonly usableQuantityAtCut: number;
+  readonly committedQuantityAtCut: number;
+  readonly blockedQuantityAtCut: number;
+  readonly externalCustodyQuantityAtCut: number;
   readonly custody: "internal" | "external";
   readonly custodianId: string | null;
 }
@@ -91,6 +95,22 @@ export function openInventoryCut(command: OpenInventoryCutCommand): InventoryCut
     requireText(line.productVariantId, "Product variation ID");
     requireText(line.locationId, "Location ID");
     requireNonNegativeQuantity(line.quantityAtCut, "Snapshot quantity");
+    requireNonNegativeQuantity(line.usableQuantityAtCut, "Usable snapshot quantity");
+    requireNonNegativeQuantity(line.committedQuantityAtCut, "Committed snapshot quantity");
+    requireNonNegativeQuantity(line.blockedQuantityAtCut, "Blocked snapshot quantity");
+    requireNonNegativeQuantity(
+      line.externalCustodyQuantityAtCut,
+      "External custody snapshot quantity",
+    );
+
+    if (
+      line.usableQuantityAtCut > line.quantityAtCut ||
+      line.committedQuantityAtCut > line.quantityAtCut ||
+      line.blockedQuantityAtCut > line.quantityAtCut ||
+      line.externalCustodyQuantityAtCut > line.quantityAtCut
+    ) {
+      throw new Error("Snapshot sub-quantities cannot exceed the physical quantity.");
+    }
 
     if (lineIds.has(line.lineId)) {
       throw new Error("Snapshot line IDs must be unique.");

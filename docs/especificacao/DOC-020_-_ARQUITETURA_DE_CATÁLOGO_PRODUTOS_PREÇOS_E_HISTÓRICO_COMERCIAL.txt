@@ -1249,4 +1249,25 @@ pontos expressamente classificados como pendentes.
 A próxima etapa deverá aprofundar a relação entre este domínio e os processos de
 estoque, pedidos, vendas, custos, receitas e resultados, verificando especialmente os
 pontos de integração que permanecem em validação.
-
+
+36. HARMONIZAÇÃO — ATRIBUTOS POR FAMÍLIA DE PRODUTOS
+
+A definição inicial da estrutura de atributos por família foi formalizada na
+ESPECIFICAÇÃO TÉCNICA — ATRIBUTOS POR FAMÍLIA DE PRODUTOS, versão 0.1
+(ESP-M3-ATR-001).
+
+A especificação adota o campo Tipo do cadastro atual como referência para a família
+de produtos e distingue Família, Produto, Atributo, Variação, Categoria e Grupo/Ramo.
+Apresenta famílias observadas no cadastro e atributos candidatos, sem tornar
+automaticamente obrigatórios os atributos sugeridos.
+
+A especificação complementa este DOC-020 e deve ser interpretada em conjunto com
+DOC-019, DOC-015 e as decisões cadastrais do MAP-FLUXO-ESTOQUE-001.
+
+A definição permanece parcial. Lista definitiva de atributos obrigatórios, domínios,
+combinações identificadoras e classificação final de subtipos continuam pendentes.
+A inclusão desta referência não altera o status conceitual/em validação deste DOC-020
+nem autoriza implementação.
+
+Arquivo relacionado:
+docs/especificacao/ESPECIFICACAO_TECNICA_ATRIBUTOS_POR_FAMILIA_DE_PRODUTOS_V0.1.md

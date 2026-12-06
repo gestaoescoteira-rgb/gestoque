@@ -116,6 +116,10 @@ export function reconcileExecution(
   effect: ReconciledEffect,
 ): ExecutionRecord {
   requireText(event.evidenceReference, "Reconciliation evidence reference");
+  const isReplay = record.events.some((item) => item.operationId === event.operationId);
+  if (!isReplay && record.state !== "pending_reconciliation") {
+    throw new Error("Only an execution pending reconciliation can be reconciled.");
+  }
 
   const next = transition(record, event, "reconciled", {
     actorId: null,
@@ -140,6 +144,10 @@ export function authorizeExecutionResume(
   record: ExecutionRecord,
   event: Omit<ExecutionEvent, "from" | "to" | "evidenceReference">,
 ): ExecutionRecord {
+  const isReplay = record.events.some((item) => item.operationId === event.operationId);
+  if (!isReplay && record.state !== "reconciled") {
+    throw new Error("Execution must be reconciled before human resumption.");
+  }
   if (record.reconciledEffect === "complete") {
     throw new Error("A fully completed operation cannot be resumed.");
   }

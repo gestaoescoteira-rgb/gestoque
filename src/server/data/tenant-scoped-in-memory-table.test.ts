@@ -99,10 +99,8 @@ describe("TenantScopedInMemoryTable", () => {
     expect(() =>
       table.insert({ id: "record-c", tenantId: tenantA, label: "No context" }, undefined),
     ).toThrow("Tenant context is required for this operation.");
-    expect(() =>
-      table.update("record-a", undefined, (record) => record).toThrow(
-        "Tenant context is required for this operation.",
-      ),
+    expect(() => table.update("record-a", undefined, (record) => record)).toThrow(
+      "Tenant context is required for this operation.",
     );
     expect(() => table.delete("record-a", undefined)).toThrow(
       "Tenant context is required for this operation.",

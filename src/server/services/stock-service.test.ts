@@ -235,6 +235,7 @@ describe("M5 stock development services", () => {
         authorizationReference: "fictional-authorization-1",
         reason: "Retomada simulada após reconciliação",
       },
+      { isAuthorized: () => true },
       database,
     );
     expect(authorized.state).toBe("resume_authorized");
@@ -251,6 +252,62 @@ describe("M5 stock development services", () => {
     );
     expect(completed.state).toBe("resume_completed");
     expect(database.executions.list(contextB)).toHaveLength(0);
+  });
+
+  it("blocks execution resumption when the injected authorization verifier denies it", () => {
+    const database = createDevelopmentDatabase();
+    const created = createDevelopmentExecution(contextA, executionCommand(), database);
+    startDevelopmentExecution(
+      contextA,
+      created.id,
+      {
+        operationId: "start-1",
+        correlationId: "correlation-1",
+        occurredAt: "2026-12-06T10:00:01.000Z",
+      },
+      database,
+    );
+    recordDevelopmentExecutionOutcome(
+      contextA,
+      created.id,
+      {
+        operationId: "uncertain-1",
+        correlationId: "correlation-1",
+        occurredAt: "2026-12-06T10:00:02.000Z",
+      },
+      "pending_reconciliation",
+      database,
+    );
+    reconcileDevelopmentExecution(
+      contextA,
+      created.id,
+      {
+        operationId: "reconcile-1",
+        correlationId: "correlation-1",
+        occurredAt: "2026-12-06T10:01:00.000Z",
+        evidenceReference: "evidence-1",
+      },
+      "partial",
+      database,
+    );
+
+    expect(() =>
+      authorizeDevelopmentExecutionResume(
+        contextA,
+        created.id,
+        {
+          operationId: "resume-denied",
+          correlationId: "correlation-1",
+          occurredAt: "2026-12-06T10:02:00.000Z",
+          actorId: "fictional-actor-1",
+          authorizationReference: "unapproved-reference",
+          reason: "Retomada não autorizada",
+        },
+        { isAuthorized: () => false },
+        database,
+      ),
+    ).toThrow("Execution resumption is not authorized for this Tenant and operation.");
+    expect(database.executions.findById(created.id, contextA)?.state).toBe("reconciled");
   });
 
   it("rejects execution replay when the original creation timestamp changes", () => {

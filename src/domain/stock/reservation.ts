@@ -246,7 +246,13 @@ function transitionReservation(
 
   return Object.freeze({
     ...reservation,
-    status: hasRemainingQuantity ? "active" : allFulfilled ? "fulfilled" : allReleased ? "released" : "closed",
+    status: hasRemainingQuantity
+      ? "active"
+      : allFulfilled
+        ? "fulfilled"
+        : allReleased
+          ? "released"
+          : "closed",
     lines: Object.freeze(lines),
     events: Object.freeze([
       ...reservation.events,

@@ -3,7 +3,7 @@
 **Base preservada:** DOC-022 v0.1 (PDF/DOCX/TXT originais)  
 **Data:** 2026-12-05  
 **Status:** REVISÃO DE TRABALHO HARMONIZADA — PUBLICADA CONFORME AUTORIZAÇÃO DO PROPRIETÁRIO  
-**Referências:** ESP-M3-ATR-001 v1.0; ESP-M3-FCH-001 v0.5; Consolidação de Trabalho do Fluxo de Estoque v0.1; ADENDO-FLUXO-ESTOQUE-001 v0.1; DOC-015 e DOC-021.
+**Referências:** ESP-M3-ATR-001 v1.0; ESP-M3-FCH-001 v0.4; Consolidação de Trabalho do Fluxo de Estoque v0.1; ADENDO-FLUXO-ESTOQUE-001 v0.1; DOC-015 e DOC-021.
 
 > Revisão delta; não substitui nem reemite os arquivos oficiais DOC-022 v0.1. Os trechos não tratados permanecem conforme a versão-base, sujeitos a compatibilização editorial. Não autoriza implementação.
 
@@ -36,7 +36,7 @@ Permanecem pendentes: catálogo/hierarquia e ciclo de vida de localizações; gr
 
 ## 3. Harmonização de unidade, conversão, embalagens e kits — v0.5
 
-A aquisição e o recebimento devem respeitar a unidade de estoque definida para o Produto e as conversões explícitas, cadastradas, validadas e versionadas conforme ESP-M3-FCH-001 v0.5. O registro do recebimento preserva a quantidade e a unidade originalmente informadas, a conversão aplicada e sua versão, bem como a quantidade incorporada à unidade de estoque. Conversão utilizada em operação confirmada não pode ser alterada retroativamente; mudança material gera nova versão, sem recálculo do histórico.
+A aquisição e o recebimento devem respeitar a unidade de estoque definida para o Produto e as conversões explícitas, cadastradas, validadas e versionadas conforme ESP-M3-FCH-001 v0.4. O registro do recebimento preserva a quantidade e a unidade originalmente informadas, a conversão aplicada e sua versão, bem como a quantidade incorporada à unidade de estoque. Conversão utilizada em operação confirmada não pode ser alterada retroativamente; mudança material gera nova versão, sem recálculo do histórico.
 
 Embalagens do mesmo Produto são tratadas como conversões explícitas (por exemplo, uma caixa contendo quantidade definida de unidades). Kits compostos são conceito distinto: seus componentes mantêm identidade, saldo, lote e localização próprios, quando aplicáveis. A montagem ou entrega movimenta individualmente os componentes conforme composição aplicável. Kit previamente montado e armazenado como unidade física possui identidade própria e rastreabilidade da composição utilizada. Estas regras não criam saldo fictício nem autorizam substituir o controle individual dos componentes.
 

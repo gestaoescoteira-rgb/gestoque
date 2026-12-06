@@ -238,3 +238,17 @@ Este índice registra a localização e o formato dos documentos; não altera se
 ## Atualização AUD-05 — 2026-12-06
 
 Revisões de trabalho (não substituem PDFs mestres): [MAT-036 v1.5](especificacao/MAT-036_REVISAO_DE_TRABALHO_V1.5.md) e [MAT-036 v1.6 vigente](especificacao/MAT-036_REVISAO_DE_TRABALHO_V1.6.md). Registros aprovados: [AUD-01](especificacao/AUD-01_RASTREABILIDADE_PERMISSOES_V1.0.md), [AUD-02](especificacao/AUD-02_RESPONSABILIDADES_POR_OPERACAO_V1.0.md), [AUD-03](especificacao/AUD-03_ALCADAS_SEGREGACAO_V1.0.md), [AUD-04](especificacao/AUD-04_RASTREABILIDADE_DOCUMENTAL_V1.0.md), [AUD-05](especificacao/AUD-05_CONTROLE_DE_VERSOES_V1.0.md). PEN-009 resolvida conceitualmente; PEN-002/010/011 abertas. Não autoriza implementação.
+
+
+## PEN-011 — registros de trabalho
+
+- [PEN-011_M1_ESCOPOS_POR_OPERACAO_V1.0.md](especificacao/PEN-011_M1_ESCOPOS_POR_OPERACAO_V1.0.md)
+- [PEN-011_M2_ESCOPOS_POR_OPERACAO_V1.0.md](especificacao/PEN-011_M2_ESCOPOS_POR_OPERACAO_V1.0.md)
+- [PEN-011_M3_ESCOPOS_POR_OPERACAO_V1.0.md](especificacao/PEN-011_M3_ESCOPOS_POR_OPERACAO_V1.0.md)
+- [PEN-011_M4_ESCOPOS_POR_OPERACAO_V1.0.md](especificacao/PEN-011_M4_ESCOPOS_POR_OPERACAO_V1.0.md)
+- [PEN-011_M5_MATRIZ_CANDIDATA_CONSOLIDADA_V1.0.md](especificacao/PEN-011_M5_MATRIZ_CANDIDATA_CONSOLIDADA_V1.0.md)
+- [PEN-011_M5_DEL-78_A_DEL-82_V1.0.md](especificacao/PEN-011_M5_DEL-78_A_DEL-82_V1.0.md)
+- [PEN-011_M5_CONFRONTO_552_A_701_V1.0.md](especificacao/PEN-011_M5_CONFRONTO_552_A_701_V1.0.md)
+- [ENC-M5_REGISTRO_EVIDENCIAS_RESIDUAIS_V1.0.md](especificacao/ENC-M5_REGISTRO_EVIDENCIAS_RESIDUAIS_V1.0.md)
+
+M5 permanece aberto; registros candidatos não substituem PDFs mestres nem autorizam implementação.

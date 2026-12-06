@@ -104,6 +104,17 @@ describe("reservation domain", () => {
     );
   });
 
+  it("rejects replay that changes the original correlation", () => {
+    const reservation = activeReservation();
+
+    expect(() =>
+      replayReservation(
+        reservation,
+        command({ correlationId: "different-correlation" }),
+      ),
+    ).toThrow("The reservation does not match the original Tenant and operation.");
+  });
+
   it("preserves partial allocation and the unallocated remainder", () => {
     const reservation = createReservation(
       command({

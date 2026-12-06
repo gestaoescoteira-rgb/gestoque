@@ -139,6 +139,27 @@ describe("reservation domain", () => {
     expect(released.lines[0]?.releasedQuantity).toBe(5);
   });
 
+  it("rejects replay of a transition with a different line or timestamp", () => {
+    const reservation = activeReservation();
+    const first = releaseReservation(reservation, {
+      operationId: "release-1",
+      correlationId: "correlation-1",
+      occurredAt: "2026-12-06T13:00:00.000Z",
+      lineId: "line-1",
+      quantity: 1,
+    });
+
+    expect(() =>
+      releaseReservation(first, {
+        operationId: "release-1",
+        correlationId: "correlation-1",
+        occurredAt: "2026-12-06T13:00:00.000Z",
+        lineId: "another-line",
+        quantity: 1,
+      }),
+    ).toThrow("An operation ID cannot be reused with a different reservation transition.");
+  });
+
   it("keeps fulfillment and formal release as distinct terminal outcomes", () => {
     const partlyFulfilled = fulfillReservation(activeReservation(), {
       operationId: "delivery-1",

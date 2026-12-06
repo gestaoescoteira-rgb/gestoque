@@ -3,7 +3,7 @@
 **Base preservada:** DOC-025 v0.1 (PDF/DOCX/TXT originais)  
 **Data:** 2026-12-05  
 **Status:** REVISÃO DE TRABALHO HARMONIZADA — PUBLICADA CONFORME AUTORIZAÇÃO DO PROPRIETÁRIO  
-**Referências:** ESP-M3-ATR-001 v1.0; ESP-M3-FCH-001 v0.5; Consolidação de Trabalho do Fluxo de Estoque v0.1; ADENDO-FLUXO-ESTOQUE-001 v0.1; DOC-015, DOC-021, DOC-022 e DOC-024.
+**Referências:** ESP-M3-ATR-001 v1.0; ESP-M3-FCH-001 v0.4; Consolidação de Trabalho do Fluxo de Estoque v0.1; ADENDO-FLUXO-ESTOQUE-001 v0.1; DOC-015, DOC-021, DOC-022 e DOC-024.
 
 > Revisão delta; não substitui os arquivos oficiais DOC-025 v0.1. Não autoriza implementação nem ajuste automático de saldos.
 
@@ -48,7 +48,7 @@ Permanecem pendentes: critérios para dupla contagem e recontagem; alçadas para
 
 ## 3. Harmonização de unidade, conversão e precisão — v0.5
 
-A contagem, o saldo esperado, a divergência, a recontagem e eventual ajuste devem utilizar a unidade de estoque definida para o Produto e respeitar a precisão configurada, conforme ESP-M3-FCH-001 v0.5. Quando houver conversão válida aplicável, sua identidade e versão devem permanecer rastreáveis, sem recálculo retroativo de movimentos confirmados. Produtos indivisíveis exigem quantidades inteiras; produtos fracionáveis respeitam a precisão e a quantidade mínima operacional, quando definida. Quantidades incompatíveis devem ser bloqueadas, sem arredondamento físico silencioso.
+A contagem, o saldo esperado, a divergência, a recontagem e eventual ajuste devem utilizar a unidade de estoque definida para o Produto e respeitar a precisão configurada, conforme ESP-M3-FCH-001 v0.4. Quando houver conversão válida aplicável, sua identidade e versão devem permanecer rastreáveis, sem recálculo retroativo de movimentos confirmados. Produtos indivisíveis exigem quantidades inteiras; produtos fracionáveis respeitam a precisão e a quantidade mínima operacional, quando definida. Quantidades incompatíveis devem ser bloqueadas, sem arredondamento físico silencioso.
 
 A contagem por variação permanece obrigatória quando houver variações comercializáveis. Lote e localização são dimensões independentes, quando aplicáveis. A harmonização não define a política de lotes, localizações, concorrência, corte técnico ou alçadas de ajuste.
 

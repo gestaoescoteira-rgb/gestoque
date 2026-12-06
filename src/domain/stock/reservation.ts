@@ -30,6 +30,7 @@ export type ReservationEventType = "reserved" | "fulfilled" | "released";
 export interface ReservationEvent {
   readonly operationId: string;
   readonly correlationId: string;
+  readonly lineId: string | null;
   readonly type: ReservationEventType;
   readonly quantity: number;
   readonly occurredAt: string;
@@ -40,8 +41,9 @@ export interface Reservation {
   readonly tenantId: TenantId;
   readonly orderId: string;
   readonly requestOperationId: string;
+  readonly correlationId: string;
   readonly requestFingerprint: string;
-  readonly status: "active" | "fulfilled" | "released";
+  readonly status: "active" | "fulfilled" | "released" | "closed";
   readonly lines: readonly ReservationLine[];
   readonly events: readonly ReservationEvent[];
   readonly createdAt: string;
@@ -118,6 +120,7 @@ export function createReservation(command: CreateReservationCommand): Reservatio
     tenantId: command.tenantId,
     orderId: command.orderId,
     requestOperationId: command.operationId,
+    correlationId: command.correlationId,
     requestFingerprint: fingerprint,
     status: "active",
     lines: Object.freeze(lines),
@@ -125,6 +128,7 @@ export function createReservation(command: CreateReservationCommand): Reservatio
       Object.freeze({
         operationId: command.operationId,
         correlationId: command.correlationId,
+        lineId: null,
         type: "reserved" as const,
         quantity: lines.reduce((total, line) => total + line.allocatedQuantity, 0),
         occurredAt: command.occurredAt,
@@ -186,12 +190,18 @@ function transitionReservation(
   if (priorEvent) {
     if (
       priorEvent.type !== type ||
+      priorEvent.lineId !== command.lineId ||
       priorEvent.quantity !== command.quantity ||
-      priorEvent.correlationId !== command.correlationId
+      priorEvent.correlationId !== command.correlationId ||
+      priorEvent.occurredAt !== command.occurredAt
     ) {
       throw new Error("An operation ID cannot be reused with a different reservation transition.");
     }
     return reservation;
+  }
+
+  if (command.correlationId !== reservation.correlationId) {
+    throw new Error("Reservation correlation cannot change during its lifecycle.");
   }
 
   if (reservation.status !== "active") {
@@ -231,17 +241,19 @@ function transitionReservation(
   const hasRemainingQuantity = lines.some(
     (line) => line.allocatedQuantity > line.fulfilledQuantity + line.releasedQuantity,
   );
-  const hasFulfilledQuantity = lines.some((line) => line.fulfilledQuantity > 0);
+  const allFulfilled = lines.every((line) => line.fulfilledQuantity === line.allocatedQuantity);
+  const allReleased = lines.every((line) => line.releasedQuantity === line.allocatedQuantity);
 
   return Object.freeze({
     ...reservation,
-    status: hasRemainingQuantity ? "active" : hasFulfilledQuantity ? "fulfilled" : "released",
+    status: hasRemainingQuantity ? "active" : allFulfilled ? "fulfilled" : allReleased ? "released" : "closed",
     lines: Object.freeze(lines),
     events: Object.freeze([
       ...reservation.events,
       Object.freeze({
         operationId: command.operationId,
         correlationId: command.correlationId,
+        lineId: command.lineId,
         type,
         quantity: command.quantity,
         occurredAt: command.occurredAt,
@@ -259,7 +271,6 @@ function fingerprintRequest(command: CreateReservationCommand): string {
       locationId: line.locationId,
       lotId: line.lotId,
       requestedQuantity: line.requestedQuantity,
-      availableQuantity: line.availableQuantity,
     }))
     .sort((left, right) => left.lineId.localeCompare(right.lineId));
 

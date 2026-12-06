@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.0  
+**Versão:** 2.1  
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -286,7 +286,7 @@ Os identificadores e estados abaixo preservam o Registro de Pendências publicad
 | PEN-003 | Retenção e proteção da auditoria | Pendente | Formalizar política; requisitos de auditoria devem ser considerados desde a fundação |
 | PEN-004 | Congelamento e descongelamento | Pendente — F0 | Permanece no Gate F0; não transferir para F1 |
 | PEN-009 | Catálogo definitivo de perfis | Resolvida — catálogo aprovado pela DEC-F1-004 | Catálogo ordinário de seis perfis aprovado; implementação continua sujeita às permissões, escopos e regras aplicáveis |
-| PEN-010 | Matriz definitiva de permissões | Validação — em andamento | Regularização PER-005/PER-011 preservada. As 30 operações M1 estão reconciliadas e seus atores/limites foram deliberados; ver RECONCILIACAO_PEN-010_M1_V0.2.md. As deliberações de M4 — Preços (DEC-F1-005), M7 — Pedidos (DEC-F1-006) e M8 — Pagamentos (DEC-F1-007) foram aprovadas e registradas. A MAT-036 revisão de trabalho v0.9 incorpora M1, M4, M7 e M8. Não foram criados códigos PER nem concedidas permissões técnicas. Permanecem pendentes a matriz definitiva para todos os domínios, operações ainda não discriminadas, atribuições finais por perfil, condições/restrições, escopos, alçadas, valores-limite, dupla autorização e segregações remanescentes, além da estrutura/codificação de autorizações distintas de PER-030/PER-031 e ações sem código PER. As deliberações M8 não encerram PEN-010 nem autorizam implementação. Não presumir concessões. Condiciona o fechamento de IMPL-010 |
+| PEN-010 | Matriz definitiva de permissões | Validação — em andamento | Regularização PER-005/PER-011 preservada. As 30 operações M1 estão reconciliadas e seus atores/limites foram deliberados; ver RECONCILIACAO_PEN-010_M1_V0.2.md. As deliberações de M2 — Associados (DEC-F1-008), M4 — Preços (DEC-F1-005), M7 — Pedidos (DEC-F1-006) e M8 — Pagamentos (DEC-F1-007) foram aprovadas e registradas. A MAT-036 revisão de trabalho v1.0 incorpora M1, M2, M4, M7 e M8, sem constituir matriz definitiva. Não foram criados códigos PER nem concedidas permissões técnicas. Permanecem pendentes a matriz definitiva para todos os domínios, operações ainda não discriminadas, atribuições finais por perfil, condições/restrições, escopos, alçadas, valores-limite, dupla autorização e segregações remanescentes, além da estrutura/codificação de autorizações distintas de PER-030/PER-031 e ações sem código PER. As deliberações M2 não encerram PEN-010 nem autorizam implementação. Não presumir concessões. Condiciona o fechamento de IMPL-010 |
 | PEN-011 | Atribuição definitiva dos escopos E0–E4 | Validação | Condiciona o fechamento de IMPL-011 |
 | PEN-012 | Usuário vinculado a múltiplos Tenants | Possibilidade resolvida pela DEC-F1-002; contrato institucional de vínculo e contexto formalizado pela DEC-F1-003 | Implementação técnica de identidade, vínculo, concessão/revogação, sessão, autorização, escopos e troca de contexto permanece pendente conforme especificações aplicáveis; preservar isolamento |
 | PEN-013 | Delegações e responsabilidades | Pendente | Tratar o necessário à F1; demais aspectos podem permanecer para F2 conforme dependências |
@@ -370,7 +370,7 @@ A tabela abaixo é uma avaliação de planejamento deste backlog, não uma alter
 | F1.2 — Root | Fundamentos confirmados | Preservar identidade, contexto e autoridade; esclarecer relação institucional quando aplicável |
 | F1.3 — Break-Glass | Regra operacional pendente | Resolver PEN-001 antes da definição técnica |
 | F1.4 — Usuários | Arquitetura conceitual disponível | Validar DOC-033/DOC-034; considerar múltiplos vínculos conforme DEC-F1-002 e aplicar o contrato institucional DEC-F1-003; manter pendentes os mecanismos técnicos |
-| F1.5 — Perfis e permissões | Validação parcial | PEN-009 resolvida; atribuição dos atores M1 deliberada; resolver matriz definitiva PEN-010 e escopos PEN-011 |
+| F1.5 — Perfis e permissões | Validação parcial | PEN-009 resolvida; deliberações funcionais M1, M2, M4, M7 e M8 registradas; resolver matriz definitiva PEN-010 e escopos PEN-011 |
 | F1.6 — Auditoria | Núcleo conceitual confirmado | Formalizar proteção e retenção conforme PEN-003 |
 | F1.7 — Segurança de acesso | Requisitos transversais identificados | Testar autorização, escopo, URLs, consultas, exportações e isolamento |
 
@@ -411,6 +411,7 @@ Este documento consolida o planejamento controlado da F1. A autorização para i
 | 1.8 | 05/12/2026 | Registro das cinco deliberações aprovadas para M4 — Preços (DEC-F1-005) e atualização da referência para MAT-036 revisão de trabalho v0.7. PEN-010 permanece em andamento; matriz definitiva e demais condições, escopos, alçadas e segregações continuam pendentes. |
 | 1.9 | 05/12/2026 | Registro das deliberações aprovadas para M7 — Pedidos (DEC-F1-006) e atualização da revisão de trabalho para MAT-036 v0.8. PEN-010 permanece em andamento; ações sem código PER, matriz definitiva, escopos, alçadas e segregações remanescentes continuam pendentes. |
 | 2.0 | 05/12/2026 | Registro das deliberações funcionais aprovadas para M8 — Pagamentos (DEC-F1-007) e atualização da revisão de trabalho para MAT-036 v0.9. PEN-010 permanece em andamento; atribuições finais, escopos, alçadas, dupla autorização e matriz definitiva continuam pendentes. |
+| 2.1 | 05/12/2026 | Registro das deliberações aprovadas para M2 — Associados (DEC-F1-008) e atualização da revisão de trabalho para MAT-036 v1.0. PEN-010 e PEN-011 permanecem abertas; matriz definitiva, atribuições finais por perfil, escopos, alçadas, dupla autorização e implementação continuam pendentes. |
 
 
 ## 16. Autorização de início e limites vigentes

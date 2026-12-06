@@ -235,8 +235,8 @@ function Index() {
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 O banco fictício demonstra consultas no servidor e pode ser reiniciado com o
                 processo. A seleção permanece apenas na tela e não estabelece um contexto
-                operacional. Não substitui autenticação, autorização ou isolamento estrutural
-                entre Tenants.
+                operacional. Não substitui autenticação, autorização ou isolamento estrutural entre
+                Tenants.
               </p>
             </div>
           </section>

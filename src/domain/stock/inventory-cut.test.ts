@@ -11,6 +11,15 @@ import {
 
 const tenantId = createTenantId("tenant-a");
 
+function reconcile(inventory: ReturnType<typeof openCut>) {
+  return reconcileInventoryCut(inventory, {
+    operationId: "reconcile-1",
+    correlationId: "correlation-reconcile",
+    reconciledAt: "2026-12-06T11:00:00.000Z",
+    evidenceReference: "reconciliation-evidence-1",
+  });
+}
+
 function openCut() {
   return openInventoryCut({
     id: "inventory-1",
@@ -99,13 +108,13 @@ describe("inventory cut domain", () => {
     });
     const counted = recordInventoryCount(withMovement, {
       tenantId,
-operationId: "count-1",
+      operationId: "count-1",
       correlationId: "correlation-count",
       lineId: "line-1",
       quantity: 53,
       countedAt: "2026-12-06T10:02:00.000Z",
     });
-    const reconciled = reconcileInventoryCut(counted);
+    const reconciled = reconcile(counted);
 
     expect(reconciled.variances[0]).toEqual({
       lineId: "line-1",
@@ -127,20 +136,20 @@ operationId: "count-1",
     });
     const counted = recordInventoryCount(withMovement, {
       tenantId,
-operationId: "count-1",
+      operationId: "count-1",
       correlationId: "correlation-count",
       lineId: "line-1",
       quantity: 50,
       countedAt: "2026-12-06T10:02:00.000Z",
     });
 
-    expect(reconcileInventoryCut(counted).variances[0]?.expectedQuantity).toBe(50);
+    expect(reconcile(counted).variances[0]?.expectedQuantity).toBe(50);
   });
 
   it("preserves recount history and reconciles using the latest count", () => {
     const first = recordInventoryCount(openCut(), {
       tenantId,
-operationId: "count-1",
+      operationId: "count-1",
       correlationId: "correlation-count",
       lineId: "line-1",
       quantity: 48,
@@ -148,13 +157,13 @@ operationId: "count-1",
     });
     const recount = recordInventoryCount(first, {
       tenantId,
-operationId: "recount-1",
+      operationId: "recount-1",
       correlationId: "correlation-count",
       lineId: "line-1",
       quantity: 50,
       countedAt: "2026-12-06T10:03:00.000Z",
     });
-    const reconciled = reconcileInventoryCut(recount);
+    const reconciled = reconcile(recount);
 
     expect(reconciled.counts).toHaveLength(2);
     expect(reconciled.variances[0]?.countedQuantity).toBe(50);
@@ -164,13 +173,13 @@ operationId: "recount-1",
   it("records divergence without creating an automatic stock adjustment", () => {
     const counted = recordInventoryCount(openCut(), {
       tenantId,
-operationId: "count-1",
+      operationId: "count-1",
       correlationId: "correlation-count",
       lineId: "line-1",
       quantity: 49,
       countedAt: "2026-12-06T10:02:00.000Z",
     });
-    const reconciled = reconcileInventoryCut(counted);
+    const reconciled = reconcile(counted);
 
     expect(reconciled.variances[0]?.variance).toBe(-1);
     expect("adjustments" in reconciled).toBe(false);
@@ -206,16 +215,41 @@ operationId: "count-1",
     });
     const partialCount = recordInventoryCount(inventory, {
       tenantId,
-operationId: "count-1",
+      operationId: "count-1",
       correlationId: "correlation-count",
       lineId: "line-1",
       quantity: 10,
       countedAt: "2026-12-06T10:02:00.000Z",
     });
 
-    expect(() => reconcileInventoryCut(partialCount)).toThrow(
+    expect(() => reconcile(partialCount)).toThrow(
       "Every snapshot line must have a physical count before reconciliation.",
     );
+  });
+
+  it("replays the same reconciliation evidence without changing the result", () => {
+    const counted = recordInventoryCount(openCut(), {
+      tenantId,
+      operationId: "count-1",
+      correlationId: "correlation-count",
+      lineId: "line-1",
+      quantity: 50,
+      countedAt: "2026-12-06T10:02:00.000Z",
+    });
+    const reconciled = reconcile(counted);
+
+    expect(reconcileInventoryCut(reconciled, {
+      operationId: "reconcile-1",
+      correlationId: "correlation-reconcile",
+      reconciledAt: "2026-12-06T11:00:00.000Z",
+      evidenceReference: "reconciliation-evidence-1",
+    })).toBe(reconciled);
+    expect(() => reconcileInventoryCut(reconciled, {
+      operationId: "reconcile-2",
+      correlationId: "correlation-reconcile",
+      reconciledAt: "2026-12-06T11:01:00.000Z",
+      evidenceReference: "different-evidence",
+    })).toThrow("A reconciled inventory cannot be reconciled again with different evidence.");
   });
 
   it("includes external custody in the declared snapshot", () => {

@@ -123,9 +123,9 @@ describe("M5 stock development services", () => {
 
   it("rejects reservation commands whose Tenant differs from the active context", () => {
     const command = { ...reservationCommand(), tenantId: tenantB };
-    expect(() => createDevelopmentReservation(contextA, command, createDevelopmentDatabase())).toThrow(
-      "The command Tenant must match the active Tenant context.",
-    );
+    expect(() =>
+      createDevelopmentReservation(contextA, command, createDevelopmentDatabase()),
+    ).toThrow("The command Tenant must match the active Tenant context.");
   });
 
   it("persists inventory cut, movement, count and reconciliation in Tenant-scoped storage", () => {

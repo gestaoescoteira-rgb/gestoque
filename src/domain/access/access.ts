@@ -43,8 +43,7 @@ export function resolveSimulatedTenantContext(
   }
 
   const matchingMemberships = memberships.filter(
-    (membership) =>
-      membership.userId === identity.id && membership.tenantId === requestedTenantId,
+    (membership) => membership.userId === identity.id && membership.tenantId === requestedTenantId,
   );
 
   const validMemberships = matchingMemberships.filter((membership) => {

@@ -187,16 +187,12 @@ export function recordInventoryCount(
     return inventory;
   }
 
-  const countNumber =
-    inventory.counts.filter((item) => item.lineId === count.lineId).length + 1;
+  const countNumber = inventory.counts.filter((item) => item.lineId === count.lineId).length + 1;
 
   return Object.freeze({
     ...inventory,
     status: "counting",
-    counts: Object.freeze([
-      ...inventory.counts,
-      Object.freeze({ ...count, countNumber }),
-    ]),
+    counts: Object.freeze([...inventory.counts, Object.freeze({ ...count, countNumber })]),
   });
 }
 

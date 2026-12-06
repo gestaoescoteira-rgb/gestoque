@@ -70,6 +70,28 @@ describe("execution recovery domain", () => {
     );
 
     expect(failed.state).toBe("failed_no_effect");
+
+    const pending = recordExecutionOutcome(
+      failed,
+      {
+        operationId: "failure-reconcile-1",
+        correlationId: "correlation-1",
+        occurredAt: "2026-12-06T10:00:03.000Z",
+      },
+      "pending_reconciliation",
+    );
+    expect(
+      reconcileExecution(
+        pending,
+        {
+          operationId: "failure-reconcile-2",
+          correlationId: "correlation-1",
+          occurredAt: "2026-12-06T10:00:04.000Z",
+          evidenceReference: "no-effect-evidence",
+        },
+        "none",
+      ).reconciledEffect,
+    ).toBe("none");
   });
 
   it("records a confirmed completed effect without reopening the operation", () => {
@@ -126,6 +148,28 @@ describe("execution recovery domain", () => {
     );
 
     expect(partial.state).toBe("partially_completed");
+
+    const pending = recordExecutionOutcome(
+      partial,
+      {
+        operationId: "partial-reconcile-1",
+        correlationId: "correlation-1",
+        occurredAt: "2026-12-06T10:00:03.000Z",
+      },
+      "pending_reconciliation",
+    );
+    const reconciled = reconcileExecution(
+      pending,
+      {
+        operationId: "partial-reconcile-2",
+        correlationId: "correlation-1",
+        occurredAt: "2026-12-06T10:00:04.000Z",
+        evidenceReference: "partial-evidence",
+      },
+      "partial",
+    );
+
+    expect(reconciled.reconciledEffect).toBe("partial");
   });
 
   it("replays an already recorded event without duplicating its history", () => {

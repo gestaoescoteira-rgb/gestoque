@@ -3,7 +3,7 @@
 **Base preservada:** DOC-015 v0.1 (PDF/DOCX/TXT originais)  
 **Data:** 2026-12-05  
 **Status:** REVISÃO DE TRABALHO HARMONIZADA — PUBLICADA CONFORME AUTORIZAÇÃO DO PROPRIETÁRIO  
-**Referências:** ESP-M3-ATR-001 v1.0; ESP-M3-FCH-001 v0.5; Consolidação de Trabalho do Fluxo de Estoque v0.1; ADENDO-FLUXO-ESTOQUE-001 v0.1; DOC-022 a DOC-026.
+**Referências:** ESP-M3-ATR-001 v1.0; ESP-M3-FCH-001 v0.4; Consolidação de Trabalho do Fluxo de Estoque v0.1; ADENDO-FLUXO-ESTOQUE-001 v0.1; DOC-022 a DOC-026.
 
 > Esta revisão não substitui o DOC-015 v0.1 nem altera os arquivos oficiais originais. É uma revisão delta: as seções não tratadas abaixo permanecem conforme a versão-base, sujeitas à revisão integral antes de eventual emissão de nova versão oficial. Não autoriza implementação.
 
@@ -56,7 +56,7 @@ Esta revisão delta deriva da Consolidação v0.1 e do Adendo de Harmonização 
 
 ## 4. Harmonização de unidade, conversão e precisão — v0.5
 
-As regras cadastrais e de conversão aprovadas na ESP-M3-FCH-001 v0.5 deixam de ser tratadas como pendências deste documento. A unidade de medida é definida por Produto, compatível com sua natureza. Conversões são explícitas, cadastradas e validadas por Produto, versionadas e preservadas nas operações confirmadas. A quantidade original, a unidade de origem, o fator e a versão da conversão permanecem rastreáveis. Produtos indivisíveis exigem quantidades inteiras; produtos fracionáveis obedecem à precisão configurada e à quantidade mínima operacional, quando definida. Quantidades incompatíveis são bloqueadas, sem arredondamento físico silencioso.
+As regras cadastrais e de conversão aprovadas na ESP-M3-FCH-001 v0.4 deixam de ser tratadas como pendências deste documento. A unidade de medida é definida por Produto, compatível com sua natureza. Conversões são explícitas, cadastradas e validadas por Produto, versionadas e preservadas nas operações confirmadas. A quantidade original, a unidade de origem, o fator e a versão da conversão permanecem rastreáveis. Produtos indivisíveis exigem quantidades inteiras; produtos fracionáveis obedecem à precisão configurada e à quantidade mínima operacional, quando definida. Quantidades incompatíveis são bloqueadas, sem arredondamento físico silencioso.
 
 A aplicação operacional dessas regras aos eventos de estoque continua sujeita à especificação e validação dos fluxos próprios. Permanecem fora do escopo desta revisão a definição de lotes, localizações, concorrência, corte de inventário e alçadas.
 

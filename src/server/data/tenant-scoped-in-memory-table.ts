@@ -22,10 +22,7 @@ export class TenantScopedInMemoryTable<T extends IdentifiableTenantScopedRecord>
     return listForTenant(this.table.list(), activeContext);
   }
 
-  findById(
-    id: string,
-    context: TenantContext | null | undefined,
-  ): T | undefined {
+  findById(id: string, context: TenantContext | null | undefined): T | undefined {
     const activeContext = requireTenantContext(context);
     const record = this.table.findById(id);
 
@@ -36,10 +33,7 @@ export class TenantScopedInMemoryTable<T extends IdentifiableTenantScopedRecord>
     return findForTenant([record], id, activeContext);
   }
 
-  insert(
-    record: T,
-    context: TenantContext | null | undefined,
-  ): T {
+  insert(record: T, context: TenantContext | null | undefined): T {
     const scopedRecord = attachTenantContext(record, context) as T;
     return this.table.insert(scopedRecord);
   }
@@ -67,10 +61,7 @@ export class TenantScopedInMemoryTable<T extends IdentifiableTenantScopedRecord>
     });
   }
 
-  delete(
-    id: string,
-    context: TenantContext | null | undefined,
-  ): boolean {
+  delete(id: string, context: TenantContext | null | undefined): boolean {
     const activeContext = requireTenantContext(context);
 
     if (!this.findById(id, activeContext)) {

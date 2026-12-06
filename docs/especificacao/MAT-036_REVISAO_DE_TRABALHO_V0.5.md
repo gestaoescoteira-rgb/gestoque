@@ -309,6 +309,19 @@ A minuta não fixa quantidade universal de pessoas nem exige três agentes em to
 - Relatórios e exportações deverão respeitar o domínio, os campos, os registros e o escopo subjacentes. A permissão genérica PER-028 não cria consulta universal; PER-029 não decorre de consulta.
 - As capacidades de consulta/auditoria são permissões atribuíveis a perfis compatíveis; não constituem perfil Auditor/Consulta.
 
+
+### 6.2.4.1 Deliberações aprovadas para o domínio M1 — 2026-12-05
+
+O proprietário aprovou expressamente, em 2026-12-05, as seguintes delimitações funcionais para a reconciliação da PEN-010:
+
+1. **Gestão de perfis e responsabilidades:** conceder, alterar e revogar perfis ou responsabilidades constitui autorização funcional distinta de PER-030 — Administrar usuários. PER-030 não inclui essas operações automaticamente.
+2. **Gestão de escopos:** conceder, alterar e revogar escopos constitui autorização funcional distinta de PER-031 — Administrar vínculos. PER-031 não inclui essas operações automaticamente.
+3. **Convites e credenciais:** criação, consulta, reenvio, renovação, cancelamento e aceitação de convites, assim como início/conclusão de recuperação de acesso e alteração de credenciais, são tratados como fluxos específicos, com controles próprios, distintos das permissões administrativas genéricas.
+
+**Limites:** estas deliberações definem separações funcionais. Não atribuem operações aos seis perfis ordinários, não definem alçadas ou dupla autorização, não escolhem mecanismos técnicos, não criam códigos PER e não autorizam implementação de autorização real ou simulada. A atribuição por perfil e as condições aplicáveis permanecem sujeitas à conclusão da PEN-010; os escopos definitivos permanecem sujeitos à PEN-011; exigências de dupla autorização permanecem sujeitas à PEN-002.
+
+A reconciliação operacional das 30 operações M1 está registrada em `RECONCILIACAO_PEN-010_M1_V0.1.md`. A existência de um enquadramento funcional para todas as operações não significa que a matriz definitiva esteja completa ou aprovada.
+
 ### 6.2.5 Regimes especiais fora do catálogo ordinário
 
 | Código mestre | Permissão | Status mestre | Root | Administração do Grupo / Administrador do Tenant | Tratamento preliminar |

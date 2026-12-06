@@ -1,3 +1,8 @@
+/**
+ * Pure execution-state transitions only. Identity, authorization, alçadas,
+ * persistence, scheduling, and retry policy remain external and are not
+ * implemented by this module.
+ */
 import type { TenantId } from "@/domain/tenant/tenant";
 
 export type ExecutionState =

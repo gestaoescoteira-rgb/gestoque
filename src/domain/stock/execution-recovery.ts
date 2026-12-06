@@ -115,9 +115,6 @@ export function reconcileExecution(
   event: Omit<ExecutionEvent, "from" | "to" | "actorId" | "authorizationReference" | "reason">,
   effect: ReconciledEffect,
 ): ExecutionRecord {
-  if (record.state !== "pending_reconciliation") {
-    throw new Error("Only an execution pending reconciliation can be reconciled.");
-  }
   requireText(event.evidenceReference, "Reconciliation evidence reference");
 
   const next = transition(record, event, "reconciled", {
@@ -126,6 +123,10 @@ export function reconcileExecution(
     evidenceReference: event.evidenceReference,
     reason: null,
   });
+
+  if (next === record && record.reconciledEffect !== effect) {
+    throw new Error("A reconciliation operation cannot be replayed with a different result.");
+  }
 
   return Object.freeze({ ...next, reconciledEffect: effect });
 }
@@ -139,9 +140,6 @@ export function authorizeExecutionResume(
   record: ExecutionRecord,
   event: Omit<ExecutionEvent, "from" | "to" | "evidenceReference">,
 ): ExecutionRecord {
-  if (record.state !== "reconciled") {
-    throw new Error("Execution must be reconciled before human resumption.");
-  }
   if (record.reconciledEffect === "complete") {
     throw new Error("A fully completed operation cannot be resumed.");
   }
@@ -193,7 +191,15 @@ function transition(
 
   const priorEvent = record.events.find((item) => item.operationId === event.operationId);
   if (priorEvent) {
-    if (priorEvent.to !== nextState || priorEvent.correlationId !== event.correlationId) {
+    if (
+      priorEvent.to !== nextState ||
+      priorEvent.correlationId !== event.correlationId ||
+      priorEvent.occurredAt !== event.occurredAt ||
+      priorEvent.actorId !== details.actorId ||
+      priorEvent.authorizationReference !== details.authorizationReference ||
+      priorEvent.evidenceReference !== details.evidenceReference ||
+      priorEvent.reason !== details.reason
+    ) {
       throw new Error("An execution event ID cannot be reused for a different transition.");
     }
     return record;

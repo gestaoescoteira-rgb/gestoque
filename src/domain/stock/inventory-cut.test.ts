@@ -1,0 +1,227 @@
+import { describe, expect, it } from "vitest";
+
+import { createTenantId } from "@/domain/tenant/tenant";
+
+import {
+  openInventoryCut,
+  recordInventoryCount,
+  recordMovementAfterCut,
+  reconcileInventoryCut,
+} from "./inventory-cut";
+
+const tenantId = createTenantId("tenant-a");
+
+function openCut() {
+  return openInventoryCut({
+    id: "inventory-1",
+    tenantId,
+    operationId: "open-1",
+    scopeReference: "scope-1",
+    cutAt: "2026-12-06T10:00:00.000Z",
+    snapshot: [
+      {
+        lineId: "line-1",
+        productVariantId: "variant-1",
+        locationId: "location-1",
+        lotId: null,
+        quantityAtCut: 50,
+        custody: "internal",
+        custodianId: null,
+      },
+    ],
+  });
+}
+
+describe("inventory cut domain", () => {
+  it("opens a cut with an immutable and identifiable snapshot", () => {
+    const inventory = openCut();
+
+    expect(inventory.status).toBe("open");
+    expect(inventory.snapshot[0]?.quantityAtCut).toBe(50);
+    expect(Object.isFrozen(inventory.snapshot)).toBe(true);
+  });
+
+  it("includes movements before the cut in the snapshot, not the post-cut ledger", () => {
+    expect(() =>
+      recordMovementAfterCut(openCut(), {
+        movementId: "movement-before",
+        operationId: "operation-before",
+        correlationId: "correlation-before",
+        lineId: "line-1",
+        quantityDelta: 5,
+        occurredAt: "2026-12-06T09:59:59.999Z",
+      }),
+    ).toThrow("A movement at or before the cut belongs in the snapshot.");
+  });
+
+  it("tracks movements after the cut separately from the frozen snapshot", () => {
+    const inventory = recordMovementAfterCut(openCut(), {
+      movementId: "movement-after",
+      operationId: "operation-after",
+      correlationId: "correlation-after",
+      lineId: "line-1",
+      quantityDelta: 5,
+      occurredAt: "2026-12-06T10:01:00.000Z",
+    });
+
+    expect(inventory.snapshot[0]?.quantityAtCut).toBe(50);
+    expect(inventory.movementsAfterCut).toHaveLength(1);
+  });
+
+  it("replays a known post-cut movement without duplicating it", () => {
+    const opened = openCut();
+    const movement = {
+      movementId: "movement-after",
+      operationId: "operation-after",
+      correlationId: "correlation-after",
+      lineId: "line-1",
+      quantityDelta: 5,
+      occurredAt: "2026-12-06T10:01:00.000Z",
+    };
+    const recorded = recordMovementAfterCut(opened, movement);
+
+    expect(recordMovementAfterCut(recorded, movement)).toBe(recorded);
+    expect(recorded.movementsAfterCut).toHaveLength(1);
+  });
+
+  it("includes post-cut movements effective by the physical count timestamp", () => {
+    const withMovement = recordMovementAfterCut(openCut(), {
+      movementId: "movement-after",
+      operationId: "operation-after",
+      correlationId: "correlation-after",
+      lineId: "line-1",
+      quantityDelta: 5,
+      occurredAt: "2026-12-06T10:01:00.000Z",
+    });
+    const counted = recordInventoryCount(withMovement, {
+      operationId: "count-1",
+      lineId: "line-1",
+      quantity: 53,
+      countedAt: "2026-12-06T10:02:00.000Z",
+    });
+    const reconciled = reconcileInventoryCut(counted);
+
+    expect(reconciled.variances[0]).toEqual({
+      lineId: "line-1",
+      expectedQuantity: 55,
+      countedQuantity: 53,
+      variance: -2,
+    });
+  });
+
+  it("does not include movements occurring after the physical count", () => {
+    const withMovement = recordMovementAfterCut(openCut(), {
+      movementId: "movement-after-count",
+      operationId: "operation-after-count",
+      correlationId: "correlation-after-count",
+      lineId: "line-1",
+      quantityDelta: 5,
+      occurredAt: "2026-12-06T10:03:00.000Z",
+    });
+    const counted = recordInventoryCount(withMovement, {
+      operationId: "count-1",
+      lineId: "line-1",
+      quantity: 50,
+      countedAt: "2026-12-06T10:02:00.000Z",
+    });
+
+    expect(reconcileInventoryCut(counted).variances[0]?.expectedQuantity).toBe(50);
+  });
+
+  it("preserves recount history and reconciles using the latest count", () => {
+    const first = recordInventoryCount(openCut(), {
+      operationId: "count-1",
+      lineId: "line-1",
+      quantity: 48,
+      countedAt: "2026-12-06T10:02:00.000Z",
+    });
+    const recount = recordInventoryCount(first, {
+      operationId: "recount-1",
+      lineId: "line-1",
+      quantity: 50,
+      countedAt: "2026-12-06T10:03:00.000Z",
+    });
+    const reconciled = reconcileInventoryCut(recount);
+
+    expect(reconciled.counts).toHaveLength(2);
+    expect(reconciled.variances[0]?.countedQuantity).toBe(50);
+    expect(reconciled.variances[0]?.variance).toBe(0);
+  });
+
+  it("records divergence without creating an automatic stock adjustment", () => {
+    const counted = recordInventoryCount(openCut(), {
+      operationId: "count-1",
+      lineId: "line-1",
+      quantity: 49,
+      countedAt: "2026-12-06T10:02:00.000Z",
+    });
+    const reconciled = reconcileInventoryCut(counted);
+
+    expect(reconciled.variances[0]?.variance).toBe(-1);
+    expect("adjustments" in reconciled).toBe(false);
+  });
+
+  it("requires every snapshot line to be counted before reconciliation", () => {
+    const inventory = openInventoryCut({
+      id: "inventory-2",
+      tenantId,
+      operationId: "open-2",
+      scopeReference: "scope-2",
+      cutAt: "2026-12-06T10:00:00.000Z",
+      snapshot: [
+        {
+          lineId: "line-1",
+          productVariantId: "variant-1",
+          locationId: "location-1",
+          lotId: null,
+          quantityAtCut: 10,
+          custody: "internal",
+          custodianId: null,
+        },
+        {
+          lineId: "line-2",
+          productVariantId: "variant-2",
+          locationId: "location-1",
+          lotId: null,
+          quantityAtCut: 20,
+          custody: "internal",
+          custodianId: null,
+        },
+      ],
+    });
+    const partialCount = recordInventoryCount(inventory, {
+      operationId: "count-1",
+      lineId: "line-1",
+      quantity: 10,
+      countedAt: "2026-12-06T10:02:00.000Z",
+    });
+
+    expect(() => reconcileInventoryCut(partialCount)).toThrow(
+      "Every snapshot line must have a physical count before reconciliation.",
+    );
+  });
+
+  it("includes external custody in the declared snapshot", () => {
+    const inventory = openInventoryCut({
+      id: "inventory-3",
+      tenantId,
+      operationId: "open-3",
+      scopeReference: "scope-3",
+      cutAt: "2026-12-06T10:00:00.000Z",
+      snapshot: [
+        {
+          lineId: "line-external",
+          productVariantId: "variant-1",
+          locationId: "external-location",
+          lotId: null,
+          quantityAtCut: 4,
+          custody: "external",
+          custodianId: "custodian-1",
+        },
+      ],
+    });
+
+    expect(inventory.snapshot[0]?.custody).toBe("external");
+    expect(inventory.snapshot[0]?.custodianId).toBe("custodian-1");
+  });
+});

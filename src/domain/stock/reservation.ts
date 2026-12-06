@@ -84,6 +84,7 @@ export function createReservation(command: CreateReservationCommand): Reservatio
   }
 
   const seenLineIds = new Set<string>();
+  const remainingAvailability = new Map<string, number>();
   const lines = command.lines.map((line): ReservationLine => {
     requireText(line.lineId, "Reservation line ID");
     requireText(line.productVariantId, "Product variation ID");
@@ -95,7 +96,18 @@ export function createReservation(command: CreateReservationCommand): Reservatio
     }
     seenLineIds.add(line.lineId);
 
-    const allocatedQuantity = Math.min(line.requestedQuantity, line.availableQuantity);
+    const stockKey = JSON.stringify([
+      line.productVariantId,
+      line.locationId,
+      line.lotId,
+    ]);
+    const knownAvailability = remainingAvailability.get(stockKey);
+    if (knownAvailability !== undefined && knownAvailability !== line.availableQuantity) {
+      throw new Error("A shared stock position must use one consistent availability value.");
+    }
+    const availableForLine = knownAvailability ?? line.availableQuantity;
+    const allocatedQuantity = Math.min(line.requestedQuantity, availableForLine);
+    remainingAvailability.set(stockKey, availableForLine - allocatedQuantity);
 
     return Object.freeze({
       lineId: line.lineId,

@@ -73,6 +73,17 @@ describe("reservation domain", () => {
     expect(replayReservation(reservation, refreshedAvailability)).toBe(reservation);
   });
 
+  it("rejects replay from a different Tenant even when the operation ID matches", () => {
+    const reservation = activeReservation();
+    const otherTenantCommand = command({
+      tenantId: createTenantId("tenant-b"),
+    });
+
+    expect(() => replayReservation(reservation, otherTenantCommand)).toThrow(
+      "The reservation does not match the original Tenant and operation.",
+    );
+  });
+
   it("rejects reuse of an operation ID with a different request", () => {
     const reservation = activeReservation();
     const changed = command({

@@ -1,7 +1,7 @@
 # GESTOQUE — MAT-036: Consolidação de Trabalho da Matriz de Perfis, Permissões e Escopos
 
 **Identificador:** MAT-036  
-**Versão desta revisão de trabalho:** 1.0  
+**Versão desta revisão de trabalho:** 0.9  
 **Documento mestre de referência:** MAT-036 v0.1 — Matriz de Perfis  
 **Status:** CONSOLIDAÇÃO DE TRABALHO ATUALIZADA — MATRIZ DEFINITIVA NÃO APROVADA  
 **Data da aprovação da versão anterior:** 2026-12-05  
@@ -467,22 +467,6 @@ O proprietário aprovou expressamente as seguintes delimitações funcionais par
 
 **Limites:** não há concessão automática por perfil nem criação de códigos PER. A deliberação não define matriz definitiva, escopos, alçadas, dupla autorização ou segregações remanescentes; não encerra PEN-010 ou PEN-011 e não autoriza implementação do M7. Permanecem aplicáveis as regras e dependências dos domínios financeiro e de estoque.
 
-### 6.2.4.3 Deliberações aprovadas para o domínio M2 — Associados (DEC-F1-008)
-
-O proprietário aprovou a decomposição funcional, os atores e as salvaguardas do domínio M2, formalizadas na [DEC-F1-008](DEC-F1-008_DELIBERACOES_DO_DOMINIO_M2_ASSOCIADOS.md).
-
-**Operações funcionais:** consultar associados; cadastrar associado; alterar associado; inativar associado; consultar histórico; administrar vínculos de representação. A consulta cadastral e a consulta de histórico são operações distintas. Administrar representação abrange registrar, alterar e encerrar vínculos formalmente autorizados.
-
-**Atores e responsabilidades:** cada operação depende de autorização expressa e escopo válido. A Administração do Tenant não recebe automaticamente todas as operações. Responsável por Associado é condição decorrente de vínculo válido, não perfil ordinário. O vínculo de representação não concede autoridade financeira, administrativa ou operacional genérica. Concessões, alterações e revogações devem ser rastreáveis.
-
-**Representação:** exige vínculo formal entre identidade e Associado, com tipo, fundamento, situação, finalidade e alcance definidos. Pode haver múltiplos representantes simultâneos, cada qual com vínculo validado individualmente e poderes não necessariamente idênticos. Substituição, vencimento, renúncia, revogação e perda do fundamento devem encerrar ou revisar o vínculo sem apagar o histórico. Conflito que impeça identificar a legitimidade bloqueia a operação protegida até esclarecimento.
-
-**Comprovação e validação:** o vínculo deve possuir fundamento e evidência compatíveis com sua natureza. A evidência é analisada por identidade autorizada; até validação registrada, o vínculo não fundamenta operações protegidas. Não foi aprovada lista universal de documentos comprobatórios.
-
-**Ciclo cadastral e integridade:** alterações preservam valores anteriores, autoria, data e justificativa. Inativação não exclui Associado nem cancela automaticamente pedidos, pagamentos, obrigações ou vínculos históricos. Reativação exige autorização e não restaura vínculos encerrados nem concede permissões. Possíveis duplicidades devem ser analisadas antes de novo cadastro; eventual consolidação preserva a origem e o histórico de todos os registros e relações.
-
-**Limites:** a deliberação não cria códigos PER, não atribui permissões técnicas ou definitivas aos perfis, não define alçadas, valores-limite, dupla autorização, escopos finais, lista universal de evidências ou modelo físico/técnico. Não encerra PEN-010 ou PEN-011 e não autoriza implementação do M2. A verificação de vínculo, contexto e autorização nas operações protegidas deve ocorrer no servidor, conforme o contrato institucional aplicável.
-
 ### 7.5 Relatórios e exportações
 
 - Relatórios devem aplicar as mesmas restrições de identidade, Tenant, vínculo, permissão e escopo dos dados de origem.
@@ -623,7 +607,7 @@ Essa aprovação:
 - não autoriza implementação de autorização real ou simulada;
 - não altera as decisões e especificações de origem.
 
-**Conclusão:** MAT-036 revisão de trabalho v1.0 incorpora deliberações específicas dos domínios M1, M2, M4, M7 e M8 como consolidação de trabalho, não aprovada como matriz definitiva. Preserva a MAT-036 mestre v0.1, não cria códigos PER nem concede permissões técnicas, e permanece subordinada aos documentos mestres e às pendências institucionais.
+**Conclusão:** MAT-036 revisão de trabalho v0.9 incorpora deliberações específicas dos domínios M1, M4, M7 e M8 como consolidação de trabalho, não aprovada como matriz definitiva. Preserva a MAT-036 mestre v0.1, não cria códigos PER nem concede permissões técnicas, e permanece subordinada aos documentos mestres e às pendências institucionais.
 
 
 ## 13. Histórico de versões
@@ -638,4 +622,3 @@ Essa aprovação:
 | 0.7 | 2026-12-05 | Incorporação das cinco deliberações aprovadas para M4 — Preços, com proposta, aprovação independente, programação, vigência sem conflitos, preservação do preço aplicado e correções não retroativas | Consolidação de trabalho; não aprovada como matriz definitiva |
 | 0.8 | 2026-12-05 | Incorporação das deliberações aprovadas para M7 — Pedidos: atores, cancelamento integral, reabertura, reavaliação, transições e reconciliação das permissões existentes | Consolidação de trabalho; não aprovada como matriz definitiva |
 | 0.9 | 2026-12-05 | Incorporação das deliberações funcionais aprovadas para M8 — Pagamentos: responsabilidades, informação, análise, confirmação, recusa, cancelamento, pagamento posterior, estornos, obrigações, créditos, conciliação, histórico e consultas financeiras | Consolidação de trabalho; não aprovada como matriz definitiva |
-| 1.0 | 2026-12-05 | Incorporação das deliberações aprovadas para M2 — Associados: operações, atores, representação, validação, ciclo cadastral, histórico e prevenção de duplicidades | Consolidação de trabalho; não aprovada como matriz definitiva |

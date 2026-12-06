@@ -55,6 +55,24 @@ describe("reservation domain", () => {
     expect(reservation.events).toHaveLength(1);
   });
 
+  it("replays the same request when the availability projection has changed", () => {
+    const reservation = activeReservation();
+    const refreshedAvailability = command({
+      lines: [
+        {
+          lineId: "line-1",
+          productVariantId: "variant-1",
+          locationId: "location-1",
+          lotId: null,
+          requestedQuantity: 5,
+          availableQuantity: 1,
+        },
+      ],
+    });
+
+    expect(replayReservation(reservation, refreshedAvailability)).toBe(reservation);
+  });
+
   it("rejects reuse of an operation ID with a different request", () => {
     const reservation = activeReservation();
     const changed = command({
@@ -119,6 +137,39 @@ describe("reservation domain", () => {
 
     expect(released.status).toBe("released");
     expect(released.lines[0]?.releasedQuantity).toBe(5);
+  });
+
+  it("keeps fulfillment and formal release as distinct terminal outcomes", () => {
+    const partlyFulfilled = fulfillReservation(activeReservation(), {
+      operationId: "delivery-1",
+      correlationId: "correlation-1",
+      occurredAt: "2026-12-06T13:00:00.000Z",
+      lineId: "line-1",
+      quantity: 2,
+    });
+    const closed = releaseReservation(partlyFulfilled, {
+      operationId: "release-1",
+      correlationId: "correlation-1",
+      occurredAt: "2026-12-06T14:00:00.000Z",
+      lineId: "line-1",
+      quantity: 3,
+    });
+
+    expect(closed.status).toBe("closed");
+    expect(closed.lines[0]?.fulfilledQuantity).toBe(2);
+    expect(closed.lines[0]?.releasedQuantity).toBe(3);
+  });
+
+  it("does not allow reservation lifecycle events to change correlation", () => {
+    expect(() =>
+      releaseReservation(activeReservation(), {
+        operationId: "release-1",
+        correlationId: "different-correlation",
+        occurredAt: "2026-12-06T13:00:00.000Z",
+        lineId: "line-1",
+        quantity: 1,
+      }),
+    ).toThrow("Reservation correlation cannot change during its lifecycle.");
   });
 
   it("does not release or fulfill more than the remaining quantity", () => {

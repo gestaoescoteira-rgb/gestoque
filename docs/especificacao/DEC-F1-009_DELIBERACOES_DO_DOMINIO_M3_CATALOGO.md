@@ -1,6 +1,6 @@
 # DEC-F1-009 — Deliberações do Domínio M3 — Catálogo
 
-**Versão:** 1.0  
+**Versão:** 2.0  
 **Data:** 2026-12-05  
 **Status:** Aprovada  
 **Fase:** F1 — Fundação da Plataforma  
@@ -71,7 +71,71 @@ Estas deliberações:
 
 Permanecem obrigatórios o isolamento entre Tenants, a autorização no servidor e a preservação de referências e históricos. A inativação não equivale à exclusão; produtos com referências operacionais, comerciais, financeiras ou de auditoria devem preservar sua identidade e histórico, conforme DOC-020.
 
-## 7. Registro de aprovação
+## 7. Deliberação 4 — estados cadastrais do produto
 
-O proprietário aprovou expressamente as três deliberações do M3 — Catálogo, incluindo a publicação desta decisão e das atualizações documentais correlatas.
+Ficam aprovados os estados cadastrais:
+
+1. **Em elaboração:** cadastro ainda não liberado para uso ordinário.
+2. **Ativo:** cadastro validado e elegível às operações permitidas pelas regras aplicáveis.
+3. **Inativo:** impedido de novas operações incompatíveis, preservando saldos, movimentações e compromissos existentes.
+4. **Descontinuado:** impede novas aquisições e comercializações ordinárias, sem eliminar estoque remanescente ou compromissos.
+5. **Arquivado:** cadastro preservado, com identidade e histórico íntegros, impedido de uso ordinário.
+
+A reativação exige validação cadastral, compatibilidade com as regras vigentes e registro; não restaura automaticamente condições ou autorizações anteriores. Indisponibilidade temporária é condição operacional temporária, não estado cadastral. Mudanças preservam histórico e respeitam pedidos, saldos, reservas e referências existentes. A lista completa de transições, bloqueios por estoque e critérios técnicos de elegibilidade permanece fora desta deliberação. As regras harmonizam-se com as decisões 678–683 do MAP-FLUXO-ESTOQUE-001 v1.44, sem duplicá-las.
+
+## 8. Deliberação 5 — imagens de produtos
+
+1. Um produto pode possuir múltiplas imagens vinculadas ao seu cadastro.
+2. A substituição deve preservar o registro da imagem anterior, sem sobrescrita que elimine o histórico.
+3. O histórico deve identificar imagem anterior e substituta, responsável e data.
+4. Imagens necessárias à auditoria não podem ser fisicamente excluídas.
+5. A administração permanece sujeita à autorização específica aprovada na Deliberação 2.
+
+Quantidade máxima, formatos, dimensões, armazenamento e prazo de retenção não são definidos nesta decisão.
+
+## 9. Deliberação 6 — atributos de produtos
+
+1. Os atributos específicos dependem do tipo e da natureza do produto; não haverá conjunto universal presumido.
+2. Cada atributo deve possuir tipo, formato e domínio compatíveis com sua finalidade.
+3. Atributos que identificam variações devem compor a identidade de forma estruturada, e não apenas por descrição livre.
+4. A obrigatoriedade depende do tipo de produto e das operações em que será utilizado.
+5. Alterações de atributos não modificam retroativamente a identificação ou interpretação de pedidos, vendas e movimentações.
+
+A lista definitiva de atributos, formatos, domínios e obrigatoriedade será objeto de especificação própria. Esta deliberação harmoniza-se com as decisões 675, 676 e 685 do MAP-FLUXO-ESTOQUE-001 v1.44.
+
+## 10. Deliberação 7 — Grupo/Ramo
+
+1. Grupo/Ramo é classificação organizacional própria, distinta da categoria comercial.
+2. O Tenant configura seus valores dentro das regras centrais da Plataforma.
+3. Lobinho, Escoteiro, Sênior, Pioneiro, Chefia e Todos são exemplos, não lista obrigatória ou fechada.
+4. Grupo/Ramo não é variação de produto, unidade de estoque, permissão ou escopo de autorização.
+5. Alterações preservam histórico e não produzem efeitos retroativos sobre pedidos, vendas ou movimentações.
+
+A associação de um produto a um ou vários Grupos/Ramos e as regras de aplicabilidade permanecem pendentes.
+
+## 11. Deliberação 8 — informações disponibilizadas na consulta ao catálogo
+
+1. A consulta cadastral pode apresentar nome, descrição, imagens, categoria, Grupo/Ramo e situação, conforme autorização.
+2. Preço de venda e disponibilidade de estoque somente serão apresentados quando a identidade possuir autorização para essas informações.
+3. Custo de aquisição, custo médio, margem e resultado exigem autorização específica; não decorrem do acesso ao catálogo ou ao estoque.
+4. A autorização deve ser aplicada aos dados fornecidos pelo servidor, não apenas por ocultação de campos na interface.
+5. Pesquisa, filtros e navegação não ampliam o acesso concedido.
+6. A matriz definitiva de campos por perfil e operação permanece vinculada à PEN-010 e às regras de escopo da PEN-011.
+
+## 12. Deliberação 9 — categorias e reclassificação de produtos
+
+1. Categoria é classificação cadastral do produto, independente de Grupo/Ramo, variação e unidade de estoque.
+2. A estrutura de categorias respeita a hierarquia definida para o Tenant e as regras centrais da Plataforma.
+3. Criar ou alterar categorias depende de autorização expressa para administrar o catálogo.
+4. Reclassificar um produto exige verificar a compatibilidade com a categoria de destino e preservar referências históricas e operacionais.
+5. A reclassificação não altera retroativamente pedidos, vendas, preços praticados ou movimentações.
+6. A hierarquia definitiva, seus níveis, limites e critérios de elegibilidade dependem de especificação própria.
+
+## 13. Salvaguardas complementares e limites
+
+As Deliberações 4 a 9 complementam as salvaguardas da seção 6. Em conjunto, as nove deliberações não criam códigos PER, não concedem permissões técnicas ou automáticas, não aprovam a matriz definitiva da PEN-010, não encerram PEN-010 ou PEN-011, não definem modelo físico, tecnologia ou mecanismos técnicos e não autorizam implementação do M3.
+
+## 14. Registro de aprovação
+
+O proprietário aprovou expressamente as nove deliberações do M3 — Catálogo e autorizou sua consolidação e publicação no GitHub.
 

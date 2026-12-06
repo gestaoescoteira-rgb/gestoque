@@ -55,7 +55,62 @@ Esta deliberação resolve a regra geral de autorização para os três resíduo
 | R-17 | Cobertura dos módulos destinatários | Validação dos documentos mestres e especificações já confirmada pelo proprietário; reconciliação DEL-78/79 identifica relações candidatas entre capacidades e domínios consumidores | Rastrear apenas a cobertura operacional: requisito aprovado → módulo consumidor → capacidade existente → teste/evidência, sem reabrir documentos | Responsáveis dos módulos destinatários; homologação final do proprietário | Evidência de cobertura por módulo e testes vinculados aos critérios de aceite aprovados | Parcial — validação documental encerrada; cobertura operacional pendente |
 | R-18 | Fronteira entre autoridade institucional e autorização operacional G0–G4 | DEL-GOV-04 aprovada em AG-07; M-GOV-001 Adendo 1.2 publicado; validação documental anterior confirmada pelo proprietário | A parte documental foi encerrada. Permanecem apenas titulares/limites operacionais, mecanismo conjunto de aprovação e autorização, segregação, exceções, Break-Glass e congelamento/descongelamento | Proprietário para decisões institucionais; autoridades operacionais conforme definições futuras aprovadas | Evidências e mecanismos operacionais por fluxo, sem reabrir documentos já aprovados | Parcialmente fechado — não bloqueia a F1 autorizada; controles operacionais permanecem pendentes |
 
-## 3. Critérios para encerrar cada resíduo
+## 3. Especificação técnica de referência — R-11 a R-13
+
+Esta seção traduz as decisões funcionais já aprovadas em contratos verificáveis, sem escolher banco de dados, framework, fila, algoritmo, identificador, temporização ou política de tentativas que as fontes não tenham definido. É referência para implementação e homologação; não comprova que o mecanismo já exista no produto.
+
+### R-11 — Reserva, liberação e encerramento
+
+**Dados mínimos do comando/evento:** identificador estável da operação; Tenant; pedido e itens; produto/variação; localização/lote quando aplicável; quantidade solicitada/alocada/liberada; tipo de transição; estado de origem e destino; identidade e autorização de origem; correlação; data/hora; resultado.
+
+**Pré-condições e invariantes:**
+- A reserva deve estar vinculada ao pedido e respeitar elegibilidade, disponibilidade e localização/lote conforme decisões 367–399.
+- Alocação parcial deve preservar quantidades solicitadas, alocadas e remanescentes, sem converter parcial em total.
+- Uma mesma solicitação repetida não pode criar segunda reserva nem duplicar quantidade alocada.
+- Comandos concorrentes não podem comprometer mais quantidade do que a disponibilidade válida.
+- Liberação/encerramento somente ocorre por transição permitida e comando autorizado; não presumir expiração automática.
+- O processamento automático só executa o efeito autorizado e não adquire autoridade própria.
+
+**Cenários de aceite propostos:** R11-T01 reserva elegível; T02 repetição da mesma solicitação; T03 alocação parcial; T04 duas solicitações concorrentes pela última disponibilidade; T05 liberação autorizada; T06 liberação sem autorização/fora do Tenant; T07 tentativa de expiração automática sem regra; T08 reprocessamento após falha com resultado conhecido.
+
+### R-12 — Abertura e corte do inventário
+
+**Dados mínimos do corte:** identificador do inventário; Tenant; escopo aprovado; produtos/variações/lotes/localizações abrangidos; quantidades-base; referência temporal do corte; movimentos considerados; estado da abertura; identidade e autorização; correlação; histórico e resultado.
+
+**Pré-condições e invariantes:**
+- Abertura exige autorização humana válida para a operação, escopo, Tenant e estado.
+- O corte deve representar uma base consistente e identificável, preservando os dados abrangidos pelas decisões 102–110.
+- Movimentos anteriores ao corte integram a base segundo a regra de corte; movimentos posteriores não podem ser silenciosamente incorporados à base já congelada.
+- Divergência de contagem gera análise/recontagem rastreável; não produz ajuste automático.
+- Repetição do comando de abertura não pode criar inventários/cortes duplicados.
+- Recuperação deve preservar histórico e permitir reconciliação, sem sobrescrever fatos posteriores sem controle.
+
+**Cenários de aceite propostos:** R12-T01 abertura autorizada; T02 abertura sem permissão ou fora do escopo; T03 movimento imediatamente anterior ao corte; T04 movimento concorrente durante o corte; T05 movimento posterior ao corte; T06 repetição do comando de abertura; T07 divergência e recontagem sem ajuste automático; T08 recuperação/reconciliação do inventário interrompido.
+
+### R-13 — Falha, retentativa e retomada
+
+**Dados mínimos de execução:** identificador/correlação da operação original; Tenant; comando e parâmetros autorizados; etapa alcançada; estado anterior/atual; efeito confirmado ou incerto; erro/resultado; histórico de tentativas; identidade e autorização de eventual intervenção; evidência de reconciliação.
+
+**Estados operacionais mínimos a distinguir:** não iniciada; em processamento; concluída; parcialmente concluída; rejeitada; falha com efeito não realizado confirmado; resultado incerto; pendente de reconciliação; reconciliada; retomada autorizada; retomada concluída. A transição entre estados deve ser registrada, sem apagar o estado anterior.
+
+**Pré-condições e invariantes:**
+- Retentativa automática só é permitida quando a segurança da repetição e a ausência de efeito duplicado estiverem comprovadas.
+- Resultado incerto bloqueia repetição automática até reconciliação.
+- Resultado parcial exige identificar os efeitos já realizados e processar somente o que ainda estiver legitimamente pendente.
+- Retomada humana exige autorização específica, com permissão, escopo, Tenant e estado válidos.
+- Reprocessamento mantém a correlação com a operação original e não duplica movimentos/efeitos.
+- Conflito ou dependência não resolvida permanece pendente; não realizar correção silenciosa.
+- Toda intervenção registra identidade, autorização, justificativa, estado anterior/novo estado e resultado.
+
+**Cenários de aceite propostos:** R13-T01 falha antes de qualquer efeito; T02 falha após efeito confirmado; T03 resultado incerto; T04 repetição de comando já concluído; T05 execução parcial; T06 conflito concorrente; T07 retomada humana sem autorização; T08 retomada autorizada após reconciliação; T09 recuperação preservando trilha e correlação.
+
+### Evidência de teste exigida para cada cenário
+
+Registrar requisito/decisão vinculada, versão e ambiente, dados de entrada, identidade/Tenant/escopo, autorização usada, passos executados, resultado esperado e obtido, evidência técnica, eventual defeito e reteste. Um cenário descrito ou implementado não equivale a teste executado; aprovação documental não equivale a homologação do comportamento.
+
+**Limite desta rodada:** a árvore atual do repositório apresenta configurações e documentação, mas não disponibiliza código de aplicação ou suíte executável identificável para R-11 a R-13. Portanto, os cenários acima ficam especificados; sua execução real e a validação de comportamento permanecem pendentes até haver implementação/ambiente testável. Também não se fixam alçadas nominais ou parâmetros técnicos que as fontes declaram pendentes.
+
+## 4. Critérios para encerrar cada resíduo
 
 Um resíduo somente poderá ser marcado como fechado quando houver:
 1. fonte oficial identificada e trecho específico;

@@ -1,0 +1,5 @@
+# AUD-GOV-001 — AG-07 — Registro de aprovação v1.0
+Data: 2026-12-06. Autoridade: proprietário do GESTOQUE. Evidência: resposta expressa “aprovo” à pergunta de confirmação integral das oito deliberações, incluindo distinção proprietário/Root, nesta conversa.
+Referência: AUD-GOV-001_AG-06_PROPOSTAS_DELIBERACOES_V1.0.md, commit 5f24a518128251d7a78b6f13127b39fb5475b149.
+DEL-GOV-01, 02, 03, 04, 05, 06, 07 e 08: aprovadas integralmente conforme redação da minuta referenciada. Preservar M-GOV-001 e adendo 1.1; aprovação institucional e autorização operacional independentes, sem equivalência presumida. Mecanismos, titulares, segregação e exceções ainda sujeitos a especificação própria.
+AG-08 autorizada para confronto oficial e preparação de revisões, com aprovação específica das versões finais antes de publicação normativa. PDFs oficiais e revisões vigentes ainda pendentes de validação integral. Não alterar código, permissões ou autoridades técnicas. F0-CTL-004 não encerrado; DEC-F0-003 preservada; PEN-011 suspensa no M5-O; DEL-66–82 preservadas. Não autoriza F2, Produção ou implementação M5.

@@ -83,6 +83,33 @@ describe("inventory cut domain", () => {
     expect(inventory.movementsAfterCut).toHaveLength(1);
   });
 
+  it("rejects a post-cut movement from another Tenant", () => {
+    expect(() =>
+      recordMovementAfterCut(openCut(), {
+        movementId: "movement-other-tenant",
+        tenantId: createTenantId("tenant-b"),
+        operationId: "operation-other-tenant",
+        correlationId: "correlation-other-tenant",
+        lineId: "line-1",
+        quantityDelta: 1,
+        occurredAt: "2026-12-06T10:01:00.000Z",
+      }),
+    ).toThrow("A post-cut movement must belong to the inventory Tenant.");
+  });
+
+  it("rejects a count from another Tenant", () => {
+    expect(() =>
+      recordInventoryCount(openCut(), {
+        tenantId: createTenantId("tenant-b"),
+        operationId: "count-other-tenant",
+        correlationId: "correlation-count",
+        lineId: "line-1",
+        quantity: 50,
+        countedAt: "2026-12-06T10:02:00.000Z",
+      }),
+    ).toThrow("A physical count must belong to the inventory Tenant.");
+  });
+
   it("replays a known post-cut movement without duplicating it", () => {
     const opened = openCut();
     const movement = {

@@ -253,6 +253,19 @@ describe("M5 stock development services", () => {
     expect(database.executions.list(contextB)).toHaveLength(0);
   });
 
+  it("rejects execution replay when the original creation timestamp changes", () => {
+    const database = createDevelopmentDatabase();
+    createDevelopmentExecution(contextA, executionCommand(), database);
+
+    expect(() =>
+      createDevelopmentExecution(
+        contextA,
+        { ...executionCommand(), occurredAt: "2026-12-06T10:00:01.000Z" },
+        database,
+      ),
+    ).toThrow("An execution operation ID cannot be reused with different data.");
+  });
+
   it("fails closed when a Tenant attempts to update another Tenant's stock record", () => {
     const database = createDevelopmentDatabase();
     const created = createDevelopmentReservation(contextA, reservationCommand(), database);

@@ -74,4 +74,4 @@ A matriz de resíduos foi estruturada com 18 registros rastreáveis. Os respons�
 
 **PEN-011/M5 continua aberta para os resíduos operacionais R-01 a R-17 e evidências de aceite; R-18 está parcialmente fechado conforme atualização acima. DEL-82 não satisfeita.** DEL-66 a DEL-82 permanecem preservadas. Nenhuma PER foi criada, nenhuma permissão foi concedida, nenhum documento mestre aprovado foi refeito e nenhuma implementação foi executada.
 
-A próxima deliberação necessária é sobre R-18 (fronteira G0–G4: autoridade institucional versus autorização operacional), seguida dos resíduos de alçada AG*, E02 e dupla custódia H07/H08.
+O próximo tratamento deve concentrar-se nos resíduos operacionais R-01 a R-17, priorizando R-04, R-06 e R-07. R-18 não deve ser reaberto quanto ao princípio ou à validação documental já concluída.

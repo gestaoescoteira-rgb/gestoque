@@ -1,7 +1,7 @@
 # GESTOQUE — MAT-036: Consolidação de Trabalho da Matriz de Perfis, Permissões e Escopos
 
 **Identificador:** MAT-036  
-**Versão desta revisão de trabalho:** 1.5  
+**Versão desta revisão de trabalho:** 1.6  
 **Documento mestre de referência:** MAT-036 v0.1 — Matriz de Perfis  
 **Status:** CONSOLIDAÇÃO DE TRABALHO ATUALIZADA — MATRIZ DEFINITIVA NÃO APROVADA  
 **Data da aprovação da versão anterior:** 2026-12-05  
@@ -933,4 +933,7 @@ Referências: AUD-01 a AUD-03 v1.0, MAT-036 v1.5, Mapa v1.47, DOC-022 v0.5 e qua
 
 
 ## Controle de pendências
-PEN-010 aberta; PEN-002, PEN-009 e PEN-011 permanecem dependências abertas. IMPL-044 depende de IMPL-043. Critérios objetivos de dupla autorização, alçadas, escopos, dez lacunas PER preliminares, nove relações condicionais e oito lacunas RAST permanecem sujeitos a validação. AUD-05: índice e backlog pendentes. Nenhuma implementação autorizada.
+PEN-010 aberta; PEN-002 e PEN-011 permanecem dependências abertas. PEN-009 resolvida conceitualmente conforme DEC-F1-004; implementação sujeita às demais condições. IMPL-044 depende de IMPL-043. Critérios objetivos de dupla autorização, alçadas, escopos, dez lacunas PER preliminares, nove relações condicionais e oito lacunas RAST permanecem sujeitos a validação. AUD-05: regularização documental aprovada; consultar registro AUD-05 v1.0 para evidências. Nenhuma implementação autorizada.
+
+
+Nota editorial AUD-05: cabeçalho e situação PEN-009 corrigidos; v1.5 permanece preservada em arquivo próprio.

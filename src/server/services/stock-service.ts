@@ -190,7 +190,8 @@ export function createDevelopmentExecution(
     const isSameRequest =
       existing.id === command.id &&
       existing.correlationId === command.correlationId &&
-      existing.commandReference === command.commandReference;
+      existing.commandReference === command.commandReference &&
+      existing.createdAt === command.occurredAt;
     if (!isSameRequest) {
       throw new Error("An execution operation ID cannot be reused with different data.");
     }

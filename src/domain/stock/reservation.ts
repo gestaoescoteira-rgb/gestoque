@@ -97,11 +97,7 @@ export function createReservation(command: CreateReservationCommand): Reservatio
     }
     seenLineIds.add(line.lineId);
 
-    const stockKey = JSON.stringify([
-      line.productVariantId,
-      line.locationId,
-      line.lotId,
-    ]);
+    const stockKey = JSON.stringify([line.productVariantId, line.locationId, line.lotId]);
     const knownAvailability = originalAvailability.get(stockKey);
     if (knownAvailability !== undefined && knownAvailability !== line.availableQuantity) {
       throw new Error("A shared stock position must use one consistent availability value.");

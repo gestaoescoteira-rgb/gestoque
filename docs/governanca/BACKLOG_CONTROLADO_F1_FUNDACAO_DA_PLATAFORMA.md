@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 1.3  
+**Versão:** 1.8  
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -286,7 +286,7 @@ Os identificadores e estados abaixo preservam o Registro de Pendências publicad
 | PEN-003 | Retenção e proteção da auditoria | Pendente | Formalizar política; requisitos de auditoria devem ser considerados desde a fundação |
 | PEN-004 | Congelamento e descongelamento | Pendente — F0 | Permanece no Gate F0; não transferir para F1 |
 | PEN-009 | Catálogo definitivo de perfis | Resolvida — catálogo aprovado pela DEC-F1-004 | Catálogo ordinário de seis perfis aprovado; implementação continua sujeita às permissões, escopos e regras aplicáveis |
-| PEN-010 | Matriz definitiva de permissões | Validação — em andamento | Regularização PER-005/PER-011 preservada. As 30 operações M1 estão reconciliadas e seus atores/limites foram deliberados nas dez decisões do proprietário, registradas em RECONCILIACAO_PEN-010_M1_V0.2.md e MAT-036 revisão de trabalho v0.6. Administrador do Tenant atua nos limites do próprio Tenant; titular/convidado executa os atos próprios; Root segue governança própria. Permanecem pendentes a consolidação da matriz definitiva de permissões para todos os domínios, condições/restrições, alçadas e segregações remanescentes e eventual estrutura/codificação das autorizações distintas de PER-030/PER-031. Não criar códigos PER nem presumir concessões. Condiciona o fechamento de IMPL-010 |
+| PEN-010 | Matriz definitiva de permissões | Validação — em andamento | Regularização PER-005/PER-011 preservada. As 30 operações M1 estão reconciliadas e seus atores/limites foram deliberados; ver RECONCILIACAO_PEN-010_M1_V0.2.md e MAT-036 revisão de trabalho v0.7. As cinco deliberações do domínio M4 — Preços foram aprovadas e registradas em DEC-F1-005: operações de alterar, aprovar, programar e consultar histórico; proposta com aprovação independente; vigência sem conflitos; preservação do preço aplicado; correções não retroativas. Não foram criados códigos PER nem concedidas permissões técnicas. Permanecem pendentes a consolidação da matriz definitiva de permissões para todos os domínios, operações ainda não discriminadas, condições/restrições, escopos, alçadas, segregações remanescentes e eventual estrutura/codificação das autorizações distintas de PER-030/PER-031. Não presumir concessões. Condiciona o fechamento de IMPL-010 |
 | PEN-011 | Atribuição definitiva dos escopos E0–E4 | Validação | Condiciona o fechamento de IMPL-011 |
 | PEN-012 | Usuário vinculado a múltiplos Tenants | Possibilidade resolvida pela DEC-F1-002; contrato institucional de vínculo e contexto formalizado pela DEC-F1-003 | Implementação técnica de identidade, vínculo, concessão/revogação, sessão, autorização, escopos e troca de contexto permanece pendente conforme especificações aplicáveis; preservar isolamento |
 | PEN-013 | Delegações e responsabilidades | Pendente | Tratar o necessário à F1; demais aspectos podem permanecer para F2 conforme dependências |
@@ -408,6 +408,7 @@ Este documento consolida o planejamento controlado da F1. A autorização para i
 | 1.5 | 05/12/2026 | Regularização aprovada da duplicidade PER-005/PER-011 na revisão de trabalho da PEN-010: manter PER-005; descontinuar PER-011 sem reutilização e preservar histórico. Matriz mestre MAT-036 v0.1 preservada; PEN-010 permanece em validação. |
 | 1.6 | 05/12/2026 | Registro das três deliberações iniciais do proprietário para M1 e da reconciliação funcional das 30 operações; atribuições por ator ainda pendentes. |
 | 1.7 | 05/12/2026 | Registro das dez deliberações aprovadas para atribuição de atores e salvaguardas das 30 operações M1; reconciliação v0.2 e MAT-036 revisão de trabalho v0.6. PEN-010 permanece em andamento para matriz definitiva, condições, alçadas e segregações remanescentes; PEN-011 permanece aberta. |
+| 1.8 | 05/12/2026 | Registro das cinco deliberações aprovadas para M4 — Preços (DEC-F1-005) e atualização da referência para MAT-036 revisão de trabalho v0.7. PEN-010 permanece em andamento; matriz definitiva e demais condições, escopos, alçadas e segregações continuam pendentes. |
 
 
 ## 16. Autorização de início e limites vigentes

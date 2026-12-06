@@ -1,18 +1,14 @@
 # GESTOQUE
 
-CRIE UM PROJETO EM BRANCO COM O NOME DE GESTOQUE
+Sistema Gestão Escoteira. Desenvolvimento e governança sob autoridade do proprietário.
 
-This project was built with [Lovable](https://lovable.dev).
+## Autoridade de desenvolvimento
 
-**Live app**: https://gestoquer-stock-starter.lovable.app
+O GitHub é a fonte de autoridade para alterações estruturais e de código, conforme governança e aprovações do projeto. O Lovable apenas reflete os resultados; não deve realizar alterações estruturais diretamente. A homologação compete ao proprietário. Publicação documental não autoriza implementação.
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/504c0a12-8f77-498d-ac7e-18000ffe9f7d).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- [Índice documental](docs/README.md)
+- [Roadmap de acompanhamento](roadmap.md)
+- [Aplicação Lovable](https://gestoquer-stock-starter.lovable.app)
 
 ## Development
 

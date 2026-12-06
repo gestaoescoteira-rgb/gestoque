@@ -263,16 +263,51 @@ export function reconcileDevelopmentExecution(
   );
 }
 
+export interface ExecutionResumeAuthorizationVerifier {
+  isAuthorized(input: {
+    readonly tenantId: string;
+    readonly executionId: string;
+    readonly actorId: string;
+    readonly authorizationReference: string;
+    readonly reason: string;
+  }): boolean;
+}
+
 export function authorizeDevelopmentExecutionResume(
   context: TenantContext | null | undefined,
   executionId: string,
   event: Omit<ExecutionEvent, "from" | "to" | "evidenceReference">,
+  verifier: ExecutionResumeAuthorizationVerifier,
   database: DevelopmentDatabase = developmentDatabase,
 ): ExecutionRecord {
+  const activeContext = requireTenantContext(context);
+  if (!event.actorId?.trim() || !event.authorizationReference?.trim() || !event.reason?.trim()) {
+    throw new Error("Actor, authorization reference and reason are required for resumption.");
+  }
+
+  const current = requireRecord(
+    database.executions.findById(executionId, activeContext),
+    "Execution",
+  );
+  const isRecordedReplay = current.events.some((item) => item.operationId === event.operationId);
+
+  if (
+    !isRecordedReplay &&
+    !verifier.isAuthorized({
+      tenantId: activeContext.tenantId,
+      executionId,
+      actorId: event.actorId,
+      authorizationReference: event.authorizationReference,
+      reason: event.reason,
+    })
+  ) {
+    throw new Error("Execution resumption is not authorized for this Tenant and operation.");
+  }
+
   return updateDevelopmentExecution(
-    context,
+    activeContext,
     executionId,
-    (current) => authorizeExecutionResume(current, event),
+    (record) => authorizeExecutionResume(record, event),
     database,
   );
 }

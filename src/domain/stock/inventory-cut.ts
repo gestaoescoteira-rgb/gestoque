@@ -42,6 +42,13 @@ export interface InventoryVariance {
   readonly variance: number;
 }
 
+export interface InventoryReconciliationEvidence {
+  readonly operationId: string;
+  readonly correlationId: string;
+  readonly reconciledAt: string;
+  readonly evidenceReference: string;
+}
+
 export interface InventoryCut {
   readonly id: string;
   readonly tenantId: TenantId;
@@ -53,6 +60,7 @@ export interface InventoryCut {
   readonly movementsAfterCut: readonly InventoryMovementAfterCut[];
   readonly counts: readonly InventoryCount[];
   readonly variances: readonly InventoryVariance[];
+  readonly reconciliation: InventoryReconciliationEvidence | null;
 }
 
 export interface OpenInventoryCutCommand {
@@ -109,6 +117,7 @@ export function openInventoryCut(command: OpenInventoryCutCommand): InventoryCut
     movementsAfterCut: Object.freeze([]),
     counts: Object.freeze([]),
     variances: Object.freeze([]),
+    reconciliation: null,
   });
 }
 
@@ -216,9 +225,25 @@ export function recordInventoryCount(
  * effective by that count's timestamp. This records variances only; it never
  * creates or authorizes stock adjustments.
  */
-export function reconcileInventoryCut(inventory: InventoryCut): InventoryCut {
+export function reconcileInventoryCut(
+  inventory: InventoryCut,
+  evidence: InventoryReconciliationEvidence,
+): InventoryCut {
+  requireText(evidence.operationId, "Reconciliation operation ID");
+  requireText(evidence.correlationId, "Reconciliation correlation ID");
+  requireText(evidence.evidenceReference, "Reconciliation evidence reference");
+  requireTimestamp(evidence.reconciledAt);
+
   if (inventory.status === "reconciled") {
-    return inventory;
+    if (
+      inventory.reconciliation?.operationId === evidence.operationId &&
+      inventory.reconciliation.correlationId === evidence.correlationId &&
+      inventory.reconciliation.reconciledAt === evidence.reconciledAt &&
+      inventory.reconciliation.evidenceReference === evidence.evidenceReference
+    ) {
+      return inventory;
+    }
+    throw new Error("A reconciled inventory cannot be reconciled again with different evidence.");
   }
   if (inventory.counts.length === 0) {
     throw new Error("At least one physical count is required before reconciliation.");
@@ -263,6 +288,7 @@ export function reconcileInventoryCut(inventory: InventoryCut): InventoryCut {
     ...inventory,
     status: "reconciled",
     variances: Object.freeze(variances),
+    reconciliation: Object.freeze({ ...evidence }),
   });
 }
 

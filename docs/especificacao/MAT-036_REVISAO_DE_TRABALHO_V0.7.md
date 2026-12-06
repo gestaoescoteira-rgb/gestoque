@@ -1,10 +1,10 @@
 # GESTOQUE — MAT-036: Consolidação de Trabalho da Matriz de Perfis, Permissões e Escopos
 
 **Identificador:** MAT-036  
-**Versão desta revisão de trabalho:** 0.7  
+**Versão desta revisão de trabalho:** 0.8  
 **Documento mestre de referência:** MAT-036 v0.1 — Matriz de Perfis  
 **Status:** CONSOLIDAÇÃO DE TRABALHO ATUALIZADA — MATRIZ DEFINITIVA NÃO APROVADA  
-**Data da aprovação da versão anterior:** 2026-12-04  
+**Data da aprovação da versão anterior:** 2026-12-05  
 **Data desta revisão:** 2026-12-05  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação preliminar para especificação e deliberação  
@@ -432,6 +432,19 @@ A existência dessas lacunas não autoriza completar a matriz por inferência. E
 - Antes da vigência, condição aprovada pode ser cancelada ou substituída por nova proposta, novamente sujeita à aprovação independente. Após o início da vigência, a condição não pode ser sobrescrita ou apagada; correções geram novo registro com justificativa, autoria, aprovação e data própria, sem efeitos retroativos sobre pedidos ou vendas.
 - Alçadas, valores-limite, hipóteses adicionais de dupla autorização, política de descontos, promoções, múltiplas tabelas e origens de preço permanecem pendentes. Estas deliberações não aprovam a matriz definitiva nem autorizam implementação do M4.
 
+### 6.2.4.2 Deliberações aprovadas para o domínio M7 — Pedidos (DEC-F1-006)
+
+O proprietário aprovou expressamente as seguintes delimitações funcionais para o domínio M7:
+
+1. **Atores e responsabilidades:** cancelar pedido integralmente exige autorização específica; o Solicitante pode solicitar o cancelamento, sem autorização automática para executá-lo. Reabertura exige autorização específica e justificativa, sem atribuição automática a perfil ordinário. Reavaliação de item cabe a responsável operacional expressamente autorizado. Administração de transições não é permissão genérica; a responsabilidade depende da operação e da transição.
+2. **Cancelamento integral:** é distinto de PER-005 — Cancelar item; exige justificativa e autorização específicas, verifica estados dos itens e consequências financeiras e de estoque, preserva efeitos já produzidos e histórico do pedido, e respeita os procedimentos dos demais domínios.
+3. **Reabertura:** é distinta de PER-004 — Alterar pedido; exige autorização, justificativa e identificação do responsável; somente ocorre quando estado anterior e efeitos permitirem retorno seguro. Não altera retroativamente pagamentos, estoque, entregas ou histórico. Reabrir item não reabre pedido inteiro e vice-versa.
+4. **Reavaliação:** é distinta de PER-009 — Aprovar item; depende de nova informação ou alteração relevante, autorização expressa e registro de responsável, justificativa, informações consideradas, resultado e data. O resultado pode ser aprovação, espera ou cancelamento, respeitadas as condições financeiras, de estoque e demais regras impeditivas.
+5. **Transições e exceções:** cada transição respeita a máquina de estados. Não existe permissão genérica para alteração manual. Exceções e correções exigem autorização específica, justificativa e rastreabilidade do estado anterior e posterior, data, autor e autorização adicional, sem apagar efeitos de outros domínios.
+6. **Reconciliação:** PER-003 permanece criar pedido; PER-004 alterar pedido; PER-005 cancelar item; PER-009 aprovar item; PER-010 colocar item em reposição. Cancelamento integral, reabertura, reavaliação e administração de transições extraordinárias permanecem ações/autorização distintas, sem códigos PER novos nesta deliberação.
+
+**Limites:** não há concessão automática por perfil nem criação de códigos PER. A deliberação não define matriz definitiva, escopos, alçadas, dupla autorização ou segregações remanescentes; não encerra PEN-010 ou PEN-011 e não autoriza implementação do M7. Permanecem aplicáveis as regras e dependências dos domínios financeiro e de estoque.
+
 ### 7.5 Relatórios e exportações
 
 - Relatórios devem aplicar as mesmas restrições de identidade, Tenant, vínculo, permissão e escopo dos dados de origem.
@@ -550,6 +563,8 @@ Os PDFs mestres permanecem como fontes oficiais. Cópias RTF/DOCX são instrumen
 - DEC-F1-001 — Diretriz de Backend e Banco Fictício com Supabase Futuro.
 - DEC-F1-002 — Decisão sobre Vínculos de Usuários com Múltiplos Tenants.
 - DEC-F1-003 — Contrato Institucional de Vínculo e Contexto Tenant.
+- DEC-F1-005 — Deliberações do Domínio M4 — Preços.
+- DEC-F1-006 — Deliberações do Domínio M7 — Pedidos.
 - PROP-F1-001 v0.3 — Proposta de Matriz Operacional de Perfis, Permissões e Escopos.
 - CDF1-M1-001 v0.1 e CDF1-M1-002 v0.1 — inventário e detalhamento das operações de Identidade e Acesso.
 - PROP-F1-002 v1.0 — Proposta de Harmonização dos Escopos Organizacionais e de Dados.
@@ -558,7 +573,7 @@ Os PDFs mestres permanecem como fontes oficiais. Cópias RTF/DOCX são instrumen
 
 ## 12. Registro de aprovação e limites
 
-As versões v0.2 e v0.3 foram aprovadas anteriormente como consolidações de trabalho. A versão 0.4 permanece preservada como revisão anterior. A versão 0.5 foi preservada como minuta de aprofundamento financeiro. A versão 0.6 incorporou as dez deliberações do proprietário sobre as 30 operações M1. A versão 0.7 incorpora as cinco deliberações aprovadas para o domínio M4 — Preços, sem aprovar a matriz definitiva.
+As versões v0.2 e v0.3 foram aprovadas anteriormente como consolidações de trabalho. A versão 0.4 permanece preservada como revisão anterior. A versão 0.5 foi preservada como minuta de aprofundamento financeiro. A versão 0.6 incorporou as dez deliberações do proprietário sobre as 30 operações M1. A versão 0.7 incorpora as cinco deliberações aprovadas para o domínio M4 — Preços. A versão 0.8 incorpora as deliberações aprovadas para o domínio M7 — Pedidos, sem aprovar a matriz definitiva.
 
 Essa aprovação:
 - autoriza a publicação deste artefato na pasta de especificações;
@@ -569,7 +584,7 @@ Essa aprovação:
 - não autoriza implementação de autorização real ou simulada;
 - não altera as decisões e especificações de origem.
 
-**Conclusão:** MAT-036 revisão de trabalho v0.7 incorpora deliberações específicas dos domínios M1 e M4 como consolidação de trabalho, não aprovada como matriz definitiva. Preserva a MAT-036 mestre v0.1, não cria códigos PER nem concede permissões técnicas, e permanece subordinada aos documentos mestres e às pendências institucionais.
+**Conclusão:** MAT-036 revisão de trabalho v0.8 incorpora deliberações específicas dos domínios M1, M4 e M7 como consolidação de trabalho, não aprovada como matriz definitiva. Preserva a MAT-036 mestre v0.1, não cria códigos PER nem concede permissões técnicas, e permanece subordinada aos documentos mestres e às pendências institucionais.
 
 
 ## 13. Histórico de versões
@@ -582,3 +597,4 @@ Essa aprovação:
 | 0.5 | 2026-12-04 | Aprofundamento do domínio financeiro: revisão da compatibilidade de PER-013 a PER-027, distinção entre informar, conferir, confirmar, autorizar liberação posterior e registrar estorno; inclusão de critérios preliminares de segregação e auditoria, sem criar novos códigos | Minuta para análise; não aprovada como matriz definitiva |
 | 0.6 | 2026-12-05 | Incorporação das dez deliberações do proprietário sobre atores e salvaguardas das 30 operações M1 | Consolidação de trabalho; não aprovada como matriz definitiva |
 | 0.7 | 2026-12-05 | Incorporação das cinco deliberações aprovadas para M4 — Preços, com proposta, aprovação independente, programação, vigência sem conflitos, preservação do preço aplicado e correções não retroativas | Consolidação de trabalho; não aprovada como matriz definitiva |
+| 0.8 | 2026-12-05 | Incorporação das deliberações aprovadas para M7 — Pedidos: atores, cancelamento integral, reabertura, reavaliação, transições e reconciliação das permissões existentes | Consolidação de trabalho; não aprovada como matriz definitiva |

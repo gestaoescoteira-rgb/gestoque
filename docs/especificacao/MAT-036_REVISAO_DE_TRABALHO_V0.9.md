@@ -4,8 +4,7 @@
 **Versão desta revisão de trabalho:** 0.9  
 **Documento mestre de referência:** MAT-036 v0.1 — Matriz de Perfis  
 **Status:** CONSOLIDAÇÃO DE TRABALHO ATUALIZADA — MATRIZ DEFINITIVA NÃO APROVADA  
-**Data da aprovação da versão anterior:** 2026-12-05
-**Data desta atualização:** 2026-12-05  
+**Data da aprovação da versão anterior:** 2026-12-05  
 **Data desta revisão:** 2026-12-05  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação preliminar para especificação e deliberação  

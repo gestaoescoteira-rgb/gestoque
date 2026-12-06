@@ -163,7 +163,8 @@ export function replayReservation(
 ): Reservation {
   if (
     existing.tenantId !== command.tenantId ||
-    existing.requestOperationId !== command.operationId
+    existing.requestOperationId !== command.operationId ||
+    existing.correlationId !== command.correlationId
   ) {
     throw new Error("The reservation does not match the original Tenant and operation.");
   }

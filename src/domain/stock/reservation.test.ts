@@ -108,10 +108,7 @@ describe("reservation domain", () => {
     const reservation = activeReservation();
 
     expect(() =>
-      replayReservation(
-        reservation,
-        command({ correlationId: "different-correlation" }),
-      ),
+      replayReservation(reservation, command({ correlationId: "different-correlation" })),
     ).toThrow("The reservation does not match the original Tenant and operation.");
   });
 

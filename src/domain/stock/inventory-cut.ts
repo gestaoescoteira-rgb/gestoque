@@ -168,7 +168,8 @@ export function recordMovementAfterCut(
   }
 
   const existing = inventory.movementsAfterCut.find(
-    (item) => item.movementId === movement.movementId,
+    (item) =>
+      item.movementId === movement.movementId || item.operationId === movement.operationId,
   );
   if (existing) {
     if (
@@ -272,6 +273,13 @@ export function reconcileInventoryCut(
   const latestCounts = new Map<string, InventoryCount>();
   for (const count of inventory.counts) {
     latestCounts.set(count.lineId, count);
+  }
+
+  const latestCountTimestamp = Math.max(
+    ...Array.from(latestCounts.values(), (count) => Date.parse(count.countedAt)),
+  );
+  if (Date.parse(evidence.reconciledAt) < latestCountTimestamp) {
+    throw new Error("Reconciliation evidence cannot predate the latest physical count.");
   }
 
   const variances: InventoryVariance[] = [];

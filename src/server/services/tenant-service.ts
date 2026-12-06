@@ -1,8 +1,4 @@
-import {
-  requireTenantContext,
-  type Tenant,
-  type TenantContext,
-} from "@/domain/tenant/tenant";
+import { requireTenantContext, type Tenant, type TenantContext } from "@/domain/tenant/tenant";
 import { defaultDemoTenantContext } from "@/domain/tenant/demo-tenant";
 
 import { developmentDatabase, type DevelopmentDatabase } from "../data/development-database";

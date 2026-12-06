@@ -336,9 +336,7 @@ describe("inventory cut domain", () => {
       evidenceReference: "different-evidence",
     };
 
-    expect(() =>
-      reconcileInventoryCut(reconciled, differentEvidence),
-    ).toThrow(
+    expect(() => reconcileInventoryCut(reconciled, differentEvidence)).toThrow(
       "A reconciled inventory cannot be reconciled again with different evidence.",
     );
   });

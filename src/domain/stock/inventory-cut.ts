@@ -1,3 +1,8 @@
+/**
+ * Pure inventory-cut calculations only. The caller must provide a consistent
+ * snapshot and enforce approved authorization. Durable movement capture,
+ * isolation, and transactional cut semantics are not implemented here.
+ */
 import type { TenantId } from "@/domain/tenant/tenant";
 
 export interface InventorySnapshotLine {

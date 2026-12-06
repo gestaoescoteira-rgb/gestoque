@@ -329,14 +329,18 @@ describe("inventory cut domain", () => {
         evidenceReference: "reconciliation-evidence-1",
       }),
     ).toBe(reconciled);
+    const differentEvidence = {
+      operationId: "reconcile-2",
+      correlationId: "correlation-reconcile",
+      reconciledAt: "2026-12-06T11:01:00.000Z",
+      evidenceReference: "different-evidence",
+    };
+
     expect(() =>
-      reconcileInventoryCut(reconciled, {
-        operationId: "reconcile-2",
-        correlationId: "correlation-reconcile",
-        reconciledAt: "2026-12-06T11:01:00.000Z",
-        evidenceReference: "different-evidence",
-      }),
-    ).toThrow("A reconciled inventory cannot be reconciled again with different evidence.");
+      reconcileInventoryCut(reconciled, differentEvidence),
+    ).toThrow(
+      "A reconciled inventory cannot be reconciled again with different evidence.",
+    );
   });
 
   it("rejects snapshot dimensions greater than the physical quantity", () => {

@@ -260,6 +260,27 @@ describe("execution recovery domain", () => {
     });
   });
 
+  it("replays a resume only when the same authorization evidence is supplied", () => {
+    const reconciled = reconciledExecution("partial");
+    const resumeEvent = {
+      operationId: "resume-1",
+      correlationId: "correlation-1",
+      occurredAt: "2026-12-06T10:02:00.000Z",
+      actorId: "human-1",
+      authorizationReference: "authorization-1",
+      reason: "Retomada após reconciliação",
+    };
+    const authorized = authorizeExecutionResume(reconciled, resumeEvent);
+
+    expect(authorizeExecutionResume(authorized, resumeEvent)).toBe(authorized);
+    expect(() =>
+      authorizeExecutionResume(authorized, {
+        ...resumeEvent,
+        authorizationReference: "different-authorization",
+      }),
+    ).toThrow("An execution event ID cannot be reused for a different transition.");
+  });
+
   it("records the completion of a previously authorized resumption", () => {
     const authorized = authorizeExecutionResume(reconciledExecution(), {
       operationId: "resume-1",

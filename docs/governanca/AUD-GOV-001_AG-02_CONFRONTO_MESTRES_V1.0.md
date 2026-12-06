@@ -1,0 +1,9 @@
+# AUD-GOV-001 — AG-02 — Confronto dos mestres v1.0
+2026-12-06. Evidência preliminar das quatro cópias RTF; PDFs oficiais pendentes. M-GOV-001 §§4.1–4.5 e adendo 1.1 preservam G0 estrutural crítica, G1 estrutural, G2 negócio, G3 UX/UI, G4 experimental.
+| Achado candidato | Fonte | Evidência | Tratamento |
+|---|---|---|---|
+| GOV-A01 | Mestre 000_1 | G1 Governança elevada; G2 Regras estruturais parametrizáveis; G3 Operação do Tenant; G4 Preferências | Confrontar PDF e propor harmonização conjunta DOC-019; não presumir origem causal |
+| GOV-A02 | Mestre 000_3 | G0 Governança estabelecida; G1 Fundação segura; G2 Cadastros consistentes; G3 Estoque consistente; G4 Pedidos e estados consistentes | Distinguir marcos de passagem de zonas; avaliar nomenclatura Gate-G0 etc sem renomear automaticamente |
+| GOV-A03 | Mestre 000_2 F0.4 (referência textual a estabelecer G0–G4 conforme arquitetura) | Referência genérica; bloqueio de alteração G0 | explicitar referência normativa e distinguir marcos |
+| GOV-A04 | Mestre 000_4 PER-036 e seção 35 | Alterar G0 C/G0 protegido; Root/Governança E4 processo excepcional; nenhuma matriz operacional altera G0 | preservar proteção; verificar alçada institucional sem equiparar Root e proprietário |
+Mestre 000_1 RNF-022 veda alteração normal de G0. Mestre 000_3 IMPL-002/005/006/012/065 mantém proteção G0. Contagens literais RTF G0–G4: 14,8,15,8 respectivamente, não contagem de requisitos. Nenhuma alteração normativa. AG-02 triagem RTF 4/4; validação oficial pendente. Próxima AG-03 em blocos; AG-04 verificar controles de passagem e governança. PEN-011 suspensa no M5-O.

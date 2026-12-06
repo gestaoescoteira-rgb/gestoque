@@ -713,3 +713,8 @@
 
 ## ENC-M5-04/05 — Parecer
 Não favorável ao encerramento: falta confronto semântico individual, evidência de cobertura nos destinatários e auditoria integral dos PDFs oficiais. Consultas de apoio RTF/TXT e MAT-036 v1.6; backlog F1. Preservar matriz e deliberações; sem implementação. Índice deve referenciar este registro parcial.
+
+
+## Complemento histórico — decisão 20
+
+Recuperada na v0.9: [registro de recuperação](ENC-M5_RECUPERACAO_DECISAO_020_V1.0.md). 551/551 localizadas considerando versões históricas; 701/701 incluindo confronto anterior. Não equivale a cobertura semântica. Preservado o diagnóstico original de ausência na v1.47.

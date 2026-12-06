@@ -127,6 +127,30 @@ describe("inventory cut domain", () => {
     expect(recorded.movementsAfterCut).toHaveLength(1);
   });
 
+  it("rejects a second movement ID for an already used operation ID", () => {
+    const inventory = recordMovementAfterCut(openCut(), {
+      movementId: "movement-1",
+      tenantId,
+      operationId: "same-operation",
+      correlationId: "correlation-1",
+      lineId: "line-1",
+      quantityDelta: 2,
+      occurredAt: "2026-12-06T10:01:00.000Z",
+    });
+
+    expect(() =>
+      recordMovementAfterCut(inventory, {
+        movementId: "movement-2",
+        tenantId,
+        operationId: "same-operation",
+        correlationId: "correlation-1",
+        lineId: "line-1",
+        quantityDelta: 2,
+        occurredAt: "2026-12-06T10:01:00.000Z",
+      }),
+    ).toThrow("A movement ID cannot be reused with different inventory data.");
+  });
+
   it("includes post-cut movements effective by the physical count timestamp", () => {
     const withMovement = recordMovementAfterCut(openCut(), {
       movementId: "movement-after",
@@ -264,6 +288,26 @@ describe("inventory cut domain", () => {
     expect(() => reconcile(partialCount)).toThrow(
       "Every snapshot line must have a physical count before reconciliation.",
     );
+  });
+
+  it("does not allow reconciliation evidence to predate the latest count", () => {
+    const counted = recordInventoryCount(openCut(), {
+      tenantId,
+      operationId: "count-1",
+      correlationId: "correlation-count",
+      lineId: "line-1",
+      quantity: 50,
+      countedAt: "2026-12-06T10:02:00.000Z",
+    });
+
+    expect(() =>
+      reconcileInventoryCut(counted, {
+        operationId: "reconcile-early",
+        correlationId: "correlation-reconcile",
+        reconciledAt: "2026-12-06T10:01:00.000Z",
+        evidenceReference: "early-evidence",
+      }),
+    ).toThrow("Reconciliation evidence cannot predate the latest physical count.");
   });
 
   it("replays the same reconciliation evidence without changing the result", () => {

@@ -1,7 +1,7 @@
 # GESTOQUE — MAT-036: Consolidação de Trabalho da Matriz de Perfis, Permissões e Escopos
 
 **Identificador:** MAT-036  
-**Versão desta revisão de trabalho:** 1.0  
+**Versão desta revisão de trabalho:** 1.1  
 **Documento mestre de referência:** MAT-036 v0.1 — Matriz de Perfis  
 **Status:** CONSOLIDAÇÃO DE TRABALHO ATUALIZADA — MATRIZ DEFINITIVA NÃO APROVADA  
 **Data da aprovação da versão anterior:** 2026-12-05  
@@ -25,7 +25,7 @@ Esta revisão consolida, em um único artefato de trabalho, os elementos conceit
 - as restrições transversais que deverão orientar a futura matriz definitiva;
 - as decisões e pendências que ainda exigem deliberação.
 
-A revisão foi elaborada em coerência com os documentos mestres e com DOC-009, DOC-010, DOC-013, DOC-014, DOC-015, DOC-016, DOC-017, DOC-033 e DOC-034, além das decisões e propostas F1 já aprovadas. A versão 0.5 aprofunda especificamente a separação de responsabilidades no domínio financeiro, sem alterar o catálogo PER-001 a PER-040.
+A revisão foi elaborada em coerência com os documentos mestres e com DOC-009, DOC-010, DOC-013, DOC-014, DOC-015, DOC-016, DOC-017, DOC-020, DOC-033, DOC-034 e DOC-036, além das decisões e propostas F1 já aprovadas. A versão 0.5 aprofunda especificamente a separação de responsabilidades no domínio financeiro, sem alterar o catálogo PER-001 a PER-040.
 
 A aprovação do proprietário autoriza o uso desta consolidação como referência de trabalho para detalhamento e deliberação. Não converte hipóteses preliminares em permissões definitivas.
 

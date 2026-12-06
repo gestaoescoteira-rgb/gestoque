@@ -34,6 +34,10 @@ function openCut() {
         locationId: "location-1",
         lotId: null,
         quantityAtCut: 50,
+        usableQuantityAtCut: 42,
+        committedQuantityAtCut: 5,
+        blockedQuantityAtCut: 3,
+        externalCustodyQuantityAtCut: 0,
         custody: "internal",
         custodianId: null,
       },
@@ -199,6 +203,10 @@ describe("inventory cut domain", () => {
           locationId: "location-1",
           lotId: null,
           quantityAtCut: 10,
+          usableQuantityAtCut: 10,
+          committedQuantityAtCut: 0,
+          blockedQuantityAtCut: 0,
+          externalCustodyQuantityAtCut: 0,
           custody: "internal",
           custodianId: null,
         },
@@ -208,6 +216,10 @@ describe("inventory cut domain", () => {
           locationId: "location-1",
           lotId: null,
           quantityAtCut: 20,
+          usableQuantityAtCut: 20,
+          committedQuantityAtCut: 0,
+          blockedQuantityAtCut: 0,
+          externalCustodyQuantityAtCut: 0,
           custody: "internal",
           custodianId: null,
         },
@@ -256,6 +268,33 @@ describe("inventory cut domain", () => {
     ).toThrow("A reconciled inventory cannot be reconciled again with different evidence.");
   });
 
+  it("rejects snapshot dimensions greater than the physical quantity", () => {
+    expect(() =>
+      openInventoryCut({
+        id: "inventory-invalid",
+        tenantId,
+        operationId: "open-invalid",
+        scopeReference: "scope-invalid",
+        cutAt: "2026-12-06T10:00:00.000Z",
+        snapshot: [
+          {
+            lineId: "line-invalid",
+            productVariantId: "variant-1",
+            locationId: "location-1",
+            lotId: null,
+            quantityAtCut: 4,
+            usableQuantityAtCut: 5,
+            committedQuantityAtCut: 0,
+            blockedQuantityAtCut: 0,
+            externalCustodyQuantityAtCut: 0,
+            custody: "internal",
+            custodianId: null,
+          },
+        ],
+      }),
+    ).toThrow("Snapshot sub-quantities cannot exceed the physical quantity.");
+  });
+
   it("includes external custody in the declared snapshot", () => {
     const inventory = openInventoryCut({
       id: "inventory-3",
@@ -270,6 +309,10 @@ describe("inventory cut domain", () => {
           locationId: "external-location",
           lotId: null,
           quantityAtCut: 4,
+          usableQuantityAtCut: 4,
+          committedQuantityAtCut: 0,
+          blockedQuantityAtCut: 0,
+          externalCustodyQuantityAtCut: 4,
           custody: "external",
           custodianId: "custodian-1",
         },
@@ -278,5 +321,6 @@ describe("inventory cut domain", () => {
 
     expect(inventory.snapshot[0]?.custody).toBe("external");
     expect(inventory.snapshot[0]?.custodianId).toBe("custodian-1");
+    expect(inventory.snapshot[0]?.externalCustodyQuantityAtCut).toBe(4);
   });
 });

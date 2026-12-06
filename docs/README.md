@@ -209,6 +209,17 @@ As extrações em texto (`.txt`) dos PDFs de especificação são desconsiderada
 
 - **Mapa de Pendências e Decisões do Fluxo de Estoque**, versão 1.14: registra as decisões do proprietário até a decisão 81, incluindo localizações por Tenant, saldo por localização, guarda externa e transferências internas com trânsito, recebimento parcial e tratamento de divergências. Documento de trabalho subordinado aos documentos mestres; não encerra as pendências bloqueadoras nem autoriza implementação. [Abrir mapa](especificacao/MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.14.md).
 
+## Fechamento documental do domínio M3 — Catálogo
+
+- **REGISTRO DE FECHAMENTO DOCUMENTAL M3 — Catálogo v1.0:** registra a conclusão documental do domínio cadastral M3, seus fundamentos, matérias resolvidas, limites e pendências preservadas. Não autoriza implementação nem libera F2. [Abrir registro de fechamento M3](especificacao/REGISTRO_FECHAMENTO_DOCUMENTAL_M3_CATALOGO_V1.0.md).
+- **ADENDO-DEC-F1-009 — Harmonização das deliberações M3 v0.1:** complementa as dezesseis deliberações originais sem reescrevê-las, harmonizando-as com ESP-M3-ATR-001 e ESP-M3-FCH-001. Não cria novas permissões ou decisões numeradas. [Abrir adendo DEC-F1-009](especificacao/ADENDO-DEC-F1-009_HARMONIZACAO_DAS_DELIBERACOES_M3_V0.1.md).
+- **ADENDO-DOC-019 — Limites de configuração do Tenant no M3 v0.1:** delimita a administração cadastral local e as estruturas centrais do M3. Mantém pendentes a arquitetura geral de parâmetros, precedência, herança e delegação. [Abrir adendo DOC-019](especificacao/ADENDO-DOC-019_LIMITES_DE_CONFIGURACAO_DO_TENANT_NO_M3_V0.1.md).
+- **DOC-015 — Máquina de Estados de Estoque, revisão de trabalho v0.5:** harmoniza unidade, conversões e precisão com ESP-M3-FCH-001 v0.4, mantendo pendências operacionais. [Abrir DOC-015 v0.5](especificacao/DOC-015_REVISAO_DE_TRABALHO_V0.5.md).
+- **DOC-022 — Aquisição, Recebimento e Movimentação de Estoque, revisão de trabalho v0.5:** corrige a inconsistência sobre integração da identidade da variação e harmoniza unidade, conversões, embalagens e kits. [Abrir DOC-022 v0.5](especificacao/DOC-022_REVISAO_DE_TRABALHO_V0.5.md).
+- **DOC-025 — Inventário, Ajustes e Conciliação de Estoque, revisão de trabalho v0.5:** harmoniza unidade, conversões e precisão na contagem, preservando as pendências operacionais. [Abrir DOC-025 v0.5](especificacao/DOC-025_REVISAO_DE_TRABALHO_V0.5.md).
+
+As revisões v0.5 são documentos de trabalho delta e não substituem os documentos mestres originais. O fechamento M3 é documental e cadastral; não encerra PEN-010/PEN-011, o fluxo operacional de estoque ou a arquitetura geral de parametrização multi-Tenant, e não autoriza implementação.
+
 ## Harmonização documental do domínio M3 — Catálogo
 
 - **ESP-M3-FCH-001 — Fechamento cadastral do domínio M3, revisão v0.4:** revisão aprovada pelo proprietário. Corrige a matriz de restauração do estado Arquivado e consolida as decisões sobre unidades, conversões versionadas, precisão, quantidade mínima operacional, embalagens, kits e integração com operações de estoque. Não encerra pendências operacionais, não cria permissões ou alçadas e não autoriza implementação. [Abrir ESP-M3-FCH-001 v0.4](especificacao/ESP-M3-FCH-001_FECHAMENTO_CADASTRAL_DO_DOMINIO_M3_V0.4.md). A v0.3 permanece preservada.

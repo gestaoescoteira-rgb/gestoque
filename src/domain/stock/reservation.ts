@@ -144,7 +144,10 @@ export function replayReservation(
   existing: Reservation,
   command: CreateReservationCommand,
 ): Reservation {
-  if (existing.tenantId !== command.tenantId || existing.requestOperationId !== command.operationId) {
+  if (
+    existing.tenantId !== command.tenantId ||
+    existing.requestOperationId !== command.operationId
+  ) {
     throw new Error("The reservation does not match the original Tenant and operation.");
   }
 

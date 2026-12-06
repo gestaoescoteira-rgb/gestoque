@@ -1,0 +1,77 @@
+# ENC-M5 — Matriz de fechamento de resíduos de autoridade, segregação e transição v1.0
+
+Data: 2026-12-06  
+Status: instrumento de trabalho para fechamento da PEN-011/M5; não normativo, não concessivo e não homologado.  
+Escopo desta rodada: detalhar resíduos prioritários identificados na auditoria de reconciliação v1.1, sem alterar a matriz candidata, o catálogo PER, os documentos mestres ou as deliberações aprovadas.
+
+## 1. Fontes e precedência
+
+Foram consultados diretamente:
+- M-GOV-001 — arquivo-base RTF, e M-GOV-001_ADENDO_REVISAO_1.1.md;
+- MAT-036_REVISAO_DE_TRABALHO_V1.6.md;
+- AUD-01_RASTREABILIDADE_PERMISSOES_V1.0.md;
+- AUD-02_RESPONSABILIDADES_POR_OPERACAO_V1.0.md;
+- AUD-04_RASTREABILIDADE_DOCUMENTAL_V1.0.md;
+- PEN-011_M5_MATRIZ_CANDIDATA_CONSOLIDADA_V1.0.md e PEN-011_M5-A_ESCOPOS_POR_OPERACAO_V1.0.md;
+- ENC-M5_REGISTRO_EVIDENCIAS_RESIDUAIS_V1.0.md;
+- ENC-M5_CONFRONTO_SEMANTICO_D_E_V1.0.md e ENC-M5_CONFRONTO_SEMANTICO_G_H_V1.0.md;
+- ENC-M5_RECONCILIACAO_TRANSVERSAL_DEL-78_79_V1.0.md;
+- DOC-022_REVISAO_DE_TRABALHO_V0.5.md e DOC-025_REVISAO_DE_TRABALHO_V0.5.md;
+- quatro documentos mestres em RTF, consultados como cópias de leitura. Os PDFs oficiais permanecem a fonte documental oficial; não foi realizada nesta rodada a validação integral PDF↔RTF.
+
+**Regra de precedência:** os PDFs mestres preservados em docs/mestre continuam oficiais. DOCs, AUDs, MAT-036 e matrizes de trabalho não os substituem. O adendo M-GOV-001 v1.1 prevalece apenas nos pontos que declara revisar; não cria autoridade adicional e não resolve a relação entre autoridade institucional e autorização operacional. O próprio adendo declara que o encerramento operacional de F0-CTL-004 não foi declarado.
+
+## 2. Registro de resíduos
+
+| ID | Resíduo / referências | Evidência de origem | O que falta comprovar ou decidir | Responsável pela decisão | Evidência de fechamento | Estado |
+|---|---|---|---|---|---|---|
+| R-01 | Semântica de AG* e sua compatibilidade com alçadas | M5-A v1.0 usa AG*; AUD-02 identifica AG como Administração do Grupo; MAT-036 v1.6 diz que atribuições são preliminares e não concedem autorização | Definir, por operação, autoridade competente e limites; confirmar se AG é ator executor, aprovador ou participante complementar, sem equivalência automática | Proprietário / autoridade institucional competente a confirmar na governança | Deliberação ou regra vigente com operação, alçada, segregação, escopo, evidência e vínculo documental | Aberto |
+| R-02 | B09/B11 — autorizar bloqueio/desbloqueio | Matriz M5-B atribui AG*; DOC-015 v0.5 / DOC-022 v0.5 descrevem bloqueio como estado/condição operacional, sem resolver alçada final | Identificar autoridade de autorização e executor distinto; definir condições e estados permitidos | Pendente de definição formal | Regra de negócio aprovada + matriz de responsabilidade e teste negativo/positivo | Aberto |
+| R-03 | C06/C12 — autorizar transferência/resolução de divergência | Matriz M5-C atribui AG*; DOC-022 v0.5 separa transferência interna de aquisição/entrega | Definir alçada por tipo, origem/destino e divergência; impedir autorização por simples compatibilidade de perfil | Pendente de definição formal | Deliberação/critério por operação + evidência de escopo e segregação | Aberto |
+| R-04 | E02 — autorizar guarda temporária | Matriz candidata indica AG*; confronto D/E registra responsável pelo estoque como candidato/contexto e conflito a reconciliar; decisões 437 e DOC-022 §4 exigem retorno pelo responsável pelo estoque | Resolver expressamente quem autoriza guarda e distinguir quem solicita, autoriza, registra transferência, confirma custódia e solicita/confirmar retorno | Proprietário / autoridade institucional competente a confirmar | Confronto individual da decisão 437 com fontes oficiais e deliberação explícita sobre autoridade e segregação | Aberto — prioritário |
+| R-05 | F03/F05/F11/F15/F16 — abertura, designação, recontagem, validação e encerramento de inventário | Matriz M5-F usa AG* ou autoridade pendente; DOC-025 v0.5 define corte, contagem, divergência, recontagem e conciliação, mas ressalva pendências | Definir autoridade por etapa; distinguir quem abre, define abrangência, conta, reconta, valida e encerra; validação não autoriza ajuste | Pendente de definição formal | Matriz de alçadas por etapa + CTs executados e evidências vinculadas | Aberto |
+| R-06 | G06/G07 — autorizar ajuste/correção | Matriz M5-G indica AG*; DOC-025 v0.5 mantém detalhes de autorização de ajustes ordinários pendentes; DEL-78/79 separam solicitação, autorização e efetivação | Definir critérios, limites, alçada, independência e tratamento de ajustes ordinários versus perda/compensação | Pendente de definição formal | Regra aprovada por natureza de ajuste + evidência de segregação e trilha | Aberto — prioritário |
+| R-07 | H07/H08 — autorizar e efetivar baixa por perda | DOC-022 v0.5 e DOC-025 v0.5 exigem processo formal, dupla custódia e custo médio imediatamente anterior; matriz distingue autorização e efetivação | Identificar dois agentes/autoridades distintos, impedimento de autoaprovação, sequência, registro das duas confirmações e executor; não converter diretor em perfil | Proprietário / autoridade institucional competente a confirmar | Deliberação vigente + teste de segregação + trilha das duas autorizações e da efetivação | Aberto — prioritário |
+| R-08 | H05/H10/H15 — dano, devolução a fornecedor e reintegração/destinação | Matriz indica AG* ou autoridade pendente; DOC-022/DOC-025 distinguem fato físico, avaliação e efeito patrimonial | Definir alçadas por natureza e limites; separar avaliação física de decisão patrimonial e efetivação | Pendente de definição formal | Regras por evento e teste de transição/negação | Aberto |
+| R-09 | I06/I09/I12 — designar investigação, encaminhar ação corretiva e encerrar ocorrência | Matriz indica AG* ou autoridade pendente; confrontos I/J e G/H distinguem investigação, encaminhamento e efeito patrimonial | Definir autoridade de designação/encerramento e impedir que encaminhamento autorize ajuste ou baixa | Pendente de definição formal | Regra de investigação e encerramento + evidência de fronteira com G/H | Aberto |
+| R-10 | H07/H08 e operações críticas — segregação de funções | MAT-036 v1.6 proíbe que a mesma identidade execute e aprove a própria operação quando a regra exigir segregação; M5-A CT-M5-007 e CT-M5-015 são critérios conceituais | Identificar incompatibilidades por operação, risco e alçada; verificar acumulação de perfis na mesma identidade e vínculos entre Tenants | Autoridade institucional competente a confirmar | Matriz de incompatibilidade aprovada + testes de identidade coincidente e identidade distinta | Aberto |
+| R-11 | D03/D12/D13 — efetivar reserva, liberar reserva, encerrar reserva | Matriz classifica processo/EST; DEL-79 separa comando autorizado, processamento e efeito; DOC-022 trata reserva vinculada a pedido, sem expiração automática | Especificar transições, pré-condições, evento idempotente, quantidades e parcelas; não criar PER para processamento automático; definir a autorização de origem | Responsável institucional pelo domínio a designar; alçada conforme regra aprovada | Especificação de estados/eventos + testes de concorrência, repetição e parcialidade | Aberto |
+| R-12 | F06 — efetivar abertura e corte de inventário | Matriz classifica EST/processo; DEL-79 propõe snapshot imutável no corte após abertura autorizada | Especificar timestamp, snapshot, eventos posteriores ao corte, consistência e recuperação; identificar agente e autorização de origem | Responsável institucional pelo domínio a designar | Especificação transacional + teste de corte e movimentos concorrentes | Aberto |
+| R-13 | G13/G15 — registrar falha e efetivar retomada | Matriz classifica EST/processo; DEL-79 separa falha técnica, autorização de retomada e reprocessamento | Definir idempotência, reconciliação, tratamento de resultado incerto e quando a retomada exige autorização humana | Responsável institucional pelo domínio a designar | DOC-041/DOC-017 e arquitetura técnica validados + testes de falha/repetição/reconciliação | Aberto |
+| R-14 | J09/J10 — exportação e auditoria | Matriz reserva J09 a autoridade designada e J10 a PER-037; reconciliação DEL-78/79 separa exportação operacional e auditoria institucional | Definir escopo, finalidade, campos, retenção, autorização de exportação e independência de auditoria; não ampliar PER-037 | Autoridade institucional competente a confirmar | Regras de acesso e exportação aprovadas + testes de escopo e evidência de auditoria | Aberto |
+| R-15 | Escopos e restrições complementares | DEL-60 lista Tenant, grupo/seção, localização, produto, variação, lote, inventário, custódia, pedido e Associado, quando aplicáveis; MAT-036 v1.6 afirma que escopo não cria permissão | Mapear, por operação, dimensões obrigatórias, filtros, validação no servidor e negação por ausência/ambiguidade | Responsável pelo domínio + autoridade de autorização a designar | Matriz operação×escopo + testes de isolamento Tenant e escopo inválido | Aberto |
+| R-16 | Critérios CT-M5-001 a CT-M5-024 | Matriz M5 lista critérios conceituais; não foi encontrada evidência de execução nesta rodada | Vincular cada CT a requisito, cenário, dados, resultado esperado/obtido, evidência, versão e responsável pela execução | Responsável de testes a designar; homologação final do proprietário | Relatório de execução reproduzível, incluindo positivos, negativos, concorrência e segregação | Aberto |
+| R-17 | Cobertura dos módulos destinatários | AUD-01/AUD-04 e confrontos registram fundamentos preliminares e fontes de trabalho; PDFs oficiais não foram confrontados integralmente | Confirmar cada regra nos documentos oficiais e nos módulos consumidores, sem inferir cobertura pela simples referência a um DOC | Responsáveis documentais por domínio a designar; homologação do proprietário | Matriz requisito→documento oficial→módulo→capacidade→teste→evidência | Aberto |
+| R-18 | Divergência entre autoridade institucional e autorização operacional G0–G4 | M-GOV-001 adendo 1.1 diz expressamente que não resolve essa relação nem cria autoridade adicional; F0-CTL-004 operacional não declarado encerrado | Concluir confronto da divergência G0–G4 com o texto integral do documento mestre e governança; definir limites entre aprovação institucional, atribuição, autorização operacional e execução | Proprietário do GESTOQUE, conforme autoridade de aprovação declarada no adendo; demais autoridades devem derivar da governança vigente | Deliberação institucional explícita, atualização controlada do registro de pendências e validação de coerência com M-GOV-001 e F0-CTL-004 | Aberto — bloqueador transversal |
+
+## 3. Critérios para encerrar cada resíduo
+
+Um resíduo somente poderá ser marcado como fechado quando houver:
+1. fonte oficial identificada e trecho específico;
+2. regra/decisão vigente sem contradição não resolvida;
+3. autoridade e responsabilidade claramente definidas, quando aplicável;
+4. permissão e escopo separados, sem concessão implícita;
+5. segregação e fronteiras entre etapas demonstradas, quando aplicáveis;
+6. módulo destinatário e artefato documental identificados;
+7. critério de aceite executado, com resultado e evidência;
+8. registro de aprovação/homologação conforme governança.
+
+Estados permitidos nesta matriz: **Aberto**, **Em análise**, **Aguardando deliberação**, **Aguardando especificação**, **Aguardando teste**, **Fechado com evidência**. Não utilizar “concluído” apenas porque há uma referência temática.
+
+## 4. Sequência de tratamento
+
+1. R-18: divergência institucional G0–G4, por afetar interpretação de autoridade em todos os domínios.
+2. R-01 a R-10: alçadas, AG*, E02 e segregação, com prioridade especial R-04, R-06 e R-07.
+3. R-11 a R-13: transições sistêmicas, idempotência e recuperação.
+4. R-14 e R-15: auditoria, exportação e escopos.
+5. R-16 e R-17: execução de testes e comprovação de cobertura nos módulos destinatários.
+
+A sequência é de auditoria e decisão documental; não autoriza implementação nem modifica o roadmap mestre.
+
+## 5. Parecer desta rodada
+
+A matriz de resíduos foi estruturada com 18 registros rastreáveis. Os responsáveis institucionais não foram inventados nem atribuídos por inferência. Onde a fonte não determina a autoridade, o campo permanece pendente.
+
+**PEN-011/M5 continua aberta. DEL-82 não satisfeita.** DEL-66 a DEL-82 permanecem preservadas. Nenhuma PER foi criada, nenhuma permissão foi concedida, nenhum documento mestre foi alterado e nenhuma implementação foi executada.
+
+A próxima deliberação necessária é sobre R-18 (fronteira G0–G4: autoridade institucional versus autorização operacional), seguida dos resíduos de alçada AG*, E02 e dupla custódia H07/H08.

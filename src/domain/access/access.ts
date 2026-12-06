@@ -78,11 +78,7 @@ export function resolveSimulatedTenantContext(
   });
 }
 
-function isWithinValidity(
-  validFrom: string | null,
-  validUntil: string | null,
-  now: Date,
-): boolean {
+function isWithinValidity(validFrom: string | null, validUntil: string | null, now: Date): boolean {
   const nowTime = now.getTime();
 
   if (!Number.isFinite(nowTime)) {

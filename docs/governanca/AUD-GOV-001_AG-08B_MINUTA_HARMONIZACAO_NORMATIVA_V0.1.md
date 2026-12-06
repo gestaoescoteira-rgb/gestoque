@@ -1,0 +1,12 @@
+# AG-08B — Minuta de harmonização normativa v0.1
+2026-12-06. MINUTA NÃO VIGENTE. DEL-GOV-01/02/05 aprovadas; AG-07. Fontes auxiliares: mestre 000_1 RTF, DOC-008 §43 TXT, DOC-019 §§31–36 TXT; adendo M3 relido. PDFs oficiais ainda não validados. Não substitui originais.
+## Texto comum candidato
+G0 estrutural crítica, G1 estrutural, G2 negócio, G3 UX/UI, G4 experimental, conforme M-GOV-001 §4 e adendo 1.1. Classificar elementos efetivamente afetados, distinguir risco e zona; preservar dez elementos G0 protegidos. Não inferir permissão ou configurabilidade de zona.
+## Mestre 000_1 (A01)
+Substituir classificação divergente G1–G4 na seção correspondente após localizar no PDF. Preservar RNF-022 e requisitos de proteção; verificar referências cruzadas. Não converter automaticamente elementos antigos para novos rótulos.
+## DOC-008 §43 (A05)
+Aplicar texto comum; identidade/autorização protegidas conforme M-GOV, não deslocar para G1 por dependência. Funcionalidade operacional não é automaticamente G3. Apresentação/experiência ordinária é candidata G3 se não afetar elementos protegidos; G4 reservado a experimentação controlada. Alteração visual não pode alterar silenciosamente comportamento, autorização, isolamento ou regras. Preservar §44.
+## DOC-019 §§31–36 (A08)
+§31 preservar vedação de configuração Tenant alterar G0. §32 G1 estrutural: somente alterações expressamente previstas e autorizadas, sem inferir configurabilidade. §33 G2 negócio: parâmetros somente definidos por domínio e autorizados. §34 G3 UX/UI: preferências de interface candidatas quando sem impacto protegido; catálogo/comercial/organização/operação não automaticamente G3. §35 G4 experimental: experimentação controlada, não sinônimo de preferências; sem liberação automática. §36 matriz: zona não determina quem pode alterar; G0 vedado por configuração Tenant; G1–G4 dependem de catálogo, escopo, autorização e controles específicos. C0–C4 independentes. Preservar §37 e pendências §55. Preservar adendo M3 v0.1, identidade, estados, conversões, precisão, isolamento e autorização; não reabrir M3 nem definir parâmetros M5.
+## Aceite
+Confrontar PDF oficial e revisões vigentes, identificar seção/página e redação exata, mapear dependências, aprovar revisão final, publicar com histórico e índice. Sem alteração de código, PER, alçadas, PDFs ou M-GOV. AG-08B preparação parcial; AG-08A bloqueio de leitura permanece. PEN-011 suspensa.

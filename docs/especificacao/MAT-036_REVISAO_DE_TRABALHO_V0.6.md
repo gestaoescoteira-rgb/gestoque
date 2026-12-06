@@ -1,7 +1,7 @@
 # GESTOQUE — MAT-036: Consolidação de Trabalho da Matriz de Perfis, Permissões e Escopos
 
 **Identificador:** MAT-036  
-**Versão desta revisão de trabalho:** 0.7  
+**Versão desta revisão de trabalho:** 0.6  
 **Documento mestre de referência:** MAT-036 v0.1 — Matriz de Perfis  
 **Status:** CONSOLIDAÇÃO DE TRABALHO ATUALIZADA — MATRIZ DEFINITIVA NÃO APROVADA  
 **Data da aprovação da versão anterior:** 2026-12-04  
@@ -423,15 +423,6 @@ A existência dessas lacunas não autoriza completar a matriz por inferência. E
 - Alteração de preço deve ser tratada como operação própria e sujeita às alçadas que vierem a ser definidas.
 - Informações de custo e margem devem permanecer restritas às responsabilidades autorizadas.
 
-**Deliberações aprovadas para M4 — Preços (DEC-F1-005):**
-
-- O ciclo funcional distingue alterar preço, aprovar preço, programar preço e consultar histórico. Não foram criados códigos PER.
-- Toda alteração gera proposta e não modifica imediatamente o preço vigente. A aprovação exige identidade distinta da identidade que criou a proposta. Após aprovada, a condição pode entrar em vigor imediatamente ou em data futura programada; rejeição ou cancelamento não altera o preço vigente.
-- Alterar preço foi atribuído expressamente à Administração do Grupo e ao Administrador do Tenant, cada qual limitado ao respectivo âmbito institucional. Aprovação, programação e consulta histórica dependem de autorização específica; consulta histórica não implica acesso a custos, margens ou resultados.
-- Cada condição possui início de vigência e, quando aplicável, fim. Condições simultâneas só são permitidas quando os contextos forem distinguíveis; conflitos que tornem indeterminado o preço aplicável devem impedir a ativação. O preço efetivamente aplicado em cada pedido permanece preservado.
-- Antes da vigência, condição aprovada pode ser cancelada ou substituída por nova proposta, novamente sujeita à aprovação independente. Após o início da vigência, a condição não pode ser sobrescrita ou apagada; correções geram novo registro com justificativa, autoria, aprovação e data própria, sem efeitos retroativos sobre pedidos ou vendas.
-- Alçadas, valores-limite, hipóteses adicionais de dupla autorização, política de descontos, promoções, múltiplas tabelas e origens de preço permanecem pendentes. Estas deliberações não aprovam a matriz definitiva nem autorizam implementação do M4.
-
 ### 7.5 Relatórios e exportações
 
 - Relatórios devem aplicar as mesmas restrições de identidade, Tenant, vínculo, permissão e escopo dos dados de origem.
@@ -558,18 +549,18 @@ Os PDFs mestres permanecem como fontes oficiais. Cópias RTF/DOCX são instrumen
 
 ## 12. Registro de aprovação e limites
 
-As versões v0.2 e v0.3 foram aprovadas anteriormente como consolidações de trabalho. A versão 0.4 permanece preservada como revisão anterior. A versão 0.5 foi preservada como minuta de aprofundamento financeiro. A versão 0.6 incorporou as dez deliberações do proprietário sobre as 30 operações M1. A versão 0.7 incorpora as cinco deliberações aprovadas para o domínio M4 — Preços, sem aprovar a matriz definitiva.
+As versões v0.2 e v0.3 foram aprovadas anteriormente como consolidações de trabalho. A versão 0.4 permanece preservada como revisão anterior. A versão 0.5 foi preservada como minuta de aprofundamento financeiro. A versão 0.6 incorpora as dez deliberações do proprietário sobre os atores e salvaguardas das 30 operações M1, sem aprovar a matriz definitiva.
 
 Essa aprovação:
 - autoriza a publicação deste artefato na pasta de especificações;
 - preserva a MAT-036 mestre v0.1, sem alteração;
 - registra uma proposta de compatibilidade entre perfis e permissões para análise;
 - não aprova a matriz definitiva nem transforma R/C/P em concessões efetivas;
-- não encerra PEN-010 ou PEN-011;
+- não encerra PEN-009, PEN-010 ou PEN-011;
 - não autoriza implementação de autorização real ou simulada;
 - não altera as decisões e especificações de origem.
 
-**Conclusão:** MAT-036 revisão de trabalho v0.7 incorpora deliberações específicas dos domínios M1 e M4 como consolidação de trabalho, não aprovada como matriz definitiva. Preserva a MAT-036 mestre v0.1, não cria códigos PER nem concede permissões técnicas, e permanece subordinada aos documentos mestres e às pendências institucionais.
+**Conclusão:** MAT-036 revisão de trabalho v0.6 é minuta de aprofundamento financeiro da matriz preliminar por operação, não aprovada como matriz definitiva. Preserva a v0.4, não cria permissões além do catálogo mestre e permanece subordinada aos documentos mestres e sujeita à análise, deliberação e aprovação expressa do proprietário.
 
 
 ## 13. Histórico de versões
@@ -580,4 +571,4 @@ Essa aprovação:
 | 0.3 | 2026-12-04 | Ajuste do catálogo; Responsável por Associado como representação decorrente de vínculo; capacidades comerciais e de consulta/auditoria como permissões; distinção entre Chefia de Seção e Administração do Grupo; separação de domínios operacional, financeiro e administrativo; acumulação de perfis com segregação de funções | Consolidada mediante autorização do proprietário |
 | 0.4 | 2026-12-04 | Minuta preliminar de compatibilidade das permissões PER-001 a PER-040 com os perfis ordinários candidatos, separada por domínio; identificação de lacunas do catálogo e correção da representação por vínculo fora do catálogo de perfis | Minuta para análise; não aprovada como matriz definitiva |
 | 0.5 | 2026-12-04 | Aprofundamento do domínio financeiro: revisão da compatibilidade de PER-013 a PER-027, distinção entre informar, conferir, confirmar, autorizar liberação posterior e registrar estorno; inclusão de critérios preliminares de segregação e auditoria, sem criar novos códigos | Minuta para análise; não aprovada como matriz definitiva |
-| 0.6 | 2026-12-05 | Incorporação das dez deliberações do proprietário sobre atores e salvaguardas das 30 operações M1 | Consolidação de trabalho; não aprovada como matriz definitiva |\n| 0.7 | 2026-12-05 | Incorporação das cinco deliberações aprovadas para M4 — Preços, com proposta, aprovação independente, programação, vigência sem conflitos, preservação do preço aplicado e correções não retroativas | Consolidação de trabalho; não aprovada como matriz definitiva |
+| 0.6 | 2026-12-05 | Incorporação das dez deliberações do proprietário sobre atores e salvaguardas das 30 operações M1, mantendo pendentes a matriz definitiva de permissões, as condições/alçadas/segregações remanescentes e a definição substantiva dos escopos | Consolidação de trabalho; não aprovada como matriz definitiva |

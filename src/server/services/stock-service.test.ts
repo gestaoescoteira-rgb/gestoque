@@ -104,6 +104,20 @@ describe("M5 stock development services", () => {
       database,
     );
     expect(fulfilled.lines[0]?.fulfilledQuantity).toBe(1);
+    const replayedFulfillment = fulfillDevelopmentReservation(
+      contextA,
+      created.id,
+      {
+        operationId: "fulfill-1",
+        correlationId: "correlation-1",
+        occurredAt: "2026-12-06T10:01:00.000Z",
+        lineId: "line-1",
+        quantity: 1,
+      },
+      database,
+    );
+    expect(replayedFulfillment.events).toHaveLength(2);
+    expect(replayedFulfillment.lines[0]?.fulfilledQuantity).toBe(1);
 
     const released = releaseDevelopmentReservation(
       contextA,
@@ -150,6 +164,21 @@ describe("M5 stock development services", () => {
       database,
     );
     expect(withMovement.movementsAfterCut).toHaveLength(1);
+    const replayedMovement = recordDevelopmentInventoryMovement(
+      contextA,
+      opened.id,
+      {
+        movementId: "movement-1",
+        tenantId: tenantA,
+        operationId: "movement-operation-1",
+        correlationId: "correlation-1",
+        lineId: "line-1",
+        quantityDelta: -1,
+        occurredAt: "2026-12-06T10:01:00.000Z",
+      },
+      database,
+    );
+    expect(replayedMovement.movementsAfterCut).toHaveLength(1);
 
     const counted = recordDevelopmentInventoryCount(
       contextA,
@@ -179,6 +208,19 @@ describe("M5 stock development services", () => {
     );
     expect(reconciled.status).toBe("reconciled");
     expect(reconciled.variances[0]?.variance).toBe(0);
+    expect(
+      reconcileDevelopmentInventoryCut(
+        contextA,
+        opened.id,
+        {
+          operationId: "reconcile-1",
+          correlationId: "correlation-1",
+          reconciledAt: "2026-12-06T10:03:00.000Z",
+          evidenceReference: "evidence-1",
+        },
+        database,
+      ),
+    ).toEqual(reconciled);
   });
 
   it("persists execution, uncertainty, reconciliation and explicitly authorized resumption", () => {
@@ -239,6 +281,22 @@ describe("M5 stock development services", () => {
       database,
     );
     expect(authorized.state).toBe("resume_authorized");
+    const replayedAuthorization = authorizeDevelopmentExecutionResume(
+      contextA,
+      created.id,
+      {
+        operationId: "resume-1",
+        correlationId: "correlation-1",
+        occurredAt: "2026-12-06T10:02:00.000Z",
+        actorId: "fictional-actor-1",
+        authorizationReference: "fictional-authorization-1",
+        reason: "Retomada simulada após reconciliação",
+      },
+      { isAuthorized: () => false },
+      database,
+    );
+    expect(replayedAuthorization.events).toHaveLength(4);
+    expect(replayedAuthorization.state).toBe("resume_authorized");
 
     const completed = completeDevelopmentExecutionResume(
       contextA,

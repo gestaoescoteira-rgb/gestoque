@@ -1,6 +1,6 @@
 # DEC-F1-009 — Deliberações do Domínio M3 — Catálogo
 
-**Versão:** 2.0  
+**Versão:** 3.0  
 **Data:** 2026-12-05  
 **Status:** Aprovada  
 **Fase:** F1 — Fundação da Plataforma  
@@ -135,7 +135,91 @@ A associação de um produto a um ou vários Grupos/Ramos e as regras de aplicab
 
 As Deliberações 4 a 9 complementam as salvaguardas da seção 6. Em conjunto, as nove deliberações não criam códigos PER, não concedem permissões técnicas ou automáticas, não aprovam a matriz definitiva da PEN-010, não encerram PEN-010 ou PEN-011, não definem modelo físico, tecnologia ou mecanismos técnicos e não autorizam implementação do M3.
 
-## 14. Registro de aprovação
+## 14. Deliberação 10 — identidade e controle das variações
 
-O proprietário aprovou expressamente as nove deliberações do M3 — Catálogo e autorizou sua consolidação e publicação no GitHub.
+1. Produto e suas variações são entidades distintas, relacionadas por vínculo explícito.
+2. Cada variação possui identidade persistente própria, sem reutilização indevida.
+3. A variação é identificada por atributos estruturados definidos para o produto, respeitando tipos, formatos e domínios aplicáveis.
+4. Cada variação comercializável possui controle próprio de saldo, movimentações e operações; não se presume que todo produto terá variações.
+5. Alteração material na identidade da variação exige nova identidade ou procedimento formal de substituição, preservando histórico e referências anteriores.
+
+A lista de atributos, combinações permitidas, unidades de medida e modelo físico de estoque não são definidos nesta deliberação. As regras harmonizam-se com as decisões 673–677 e 688 do MAP-FLUXO-ESTOQUE-001 v1.44.
+
+## 15. Deliberação 11 — elegibilidade para aquisição e comercialização
+
+1. A elegibilidade para aquisição depende do estado cadastral do produto e das condições institucionais e operacionais aplicáveis.
+2. A elegibilidade para comercialização depende do estado cadastral, da variação, das condições comerciais e das configurações válidas.
+3. Produtos destinados exclusivamente a controle patrimonial ou operacional podem existir sem preço de venda e sem presunção de comercialização.
+4. Produtos recebidos por doação, inventário de abertura ou outra origem admitida preservam sua origem real, sem aquisição fictícia.
+5. A elegibilidade não decorre apenas do cadastro ou do estado ativo do produto.
+
+A deliberação harmoniza-se com as decisões 690–693 do MAP-FLUXO-ESTOQUE-001 v1.44 e não define critérios técnicos, alçadas ou permissões.
+
+## 16. Deliberação 12 — alterações de preço e custo no cadastro
+
+1. Alterações de preço de venda preservam valores anteriores e não modificam retroativamente pedidos, obrigações ou pagamentos registrados.
+2. Alterações de custo cadastral não reescrevem custo médio nem movimentações históricas.
+3. Preço de venda e custo de aquisição permanecem informações distintas.
+4. A alteração de preço segue o fluxo de proposta e aprovação deliberado na DEC-F1-005.
+5. A alteração de custo respeita os controles próprios do domínio de aquisição e custos, sem efeitos retroativos automáticos.
+
+A deliberação harmoniza-se com as decisões 694 e 695 do MAP-FLUXO-ESTOQUE-001 v1.44 e com a DEC-F1-005. Não define metodologia de valorização ou novas alçadas e permissões.
+
+## 17. Deliberação 13 — histórico, rastreabilidade e revisão cadastral
+
+1. Preservar o histórico de criação, alterações, ativações, inativações, descontinuações, reativações e arquivamentos de produtos.
+2. Alterações cadastrais relevantes devem identificar responsável, data, hora e justificativa.
+3. Antes de alterações, verificar referências existentes em operações, reservas, inventários, documentos e movimentações.
+4. Alterações incompatíveis com a integridade histórica ou operacional devem ser impedidas até análise e regularização formal.
+5. Revisões cadastrais periódicas podem identificar inconsistências, duplicidades e cadastros sem utilização.
+6. Manter conciliação entre produtos, variações, categorias, unidades, saldos, movimentações e operações comerciais.
+
+A deliberação aplica ao M3 os princípios de rastreabilidade e preservação já presentes nas decisões 696–701 do MAP-FLUXO-ESTOQUE-001 v1.44; não cria mecanismos técnicos, permissões ou alçadas.
+
+## 18. Deliberação 14 — identidade e unicidade dos produtos
+
+1. Cada produto possui identificador próprio e persistente dentro do Tenant.
+2. Nome e descrição não são, isoladamente, identificadores únicos.
+3. A verificação de duplicidade considera características relevantes do produto, incluindo atributos estruturados quando aplicáveis.
+4. Produtos com diferenças materiais de identidade não podem ser consolidados automaticamente.
+5. Possível duplicidade encaminha o cadastro para análise antes da criação ou consolidação.
+6. Correções de identificação preservam o identificador e o histórico, salvo substituição formalmente justificada e rastreável.
+
+A lista definitiva de atributos identificadores, códigos comerciais, códigos de barras e regras técnicas de comparação permanece pendente.
+
+## 19. Deliberação 15 — unidade de medida e controle
+
+1. A unidade de medida deve ser identificável no cadastro do produto, conforme sua natureza.
+2. A unidade de medida representa como a quantidade é expressa; não se confunde com a identidade do produto ou da variação.
+3. O controle de estoque utiliza unidades coerentes e compatíveis com operações de entrada, saída e inventário.
+4. Conversões entre unidades somente podem ocorrer mediante regras expressas, preservando quantidades originais e rastreabilidade.
+5. Alterações de unidade não convertem nem reescrevem automaticamente saldos, movimentações e quantidades históricas.
+6. A lista de unidades admitidas, conversões e regras de precisão permanece sujeita a especificação própria.
+
+## 20. Deliberação 16 — associação de produtos a Grupo/Ramo
+
+1. Um produto pode ser associado a um ou mais valores de Grupo/Ramo do próprio Tenant.
+2. Cada associação deve ser explícita; não há associação automática por semelhança de nome ou categoria.
+3. A associação respeita os valores e a estrutura organizacional configurados e válidos no Tenant.
+4. Alterações ou encerramentos de associações preservam o histórico, sem modificar retroativamente pedidos, vendas ou movimentações.
+5. O valor “Todos”, quando configurado pelo Tenant, não é interpretado automaticamente como associação universal; seu significado deve ser definido na configuração correspondente.
+
+Grupo/Ramo não se transforma em variação, unidade de estoque ou escopo de autorização.
+
+## 21. Salvaguardas complementares e limites
+
+As Deliberações 10 a 16 complementam as anteriores e harmonizam-se com as especificações e decisões referenciadas. Em conjunto, as dezesseis deliberações:
+- não criam códigos PER;
+- não concedem permissões técnicas ou automáticas;
+- não aprovam a matriz definitiva da PEN-010;
+- não encerram PEN-010 ou PEN-011;
+- não definem listas finais de atributos, unidades, conversões, hierarquias ou critérios técnicos ainda pendentes;
+- não definem modelo físico, tecnologia ou mecanismo técnico;
+- não autorizam implementação do M3.
+
+Permanecem obrigatórios o isolamento entre Tenants, a autorização no servidor e a preservação de referências e históricos.
+
+## 22. Registro de aprovação
+
+O proprietário aprovou expressamente as dezesseis deliberações do M3 — Catálogo e autorizou sua consolidação e publicação no GitHub.
 

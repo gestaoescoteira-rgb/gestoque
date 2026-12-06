@@ -124,6 +124,63 @@ describe("reservation domain", () => {
     expect(reservation.lines[0]?.allocatedQuantity).toBe(2);
   });
 
+  it("does not allocate the same stock position twice across duplicate order lines", () => {
+    const reservation = createReservation(
+      command({
+        lines: [
+          {
+            lineId: "line-1",
+            productVariantId: "variant-1",
+            locationId: "location-1",
+            lotId: null,
+            requestedQuantity: 4,
+            availableQuantity: 5,
+          },
+          {
+            lineId: "line-2",
+            productVariantId: "variant-1",
+            locationId: "location-1",
+            lotId: null,
+            requestedQuantity: 4,
+            availableQuantity: 5,
+          },
+        ],
+      }),
+    );
+
+    expect(reservation.lines.map((line) => line.allocatedQuantity)).toEqual([4, 1]);
+    expect(
+      reservation.lines.reduce((total, line) => total + line.allocatedQuantity, 0),
+    ).toBe(5);
+  });
+
+  it("rejects inconsistent availability for the same stock position", () => {
+    expect(() =>
+      createReservation(
+        command({
+          lines: [
+            {
+              lineId: "line-1",
+              productVariantId: "variant-1",
+              locationId: "location-1",
+              lotId: null,
+              requestedQuantity: 2,
+              availableQuantity: 5,
+            },
+            {
+              lineId: "line-2",
+              productVariantId: "variant-1",
+              locationId: "location-1",
+              lotId: null,
+              requestedQuantity: 2,
+              availableQuantity: 4,
+            },
+          ],
+        }),
+      ),
+    ).toThrow("A shared stock position must use one consistent availability value.");
+  });
+
   it("fulfills reserved quantity without exceeding the allocation", () => {
     const fulfilled = fulfillReservation(activeReservation(), {
       operationId: "delivery-1",

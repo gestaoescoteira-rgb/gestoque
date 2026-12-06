@@ -42,7 +42,7 @@ Foram consultados diretamente:
 | R-15 | Escopos e restrições complementares | DEL-60 lista Tenant, grupo/seção, localização, produto, variação, lote, inventário, custódia, pedido e Associado, quando aplicáveis; MAT-036 v1.6 afirma que escopo não cria permissão | Mapear, por operação, dimensões obrigatórias, filtros, validação no servidor e negação por ausência/ambiguidade | Responsável pelo domínio + autoridade de autorização a designar | Matriz operação×escopo + testes de isolamento Tenant e escopo inválido | Aberto |
 | R-16 | Critérios CT-M5-001 a CT-M5-024 | Matriz M5 lista critérios conceituais; não foi encontrada evidência de execução nesta rodada | Vincular cada CT a requisito, cenário, dados, resultado esperado/obtido, evidência, versão e responsável pela execução | Responsável de testes a designar; homologação final do proprietário | Relatório de execução reproduzível, incluindo positivos, negativos, concorrência e segregação | Aberto |
 | R-17 | Cobertura dos módulos destinatários | AUD-01/AUD-04 e confrontos registram fundamentos preliminares e fontes de trabalho; PDFs oficiais não foram confrontados integralmente | Confirmar cada regra nos documentos oficiais e nos módulos consumidores, sem inferir cobertura pela simples referência a um DOC | Responsáveis documentais por domínio a designar; homologação do proprietário | Matriz requisito→documento oficial→módulo→capacidade→teste→evidência | Aberto |
-| R-18 | Divergência entre autoridade institucional e autorização operacional G0–G4 | M-GOV-001 adendo 1.1 diz expressamente que não resolve essa relação nem cria autoridade adicional; F0-CTL-004 operacional não declarado encerrado | Concluir confronto da divergência G0–G4 com o texto integral do documento mestre e governança; definir limites entre aprovação institucional, atribuição, autorização operacional e execução | Proprietário do GESTOQUE, conforme autoridade de aprovação declarada no adendo; demais autoridades devem derivar da governança vigente | Deliberação institucional explícita, atualização controlada do registro de pendências e validação de coerência com M-GOV-001 e F0-CTL-004 | Aberto — bloqueador transversal |
+| R-18 | Fronteira entre autoridade institucional e autorização operacional G0–G4 | DEL-GOV-04 aprovada em AG-07; M-GOV-001 Adendo 1.2 publicado; validação documental anterior confirmada pelo proprietário | A parte documental foi encerrada. Permanecem apenas titulares/limites operacionais, mecanismo conjunto de aprovação e autorização, segregação, exceções, Break-Glass e congelamento/descongelamento | Proprietário para decisões institucionais; autoridades operacionais conforme definições futuras aprovadas | Evidências e mecanismos operacionais por fluxo, sem reabrir documentos já aprovados | Parcialmente fechado — não bloqueia a F1 autorizada; controles operacionais permanecem pendentes |
 
 ## 3. Critérios para encerrar cada resíduo
 
@@ -60,7 +60,7 @@ Estados permitidos nesta matriz: **Aberto**, **Em análise**, **Aguardando delib
 
 ## 4. Sequência de tratamento
 
-1. R-18: divergência institucional G0–G4, por afetar interpretação de autoridade em todos os domínios.
+1. R-18: parte documental encerrada; tratar apenas os controles operacionais residuais, sem reabrir documentos aprovados.
 2. R-01 a R-10: alçadas, AG*, E02 e segregação, com prioridade especial R-04, R-06 e R-07.
 3. R-11 a R-13: transições sistêmicas, idempotência e recuperação.
 4. R-14 e R-15: auditoria, exportação e escopos.
@@ -72,6 +72,6 @@ A sequência é de auditoria e decisão documental; não autoriza implementaçã
 
 A matriz de resíduos foi estruturada com 18 registros rastreáveis. Os responsáveis institucionais não foram inventados nem atribuídos por inferência. Onde a fonte não determina a autoridade, o campo permanece pendente.
 
-**PEN-011/M5 continua aberta. DEL-82 não satisfeita.** DEL-66 a DEL-82 permanecem preservadas. Nenhuma PER foi criada, nenhuma permissão foi concedida, nenhum documento mestre foi alterado e nenhuma implementação foi executada.
+**PEN-011/M5 continua aberta para os resíduos operacionais R-01 a R-17 e evidências de aceite; R-18 está parcialmente fechado conforme atualização acima. DEL-82 não satisfeita.** DEL-66 a DEL-82 permanecem preservadas. Nenhuma PER foi criada, nenhuma permissão foi concedida, nenhum documento mestre aprovado foi refeito e nenhuma implementação foi executada.
 
 A próxima deliberação necessária é sobre R-18 (fronteira G0–G4: autoridade institucional versus autorização operacional), seguida dos resíduos de alçada AG*, E02 e dupla custódia H07/H08.

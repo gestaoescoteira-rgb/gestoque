@@ -10,7 +10,7 @@
 **Natureza:** Consolidação preliminar para especificação e deliberação  
 **Autoridade:** Proprietário do GESTOQUE
 
-> **Aviso de autoridade documental:** este arquivo registra uma revisão de trabalho aprovada, não substitui nem altera o PDF mestre MAT-036 v0.1. As atribuições por perfil e as relações entre módulos aqui apresentadas são preliminares e orientadoras. Este documento não constitui matriz definitiva de autorização, não encerra PEN-009, PEN-010 ou PEN-011 e não autoriza implementação de autorização real ou simulada.
+> **Aviso de autoridade documental:** este arquivo registra uma revisão de trabalho aprovada, não substitui nem altera o PDF mestre MAT-036 v0.1. As atribuições por perfil e as relações entre módulos aqui apresentadas são preliminares e orientadoras. Este documento não constitui matriz definitiva de autorização, não encerra PEN-010 ou PEN-011 (PEN-009 resolvida conceitualmente pela DEC-F1-004) e não autoriza implementação de autorização real ou simulada.
 
 ---
 

@@ -149,9 +149,7 @@ describe("reservation domain", () => {
     );
 
     expect(reservation.lines.map((line) => line.allocatedQuantity)).toEqual([4, 1]);
-    expect(
-      reservation.lines.reduce((total, line) => total + line.allocatedQuantity, 0),
-    ).toBe(5);
+    expect(reservation.lines.reduce((total, line) => total + line.allocatedQuantity, 0)).toBe(5);
   });
 
   it("rejects inconsistent availability for the same stock position", () => {

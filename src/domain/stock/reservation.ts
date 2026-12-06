@@ -1,3 +1,8 @@
+/**
+ * Pure reservation rules only. Authorization, inventory availability reads,
+ * persistence, and atomic concurrency control are external application ports.
+ * This module is not a production reservation endpoint.
+ */
 import type { TenantId } from "@/domain/tenant/tenant";
 
 export interface ReservationLineRequest {

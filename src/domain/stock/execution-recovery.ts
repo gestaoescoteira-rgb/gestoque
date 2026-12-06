@@ -76,7 +76,10 @@ export function createExecution(command: CreateExecutionCommand): ExecutionRecor
 
 export function startExecution(
   record: ExecutionRecord,
-  event: Omit<ExecutionEvent, "from" | "to" | "actorId" | "authorizationReference" | "evidenceReference" | "reason">,
+  event: Omit<
+    ExecutionEvent,
+    "from" | "to" | "actorId" | "authorizationReference" | "evidenceReference" | "reason"
+  >,
 ): ExecutionRecord {
   return transition(record, event, "processing", {
     actorId: null,
@@ -88,8 +91,16 @@ export function startExecution(
 
 export function recordExecutionOutcome(
   record: ExecutionRecord,
-  event: Omit<ExecutionEvent, "from" | "to" | "actorId" | "authorizationReference" | "evidenceReference" | "reason">,
-  outcome: "completed" | "partially_completed" | "rejected" | "failed_no_effect" | "pending_reconciliation",
+  event: Omit<
+    ExecutionEvent,
+    "from" | "to" | "actorId" | "authorizationReference" | "evidenceReference" | "reason"
+  >,
+  outcome:
+    | "completed"
+    | "partially_completed"
+    | "rejected"
+    | "failed_no_effect"
+    | "pending_reconciliation",
 ): ExecutionRecord {
   return transition(record, event, outcome, {
     actorId: null,
@@ -148,7 +159,10 @@ export function authorizeExecutionResume(
 
 export function completeExecutionResume(
   record: ExecutionRecord,
-  event: Omit<ExecutionEvent, "from" | "to" | "actorId" | "authorizationReference" | "evidenceReference" | "reason">,
+  event: Omit<
+    ExecutionEvent,
+    "from" | "to" | "actorId" | "authorizationReference" | "evidenceReference" | "reason"
+  >,
 ): ExecutionRecord {
   return transition(record, event, "resume_completed", {
     actorId: null,
@@ -179,10 +193,7 @@ function transition(
 
   const priorEvent = record.events.find((item) => item.operationId === event.operationId);
   if (priorEvent) {
-    if (
-      priorEvent.to !== nextState ||
-      priorEvent.correlationId !== event.correlationId
-    ) {
+    if (priorEvent.to !== nextState || priorEvent.correlationId !== event.correlationId) {
       throw new Error("An execution event ID cannot be reused for a different transition.");
     }
     return record;

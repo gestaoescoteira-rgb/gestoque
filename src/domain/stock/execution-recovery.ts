@@ -153,9 +153,11 @@ export function completeExecutionResume(
   });
 }
 
+type ExecutionEventMetadata = Pick<ExecutionEvent, "operationId" | "correlationId" | "occurredAt">;
+
 function transition(
   record: ExecutionRecord,
-  event: Omit<ExecutionEvent, "from" | "to">,
+  event: ExecutionEventMetadata,
   nextState: ExecutionState,
   details: Pick<
     ExecutionEvent,
@@ -210,9 +212,9 @@ const allowedTransitions: Record<ExecutionState, readonly ExecutionState[]> = {
     "pending_reconciliation",
   ],
   completed: [],
-  partially_completed: [],
+  partially_completed: ["pending_reconciliation"],
   rejected: [],
-  failed_no_effect: [],
+  failed_no_effect: ["pending_reconciliation"],
   pending_reconciliation: ["reconciled"],
   reconciled: ["resume_authorized"],
   resume_authorized: ["resume_completed"],

@@ -43,7 +43,7 @@ Foram disponibilizados modelos institucionais para [Registro de Mudança](https:
 ## Preparação da F1 (item 27 do Roadmap Mestre)
 
 - [ ] I — Matriz de Entidades da primeira versão
-- [ ] II — Matriz definitiva de Perfis e Permissões (MAT-036 mestre v0.1 preservada; revisão de trabalho v0.2 publicada, ainda não congelada) — validação do responsável do projeto
+- [ ] II — Matriz definitiva de Perfis e Permissões (MAT-036 mestre v0.1 preservada; revisão de trabalho v1.6 publicada, ainda não congelada) — validação do responsável do projeto
 - [ ] III — Matriz de Estados (estado atual → ação → condição → próximo estado → permissão → auditoria)
 - [ ] IV — Matriz de Requisitos (requisito → regra → entidade → processo → estado → permissão → teste)
 - [ ] V — Backlog da F1 em tarefas controladas
@@ -66,9 +66,9 @@ Esta seção registra o avanço documental e técnico conhecido até esta data. 
 ### F1.5 — Perfis, permissões e escopos
 - PROP-F1-001 v0.2 publicada como proposta de trabalho.
 - PROP-F1-002 v1.0 publicada para harmonizar E0–E4 (escopo organizacional/relacional) e S0–S4 (escopo de dados), sem equivalência automática.
-- MAT-036 revisão de trabalho v0.2 publicada; MAT-036 mestre v0.1 preservada.
+- MAT-036 revisão de trabalho v1.6 publicada; MAT-036 mestre v0.1 preservada.
 - CDF1-M1-001 v0.1 publicado como inventário preliminar de 30 operações de identidade e acesso.
-- PEN-009, PEN-010 e PEN-011 permanecem abertas. PEN-002 e PEN-003 também permanecem pendentes.
+- PEN-009 resolvida conceitualmente (DEC-F1-004); PEN-010 e PEN-011 permanecem abertas. PEN-002 e PEN-003 também permanecem pendentes.
 - Limite: os documentos publicados não congelam a matriz definitiva e não autorizam implementação de autorização real ou simulada. Nenhuma permissão ou escopo definitivo foi atribuído.
 
 ### Estado das demais entregas F1
@@ -119,3 +119,7 @@ Dependem de decisão do responsável do projeto; não resolver por hipótese.
 O proprietário autorizou expressamente a nova implementação do GESTOQUE do zero e a abertura da F1 sem avaliação retrospectiva de evidências operacionais de uma implementação anterior. A decisão está formalizada na [DEC-F0-003](docs/especificacao/DEC-F0-003_AUTORIZACAO_EXCEPCIONAL_DE_ABERTURA_DA_F1.md) e no registro [MUD-2026-001](docs/governanca/MUD-2026-001_REGISTRO_DE_ABERTURA_EXCEPCIONAL_DA_F1.md).
 
 A dispensa do Gate F0 é específica para o início desta nova F1. Não declara os controles operacionais F0 concluídos, não elimina pendências e não flexibiliza fundamentos G0. Os componentes F1 que dependam de decisões pendentes somente poderão avançar após sua formalização. O Gate F1 e a homologação formal pelo proprietário permanecem obrigatórios antes da passagem para F2.
+
+
+## Atualização de acompanhamento — AUD-05 (06/12/2026)
+MAT-036 v1.6 consolidada; 29 deliberações AUD-01 a AUD-05 aprovadas. PEN-002/010/011 abertas; F1.5 em validação parcial. IMPL-044 depende de IMPL-043. Não altera gates nem autoriza implementação. [Registro AUD-05](docs/especificacao/AUD-05_CONTROLE_DE_VERSOES_V1.0.md).

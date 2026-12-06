@@ -45,6 +45,7 @@ describe("inventory cut domain", () => {
     expect(() =>
       recordMovementAfterCut(openCut(), {
         movementId: "movement-before",
+        tenantId,
         operationId: "operation-before",
         correlationId: "correlation-before",
         lineId: "line-1",
@@ -57,6 +58,7 @@ describe("inventory cut domain", () => {
   it("tracks movements after the cut separately from the frozen snapshot", () => {
     const inventory = recordMovementAfterCut(openCut(), {
       movementId: "movement-after",
+      tenantId,
       operationId: "operation-after",
       correlationId: "correlation-after",
       lineId: "line-1",
@@ -72,6 +74,7 @@ describe("inventory cut domain", () => {
     const opened = openCut();
     const movement = {
       movementId: "movement-after",
+      tenantId,
       operationId: "operation-after",
       correlationId: "correlation-after",
       lineId: "line-1",
@@ -87,6 +90,7 @@ describe("inventory cut domain", () => {
   it("includes post-cut movements effective by the physical count timestamp", () => {
     const withMovement = recordMovementAfterCut(openCut(), {
       movementId: "movement-after",
+      tenantId,
       operationId: "operation-after",
       correlationId: "correlation-after",
       lineId: "line-1",
@@ -94,7 +98,9 @@ describe("inventory cut domain", () => {
       occurredAt: "2026-12-06T10:01:00.000Z",
     });
     const counted = recordInventoryCount(withMovement, {
-      operationId: "count-1",
+      tenantId,
+operationId: "count-1",
+      correlationId: "correlation-count",
       lineId: "line-1",
       quantity: 53,
       countedAt: "2026-12-06T10:02:00.000Z",
@@ -112,6 +118,7 @@ describe("inventory cut domain", () => {
   it("does not include movements occurring after the physical count", () => {
     const withMovement = recordMovementAfterCut(openCut(), {
       movementId: "movement-after-count",
+      tenantId,
       operationId: "operation-after-count",
       correlationId: "correlation-after-count",
       lineId: "line-1",
@@ -119,7 +126,9 @@ describe("inventory cut domain", () => {
       occurredAt: "2026-12-06T10:03:00.000Z",
     });
     const counted = recordInventoryCount(withMovement, {
-      operationId: "count-1",
+      tenantId,
+operationId: "count-1",
+      correlationId: "correlation-count",
       lineId: "line-1",
       quantity: 50,
       countedAt: "2026-12-06T10:02:00.000Z",
@@ -130,13 +139,17 @@ describe("inventory cut domain", () => {
 
   it("preserves recount history and reconciles using the latest count", () => {
     const first = recordInventoryCount(openCut(), {
-      operationId: "count-1",
+      tenantId,
+operationId: "count-1",
+      correlationId: "correlation-count",
       lineId: "line-1",
       quantity: 48,
       countedAt: "2026-12-06T10:02:00.000Z",
     });
     const recount = recordInventoryCount(first, {
-      operationId: "recount-1",
+      tenantId,
+operationId: "recount-1",
+      correlationId: "correlation-count",
       lineId: "line-1",
       quantity: 50,
       countedAt: "2026-12-06T10:03:00.000Z",
@@ -150,7 +163,9 @@ describe("inventory cut domain", () => {
 
   it("records divergence without creating an automatic stock adjustment", () => {
     const counted = recordInventoryCount(openCut(), {
-      operationId: "count-1",
+      tenantId,
+operationId: "count-1",
+      correlationId: "correlation-count",
       lineId: "line-1",
       quantity: 49,
       countedAt: "2026-12-06T10:02:00.000Z",
@@ -190,7 +205,9 @@ describe("inventory cut domain", () => {
       ],
     });
     const partialCount = recordInventoryCount(inventory, {
-      operationId: "count-1",
+      tenantId,
+operationId: "count-1",
+      correlationId: "correlation-count",
       lineId: "line-1",
       quantity: 10,
       countedAt: "2026-12-06T10:02:00.000Z",

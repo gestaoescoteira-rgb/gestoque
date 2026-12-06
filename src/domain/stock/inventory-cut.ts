@@ -172,6 +172,7 @@ export function recordMovementAfterCut(
   );
   if (existing) {
     if (
+      existing.movementId !== movement.movementId ||
       existing.tenantId !== movement.tenantId ||
       existing.operationId !== movement.operationId ||
       existing.correlationId !== movement.correlationId ||

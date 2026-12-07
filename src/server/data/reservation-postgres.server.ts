@@ -153,3 +153,94 @@ export async function persistReservationTransition(
   );
   if (header.rowCount !== 1) throw new Error("Reservation not found");
 }
+
+/** Rebuilds the domain aggregate without silently rounding PostgreSQL NUMERIC values. */
+export function reconstructReservation(
+  context: TenantContext,
+  record: NonNullable<Awaited<ReturnType<typeof readLockedReservation>>>,
+): Reservation {
+  const tenant = requireTenantContext(context).tenantId;
+  const header = record.header as Record<string, unknown>;
+  const lines = record.lines as Array<Record<string, unknown>>;
+  const events = record.events as Array<Record<string, unknown>>;
+  if (header.tenant_id !== tenant) throw new Error("Reservation Tenant mismatch");
+
+  const text = (value: unknown, field: string): string => {
+    if (typeof value !== "string" || !value.trim()) throw new Error(`Invalid reservation ${field}`);
+    return value;
+  };
+  const nullableText = (value: unknown, field: string): string | null => {
+    if (value === null) return null;
+    return text(value, field);
+  };
+  const quantity = (value: unknown, field: string): number => {
+    const parsed = typeof value === "number" ? value : Number(value);
+    if (!Number.isSafeInteger(parsed) || parsed < 0) {
+      throw new Error(`Reservation ${field} exceeds the supported domain precision`);
+    }
+    return parsed;
+  };
+  const timestamp = (value: unknown, field: string): string => {
+    const date = value instanceof Date ? value : new Date(String(value));
+    if (!Number.isFinite(date.getTime())) throw new Error(`Invalid reservation ${field}`);
+    return date.toISOString();
+  };
+  const status = text(header.status, "status");
+  if (!["active", "fulfilled", "released", "closed"].includes(status)) {
+    throw new Error("Invalid reservation status");
+  }
+
+  const domainLines = lines.map((line) => {
+    const requestedQuantity = quantity(line.requested_quantity, "requested quantity");
+    const allocatedQuantity = quantity(line.allocated_quantity, "allocated quantity");
+    const fulfilledQuantity = quantity(line.fulfilled_quantity, "fulfilled quantity");
+    const releasedQuantity = quantity(line.released_quantity, "released quantity");
+    if (allocatedQuantity > requestedQuantity ||
+        fulfilledQuantity + releasedQuantity > allocatedQuantity) {
+      throw new Error("Inconsistent reservation line quantities");
+    }
+    return Object.freeze({
+      lineId: text(line.line_id, "line ID"),
+      productVariantId: text(line.product_variant_id, "product variant ID"),
+      locationId: nullableText(line.location_id, "location ID"),
+      lotId: nullableText(line.lot_id, "lot ID"),
+      requestedQuantity,
+      allocatedQuantity,
+      fulfilledQuantity,
+      releasedQuantity,
+    });
+  });
+  if (!domainLines.length) throw new Error("Reservation has no lines");
+
+  const domainEvents = events.map((event) => {
+    const type = text(event.event_type, "event type");
+    if (!["reserved", "fulfilled", "released"].includes(type)) {
+      throw new Error("Invalid reservation event type");
+    }
+    return Object.freeze({
+      operationId: text(event.operation_id, "event operation ID"),
+      correlationId: text(event.correlation_id, "event correlation ID"),
+      lineId: nullableText(event.line_id, "event line ID"),
+      type: type as Reservation["events"][number]["type"],
+      quantity: quantity(event.quantity, "event quantity"),
+      occurredAt: timestamp(event.occurred_at, "event timestamp"),
+    });
+  });
+  if (!domainEvents.length || domainEvents[0]?.type !== "reserved") {
+    throw new Error("Reservation history must begin with its reserved event");
+  }
+
+  return Object.freeze({
+    id: text(header.id, "ID"),
+    tenantId: tenant,
+    orderId: text(header.order_id, "order ID"),
+    requestOperationId: text(header.request_operation_id, "request operation ID"),
+    correlationId: text(header.correlation_id, "correlation ID"),
+    requestFingerprint: text(header.request_fingerprint, "request fingerprint"),
+    status: status as Reservation["status"],
+    lines: Object.freeze(domainLines),
+    events: Object.freeze(domainEvents),
+    createdAt: timestamp(header.created_at, "creation timestamp"),
+    updatedAt: timestamp(header.updated_at, "update timestamp"),
+  });
+}

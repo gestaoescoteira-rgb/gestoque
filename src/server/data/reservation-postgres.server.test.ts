@@ -6,6 +6,7 @@ import {
   insertReservation,
   persistReservationTransition,
   readLockedReservation,
+  reconstructReservation,
 } from "./reservation-postgres.server";
 
 const connectionString = process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE;
@@ -75,6 +76,8 @@ describe.skipIf(!connectionString || process.env.CI !== "true")(
           expect(result?.lines[0].allocated_quantity).toBe("2");
           expect(result?.events).toHaveLength(1);
           expect(result?.events[0].operation_id).toBe(reservation.requestOperationId);
+          expect(result).not.toBeNull();
+          expect(reconstructReservation(context, result!)).toEqual(reservation);
           expect(await readLockedReservation(client, other, reservation.id)).toBeNull();
           throw new Error("intentional recovery rollback");
         }),

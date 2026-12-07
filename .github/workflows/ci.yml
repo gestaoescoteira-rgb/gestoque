@@ -32,10 +32,13 @@ jobs:
 
       - name: Production build
         run: bun run build
+        env:
+          NODE_ENV: production
 
       - name: Diagnose production SSR
         run: |
           set -eu
+          export NODE_ENV=production
           python3 - <<'PY'
           from pathlib import Path
           for p in Path('.output/server').rglob('*.mjs'):

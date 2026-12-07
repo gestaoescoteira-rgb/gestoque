@@ -28,6 +28,7 @@ jobs:
           --health-retries 10
     env:
       CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_ci
+      TEST_DATABASE_URL: postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_ci
     steps:
       - name: Checkout
         uses: actions/checkout@v4

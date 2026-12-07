@@ -13,7 +13,9 @@ export async function authenticateSupabase(
   authorization: string | null,
   request: typeof fetch = fetch,
 ): Promise<AuthenticatedIdentity> {
-  const token = authorization?.match(/^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i)?.[1];
+  const token = authorization?.match(
+    /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i,
+  )?.[1];
   const key = env.SUPABASE_PUBLISHABLE_KEY;
   if (!token || !key?.startsWith("sb_publishable_") || !env.SUPABASE_URL) {
     throw new Error("Authentication unavailable or invalid");

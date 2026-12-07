@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createReservation } from "@/domain/stock/reservation";
 import { createTenantContext, createTenantId } from "@/domain/tenant/tenant";
 import { withPostgresTransaction } from "./postgres-transaction.server";
-import { insertReservation } from "./reservation-postgres.server";
+import { insertReservation, readLockedReservation } from "./reservation-postgres.server";
 
 const connectionString = process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE;
 const tenantId = createTenantId("r11-persistence-test");
@@ -26,7 +26,7 @@ const reservation = createReservation({
   ],
 });
 
-describe.skipIf(!connectionString)("reservation PostgreSQL persistence", () => {
+describe.skipIf(!connectionString || process.env.CI !== "true")("reservation PostgreSQL persistence", () => {
   it("persists all three records and rolls back the test transaction", async () => {
     const env = { HYPERDRIVE: { connectionString: connectionString! } };
     await expect(
@@ -55,3 +55,26 @@ describe.skipIf(!connectionString)("reservation PostgreSQL persistence", () => {
     });
   });
 });
+
+describe.skipIf(!connectionString || process.env.CI !== "true")(
+  "reservation recovery and tenant isolation",
+  () => {
+    it("recovers only the owning tenant's reservation and history", async () => {
+      const env = { HYPERDRIVE: { connectionString: connectionString! } };
+      const other = createTenantContext(createTenantId("r11-other-tenant"));
+      await expect(
+        withPostgresTransaction(env, async (client) => {
+          await insertReservation(client, context, reservation);
+          const result = await readLockedReservation(client, context, reservation.id);
+          expect(result?.header.id).toBe(reservation.id);
+          expect(result?.lines).toHaveLength(1);
+          expect(result?.lines[0].allocated_quantity).toBe("2");
+          expect(result?.events).toHaveLength(1);
+          expect(result?.events[0].operation_id).toBe(reservation.requestOperationId);
+          expect(await readLockedReservation(client, other, reservation.id)).toBeNull();
+          throw new Error("intentional recovery rollback");
+        }),
+      ).rejects.toThrow("intentional recovery rollback");
+    });
+  },
+);

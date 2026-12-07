@@ -26,11 +26,7 @@ export async function resolveAuthenticatedTenantContext(
   requestedTenantId: string,
 ): Promise<AuthenticatedTenantContext> {
   const identity = await authenticateSupabase(env, authorization);
-  const membership = await findActiveTenantMembership(
-    env,
-    identity.userId,
-    requestedTenantId,
-  );
+  const membership = await findActiveTenantMembership(env, identity.userId, requestedTenantId);
 
   return Object.freeze({
     identity,

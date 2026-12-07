@@ -38,7 +38,10 @@ describe("authenticated Tenant context", () => {
 
     await expect(
       resolveAuthenticatedTenantContext(
-        { SUPABASE_URL: "https://example.supabase.co", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test" },
+        {
+          SUPABASE_URL: "https://example.supabase.co",
+          SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+        },
         "Bearer valid.token.value",
         "tenant-001",
       ),

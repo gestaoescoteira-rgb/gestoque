@@ -68,9 +68,9 @@ describe("Tenant membership PostgreSQL integration", () => {
   });
 
   it("rejects an inactive membership", async () => {
-    await expect(
-      findActiveTenantMembership(databaseEnv, identityA, tenantB, now),
-    ).rejects.toThrow("No unique active Tenant membership exists");
+    await expect(findActiveTenantMembership(databaseEnv, identityA, tenantB, now)).rejects.toThrow(
+      "No unique active Tenant membership exists",
+    );
   });
 
   it("rejects an expired membership", async () => {
@@ -80,8 +80,8 @@ describe("Tenant membership PostgreSQL integration", () => {
   });
 
   it("does not allow an identity to use another identity's Tenant membership", async () => {
-    await expect(
-      findActiveTenantMembership(databaseEnv, identityB, tenantB, now),
-    ).rejects.toThrow("No unique active Tenant membership exists");
+    await expect(findActiveTenantMembership(databaseEnv, identityB, tenantB, now)).rejects.toThrow(
+      "No unique active Tenant membership exists",
+    );
   });
 });

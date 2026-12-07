@@ -100,3 +100,56 @@ export async function readLockedReservation(
   );
   return { header: header.rows[0], lines: lines.rows, events: events.rows };
 }
+
+/** Caller must hold the reservation lock in the same transaction. */
+export async function persistReservationTransition(
+  client: Client,
+  context: TenantContext,
+  previous: Reservation,
+  next: Reservation,
+): Promise<void> {
+  const tenant = requireTenantContext(context).tenantId;
+  if (previous.tenantId !== tenant || next.tenantId !== tenant || previous.id !== next.id) {
+    throw new Error("Reservation Tenant or identity mismatch");
+  }
+  if (previous === next) return;
+  const event = next.events[previous.events.length];
+  if (!event || next.events.length !== previous.events.length + 1 || !event.lineId) {
+    throw new Error("Expected one reservation transition event");
+  }
+  const line = next.lines.find((item) => item.lineId === event.lineId);
+  if (!line || event.type === "reserved") {
+    throw new Error("Invalid reservation transition");
+  }
+  const updated = await client.query(
+    `UPDATE gestoque_stock.stock_reservation_lines
+     SET fulfilled_quantity = $4, released_quantity = $5
+     WHERE tenant_id = $1 AND reservation_id = $2 AND line_id = $3`,
+    [tenant, next.id, line.lineId, String(line.fulfilledQuantity), String(line.releasedQuantity)],
+  );
+  if (updated.rowCount !== 1) throw new Error("Reservation line not found");
+
+  await client.query(
+    `INSERT INTO gestoque_stock.stock_reservation_events
+      (tenant_id, reservation_id, operation_id, event_sequence, correlation_id,
+       line_id, event_type, quantity, occurred_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+    [
+      tenant,
+      next.id,
+      event.operationId,
+      next.events.length,
+      event.correlationId,
+      event.lineId,
+      event.type,
+      String(event.quantity),
+      event.occurredAt,
+    ],
+  );
+  const header = await client.query(
+    `UPDATE gestoque_stock.stock_reservations SET status = $3, updated_at = $4
+     WHERE tenant_id = $1 AND id = $2`,
+    [tenant, next.id, next.status, next.updatedAt],
+  );
+  if (header.rowCount !== 1) throw new Error("Reservation not found");
+}

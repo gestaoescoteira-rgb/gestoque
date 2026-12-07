@@ -66,10 +66,9 @@ describe.skipIf(!connectionString || process.env.CI !== "true")(
             "DELETE FROM gestoque_stock.stock_balance_events WHERE tenant_id = $1",
             [tenantId],
           );
-          await client.query(
-            "DELETE FROM gestoque_stock.stock_balances WHERE tenant_id = $1",
-            [tenantId],
-          );
+          await client.query("DELETE FROM gestoque_stock.stock_balances WHERE tenant_id = $1", [
+            tenantId,
+          ]);
         });
       }
     });

@@ -209,13 +209,7 @@ async function applyReservedMovement(
   const existing = await findMovement(client, tenantId, command.operationId);
   if (existing) {
     assertMovementReplay(existing, command, type, lotId);
-    return readBalance(
-      client,
-      tenantId,
-      command.productVariantId,
-      command.locationId,
-      lotId,
-    );
+    return readBalance(client, tenantId, command.productVariantId, command.locationId, lotId);
   }
 
   const locked = await client.query(

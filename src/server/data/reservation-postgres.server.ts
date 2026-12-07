@@ -195,8 +195,10 @@ export function reconstructReservation(
     const allocatedQuantity = quantity(line.allocated_quantity, "allocated quantity");
     const fulfilledQuantity = quantity(line.fulfilled_quantity, "fulfilled quantity");
     const releasedQuantity = quantity(line.released_quantity, "released quantity");
-    if (allocatedQuantity > requestedQuantity ||
-        fulfilledQuantity + releasedQuantity > allocatedQuantity) {
+    if (
+      allocatedQuantity > requestedQuantity ||
+      fulfilledQuantity + releasedQuantity > allocatedQuantity
+    ) {
       throw new Error("Inconsistent reservation line quantities");
     }
     return Object.freeze({

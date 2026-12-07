@@ -32,3 +32,20 @@ jobs:
 
       - name: Production build
         run: bun run build
+
+      - name: Diagnose production SSR
+        run: |
+          set -eu
+          bunx wrangler dev --config .output/server/wrangler.json --local --port 8787 > /tmp/gestoque-worker.log 2>&1 &
+          pid=$!
+          trap 'cat /tmp/gestoque-worker.log; kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 2 --max-time 10 -fsS http://127.0.0.1:8787/ -o /tmp/gestoque.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('/tmp/gestoque.html').read_text()
+          print('Development client reference:', 'virtual:tanstack-start-dev-client-entry' in html)
+          print('Rendered Tenant selector:', bool(re.search(r'<select[^>]*id="demo-tenant"', html)))
+          assert 'virtual:tanstack-start-dev-client-entry' not in html
+          assert re.search(r'<select[^>]*id="demo-tenant"', html)
+          PY

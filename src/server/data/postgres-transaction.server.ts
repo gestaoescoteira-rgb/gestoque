@@ -19,7 +19,10 @@ export async function withPostgresTransaction<T>(
       try {
         await client.query("ROLLBACK");
       } catch (rollbackError) {
-        throw new AggregateError([error, rollbackError], "PostgreSQL transaction and rollback failed");
+        throw new AggregateError(
+          [error, rollbackError],
+          "PostgreSQL transaction and rollback failed",
+        );
       }
       throw error;
     }

@@ -43,10 +43,10 @@ jobs:
           from pathlib import Path
           for p in Path('.output/server').rglob('*.mjs'):
               s = p.read_text()
-              for term in ['virtual:tanstack-start-dev-client-entry', 'function createServerFn(', 'function createServerRpc(', 'function createSsrRpc(', 'getDefaultDemoTenantFn =', 'function getDefaultDemoTenant(', 'function getStartManifest(']:
+              for term in ['virtual:tanstack-start-dev-client-entry', 'createSsrRpc', 'createServerRpc', 'getDefaultDemoTenantFn =', 'function getDefaultDemoTenant(', 'function getStartManifest(']:
                   i = s.find(term)
                   if i >= 0:
-                      print(str(p), term, s[max(0,i-150):i+1600])
+                      print(str(p), term, s[max(0,i-250):i+2600])
           PY
           bunx wrangler dev --config .output/server/wrangler.json --local --port 8787 > /tmp/gestoque-worker.log 2>&1 &
           pid=$!

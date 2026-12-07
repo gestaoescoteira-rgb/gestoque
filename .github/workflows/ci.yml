@@ -12,6 +12,22 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: gestoque_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci_user -d gestoque_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_ci
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -52,3 +68,4 @@ jobs:
 
       - name: Validate Wrangler deployment package without publishing
         run: bunx wrangler deploy --dry-run
+

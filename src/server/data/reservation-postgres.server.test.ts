@@ -31,35 +31,38 @@ const reservation = createReservation({
   ],
 });
 
-describe.skipIf(!connectionString || process.env.CI !== "true")("reservation PostgreSQL persistence", () => {
-  it("persists all three records and rolls back the test transaction", async () => {
-    const env = { HYPERDRIVE: { connectionString: connectionString! } };
-    await expect(
-      withPostgresTransaction(env, async (client) => {
-        await insertReservation(client, context, reservation);
-        for (const table of [
-          "stock_reservations",
-          "stock_reservation_lines",
-          "stock_reservation_events",
-        ]) {
-          const result = await client.query(
-            `SELECT count(*)::int AS count FROM gestoque_stock.${table} WHERE tenant_id = $1`,
-            [tenantId],
-          );
-          expect(result.rows[0].count).toBe(1);
-        }
-        throw new Error("intentional test rollback");
-      }),
-    ).rejects.toThrow("intentional test rollback");
-    await withPostgresTransaction(env, async (client) => {
-      const result = await client.query(
-        "SELECT count(*)::int AS count FROM gestoque_stock.stock_reservations WHERE tenant_id = $1",
-        [tenantId],
-      );
-      expect(result.rows[0].count).toBe(0);
+describe.skipIf(!connectionString || process.env.CI !== "true")(
+  "reservation PostgreSQL persistence",
+  () => {
+    it("persists all three records and rolls back the test transaction", async () => {
+      const env = { HYPERDRIVE: { connectionString: connectionString! } };
+      await expect(
+        withPostgresTransaction(env, async (client) => {
+          await insertReservation(client, context, reservation);
+          for (const table of [
+            "stock_reservations",
+            "stock_reservation_lines",
+            "stock_reservation_events",
+          ]) {
+            const result = await client.query(
+              `SELECT count(*)::int AS count FROM gestoque_stock.${table} WHERE tenant_id = $1`,
+              [tenantId],
+            );
+            expect(result.rows[0].count).toBe(1);
+          }
+          throw new Error("intentional test rollback");
+        }),
+      ).rejects.toThrow("intentional test rollback");
+      await withPostgresTransaction(env, async (client) => {
+        const result = await client.query(
+          "SELECT count(*)::int AS count FROM gestoque_stock.stock_reservations WHERE tenant_id = $1",
+          [tenantId],
+        );
+        expect(result.rows[0].count).toBe(0);
+      });
     });
-  });
-});
+  },
+);
 
 describe.skipIf(!connectionString || process.env.CI !== "true")(
   "reservation recovery and tenant isolation",

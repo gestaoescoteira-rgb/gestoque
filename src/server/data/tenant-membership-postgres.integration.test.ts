@@ -10,6 +10,7 @@ const databaseEnv = {
 const now = new Date("2026-12-07T12:00:00.000Z");
 const identityA = randomUUID();
 const identityB = randomUUID();
+const identityExpired = randomUUID();
 const grantor = randomUUID();
 const tenantA = `ci-tenant-a-${randomUUID()}`;
 const tenantB = `ci-tenant-b-${randomUUID()}`;
@@ -45,7 +46,7 @@ describe("Tenant membership PostgreSQL integration", () => {
         grantor,
         new Date(now.getTime() - 60_000).toISOString(),
         identityB,
-        randomUUID(),
+        identityExpired,
         new Date(now.getTime() - 60_000).toISOString(),
       ],
     );
@@ -55,7 +56,7 @@ describe("Tenant membership PostgreSQL integration", () => {
     if (!connectionString) return;
     await execute(
       "DELETE FROM gestoque_stock.tenant_memberships WHERE identity_id = ANY($1::uuid[])",
-      [[identityA, identityB]],
+      [[identityA, identityB, identityExpired]],
     );
   });
 
@@ -74,7 +75,7 @@ describe("Tenant membership PostgreSQL integration", () => {
 
   it("rejects an expired membership", async () => {
     await expect(
-      findActiveTenantMembership(databaseEnv, randomUUID(), tenantA, now),
+      findActiveTenantMembership(databaseEnv, identityExpired, tenantA, now),
     ).rejects.toThrow("No unique active Tenant membership exists");
   });
 

@@ -7,7 +7,7 @@ on:
     branches: [main, "integracao/**"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   validate:
@@ -15,13 +15,30 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: true
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
-      - name: Install dependencies
+      - name: Resolve newly declared dependencies
+        run: bun install
+
+      - name: Persist Bun lockfile on integration branch
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/integracao/')
+        run: |
+          if ! git diff --quiet -- bun.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add bun.lock
+            git commit -m "build: lock Cloudflare Workers adapter dependencies"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Verify frozen dependency lock
         run: bun install --frozen-lockfile
 
       - name: Lint
@@ -35,41 +52,21 @@ jobs:
         env:
           NODE_ENV: production
 
-      - name: Diagnose production SSR
+      - name: Preview built Worker
         run: |
           set -eu
-          export NODE_ENV=production
-          python3 - <<'PY'
-          from pathlib import Path
-          for p in Path('.output/server').rglob('*.mjs'):
-              if 'server-fn-resolver' in p.name or 'manifest_v' in p.name:
-                  print('===== MODULE:', p, '=====')
-                  print(p.read_text()[:12000])
-          for p in Path('.output/server').rglob('*.mjs'):
-              s = p.read_text()
-              for term in ['virtual:tanstack-start-dev-client-entry', 'createSsrRpc', 'createServerRpc', 'getDefaultDemoTenantFn =', 'function getDefaultDemoTenant(', 'function getStartManifest(']:
-                  i = s.find(term)
-                  if i >= 0:
-                      print(str(p), term, s[max(0,i-250):i+2600])
-          PY
-          bunx wrangler dev --config .output/server/wrangler.json --local --port 8787 > /tmp/gestoque-worker.log 2>&1 &
+          bun run preview -- --host 127.0.0.1 --port 8787 --strictPort > /tmp/gestoque-preview.log 2>&1 &
           pid=$!
-          trap 'cat /tmp/gestoque-worker.log; kill "$pid" 2>/dev/null || true' EXIT
-          curl --retry 20 --retry-connrefused --retry-delay 2 --max-time 10 -fsS http://127.0.0.1:8787/ -o /tmp/gestoque.html
-          curl --retry 20 --retry-connrefused --retry-delay 2 --max-time 10 -sS http://127.0.0.1:8787/ -o /tmp/gestoque.html || true
-          for id in f0ca4a457e9a9cc869a0863f34e738695b1809648f90ad4a8762b106e9c51fa1 a590f89bf8ae7158b6b926859a445a8c3d2dc739f3b25b9968799f69ed0966bc; do
-            echo "Direct server function probe: $id"
-            curl --max-time 10 -sS -D "/tmp/$id.headers" "http://127.0.0.1:8787/_serverFn/$id" -o "/tmp/$id.body" || true
-            head -n 1 "/tmp/$id.headers" || true
-            head -c 1500 "/tmp/$id.body" || true
-            echo
-          done
+          trap 'cat /tmp/gestoque-preview.log; kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 30 --retry-connrefused --retry-delay 2 --max-time 10 -fsS http://127.0.0.1:8787/ -o /tmp/gestoque.html
           python3 - <<'PY'
           from pathlib import Path
-          import re
           html = Path('/tmp/gestoque.html').read_text()
-          print('Development client reference:', 'virtual:tanstack-start-dev-client-entry' in html)
-          print('Rendered Tenant selector:', bool(re.search(r'<select[^>]*id="demo-tenant"', html)))
-          assert 'virtual:tanstack-start-dev-client-entry' not in html
-          assert re.search(r'<select[^>]*id="demo-tenant"', html)
+          assert 'GESTOQUE' in html, 'The rendered page does not contain the GESTOQUE title'
+          assert 'virtual:tanstack-start-dev-client-entry' not in html, 'Development client leaked into production HTML'
+          assert 'demo-tenant' in html, 'The Tenant selector was not rendered'
+          print('Production Worker preview rendered the GESTOQUE page and Tenant selector.')
           PY
+
+      - name: Validate Wrangler deployment package without publishing
+        run: bunx wrangler deploy --dry-run

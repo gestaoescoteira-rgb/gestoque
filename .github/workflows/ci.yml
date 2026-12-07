@@ -51,6 +51,8 @@ jobs:
           bunx wrangler dev --config .output/server/wrangler.json --local --port 8787 > /tmp/gestoque-worker.log 2>&1 &
           pid=$!
           trap 'cat /tmp/gestoque-worker.log; kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 2 --max-time 10 -fsS http://127.0.0.1:8787/ -o /tmp/gestoque.html
+          curl --retry 20 --retry-connrefused --retry-delay 2 --max-time 10 -sS http://127.0.0.1:8787/ -o /tmp/gestoque.html || true
           for id in f0ca4a457e9a9cc869a0863f34e738695b1809648f90ad4a8762b106e9c51fa1 a590f89bf8ae7158b6b926859a445a8c3d2dc739f3b25b9968799f69ed0966bc; do
             echo "Direct server function probe: $id"
             curl --max-time 10 -sS -D "/tmp/$id.headers" "http://127.0.0.1:8787/_serverFn/$id" -o "/tmp/$id.body" || true
@@ -58,7 +60,6 @@ jobs:
             head -c 1500 "/tmp/$id.body" || true
             echo
           done
-          curl --retry 20 --retry-connrefused --retry-delay 2 --max-time 10 -fsS http://127.0.0.1:8787/ -o /tmp/gestoque.html
           python3 - <<'PY'
           from pathlib import Path
           import re

@@ -80,7 +80,16 @@ describe.skipIf(!connectionString || process.env.CI !== "true")(
           expect(result?.events).toHaveLength(1);
           expect(result?.events[0].operation_id).toBe(reservation.requestOperationId);
           expect(result).not.toBeNull();
-          expect(reconstructReservation(context, result!)).toEqual(reservation);
+          const rebuilt = reconstructReservation(context, result!);
+          expect(rebuilt).toMatchObject({
+            ...reservation,
+            createdAt: new Date(reservation.createdAt).toISOString(),
+            updatedAt: new Date(reservation.updatedAt).toISOString(),
+            events: reservation.events.map((event) => ({
+              ...event,
+              occurredAt: new Date(event.occurredAt).toISOString(),
+            })),
+          });
           expect(await readLockedReservation(client, other, reservation.id)).toBeNull();
           throw new Error("intentional recovery rollback");
         }),

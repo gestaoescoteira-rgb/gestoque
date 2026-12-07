@@ -15,13 +15,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
-      - name: Install dependencies
+      - name: Verify frozen dependency lock
         run: bun install --frozen-lockfile
 
       - name: Lint
@@ -32,3 +31,24 @@ jobs:
 
       - name: Production build
         run: bun run build
+        env:
+          NODE_ENV: production
+
+      - name: Preview built Worker
+        run: |
+          set -eu
+          bun run preview -- --host 127.0.0.1 --port 8787 --strictPort > /tmp/gestoque-preview.log 2>&1 &
+          pid=$!
+          trap 'cat /tmp/gestoque-preview.log; kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 30 --retry-connrefused --retry-delay 2 --max-time 10 -fsS http://127.0.0.1:8787/ -o /tmp/gestoque.html
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path('/tmp/gestoque.html').read_text()
+          assert 'GESTOQUE' in html, 'The rendered page does not contain the GESTOQUE title'
+          assert 'virtual:tanstack-start-dev-client-entry' not in html, 'Development client leaked into production HTML'
+          assert 'demo-tenant' in html, 'The Tenant selector was not rendered'
+          print('Production Worker preview rendered the GESTOQUE page and Tenant selector.')
+          PY
+
+      - name: Validate Wrangler deployment package without publishing
+        run: bunx wrangler deploy --dry-run

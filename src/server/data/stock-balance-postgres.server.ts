@@ -153,13 +153,7 @@ export async function receiveStock(
   const existing = await findMovement(client, tenantId, command.operationId);
   if (existing) {
     assertMovementReplay(existing, command, "received", lotId);
-    return readBalance(
-      client,
-      tenantId,
-      command.productVariantId,
-      command.locationId,
-      lotId,
-    );
+    return readBalance(client, tenantId, command.productVariantId, command.locationId, lotId);
   }
 
   const updated = await client.query(
@@ -237,10 +231,7 @@ async function applyReservedMovement(
   if (BigInt(row.reserved_quantity) < BigInt(command.quantity)) {
     throw new Error("Movement exceeds the remaining reserved quantity");
   }
-  if (
-    type === "fulfilled" &&
-    BigInt(row.physical_quantity) < BigInt(command.quantity)
-  ) {
+  if (type === "fulfilled" && BigInt(row.physical_quantity) < BigInt(command.quantity)) {
     throw new Error("Delivery exceeds physical stock");
   }
 
@@ -275,9 +266,7 @@ function validateMovementCommand(command: StockBalanceMovementCommand): void {
     !command.actorId.trim() ||
     !command.authorizationReference.trim()
   ) {
-    throw new Error(
-      "Operation, correlation, actor and authorization reference are required",
-    );
+    throw new Error("Operation, correlation, actor and authorization reference are required");
   }
   if (!Number.isSafeInteger(command.quantity) || command.quantity <= 0) {
     throw new Error("Stock movement quantity must be a positive safe integer");
@@ -291,11 +280,7 @@ function validateMovementCommand(command: StockBalanceMovementCommand): void {
   }
 }
 
-async function findMovement(
-  client: Client,
-  tenantId: string,
-  operationId: string,
-) {
+async function findMovement(client: Client, tenantId: string, operationId: string) {
   const result = await client.query(
     `SELECT product_variant_id, location_id, lot_id, event_type, quantity::text,
             correlation_id

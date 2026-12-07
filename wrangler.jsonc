@@ -14,5 +14,9 @@
       "binding": "HYPERDRIVE",
       "id": "cf4b0f8360ad461892d2d4f2072c30e4"
     }
-  ]
+  ],
+  "vars": {
+    "SUPABASE_URL": "https://delwrnylxxrxgiqaoono.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_RduwSw9q1Lvy4hRa6alq_Q_Lpy6roNS"
+  }
 }

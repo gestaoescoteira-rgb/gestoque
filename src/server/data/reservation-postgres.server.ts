@@ -72,3 +72,31 @@ export async function insertReservation(
     );
   }
 }
+
+/** Exact database representation; numeric quantities remain strings. */
+export async function readLockedReservation(
+  client: Client,
+  context: TenantContext,
+  reservationId: string,
+) {
+  const tenant = requireTenantContext(context).tenantId;
+  const parameters = [tenant, reservationId];
+  const header = await client.query(
+    `SELECT * FROM gestoque_stock.stock_reservations
+     WHERE tenant_id = $1 AND id = $2 FOR UPDATE`,
+    parameters,
+  );
+  if (!header.rows[0]) return null;
+
+  const lines = await client.query(
+    `SELECT * FROM gestoque_stock.stock_reservation_lines
+     WHERE tenant_id = $1 AND reservation_id = $2 ORDER BY line_id`,
+    parameters,
+  );
+  const events = await client.query(
+    `SELECT * FROM gestoque_stock.stock_reservation_events
+     WHERE tenant_id = $1 AND reservation_id = $2 ORDER BY event_sequence`,
+    parameters,
+  );
+  return { header: header.rows[0], lines: lines.rows, events: events.rows };
+}

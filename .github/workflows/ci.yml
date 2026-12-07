@@ -69,5 +69,3 @@ jobs:
       - name: Validate Wrangler deployment package without publishing
         run: bunx wrangler deploy --dry-run
 
-      - name: Validate diagnostic Worker without publishing
-        run: bunx wrangler deploy --config wrangler.diagnostic.jsonc --dry-run

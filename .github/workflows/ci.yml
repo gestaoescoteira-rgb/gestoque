@@ -42,6 +42,10 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           for p in Path('.output/server').rglob('*.mjs'):
+              if 'server-fn-resolver' in p.name or 'manifest_v' in p.name:
+                  print('===== MODULE:', p, '=====')
+                  print(p.read_text()[:12000])
+          for p in Path('.output/server').rglob('*.mjs'):
               s = p.read_text()
               for term in ['virtual:tanstack-start-dev-client-entry', 'createSsrRpc', 'createServerRpc', 'getDefaultDemoTenantFn =', 'function getDefaultDemoTenant(', 'function getStartManifest(']:
                   i = s.find(term)

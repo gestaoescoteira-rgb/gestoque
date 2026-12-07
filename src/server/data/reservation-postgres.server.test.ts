@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { createReservation } from "@/domain/stock/reservation";
+import { createReservation, releaseReservation } from "@/domain/stock/reservation";
 import { createTenantContext, createTenantId } from "@/domain/tenant/tenant";
 import { withPostgresTransaction } from "./postgres-transaction.server";
-import { insertReservation, readLockedReservation } from "./reservation-postgres.server";
+import {
+  insertReservation,
+  persistReservationTransition,
+  readLockedReservation,
+} from "./reservation-postgres.server";
 
 const connectionString = process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE;
 const tenantId = createTenantId("r11-persistence-test");
@@ -75,6 +79,38 @@ describe.skipIf(!connectionString || process.env.CI !== "true")(
           throw new Error("intentional recovery rollback");
         }),
       ).rejects.toThrow("intentional recovery rollback");
+    });
+  },
+);
+
+describe.skipIf(!connectionString || process.env.CI !== "true")(
+  "reservation transition persistence",
+  () => {
+    it("updates the line and appends history atomically", async () => {
+      const env = { HYPERDRIVE: { connectionString: connectionString! } };
+      await expect(
+        withPostgresTransaction(env, async (client) => {
+          await insertReservation(client, context, reservation);
+          await readLockedReservation(client, context, reservation.id);
+          const next = releaseReservation(reservation, {
+            operationId: "release-1",
+            correlationId: reservation.correlationId,
+            occurredAt: "2026-12-07T00:01:00Z",
+            lineId: "line-1",
+            quantity: 2,
+          });
+          await persistReservationTransition(client, context, reservation, next);
+          const result = await readLockedReservation(client, context, reservation.id);
+          expect(result?.header.status).toBe("released");
+          expect(result?.lines[0].released_quantity).toBe("2");
+          expect(result?.events).toHaveLength(2);
+          expect(result?.events[1].operation_id).toBe("release-1");
+          throw new Error("intentional transition rollback");
+        }),
+      ).rejects.toThrow("intentional transition rollback");
+      await withPostgresTransaction(env, async (client) => {
+        expect(await readLockedReservation(client, context, reservation.id)).toBeNull();
+      });
     });
   },
 );

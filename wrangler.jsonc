@@ -5,5 +5,14 @@
   "compatibility_date": "2026-12-06",
   "observability": {
     "enabled": true
-  }
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "cf4b0f8360ad461892d2d4f2072c30e4"
+    }
+  ]
 }

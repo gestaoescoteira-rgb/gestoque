@@ -45,6 +45,7 @@ jobs:
       - name: Apply reservation schema to disposable PostgreSQL
         run: |
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/001_stock_reservations.sql
+          docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/002_stock_balances.sql
 
       - name: Tests
         run: bun run test

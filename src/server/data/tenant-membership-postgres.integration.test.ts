@@ -92,8 +92,8 @@ describe("Tenant membership PostgreSQL integration", () => {
   });
 
   it("does not allow an identity to use another identity's Tenant membership", async () => {
-    await expect(findActiveTenantMembership(databaseEnv, randomUUID(), tenantA, now)).rejects.toThrow(
-      "No unique active Tenant membership exists",
-    );
+    await expect(
+      findActiveTenantMembership(databaseEnv, randomUUID(), tenantA, now),
+    ).rejects.toThrow("No unique active Tenant membership exists");
   });
 });

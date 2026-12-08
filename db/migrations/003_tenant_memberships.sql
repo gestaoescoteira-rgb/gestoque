@@ -21,4 +21,15 @@ REVOKE ALL ON gestoque_stock.tenant_memberships FROM PUBLIC;
 
 ALTER TABLE gestoque_stock.tenant_memberships ENABLE ROW LEVEL SECURITY;
 
+CREATE POLICY tenant_membership_context_read
+  ON gestoque_stock.tenant_memberships
+  FOR SELECT
+  USING (
+    identity_id::text = current_setting('gestoque.identity_id', true)
+    AND tenant_id = current_setting('gestoque.tenant_id', true)
+    AND status = 'active'
+    AND (valid_from IS NULL OR valid_from <= now())
+    AND (valid_until IS NULL OR valid_until >= now())
+  );
+
 COMMIT;

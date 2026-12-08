@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { TenantMembershipCheck } from "@/components/tenant-membership-check";
 import { createFileRoute } from "@tanstack/react-router";
 import { Building2, CheckCircle2, Code2, Database, GitBranch, ShieldAlert } from "lucide-react";
 
@@ -242,8 +241,6 @@ function Index() {
             </div>
           </section>
         </div>
-
-        <TenantMembershipCheck />
 
         <footer className="mt-8 border-t border-border pt-5 text-xs leading-5 text-muted-foreground">
           GESTOQUE · F1 autorizada por DEC-F0-003 · Dados demonstrativos · Nenhuma publicação em

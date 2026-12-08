@@ -23,7 +23,7 @@ ALTER TABLE gestoque_stock.tenant_memberships ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_membership_context_read
   ON gestoque_stock.tenant_memberships
-  FOR SELECT
+  FOR SELECT TO gestoque_app
   USING (
     identity_id::text = current_setting('gestoque.identity_id', true)
     AND tenant_id = current_setting('gestoque.tenant_id', true)
@@ -31,5 +31,8 @@ CREATE POLICY tenant_membership_context_read
     AND (valid_from IS NULL OR valid_from <= now())
     AND (valid_until IS NULL OR valid_until >= now())
   );
+
+GRANT USAGE ON SCHEMA gestoque_stock TO gestoque_app;
+GRANT SELECT ON gestoque_stock.tenant_memberships TO gestoque_app;
 
 COMMIT;

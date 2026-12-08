@@ -19,4 +19,6 @@ CREATE INDEX tenant_memberships_identity_status_idx
 
 REVOKE ALL ON gestoque_stock.tenant_memberships FROM PUBLIC;
 
+ALTER TABLE gestoque_stock.tenant_memberships ENABLE ROW LEVEL SECURITY;
+
 COMMIT;

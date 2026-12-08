@@ -13,5 +13,7 @@ export const ORDINARY_PROFILES = Object.freeze({
 export type OrdinaryProfile = keyof typeof ORDINARY_PROFILES;
 
 export function isOrdinaryProfile(value: unknown): value is OrdinaryProfile {
-  return typeof value === "string" && Object.prototype.hasOwnProperty.call(ORDINARY_PROFILES, value);
+  return (
+    typeof value === "string" && Object.prototype.hasOwnProperty.call(ORDINARY_PROFILES, value)
+  );
 }

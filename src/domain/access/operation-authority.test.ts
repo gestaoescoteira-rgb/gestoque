@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { evaluateAuthority, type AuthorityRule, type VerifiedApproval } from "./operation-authority";
+import {
+  evaluateAuthority,
+  type AuthorityRule,
+  type VerifiedApproval,
+} from "./operation-authority";
 
 const rule: AuthorityRule = { mode: "dual", minimumApprovals: 2, requiresCondition: false };
 const first: VerifiedApproval = {
@@ -16,12 +20,12 @@ describe("operation authority", () => {
   });
 
   it.each([
-    [first],
-    [first, { ...second, identityId: "FIRST" }],
-    [first, { ...second, tenantId: "other" }],
-    [first, { ...second, operationId: "other" }],
-    [first, { ...second, authorized: false }],
-  ])("rejects invalid approval sets", (...approvals) => {
+    { approvals: [first] },
+    { approvals: [first, { ...second, identityId: "FIRST" }] },
+    { approvals: [first, { ...second, tenantId: "other" }] },
+    { approvals: [first, { ...second, operationId: "other" }] },
+    { approvals: [first, { ...second, authorized: false }] },
+  ])("rejects invalid approval sets", ({ approvals }) => {
     expect(evaluateAuthority(rule, "operation", "tenant", approvals, false, [])).toBe(false);
   });
 

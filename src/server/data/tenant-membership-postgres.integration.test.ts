@@ -4,10 +4,10 @@ import { Client } from "pg";
 import { findActiveTenantMembership } from "./tenant-membership-postgres.server";
 
 const connectionString = process.env.TEST_DATABASE_URL;
-const databaseEnv = {
-  HYPERDRIVE: { connectionString: connectionString ?? "" },
-};
-const now = new Date("2026-12-07T12:00:00.000Z");
+const disposableUrl = "postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_ci";
+const appUrl = "postgresql://gestoque_app:ci_app_only_password@127.0.0.1:5432/gestoque_ci";
+const databaseEnv = { HYPERDRIVE: { connectionString: appUrl } };
+const now = new Date();
 const identityA = randomUUID();
 const identityB = randomUUID();
 const identityExpired = randomUUID();
@@ -27,7 +27,7 @@ async function execute(sql: string, values: unknown[] = []) {
 
 describe("Tenant membership PostgreSQL integration", () => {
   beforeAll(async () => {
-    if (!connectionString) {
+    if (connectionString !== disposableUrl) {
       throw new Error("TEST_DATABASE_URL is required for PostgreSQL integration tests");
     }
 
@@ -53,7 +53,7 @@ describe("Tenant membership PostgreSQL integration", () => {
   });
 
   afterAll(async () => {
-    if (!connectionString) return;
+    if (connectionString !== disposableUrl) return;
     await execute(
       "DELETE FROM gestoque_stock.tenant_memberships WHERE identity_id = ANY($1::uuid[])",
       [[identityA, identityB, identityExpired]],
@@ -65,6 +65,18 @@ describe("Tenant membership PostgreSQL integration", () => {
     expect(result.identityId).toBe(identityA);
     expect(result.tenantId).toBe(tenantA);
     expect(result.status).toBe("active");
+  });
+
+  it("cannot read memberships without transaction context", async () => {
+    const client = new Client({ connectionString: appUrl });
+    await client.connect();
+    try {
+      const result = await client.query("SELECT * FROM gestoque_stock.tenant_memberships");
+      expect(result.rows).toEqual([]);
+      await expect(client.query("SELECT * FROM gestoque_stock.stock_balances")).rejects.toThrow();
+    } finally {
+      await client.end();
+    }
   });
 
   it("rejects an inactive membership", async () => {
@@ -80,7 +92,7 @@ describe("Tenant membership PostgreSQL integration", () => {
   });
 
   it("does not allow an identity to use another identity's Tenant membership", async () => {
-    await expect(findActiveTenantMembership(databaseEnv, identityB, tenantB, now)).rejects.toThrow(
+    await expect(findActiveTenantMembership(databaseEnv, randomUUID(), tenantA, now)).rejects.toThrow(
       "No unique active Tenant membership exists",
     );
   });

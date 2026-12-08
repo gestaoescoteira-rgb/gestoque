@@ -25,7 +25,10 @@ export async function resolveAuthenticatedTenantContext(
   authorization: string | null,
   requestedTenantId: string,
 ): Promise<AuthenticatedTenantContext> {
-  const identity = await authenticateSupabase(env, authorization);
+  const identity = await authenticateSupabase(env, authorization).catch((error: unknown) => {
+    console.warn("GESTOQUE_F1 AUTH-01");
+    throw error;
+  });
   const membership = await findActiveTenantMembership(env, identity.userId, requestedTenantId);
 
   return Object.freeze({

@@ -31,4 +31,7 @@ CREATE TABLE gestoque_stock.stock_balance_events (
 REVOKE ALL ON gestoque_stock.stock_balances FROM PUBLIC;
 REVOKE ALL ON gestoque_stock.stock_balance_events FROM PUBLIC;
 
+ALTER TABLE gestoque_stock.stock_balances ENABLE ROW LEVEL SECURITY;
+ALTER TABLE gestoque_stock.stock_balance_events ENABLE ROW LEVEL SECURITY;
+
 COMMIT;

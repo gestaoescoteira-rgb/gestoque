@@ -56,4 +56,8 @@ CREATE TABLE gestoque_stock.stock_reservation_events (
 
 REVOKE ALL ON ALL TABLES IN SCHEMA gestoque_stock FROM PUBLIC;
 
+ALTER TABLE gestoque_stock.stock_reservations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE gestoque_stock.stock_reservation_lines ENABLE ROW LEVEL SECURITY;
+ALTER TABLE gestoque_stock.stock_reservation_events ENABLE ROW LEVEL SECURITY;
+
 COMMIT;

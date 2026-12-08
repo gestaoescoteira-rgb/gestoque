@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "integracao/**"]
+    branches: [main, "integracao/**", "f1/**"]
 
 permissions:
   contents: read
@@ -28,6 +28,7 @@ jobs:
           --health-retries 10
     env:
       CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_ci
+      TEST_DATABASE_URL: postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_ci
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,10 +43,12 @@ jobs:
       - name: Lint
         run: bun run lint
 
-      - name: Apply reservation schema to disposable PostgreSQL
+      - name: Apply schemas to disposable PostgreSQL
         run: |
+          docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 -c "CREATE ROLE gestoque_app LOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT PASSWORD 'ci_app_only_password';"
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/001_stock_reservations.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/002_stock_balances.sql
+          docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/003_tenant_memberships.sql
 
       - name: Tests
         run: bun run test
@@ -73,4 +76,3 @@ jobs:
 
       - name: Validate Wrangler deployment package without publishing
         run: bunx wrangler deploy --dry-run
-

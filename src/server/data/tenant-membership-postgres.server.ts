@@ -26,31 +26,42 @@ export async function findActiveTenantMembership(
   }
 
   return withPostgres(env, async (client) => {
-    const result = await client.query<TenantMembershipRecord>(
-      `SELECT
-         id::text AS "id",
-         identity_id::text AS "identityId",
-         tenant_id AS "tenantId",
-         status AS "status",
-         valid_from::text AS "validFrom",
-         valid_until::text AS "validUntil",
-         granted_by_identity_id::text AS "grantedByIdentityId",
-         created_at::text AS "createdAt",
-         updated_at::text AS "updatedAt"
-       FROM gestoque_stock.tenant_memberships
-       WHERE identity_id = $1::uuid
-         AND tenant_id = $2
-         AND status = 'active'
-         AND (valid_from IS NULL OR valid_from <= $3::timestamptz)
-         AND (valid_until IS NULL OR valid_until >= $3::timestamptz)
-       LIMIT 2`,
-      [identityId, tenantId, now.toISOString()],
-    );
+    await client.query("BEGIN READ ONLY");
+    try {
+      await client.query(
+        "SELECT set_config('gestoque.identity_id', $1, true), set_config('gestoque.tenant_id', $2, true)",
+        [identityId.toLowerCase(), tenantId],
+      );
+      const result = await client.query<TenantMembershipRecord>(
+        `SELECT
+           id::text AS "id",
+           identity_id::text AS "identityId",
+           tenant_id AS "tenantId",
+           status AS "status",
+           valid_from::text AS "validFrom",
+           valid_until::text AS "validUntil",
+           granted_by_identity_id::text AS "grantedByIdentityId",
+           created_at::text AS "createdAt",
+           updated_at::text AS "updatedAt"
+         FROM gestoque_stock.tenant_memberships
+         WHERE identity_id = $1::uuid
+           AND tenant_id = $2
+           AND status = 'active'
+           AND (valid_from IS NULL OR valid_from <= $3::timestamptz)
+           AND (valid_until IS NULL OR valid_until >= $3::timestamptz)
+         LIMIT 2`,
+        [identityId, tenantId, now.toISOString()],
+      );
 
-    if (result.rows.length !== 1) {
-      throw new Error("No unique active Tenant membership exists for this identity");
+      if (result.rows.length !== 1) {
+        throw new Error("No unique active Tenant membership exists for this identity");
+      }
+
+      await client.query("COMMIT");
+      return Object.freeze(result.rows[0]!);
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
     }
-
-    return Object.freeze(result.rows[0]!);
   });
 }

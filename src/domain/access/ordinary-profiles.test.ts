@@ -16,8 +16,16 @@ describe("DEC-F1-004 ordinary profiles", () => {
 
   it("rejects exceptional regimes, capabilities and unknown values", () => {
     for (const value of [
-      "root", "break_glass", "responsavel_comercial", "auditor",
-      "responsavel_associado", "__proto__", "constructor", "", null, 1,
+      "root",
+      "break_glass",
+      "responsavel_comercial",
+      "auditor",
+      "responsavel_associado",
+      "__proto__",
+      "constructor",
+      "",
+      null,
+      1,
     ]) {
       expect(isOrdinaryProfile(value)).toBe(false);
     }

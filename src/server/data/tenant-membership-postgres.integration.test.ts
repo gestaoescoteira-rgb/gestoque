@@ -37,7 +37,7 @@ describe("Tenant membership PostgreSQL integration", () => {
        VALUES
         ($1::uuid, $2, 'active', $5::timestamptz, NULL, $4::uuid),
         ($1::uuid, $3, 'inactive', NULL, NULL, $4::uuid),
-        ($6::uuid, $2, 'active', NULL, NULL, $4::uuid),
+        ($6::uuid, $3, 'active', NULL, NULL, $4::uuid),
         ($7::uuid, $2, 'active', NULL, $8::timestamptz, $4::uuid)`,
       [
         identityA,
@@ -74,6 +74,30 @@ describe("Tenant membership PostgreSQL integration", () => {
       const result = await client.query("SELECT * FROM gestoque_stock.tenant_memberships");
       expect(result.rows).toEqual([]);
       await expect(client.query("SELECT * FROM gestoque_stock.stock_balances")).rejects.toThrow();
+    } finally {
+      await client.end();
+    }
+  });
+
+  it("isolates active Tenants and clears context after commit", async () => {
+    const client = new Client({ connectionString: appUrl });
+    await client.connect();
+    try {
+      await client.query("BEGIN READ ONLY");
+      await client.query(
+        "SELECT set_config('gestoque.identity_id', $1, true), set_config('gestoque.tenant_id', $2, true)",
+        [identityA, tenantA],
+      );
+      const scoped = await client.query("SELECT tenant_id FROM gestoque_stock.tenant_memberships");
+      expect(scoped.rows).toEqual([{ tenant_id: tenantA }]);
+      await client.query("COMMIT");
+      const cleared = await client.query("SELECT * FROM gestoque_stock.tenant_memberships");
+      expect(cleared.rows).toEqual([]);
+      await expect(
+        findActiveTenantMembership(databaseEnv, identityB, tenantA, now),
+      ).rejects.toThrow("No unique active Tenant membership exists");
+      const other = await findActiveTenantMembership(databaseEnv, identityB, tenantB, now);
+      expect(other.tenantId).toBe(tenantB);
     } finally {
       await client.end();
     }

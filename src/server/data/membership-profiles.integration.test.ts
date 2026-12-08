@@ -27,25 +27,52 @@ describe("Membership profile PostgreSQL integration", () => {
     for (let i = 0; i < ids.length; i++) {
       await query(
         "INSERT INTO gestoque_stock.tenant_memberships (id, identity_id, tenant_id, status, valid_until, granted_by_identity_id) VALUES ($1,$2,$3,$4,$5,$2)",
-        [ids[i], identity, tenants[i], i === 2 ? "inactive" : "active", i === 3 ? new Date(Date.now() - 60000) : null],
+        [
+          ids[i],
+          identity,
+          tenants[i],
+          i === 2 ? "inactive" : "active",
+          i === 3 ? new Date(Date.now() - 60000) : null,
+        ],
       );
     }
     for (let i = 0; i < 4; i++) {
-      await query("INSERT INTO gestoque_stock.membership_profiles (membership_id, profile_code, granted_by_identity_id) VALUES ($1,$2,$3)", [ids[i], i === 0 ? "solicitante" : "administrador_tenant", identity]);
+      await query(
+        "INSERT INTO gestoque_stock.membership_profiles (membership_id, profile_code, granted_by_identity_id) VALUES ($1,$2,$3)",
+        [ids[i], i === 0 ? "solicitante" : "administrador_tenant", identity],
+      );
     }
-    await query("INSERT INTO gestoque_stock.membership_profiles (membership_id, profile_code, granted_by_identity_id, revoked_at) VALUES ($1,'chefe_secao',$2,now())", [ids[0], identity]);
+    await query(
+      "INSERT INTO gestoque_stock.membership_profiles (membership_id, profile_code, granted_by_identity_id, revoked_at) VALUES ($1,'chefe_secao',$2,now())",
+      [ids[0], identity],
+    );
   });
 
   afterAll(async () => {
     if (process.env.TEST_DATABASE_URL !== adminUrl) return;
-    await query("DELETE FROM gestoque_stock.membership_profiles WHERE membership_id = ANY($1::uuid[])", [ids]);
+    await query(
+      "DELETE FROM gestoque_stock.membership_profiles WHERE membership_id = ANY($1::uuid[])",
+      [ids],
+    );
     await query("DELETE FROM gestoque_stock.tenant_memberships WHERE id = ANY($1::uuid[])", [ids]);
   });
 
   it("returns only current profiles for the authenticated Tenant", async () => {
     const membership = await findActiveTenantMembership(env, identity, tenants[0]!);
-    expect(await listMembershipProfiles(env, { identity: { userId: identity }, membership, tenantId: tenants[0]! })).toEqual(["solicitante"]);
-    expect(await listMembershipProfiles(env, { identity: { userId: identity }, membership, tenantId: tenants[1]! })).toEqual([]);
+    expect(
+      await listMembershipProfiles(env, {
+        identity: { userId: identity },
+        membership,
+        tenantId: tenants[0]!,
+      }),
+    ).toEqual(["solicitante"]);
+    expect(
+      await listMembershipProfiles(env, {
+        identity: { userId: identity },
+        membership,
+        tenantId: tenants[1]!,
+      }),
+    ).toEqual([]);
   });
 
   it("rejects inactive and expired memberships", async () => {
@@ -56,15 +83,30 @@ describe("Membership profile PostgreSQL integration", () => {
 
   it("returns no profiles for an unassigned membership", async () => {
     const membership = await findActiveTenantMembership(env, identity, tenants[4]!);
-    expect(await listMembershipProfiles(env, { identity: { userId: identity }, membership, tenantId: tenants[4]! })).toEqual([]);
+    expect(
+      await listMembershipProfiles(env, {
+        identity: { userId: identity },
+        membership,
+        tenantId: tenants[4]!,
+      }),
+    ).toEqual([]);
   });
 
   it("blocks unscoped reads and application writes", async () => {
-    expect((await query("SELECT * FROM gestoque_stock.membership_profiles", [], appUrl)).rows).toEqual([]);
-    await expect(query("UPDATE gestoque_stock.membership_profiles SET revoked_at = now()", [], appUrl)).rejects.toThrow();
+    expect(
+      (await query("SELECT * FROM gestoque_stock.membership_profiles", [], appUrl)).rows,
+    ).toEqual([]);
+    await expect(
+      query("UPDATE gestoque_stock.membership_profiles SET revoked_at = now()", [], appUrl),
+    ).rejects.toThrow();
   });
 
   it("rejects duplicate current assignments", async () => {
-    await expect(query("INSERT INTO gestoque_stock.membership_profiles (membership_id, profile_code, granted_by_identity_id) VALUES ($1,'solicitante',$2)", [ids[0], identity])).rejects.toThrow();
+    await expect(
+      query(
+        "INSERT INTO gestoque_stock.membership_profiles (membership_id, profile_code, granted_by_identity_id) VALUES ($1,'solicitante',$2)",
+        [ids[0], identity],
+      ),
+    ).rejects.toThrow();
   });
 });

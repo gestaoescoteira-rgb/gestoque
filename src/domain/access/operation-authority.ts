@@ -22,6 +22,8 @@ export function evaluateAuthority(
 ): boolean {
   if (
     !rule ||
+    !["simple", "dual", "conditional", "exceptional"].includes(rule.mode) ||
+    typeof rule.requiresCondition !== "boolean" ||
     !operationId.trim() ||
     !tenantId.trim() ||
     !Number.isSafeInteger(rule.minimumApprovals) ||

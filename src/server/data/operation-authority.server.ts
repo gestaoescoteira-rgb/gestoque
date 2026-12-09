@@ -65,7 +65,8 @@ export async function hasPersistedAuthorityInTransaction(
   let exceptionVerified = false;
   if (
     [...rules.values()].some(
-      (rule) => rule.mode === "conditional" || rule.mode === "exceptional" || rule.requiresCondition,
+      (rule) =>
+        rule.mode === "conditional" || rule.mode === "exceptional" || rule.requiresCondition,
     )
   ) {
     const attestations = await client.query<{

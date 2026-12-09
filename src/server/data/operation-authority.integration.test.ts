@@ -1,0 +1,74 @@
+import { readFileSync } from "node:fs";
+import { Client } from "pg";
+import { describe, expect, it } from "vitest";
+import { hasPersistedAuthorityInTransaction } from "./operation-authority.server";
+import type { AuthenticatedTenantContext } from "../services/authenticated-tenant-context-service";
+import type { OperationPolicy } from "@/domain/access/operation-policy";
+
+const adminUrl = "postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_ci";
+const policy: OperationPolicy = {
+  operation: "CI-CONTEXT",
+  profile: "responsavel_estoque",
+  organizationalScope: "E1",
+  dataScope: "S1",
+};
+
+describe("Reservation authority backend with PostgreSQL", () => {
+  it("evaluates real persisted evidence and denies changed requests", async () => {
+    if (process.env.TEST_DATABASE_URL !== adminUrl) throw new Error("Disposable database required");
+    const client = new Client({ connectionString: adminUrl });
+    await client.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query(readFileSync("db/tests/backend_authority_fixture.sql", "utf8"));
+      const result = await client.query(
+        `SELECT m.id, m.identity_id FROM gestoque_stock.tenant_memberships m
+         JOIN gestoque_stock.membership_profiles p ON p.membership_id = m.id
+         JOIN gestoque_stock.operation_grants g ON g.membership_profile_id = p.id
+         WHERE m.tenant_id = 'ci-backend-authority'
+           AND NOT EXISTS (
+             SELECT 1 FROM gestoque_stock.operation_approvals a
+             WHERE a.approver_identity_id = m.identity_id
+           )`,
+      );
+      const actor = result.rows[0];
+      const context = {
+        identity: { userId: actor.identity_id },
+        membership: { id: actor.id },
+        tenantId: "ci-backend-authority",
+      } as AuthenticatedTenantContext;
+      const instance = "11111111-1111-4111-8111-111111111111";
+      const resource = { id: "r", lineId: "l", quantity: 5 };
+      expect(
+        await hasPersistedAuthorityInTransaction(client, context, policy, instance, resource, []),
+      ).toBe(true);
+      expect(
+        await hasPersistedAuthorityInTransaction(
+          client,
+          context,
+          policy,
+          instance,
+          { ...resource, quantity: 6 },
+          [],
+        ),
+      ).toBe(false);
+      expect(
+        await hasPersistedAuthorityInTransaction(
+          client,
+          context,
+          policy,
+          instance,
+          { ...resource, lineId: "other" },
+          [],
+        ),
+      ).toBe(false);
+      await client.query("SET LOCAL ROLE gestoque_app");
+      await expect(
+        hasPersistedAuthorityInTransaction(client, context, policy, instance, resource, []),
+      ).rejects.toThrow();
+    } finally {
+      await client.query("ROLLBACK");
+      await client.end();
+    }
+  });
+});

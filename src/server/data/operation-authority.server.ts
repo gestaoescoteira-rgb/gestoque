@@ -63,6 +63,10 @@ export async function hasPersistedAuthorityInTransaction(
        AND g.revoked_at IS NULL AND g.valid_from <= now()
        AND (g.valid_until IS NULL OR g.valid_until >= now())
        AND g.organizational_scope = $10 AND g.data_scope = $11
+       AND gestoque_stock.lock_reservation_scope_relationships(
+         c.tenant_id, c.reservation_id, c.line_id, m.id, c.organizational_scope, c.data_scope,
+         c.operation_code, c.operation_instance_id, g.id
+       )
      FOR UPDATE OF r, l
      FOR SHARE OF c, x, g, p, m`,
     [
@@ -87,19 +91,6 @@ export async function hasPersistedAuthorityInTransaction(
   ) {
     return false;
   }
-  const relationships = await client.query<{ verified: boolean }>(
-    `SELECT gestoque_stock.lock_reservation_scope_relationships($1, $2, $3, $4::uuid, $5, $6)
-       AS verified`,
-    [
-      context.tenantId,
-      reservation.id,
-      reservation.lineId,
-      context.membership.id,
-      scopes.organizationalScope,
-      scopes.dataScope,
-    ],
-  );
-  if (relationships.rows[0]?.verified !== true) return false;
   const parameters = [
     policy.operation,
     operationId,

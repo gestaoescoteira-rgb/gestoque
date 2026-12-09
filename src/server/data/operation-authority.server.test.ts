@@ -24,7 +24,6 @@ describe("Exact reservation authority transaction adapter", () => {
       .fn()
       .mockResolvedValueOnce({})
       .mockResolvedValueOnce({ rows: [resolvedScopes] })
-      .mockResolvedValueOnce({ rows: [{ verified: true }] })
       .mockResolvedValueOnce({
         rows: [
           {
@@ -99,7 +98,6 @@ describe("Exact reservation authority transaction adapter", () => {
         .fn()
         .mockResolvedValueOnce({})
         .mockResolvedValueOnce({ rows: [resolvedScopes] })
-        .mockResolvedValueOnce({ rows: [{ verified: true }] })
         .mockResolvedValueOnce({
           rows: [
             {

@@ -4,7 +4,12 @@ import { describe, expect, it } from "vitest";
 import type { OperationPolicy } from "@/domain/access/operation-policy";
 import type { AuthenticatedTenantContext } from "../services/authenticated-tenant-context-service";
 import { hasPersistedAuthorityInTransaction } from "./operation-authority.server";
-import { bindReservationOrderItemInTransaction } from "./reservation-scope-relationships.server";
+import {
+  bindReservationOrderItemInTransaction,
+  persistOperationalDataNeedInTransaction,
+  type InstitutionalOperationalNeedSource,
+  type InstitutionalReservationItemSource,
+} from "./reservation-scope-relationships.server";
 
 const adminUrl = "postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_ci";
 const tenant = "ci-reservation-relationships";
@@ -14,8 +19,38 @@ const link = {
   tenantId: tenant,
   reservationId: resource.id,
   lineId: resource.lineId,
-  orderId: "o",
-  orderItemId: "item",
+};
+
+function itemSource(itemId: string): InstitutionalReservationItemSource {
+  return {
+    async findReservationItem(client, key) {
+      const result = await client.query<{ id: string }>(
+        `SELECT id FROM gestoque_stock.scope_order_items
+         WHERE tenant_id = $1 AND order_id = $2 AND id = $3 FOR SHARE`,
+        [key.tenantId, key.orderId, itemId],
+      );
+      return result.rows[0]?.id ?? null;
+    },
+  };
+}
+
+const needSource: InstitutionalOperationalNeedSource = {
+  async findOperationalDataNeed(client, key) {
+    const result = await client.query<{
+      reference: string;
+      validFrom: string;
+      validUntil: string | null;
+      revokedAt: string | null;
+    }>(
+      `SELECT reference, valid_from::text AS "validFrom", valid_until::text AS "validUntil",
+              revoked_at::text AS "revokedAt"
+       FROM fixture_need_source
+       WHERE (tenant_id, operation_code, instance_id, grant_id, reservation_id, line_id) =
+         ($1, $2, $3, $4, $5, $6) FOR SHARE`,
+      [key.tenantId, key.operation, key.operationId, key.grantId, key.reservationId, key.lineId],
+    );
+    return result.rows[0] ?? null;
+  },
 };
 
 describe("Persisted reservation relationships", () => {
@@ -63,7 +98,56 @@ describe("Persisted reservation relationships", () => {
       const evaluate = (selectedContext = context) =>
         hasPersistedAuthorityInTransaction(client, selectedContext, policy, instance, resource, []);
       const tenantOnly = organizationalScope === "E3" && dataScope === "S2";
-      expect(await evaluate()).toBe(tenantOnly);
+      expect(await evaluate()).toBe(false);
+      if (dataScope === "S2") {
+        const grants = await client.query<{ id: string }>(
+          `SELECT g.id FROM gestoque_stock.operation_grants g
+           JOIN gestoque_stock.membership_profiles p ON p.id = g.membership_profile_id
+           WHERE p.membership_id = $1 AND g.operation_code = $2`,
+          [actor.id, policy.operation],
+        );
+        const grant = grants.rows[0];
+        if (!grant) throw new Error("Fixture did not establish actor grant");
+        const key = {
+          ...link,
+          operation: policy.operation,
+          operationId: instance,
+          grantId: grant.id,
+        };
+        await client.query(
+          `CREATE TEMP TABLE fixture_need_source (
+             tenant_id text, operation_code text, instance_id uuid, grant_id uuid,
+             reservation_id text, line_id text, reference text, valid_from timestamptz,
+             valid_until timestamptz, revoked_at timestamptz
+           ) ON COMMIT DROP`,
+        );
+        expect(await persistOperationalDataNeedInTransaction(client, key, needSource)).toBe(false);
+        await client.query(
+          `INSERT INTO fixture_need_source VALUES
+             ($1, $2, $3, $4, $5, $6, 'fixture decision', now() - interval '2 hours', NULL, NULL)`,
+          [tenant, policy.operation, instance, grant.id, resource.id, resource.lineId],
+        );
+        expect(
+          await persistOperationalDataNeedInTransaction(
+            client,
+            { ...key, tenantId: "ci-other-tenant" },
+            needSource,
+          ),
+        ).toBe(false);
+        expect(await persistOperationalDataNeedInTransaction(client, key, needSource)).toBe(true);
+        expect(await evaluate()).toBe(tenantOnly);
+        await client.query("SAVEPOINT need_change");
+        await client.query(
+          "UPDATE fixture_need_source SET valid_until = now() - interval '1 hour'",
+        );
+        expect(await persistOperationalDataNeedInTransaction(client, key, needSource)).toBe(true);
+        expect(await evaluate()).toBe(false);
+        await client.query("ROLLBACK TO SAVEPOINT need_change");
+        await client.query("UPDATE fixture_need_source SET revoked_at = now()");
+        expect(await persistOperationalDataNeedInTransaction(client, key, needSource)).toBe(true);
+        expect(await evaluate()).toBe(false);
+        await client.query("ROLLBACK TO SAVEPOINT need_change");
+      }
 
       await client.query(
         "INSERT INTO gestoque_stock.scope_groups VALUES ($1, 'group'), ($1, 'other-group')",
@@ -89,10 +173,14 @@ describe("Persisted reservation relationships", () => {
            ($1, 'o', 'item', 'associate'), ($1, 'o', 'other-item', 'other-associate')`,
         [tenant],
       );
-      expect(await bindReservationOrderItemInTransaction(client, link)).toBe(true);
-      expect(await bindReservationOrderItemInTransaction(client, link)).toBe(true);
+      expect(await bindReservationOrderItemInTransaction(client, link, itemSource("item"))).toBe(
+        true,
+      );
+      expect(await bindReservationOrderItemInTransaction(client, link, itemSource("item"))).toBe(
+        true,
+      );
       expect(
-        await bindReservationOrderItemInTransaction(client, { ...link, orderItemId: "other-item" }),
+        await bindReservationOrderItemInTransaction(client, link, itemSource("other-item")),
       ).toBe(false);
       // Requesting the order or being the Associate's personal identity is insufficient.
       expect(await evaluate()).toBe(tenantOnly);
@@ -156,20 +244,30 @@ describe("Persisted reservation relationships", () => {
       await client.query("ROLLBACK TO SAVEPOINT relationship_change");
 
       await client.query(
+        "DELETE FROM gestoque_stock.reservation_operational_data_needs WHERE tenant_id = $1",
+        [tenant],
+      );
+      await client.query(
         "DELETE FROM gestoque_stock.reservation_grant_resources WHERE tenant_id = $1",
         [tenant],
       );
       expect(await evaluate()).toBe(false);
       await client.query("ROLLBACK TO SAVEPOINT relationship_change");
       await client.query("SET LOCAL ROLE gestoque_app");
-      await expect(bindReservationOrderItemInTransaction(client, link)).rejects.toMatchObject({
+      await expect(
+        bindReservationOrderItemInTransaction(client, link, itemSource("item")),
+      ).rejects.toMatchObject({
         code: "42501",
       });
       await client.query("ROLLBACK TO SAVEPOINT relationship_change");
 
-      await expect(
-        bindReservationOrderItemInTransaction(client, { ...link, tenantId: "ci-other-tenant" }),
-      ).rejects.toMatchObject({ code: "23503" });
+      expect(
+        await bindReservationOrderItemInTransaction(
+          client,
+          { ...link, tenantId: "ci-other-tenant" },
+          itemSource("item"),
+        ),
+      ).toBe(false);
     } finally {
       await client.query("ROLLBACK");
       await client.end();

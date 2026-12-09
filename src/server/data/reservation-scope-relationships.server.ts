@@ -1,25 +1,44 @@
 import type { Client } from "pg";
 
-interface ReservationOrderItemLink {
+interface ReservationLineKey {
   readonly tenantId: string;
   readonly reservationId: string;
   readonly lineId: string;
-  readonly orderId: string;
-  readonly orderItemId: string;
 }
 
-/** Persists an authoritative item reference on an internal PostgreSQL transaction. */
+/** Implemented by the authoritative order repository, inside the caller's transaction. */
+export interface InstitutionalReservationItemSource {
+  findReservationItem(
+    client: Client,
+    key: ReservationLineKey & { readonly orderId: string },
+  ): Promise<string | null>;
+}
+
+/** Uses the reservation's stored order and the authoritative Item source. */
 export async function bindReservationOrderItemInTransaction(
   client: Client,
-  link: ReservationOrderItemLink,
+  line: ReservationLineKey,
+  source: InstitutionalReservationItemSource,
 ): Promise<boolean> {
-  const key = [link.tenantId, link.reservationId, link.lineId];
+  const key = [line.tenantId, line.reservationId, line.lineId];
+  const reservation = await client.query<{ order_id: string }>(
+    `SELECT r.order_id FROM gestoque_stock.stock_reservations r
+     JOIN gestoque_stock.stock_reservation_lines l
+       ON l.tenant_id = r.tenant_id AND l.reservation_id = r.id
+     WHERE r.tenant_id = $1 AND r.id = $2 AND l.line_id = $3
+     FOR UPDATE OF r, l`,
+    key,
+  );
+  const orderId = reservation.rows[0]?.order_id;
+  if (orderId === undefined) return false;
+  const itemId = await source.findReservationItem(client, { ...line, orderId });
+  if (itemId === null || !itemId.trim()) return false;
   await client.query(
     `INSERT INTO gestoque_stock.reservation_line_order_items
        (tenant_id, reservation_id, line_id, order_id, order_item_id)
      VALUES ($1, $2, $3, $4, $5)
      ON CONFLICT (tenant_id, reservation_id, line_id) DO NOTHING`,
-    [...key, link.orderId, link.orderItemId],
+    [...key, orderId, itemId],
   );
   const result = await client.query<{ order_id: string; order_item_id: string }>(
     `SELECT order_id, order_item_id FROM gestoque_stock.reservation_line_order_items
@@ -28,5 +47,68 @@ export async function bindReservationOrderItemInTransaction(
     key,
   );
   const persisted = result.rows[0];
-  return persisted?.order_id === link.orderId && persisted?.order_item_id === link.orderItemId;
+  return persisted?.order_id === orderId && persisted?.order_item_id === itemId;
+}
+
+interface OperationalDataNeedKey extends ReservationLineKey {
+  readonly operation: string;
+  readonly operationId: string;
+  readonly grantId: string;
+}
+
+interface InstitutionalOperationalNeed {
+  readonly reference: string;
+  readonly validFrom: string;
+  readonly validUntil: string | null;
+  readonly revokedAt: string | null;
+}
+
+/** The operation's institutional source owns necessity decisions and their lifecycle. */
+export interface InstitutionalOperationalNeedSource {
+  findOperationalDataNeed(
+    client: Client,
+    key: OperationalDataNeedKey,
+  ): Promise<InstitutionalOperationalNeed | null>;
+}
+
+/** Projects a decision read from the trusted source; request data supplies lookup keys only. */
+export async function persistOperationalDataNeedInTransaction(
+  client: Client,
+  key: OperationalDataNeedKey,
+  source: InstitutionalOperationalNeedSource,
+): Promise<boolean> {
+  const need = await source.findOperationalDataNeed(client, key);
+  if (!need?.reference.trim()) return false;
+  const result = await client.query(
+    `INSERT INTO gestoque_stock.reservation_operational_data_needs AS existing
+       (tenant_id, operation_code, operation_instance_id, grant_id, reservation_id, line_id,
+        source_reference, valid_from, valid_until, revoked_at)
+     SELECT c.tenant_id, c.operation_code, c.operation_instance_id, g.id, c.reservation_id, c.line_id,
+            $7, $8::timestamptz, $9::timestamptz, $10::timestamptz
+     FROM gestoque_stock.reservation_authority_contexts c
+     JOIN gestoque_stock.reservation_grant_resources x
+       ON (x.tenant_id, x.reservation_id, x.line_id) = (c.tenant_id, c.reservation_id, c.line_id)
+     JOIN gestoque_stock.operation_grants g ON g.id = x.grant_id
+       AND g.operation_code = c.operation_code AND g.organizational_scope = c.organizational_scope
+       AND g.data_scope = c.data_scope
+     WHERE c.tenant_id = $1 AND c.operation_code = $2 AND c.operation_instance_id = $3::uuid
+       AND g.id = $4::uuid AND c.reservation_id = $5 AND c.line_id = $6 AND c.data_scope = 'S2'
+     ON CONFLICT (tenant_id, operation_code, operation_instance_id, grant_id)
+     DO UPDATE SET valid_until = EXCLUDED.valid_until, revoked_at = EXCLUDED.revoked_at
+     WHERE existing.source_reference = EXCLUDED.source_reference
+       AND existing.valid_from = EXCLUDED.valid_from AND existing.revoked_at IS NULL`,
+    [
+      key.tenantId,
+      key.operation,
+      key.operationId,
+      key.grantId,
+      key.reservationId,
+      key.lineId,
+      need.reference,
+      need.validFrom,
+      need.validUntil,
+      need.revokedAt,
+    ],
+  );
+  return result.rowCount === 1;
 }

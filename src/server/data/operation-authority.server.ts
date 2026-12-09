@@ -3,6 +3,7 @@ import { evaluateCombinedAuthority, type AuthorityRule } from "@/domain/access/o
 import type { OperationPolicy } from "@/domain/access/operation-policy";
 import type { AuthenticatedTenantContext } from "../services/authenticated-tenant-context-service";
 import { setOperationGrantContext } from "./operation-grants.server";
+import type { ReservationAuthoritySources } from "./reservation-scope-relationships.server";
 
 interface AuthorityRow {
   rule_id: string;
@@ -25,6 +26,7 @@ export async function hasPersistedAuthorityInTransaction(
   operationId: string,
   reservation: { readonly id: string; readonly lineId: string; readonly quantity: number },
   incompatibleIdentityIds: readonly string[],
+  sources?: ReservationAuthoritySources,
 ): Promise<boolean> {
   if (
     !reservation.id.trim() ||
@@ -38,9 +40,9 @@ export async function hasPersistedAuthorityInTransaction(
   // The active Tenant membership supports E3. S3 also requires an explicit
   // assignment for this operation and line under the same current grant.
   const scopeResult = await client.query<
-    Pick<OperationPolicy, "organizationalScope" | "dataScope">
+    Pick<OperationPolicy, "organizationalScope" | "dataScope"> & { grantId: string }
   >(
-    `SELECT g.organizational_scope AS "organizationalScope", g.data_scope AS "dataScope"
+    `SELECT g.id AS "grantId", g.organizational_scope AS "organizationalScope", g.data_scope AS "dataScope"
      FROM gestoque_stock.reservation_authority_contexts c
      JOIN gestoque_stock.stock_reservations r
        ON r.tenant_id = c.tenant_id AND r.id = c.reservation_id
@@ -63,10 +65,6 @@ export async function hasPersistedAuthorityInTransaction(
        AND g.revoked_at IS NULL AND g.valid_from <= now()
        AND (g.valid_until IS NULL OR g.valid_until >= now())
        AND g.organizational_scope = $10 AND g.data_scope = $11
-       AND gestoque_stock.lock_reservation_scope_relationships(
-         c.tenant_id, c.reservation_id, c.line_id, m.id, c.organizational_scope, c.data_scope,
-         c.operation_code, c.operation_instance_id, g.id
-       )
      FOR UPDATE OF r, l
      FOR SHARE OF c, x, g, p, m`,
     [
@@ -83,22 +81,68 @@ export async function hasPersistedAuthorityInTransaction(
       policy.dataScope,
     ],
   );
-  const scopes = scopeResult.rows[0];
-  if (
-    !scopes ||
-    scopes.organizationalScope !== policy.organizationalScope ||
-    scopes.dataScope !== policy.dataScope
-  ) {
-    return false;
+  if (scopeResult.rows.length === 0) return false;
+  const line = {
+    tenantId: context.tenantId,
+    reservationId: reservation.id,
+    lineId: reservation.lineId,
+  };
+  const needsRelationships =
+    policy.organizationalScope === "E1" ||
+    policy.organizationalScope === "E2" ||
+    policy.dataScope === "S1";
+  const subject = needsRelationships
+    ? await sources?.relationships?.lockReservationRelationships(client, {
+        ...line,
+        membershipId: context.membership.id,
+      })
+    : null;
+  if (needsRelationships && !subject) return false;
+
+  let verified = false;
+  for (const scope of scopeResult.rows) {
+    const need =
+      scope.dataScope === "S2"
+        ? await sources?.operationalNeeds?.lockOperationalDataNeed(client, {
+            ...line,
+            operation: policy.operation,
+            operationId,
+            grantId: scope.grantId,
+          })
+        : null;
+    if (scope.dataScope === "S2" && !need) continue;
+    const result = await client.query<{ verified: boolean }>(
+      `SELECT gestoque_stock.lock_reservation_scope_relationships(
+         $1, $2, $3, $4::uuid, $5, $6, $7, $8::uuid, $9::uuid, $10::jsonb, $11::jsonb
+       ) AS verified`,
+      [
+        line.tenantId,
+        line.reservationId,
+        line.lineId,
+        context.membership.id,
+        scope.organizationalScope,
+        scope.dataScope,
+        policy.operation,
+        operationId,
+        scope.grantId,
+        need ?? null,
+        subject ?? null,
+      ],
+    );
+    if (result.rows[0]?.verified === true) {
+      verified = true;
+      break;
+    }
   }
+  if (!verified) return false;
   const parameters = [
     policy.operation,
     operationId,
     reservation.id,
     reservation.lineId,
     String(reservation.quantity),
-    scopes.organizationalScope,
-    scopes.dataScope,
+    policy.organizationalScope,
+    policy.dataScope,
     context.membership.id,
     policy.profile,
   ];

@@ -50,7 +50,7 @@ export async function bindReservationOrderItemInTransaction(
   return persisted?.order_id === orderId && persisted?.order_item_id === itemId;
 }
 
-interface OperationalDataNeedKey extends ReservationLineKey {
+export interface OperationalDataNeedKey extends ReservationLineKey {
   readonly operation: string;
   readonly operationId: string;
   readonly grantId: string;
@@ -63,12 +63,37 @@ interface InstitutionalOperationalNeed {
   readonly revokedAt: string | null;
 }
 
-/** The operation's institutional source owns necessity decisions and their lifecycle. */
+/** Reads the institutional decision and holds a share lock on it in the supplied transaction. */
 export interface InstitutionalOperationalNeedSource {
-  findOperationalDataNeed(
+  lockOperationalDataNeed(
     client: Client,
     key: OperationalDataNeedKey,
   ): Promise<InstitutionalOperationalNeed | null>;
+}
+
+export interface LockedReservationRelationshipEvidence {
+  readonly orderId: string;
+  readonly orderItemId: string;
+  readonly requesterMembershipId: string;
+  readonly ownerMembershipId: string | null;
+  readonly associateId: string;
+  readonly groupId: string | null;
+  readonly sectionId: string | null;
+  readonly associateRelationshipIds: readonly string[];
+  readonly organizationResponsibilityIds: readonly string[];
+}
+
+/** Reads and locks the current order and applicable institutional relationships. */
+export interface InstitutionalReservationRelationshipSource {
+  lockReservationRelationships(
+    client: Client,
+    key: ReservationLineKey & { readonly membershipId: string },
+  ): Promise<LockedReservationRelationshipEvidence | null>;
+}
+
+export interface ReservationAuthoritySources {
+  readonly operationalNeeds?: InstitutionalOperationalNeedSource;
+  readonly relationships?: InstitutionalReservationRelationshipSource;
 }
 
 /** Projects a decision read from the trusted source; request data supplies lookup keys only. */
@@ -77,7 +102,7 @@ export async function persistOperationalDataNeedInTransaction(
   key: OperationalDataNeedKey,
   source: InstitutionalOperationalNeedSource,
 ): Promise<boolean> {
-  const need = await source.findOperationalDataNeed(client, key);
+  const need = await source.lockOperationalDataNeed(client, key);
   if (!need?.reference.trim()) return false;
   const result = await client.query(
     `INSERT INTO gestoque_stock.reservation_operational_data_needs AS existing

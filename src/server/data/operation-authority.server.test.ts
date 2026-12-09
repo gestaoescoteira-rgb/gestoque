@@ -15,7 +15,7 @@ const policy: OperationPolicy = {
   organizationalScope: "E3",
   dataScope: "S3",
 };
-const resolvedScopes = { organizationalScope: "E3", dataScope: "S3" };
+const resolvedScopes = { grantId: "grant", organizationalScope: "E3", dataScope: "S3" };
 const resource = { id: "reservation", lineId: "line", quantity: 5 };
 
 describe("Exact reservation authority transaction adapter", () => {
@@ -24,6 +24,7 @@ describe("Exact reservation authority transaction adapter", () => {
       .fn()
       .mockResolvedValueOnce({})
       .mockResolvedValueOnce({ rows: [resolvedScopes] })
+      .mockResolvedValueOnce({ rows: [{ verified: true }] })
       .mockResolvedValueOnce({
         rows: [
           {
@@ -98,6 +99,7 @@ describe("Exact reservation authority transaction adapter", () => {
         .fn()
         .mockResolvedValueOnce({})
         .mockResolvedValueOnce({ rows: [resolvedScopes] })
+        .mockResolvedValueOnce({ rows: [{ verified: true }] })
         .mockResolvedValueOnce({
           rows: [
             {

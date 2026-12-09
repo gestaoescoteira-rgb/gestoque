@@ -9,6 +9,8 @@ import {
   persistOperationalDataNeedInTransaction,
   type InstitutionalOperationalNeedSource,
   type InstitutionalReservationItemSource,
+  type InstitutionalReservationRelationshipSource,
+  type LockedReservationRelationshipEvidence,
 } from "./reservation-scope-relationships.server";
 
 const adminUrl = "postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_ci";
@@ -35,7 +37,7 @@ function itemSource(itemId: string): InstitutionalReservationItemSource {
 }
 
 const needSource: InstitutionalOperationalNeedSource = {
-  async findOperationalDataNeed(client, key) {
+  async lockOperationalDataNeed(client, key) {
     const result = await client.query<{
       reference: string;
       validFrom: string;
@@ -53,6 +55,34 @@ const needSource: InstitutionalOperationalNeedSource = {
   },
 };
 
+const fixtureRelationships: InstitutionalReservationRelationshipSource = {
+  async lockReservationRelationships(client, key) {
+    const result = await client.query<LockedReservationRelationshipEvidence>(
+      `SELECT x.order_id AS "orderId", x.order_item_id AS "orderItemId",
+              o.requester_membership_id AS "requesterMembershipId",
+              o.owner_membership_id AS "ownerMembershipId", a.id AS "associateId",
+              a.group_id AS "groupId", a.section_id AS "sectionId",
+              ARRAY(SELECT v.id FROM gestoque_stock.scope_associate_relationships v
+                WHERE v.tenant_id = x.tenant_id AND v.membership_id = $4
+                  AND v.associate_id = a.id
+                FOR SHARE) AS "associateRelationshipIds",
+              ARRAY(SELECT v.id FROM gestoque_stock.scope_organization_responsibilities v
+                WHERE v.tenant_id = x.tenant_id AND v.membership_id = $4
+                  AND v.group_id = a.group_id
+                FOR SHARE) AS "organizationResponsibilityIds"
+       FROM gestoque_stock.reservation_line_order_items x
+       JOIN gestoque_stock.scope_order_items i
+         ON (i.tenant_id, i.order_id, i.id) = (x.tenant_id, x.order_id, x.order_item_id)
+       JOIN gestoque_stock.scope_orders o ON (o.tenant_id, o.id) = (i.tenant_id, i.order_id)
+       JOIN gestoque_stock.scope_associates a ON (a.tenant_id, a.id) = (i.tenant_id, i.associate_id)
+       WHERE (x.tenant_id, x.reservation_id, x.line_id) = ($1, $2, $3)
+       FOR SHARE OF x, i, o, a`,
+      [key.tenantId, key.reservationId, key.lineId, key.membershipId],
+    );
+    return result.rows[0] ?? null;
+  },
+};
+
 describe("Persisted reservation relationships", () => {
   it.each([
     ["E1", "S1"],
@@ -65,6 +95,8 @@ describe("Persisted reservation relationships", () => {
     }
     const client = new Client({ connectionString: adminUrl });
     await client.connect();
+    let needWriter: Client | undefined;
+    let sharedNeedSource = false;
     try {
       await client.query("BEGIN");
       const fixture = readFileSync("db/tests/backend_authority_fixture.sql", "utf8");
@@ -96,9 +128,19 @@ describe("Persisted reservation relationships", () => {
         dataScope,
       };
       const evaluate = (selectedContext = context) =>
-        hasPersistedAuthorityInTransaction(client, selectedContext, policy, instance, resource, []);
+        hasPersistedAuthorityInTransaction(
+          client,
+          selectedContext,
+          policy,
+          instance,
+          resource,
+          [],
+          {
+            operationalNeeds: needSource,
+            relationships: fixtureRelationships,
+          },
+        );
       const tenantOnly = organizationalScope === "E3" && dataScope === "S2";
-      expect(await evaluate()).toBe(false);
       if (dataScope === "S2") {
         const grants = await client.query<{ id: string }>(
           `SELECT g.id FROM gestoque_stock.operation_grants g
@@ -114,15 +156,24 @@ describe("Persisted reservation relationships", () => {
           operationId: instance,
           grantId: grant.id,
         };
-        await client.query(
-          `CREATE TEMP TABLE fixture_need_source (
-             tenant_id text, operation_code text, instance_id uuid, grant_id uuid,
-             reservation_id text, line_id text, reference text, valid_from timestamptz,
-             valid_until timestamptz, revoked_at timestamptz
-           ) ON COMMIT DROP`,
-        );
+        const sourceColumns = `(
+          tenant_id text, operation_code text, instance_id uuid, grant_id uuid,
+          reservation_id text, line_id text, reference text, valid_from timestamptz,
+          valid_until timestamptz, revoked_at timestamptz
+        )`;
+        if (tenantOnly) {
+          needWriter = new Client({ connectionString: adminUrl });
+          await needWriter.connect();
+          await needWriter.query(`CREATE TABLE public.fixture_need_source ${sourceColumns}`);
+          sharedNeedSource = true;
+        } else {
+          await client.query(
+            `CREATE TEMP TABLE fixture_need_source ${sourceColumns} ON COMMIT DROP`,
+          );
+        }
+        expect(await evaluate()).toBe(false);
         expect(await persistOperationalDataNeedInTransaction(client, key, needSource)).toBe(false);
-        await client.query(
+        await (needWriter ?? client).query(
           `INSERT INTO fixture_need_source VALUES
              ($1, $2, $3, $4, $5, $6, 'fixture decision', now() - interval '2 hours', NULL, NULL)`,
           [tenant, policy.operation, instance, grant.id, resource.id, resource.lineId],
@@ -134,19 +185,37 @@ describe("Persisted reservation relationships", () => {
             needSource,
           ),
         ).toBe(false);
-        expect(await persistOperationalDataNeedInTransaction(client, key, needSource)).toBe(true);
+        if (needWriter) {
+          // Seed a prior projection without locking the authoritative row.
+          await client.query(
+            `INSERT INTO gestoque_stock.reservation_operational_data_needs
+             SELECT * FROM public.fixture_need_source`,
+          );
+        } else {
+          expect(await persistOperationalDataNeedInTransaction(client, key, needSource)).toBe(true);
+        }
         expect(await evaluate()).toBe(tenantOnly);
+        if (needWriter) {
+          await needWriter.query("SET lock_timeout = '150ms'");
+          await expect(
+            needWriter.query("UPDATE public.fixture_need_source SET revoked_at = now()"),
+          ).rejects.toMatchObject({ code: "55P03" });
+        }
         await client.query("SAVEPOINT need_change");
-        await client.query(
+        for (const change of [
           "UPDATE fixture_need_source SET valid_until = now() - interval '1 hour'",
-        );
-        expect(await persistOperationalDataNeedInTransaction(client, key, needSource)).toBe(true);
-        expect(await evaluate()).toBe(false);
-        await client.query("ROLLBACK TO SAVEPOINT need_change");
-        await client.query("UPDATE fixture_need_source SET revoked_at = now()");
-        expect(await persistOperationalDataNeedInTransaction(client, key, needSource)).toBe(true);
-        expect(await evaluate()).toBe(false);
-        await client.query("ROLLBACK TO SAVEPOINT need_change");
+          "UPDATE fixture_need_source SET revoked_at = now()",
+          "UPDATE fixture_need_source SET reference = 'changed decision'",
+          "UPDATE fixture_need_source SET operation_code = 'CI-OTHER'",
+          "UPDATE fixture_need_source SET instance_id = gen_random_uuid()",
+          "UPDATE fixture_need_source SET grant_id = gen_random_uuid()",
+          "DELETE FROM fixture_need_source",
+        ]) {
+          await client.query(change);
+          expect(await evaluate(), change).toBe(false);
+          await client.query("ROLLBACK TO SAVEPOINT need_change");
+        }
+        expect(await evaluate()).toBe(tenantOnly);
       }
 
       await client.query(
@@ -217,6 +286,41 @@ describe("Persisted reservation relationships", () => {
         [tenant, actor.id],
       );
       expect(await evaluate()).toBe(true);
+      expect(
+        await hasPersistedAuthorityInTransaction(
+          client,
+          context,
+          policy,
+          instance,
+          { ...resource, sourceReference: "fixture decision" } as typeof resource,
+          [],
+        ),
+      ).toBe(false);
+      if (dataScope === "S1" || organizationalScope === "E2") {
+        const changed: InstitutionalReservationRelationshipSource = {
+          async lockReservationRelationships(connection, key) {
+            const facts = await fixtureRelationships.lockReservationRelationships(connection, key);
+            if (!facts) return null;
+            return dataScope === "S1"
+              ? { ...facts, ownerMembershipId: actor.approver_id }
+              : { ...facts, organizationResponsibilityIds: [] };
+          },
+        };
+        expect(
+          await hasPersistedAuthorityInTransaction(
+            client,
+            context,
+            policy,
+            instance,
+            resource,
+            [],
+            {
+              operationalNeeds: needSource,
+              relationships: changed,
+            },
+          ),
+        ).toBe(false);
+      }
       expect(await evaluate({ ...context, tenantId: "ci-other-tenant" })).toBe(false);
 
       await client.query("SAVEPOINT relationship_change");
@@ -269,8 +373,13 @@ describe("Persisted reservation relationships", () => {
         ),
       ).toBe(false);
     } finally {
-      await client.query("ROLLBACK");
-      await client.end();
+      try {
+        await client.query("ROLLBACK");
+        if (sharedNeedSource) await needWriter?.query("DROP TABLE public.fixture_need_source");
+      } finally {
+        await client.end();
+        await needWriter?.end();
+      }
     }
   });
 });

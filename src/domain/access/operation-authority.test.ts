@@ -41,3 +41,28 @@ describe("operation authority", () => {
     );
   });
 });
+
+describe("authority fail-closed boundaries", () => {
+  it("requires verified conditions even for dual authority", () => {
+    const conditionalDual = { ...rule, requiresCondition: true };
+    expect(
+      evaluateAuthority(conditionalDual, "operation", "tenant", [first, second], false, []),
+    ).toBe(false);
+    expect(
+      evaluateAuthority(conditionalDual, "operation", "tenant", [first, second], true, []),
+    ).toBe(true);
+  });
+
+  it("does not treat a verified condition as exceptional authorization", () => {
+    const exceptional: AuthorityRule = { ...rule, mode: "exceptional" };
+    expect(
+      evaluateAuthority(exceptional, "operation", "tenant", [first, second], true, []),
+    ).toBe(false);
+  });
+
+  it("rejects a dual rule configured with only one required approval", () => {
+    expect(
+      evaluateAuthority({ ...rule, minimumApprovals: 1 }, "operation", "tenant", [first], true, []),
+    ).toBe(false);
+  });
+});

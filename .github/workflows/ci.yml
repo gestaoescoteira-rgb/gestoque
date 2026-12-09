@@ -65,6 +65,7 @@ jobs:
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/016_authority_condition_basis.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/017_verified_authority_attestations.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/018_bind_reservation_authority_grant.sql
+          docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/019_reservation_scope_relationships.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/tests/authority_requirements.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/tests/authority_condition_basis.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/tests/reservation_authority_evidence.sql

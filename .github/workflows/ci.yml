@@ -62,6 +62,7 @@ jobs:
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/013_reservation_context_scope.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/014_scoped_authority_evidence.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/tests/authority_requirements.sql
+          docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/tests/reservation_authority_evidence.sql
 
       - name: Tests
         run: bun run test

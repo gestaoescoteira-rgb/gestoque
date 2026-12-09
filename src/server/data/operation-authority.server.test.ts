@@ -1,0 +1,82 @@
+import type { Client } from "pg";
+import { describe, expect, it, vi } from "vitest";
+import type { OperationPolicy } from "@/domain/access/operation-policy";
+import type { AuthenticatedTenantContext } from "../services/authenticated-tenant-context-service";
+import { hasPersistedAuthorityInTransaction } from "./operation-authority.server";
+
+const context = {
+  identity: { userId: "actor" },
+  membership: { id: "membership" },
+  tenantId: "tenant",
+} as AuthenticatedTenantContext;
+const policy: OperationPolicy = {
+  operation: "CI-ONLY",
+  profile: "responsavel_estoque",
+  organizationalScope: "E2",
+  dataScope: "S1",
+};
+const resource = { id: "reservation", lineId: "line", quantity: 5 };
+
+describe("Exact reservation authority transaction adapter", () => {
+  it("passes exact resource, quantity and scopes to the evidence reader", async () => {
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({ rows: [{ granted: true }] })
+      .mockResolvedValueOnce({
+        rows: [
+          {
+            rule_id: "rule",
+            mode: "simple",
+            minimum_approvals: 1,
+            requires_condition: false,
+            approver_identity_id: "approver",
+          },
+        ],
+      });
+    const client = { query } as unknown as Client;
+    expect(
+      await hasPersistedAuthorityInTransaction(client, context, policy, "instance", resource, []),
+    ).toBe(true);
+    expect(query).toHaveBeenLastCalledWith(
+      "SELECT * FROM gestoque_stock.read_exact_reservation_authority($1, $2::uuid, $3, $4, $5::numeric, $6, $7)",
+      ["CI-ONLY", "instance", "reservation", "line", "5", "E2", "S1"],
+    );
+  });
+
+  it("rejects invalid quantity before querying", async () => {
+    const query = vi.fn();
+    const client = { query } as unknown as Client;
+    for (const quantity of [0, -1, 1.5, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(
+        await hasPersistedAuthorityInTransaction(
+          client,
+          context,
+          policy,
+          "instance",
+          { ...resource, quantity },
+          [],
+        ),
+      ).toBe(false);
+    }
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it("rejects missing resource evidence", async () => {
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({ rows: [{ granted: true }] })
+      .mockResolvedValueOnce({ rows: [] });
+    expect(
+      await hasPersistedAuthorityInTransaction(
+        { query } as unknown as Client,
+        context,
+        policy,
+        "instance",
+        resource,
+        [],
+      ),
+    ).toBe(false);
+  });
+});

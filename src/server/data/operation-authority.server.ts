@@ -16,19 +16,36 @@ interface AuthorityRow {
  * Internal evidence evaluation, not a complete operation authorization.
  * Caller must resolve resource scope and incompatible identities from locked
  * persisted records. Conditional and exceptional authority remain closed.
- * Database execution privilege remains disabled until resource binding exists.
+ * Database execution privilege remains disabled pending the protected mutation boundary.
  */
 export async function hasPersistedAuthorityInTransaction(
   client: Client,
   context: AuthenticatedTenantContext,
   policy: OperationPolicy,
   operationId: string,
+  reservation: { readonly id: string; readonly lineId: string; readonly quantity: number },
   incompatibleIdentityIds: readonly string[],
 ): Promise<boolean> {
+  if (
+    !reservation.id.trim() ||
+    !reservation.lineId.trim() ||
+    !Number.isSafeInteger(reservation.quantity) ||
+    reservation.quantity <= 0
+  ) {
+    return false;
+  }
   if (!(await hasCurrentOperationGrantInTransaction(client, context, policy))) return false;
   const result = await client.query<AuthorityRow>(
-    "SELECT * FROM gestoque_stock.read_combined_authority_evidence($1, $2::uuid)",
-    [policy.operation, operationId],
+    "SELECT * FROM gestoque_stock.read_exact_reservation_authority($1, $2::uuid, $3, $4, $5::numeric, $6, $7)",
+    [
+      policy.operation,
+      operationId,
+      reservation.id,
+      reservation.lineId,
+      String(reservation.quantity),
+      policy.organizationalScope,
+      policy.dataScope,
+    ],
   );
   const first = result.rows[0];
   if (!first || result.rows.some((row) => row.rule_id !== first.rule_id)) return false;

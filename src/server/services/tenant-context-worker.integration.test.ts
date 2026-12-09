@@ -66,8 +66,8 @@ function requestContext(
   );
 }
 
-async function expectDenied(response: Response) {
-  expect(response.status).toBe(403);
+async function expectDenied(response: Response, status: 400 | 403 | 405 = 403) {
+  expect(response.status).toBe(status);
   expect(response.headers.get("cache-control")).toBe("no-store");
   expect(await response.text()).toBe("");
 }
@@ -110,6 +110,41 @@ describe("Worker tenant context with PostgreSQL", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("rejects other methods and advertises POST without authenticating", async () => {
+    const response = await worker.fetch(
+      new Request(endpoint, { method: "GET", headers: { authorization: actorToken } }),
+      env,
+      undefined,
+    );
+    expect(response.headers.get("allow")).toBe("POST");
+    await expectDenied(response, 405);
+    expect(providerFetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { name: "missing body", body: null, status: 403 },
+    { name: "invalid JSON", body: "{", status: 403 },
+    { name: "missing tenantId even with a Tenant header", body: "{}", status: 400 },
+    { name: "blank tenantId", body: JSON.stringify({ tenantId: "  " }), status: 400 },
+    { name: "non-string tenantId", body: JSON.stringify({ tenantId: 42 }), status: 400 },
+  ] as const)("rejects $name without authenticating", async ({ body, status }) => {
+    const response = await worker.fetch(
+      new Request(endpoint, {
+        method: "POST",
+        headers: {
+          authorization: actorToken,
+          "content-type": "application/json",
+          "x-tenant-id": tenant,
+        },
+        body,
+      }),
+      env,
+      undefined,
+    );
+    await expectDenied(response, status);
+    expect(providerFetch).not.toHaveBeenCalled();
   });
 
   it("returns only the requested context for a verified identity with a current membership", async () => {

@@ -1,0 +1,95 @@
+import { randomUUID } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { Client } from "pg";
+import { hasCurrentOperationGrant } from "./operation-grants.server";
+import { findActiveTenantMembership } from "./tenant-membership-postgres.server";
+import type { OperationPolicy } from "@/domain/access/operation-policy";
+
+const adminUrl = "postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_ci";
+const appUrl = "postgresql://gestoque_app:ci_app_only_password@127.0.0.1:5432/gestoque_ci";
+const env = { HYPERDRIVE: { connectionString: appUrl } };
+const identity = randomUUID();
+const membershipId = randomUUID();
+const profileId = randomUUID();
+const grantId = randomUUID();
+const tenantId = "grant-ci-" + membershipId;
+const policy: OperationPolicy = {
+  operation: "CI-ONLY",
+  profile: "responsavel_estoque",
+  organizationalScope: "E2",
+  dataScope: "S1",
+};
+
+async function query(sql: string, values: unknown[] = [], url = adminUrl) {
+  if (process.env.TEST_DATABASE_URL !== adminUrl) throw new Error("Disposable database required");
+  const client = new Client({ connectionString: url });
+  await client.connect();
+  try {
+    return await client.query(sql, values);
+  } finally {
+    await client.end();
+  }
+}
+
+describe("Explicit operation grants in PostgreSQL", () => {
+  beforeAll(async () => {
+    await query(
+      "INSERT INTO gestoque_stock.tenant_memberships (id, identity_id, tenant_id, status, granted_by_identity_id) VALUES ($1,$2,$3,'active',$2)",
+      [membershipId, identity, tenantId],
+    );
+    await query(
+      "INSERT INTO gestoque_stock.membership_profiles (id,membership_id,profile_code,granted_by_identity_id) VALUES ($1,$2,'responsavel_estoque',$3)",
+      [profileId, membershipId, identity],
+    );
+    await query(
+      "INSERT INTO gestoque_stock.operation_grants (id,membership_profile_id,operation_code,organizational_scope,data_scope,granted_by_identity_id) VALUES ($1,$2,'CI-ONLY','E2','S1',$3)",
+      [grantId, profileId, identity],
+    );
+  });
+
+  afterAll(async () => {
+    if (process.env.TEST_DATABASE_URL !== adminUrl) return;
+    await query("DELETE FROM gestoque_stock.operation_grants WHERE id = $1", [grantId]);
+    await query("DELETE FROM gestoque_stock.membership_profiles WHERE id = $1", [profileId]);
+    await query("DELETE FROM gestoque_stock.tenant_memberships WHERE id = $1", [membershipId]);
+  });
+
+  it("requires an explicit grant matching both independent scopes", async () => {
+    const membership = await findActiveTenantMembership(env, identity, tenantId);
+    const context = { identity: { userId: identity }, membership, tenantId };
+    expect(await hasCurrentOperationGrant(env, context, policy)).toBe(true);
+    for (const denied of [
+      { ...policy, organizationalScope: "E3" },
+      { ...policy, dataScope: "S2" },
+      { ...policy, operation: "CI-MISSING" },
+    ]) {
+      expect(await hasCurrentOperationGrant(env, context, denied)).toBe(false);
+    }
+    expect(
+      await hasCurrentOperationGrant(env, { ...context, tenantId: "other" }, policy),
+    ).toBe(false);
+  });
+
+  it("blocks application writes and direct authority evidence access", async () => {
+    await expect(
+      query("UPDATE gestoque_stock.operation_grants SET revoked_at = now()", [], appUrl),
+    ).rejects.toThrow();
+    await expect(
+      query("SELECT * FROM gestoque_stock.read_authority_evidence($1,$2)", ["CI-ONLY", grantId], appUrl),
+    ).rejects.toThrow();
+  });
+
+  it("denies a revoked grant", async () => {
+    const membership = await findActiveTenantMembership(env, identity, tenantId);
+    await query("UPDATE gestoque_stock.operation_grants SET revoked_at = now() WHERE id = $1", [
+      grantId,
+    ]);
+    expect(
+      await hasCurrentOperationGrant(
+        env,
+        { identity: { userId: identity }, membership, tenantId },
+        policy,
+      ),
+    ).toBe(false);
+  });
+});

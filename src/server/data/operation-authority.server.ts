@@ -15,7 +15,7 @@ interface AuthorityRow {
 /**
  * Internal evidence evaluation, not a complete operation authorization.
  * Caller must resolve resource scope and incompatible identities from locked
- * persisted records. Conditional and exceptional authority remain closed.
+ * persisted records. Exceptional authority remains closed.
  * Database execution privilege remains disabled pending the protected mutation boundary.
  */
 export async function hasPersistedAuthorityInTransaction(
@@ -35,17 +35,18 @@ export async function hasPersistedAuthorityInTransaction(
     return false;
   }
   if (!(await hasCurrentOperationGrantInTransaction(client, context, policy))) return false;
+  const parameters = [
+    policy.operation,
+    operationId,
+    reservation.id,
+    reservation.lineId,
+    String(reservation.quantity),
+    policy.organizationalScope,
+    policy.dataScope,
+  ];
   const result = await client.query<AuthorityRow>(
     "SELECT * FROM gestoque_stock.read_exact_reservation_authority($1, $2::uuid, $3, $4, $5::numeric, $6, $7)",
-    [
-      policy.operation,
-      operationId,
-      reservation.id,
-      reservation.lineId,
-      String(reservation.quantity),
-      policy.organizationalScope,
-      policy.dataScope,
-    ],
+    parameters,
   );
   const first = result.rows[0];
   if (!first || result.rows.some((row) => row.rule_id !== first.rule_id)) return false;
@@ -60,6 +61,28 @@ export async function hasPersistedAuthorityInTransaction(
     });
     if (row.approver_identity_id !== null) identities.add(row.approver_identity_id);
   }
+  if ([...rules.values()].some((rule) => rule.mode === "exceptional")) return false;
+  let conditionVerified = false;
+  if ([...rules.values()].some((rule) => rule.mode === "conditional" || rule.requiresCondition)) {
+    const attestations = await client.query<{
+      rule_id: string;
+      kind: string;
+      verifier_identity_id: string;
+    }>(
+      "SELECT * FROM gestoque_stock.read_verified_authority_attestations($1, $2::uuid, $3, $4, $5::numeric, $6, $7)",
+      parameters,
+    );
+    const excluded = new Set(
+      [...incompatibleIdentityIds, context.identity.userId].map((id) => id.toLowerCase()),
+    );
+    conditionVerified = attestations.rows.some(
+      (row) =>
+        row.rule_id === first.rule_id &&
+        row.kind === "conditional" &&
+        !!row.verifier_identity_id.trim() &&
+        !excluded.has(row.verifier_identity_id.toLowerCase()),
+    );
+  }
   return evaluateCombinedAuthority(
     [...rules.values()],
     operationId,
@@ -70,7 +93,7 @@ export async function hasPersistedAuthorityInTransaction(
       tenantId: context.tenantId,
       authorized: true,
     })),
-    false,
+    conditionVerified,
     incompatibleIdentityIds,
   );
 }

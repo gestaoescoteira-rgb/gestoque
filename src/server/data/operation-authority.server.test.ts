@@ -79,4 +79,40 @@ describe("Exact reservation authority transaction adapter", () => {
       ),
     ).toBe(false);
   });
+  it("requires verified conditional evidence for the same rule and independent verifier", async () => {
+    for (const [rows, expected] of [
+      [[], false],
+      [[{ rule_id: "other", kind: "conditional", verifier_identity_id: "verifier" }], false],
+      [[{ rule_id: "rule", kind: "conditional", verifier_identity_id: "actor" }], false],
+      [[{ rule_id: "rule", kind: "exceptional", verifier_identity_id: "verifier" }], false],
+      [[{ rule_id: "rule", kind: "conditional", verifier_identity_id: "verifier" }], true],
+    ] as const) {
+      const query = vi
+        .fn()
+        .mockResolvedValueOnce({})
+        .mockResolvedValueOnce({ rows: [{ granted: true }] })
+        .mockResolvedValueOnce({
+          rows: [
+            {
+              rule_id: "rule",
+              mode: "conditional",
+              minimum_approvals: 1,
+              requires_condition: true,
+              approver_identity_id: "approver",
+            },
+          ],
+        })
+        .mockResolvedValueOnce({ rows });
+      expect(
+        await hasPersistedAuthorityInTransaction(
+          { query } as unknown as Client,
+          context,
+          policy,
+          "instance",
+          resource,
+          [],
+        ),
+      ).toBe(expected);
+    }
+  });
 });

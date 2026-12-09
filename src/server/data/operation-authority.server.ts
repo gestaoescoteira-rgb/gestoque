@@ -15,7 +15,7 @@ interface AuthorityRow {
 /**
  * Internal evidence evaluation, not a complete operation authorization.
  * Caller must resolve resource scope and incompatible identities from locked
- * persisted records. Exceptional authority remains closed.
+ * persisted records. Both modalities require distinct persisted evidence.
  * Database execution privilege remains disabled pending the protected mutation boundary.
  */
 export async function hasPersistedAuthorityInTransaction(
@@ -61,9 +61,13 @@ export async function hasPersistedAuthorityInTransaction(
     });
     if (row.approver_identity_id !== null) identities.add(row.approver_identity_id);
   }
-  if ([...rules.values()].some((rule) => rule.mode === "exceptional")) return false;
   let conditionVerified = false;
-  if ([...rules.values()].some((rule) => rule.mode === "conditional" || rule.requiresCondition)) {
+  let exceptionVerified = false;
+  if (
+    [...rules.values()].some(
+      (rule) => rule.mode === "conditional" || rule.mode === "exceptional" || rule.requiresCondition,
+    )
+  ) {
     const attestations = await client.query<{
       rule_id: string;
       kind: string;
@@ -75,13 +79,16 @@ export async function hasPersistedAuthorityInTransaction(
     const excluded = new Set(
       [...incompatibleIdentityIds, context.identity.userId].map((id) => id.toLowerCase()),
     );
-    conditionVerified = attestations.rows.some(
-      (row) =>
-        row.rule_id === first.rule_id &&
-        row.kind === "conditional" &&
-        !!row.verifier_identity_id.trim() &&
-        !excluded.has(row.verifier_identity_id.toLowerCase()),
-    );
+    const verified = (kind: string) =>
+      attestations.rows.some(
+        (row) =>
+          row.rule_id === first.rule_id &&
+          row.kind === kind &&
+          !!row.verifier_identity_id.trim() &&
+          !excluded.has(row.verifier_identity_id.toLowerCase()),
+      );
+    conditionVerified = verified("conditional");
+    exceptionVerified = verified("exceptional");
   }
   return evaluateCombinedAuthority(
     [...rules.values()],
@@ -95,5 +102,6 @@ export async function hasPersistedAuthorityInTransaction(
     })),
     conditionVerified,
     incompatibleIdentityIds,
+    exceptionVerified,
   );
 }

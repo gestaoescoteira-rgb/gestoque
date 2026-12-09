@@ -90,6 +90,27 @@ describe("Reservation authority backend with PostgreSQL", () => {
       );
       expect(await check()).toBe(false);
       await client.query("ROLLBACK TO SAVEPOINT evidence");
+      await client.query(
+        "UPDATE gestoque_stock.operation_authority_rules SET mode = 'exceptional' WHERE tenant_id = $1",
+        [context.tenantId],
+      );
+      expect(await check()).toBe(false);
+      await client.query(
+        "UPDATE gestoque_stock.authority_evidence_definitions SET kind = 'exceptional' WHERE tenant_id = $1",
+        [context.tenantId],
+      );
+      expect(await check()).toBe(false);
+      await client.query(
+        "UPDATE gestoque_stock.operation_authority_rules SET requires_condition = false WHERE tenant_id = $1",
+        [context.tenantId],
+      );
+      expect(await check()).toBe(true);
+      await client.query(
+        "UPDATE gestoque_stock.operation_approvals SET revoked_at = now() WHERE tenant_id = $1",
+        [context.tenantId],
+      );
+      expect(await check()).toBe(false);
+      await client.query("ROLLBACK TO SAVEPOINT evidence");
       await client.query("SET LOCAL ROLE gestoque_app");
       await expect(
         hasPersistedAuthorityInTransaction(client, context, policy, instance, resource, []),

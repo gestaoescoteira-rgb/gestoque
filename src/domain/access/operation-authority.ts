@@ -19,6 +19,7 @@ export function evaluateAuthority(
   approvals: readonly VerifiedApproval[],
   conditionVerified: boolean,
   incompatibleIdentityIds: readonly string[],
+  exceptionVerified = false,
 ): boolean {
   if (
     !rule ||
@@ -29,7 +30,7 @@ export function evaluateAuthority(
     !Number.isSafeInteger(rule.minimumApprovals) ||
     rule.minimumApprovals < 1 ||
     (rule.mode === "dual" && rule.minimumApprovals < 2) ||
-    rule.mode === "exceptional" ||
+    (rule.mode === "exceptional" && !exceptionVerified) ||
     ((rule.mode === "conditional" || rule.requiresCondition) && !conditionVerified)
   ) {
     return false;
@@ -61,6 +62,7 @@ export function evaluateCombinedAuthority(
   approvals: readonly VerifiedApproval[],
   conditionVerified: boolean,
   incompatibleIdentityIds: readonly string[],
+  exceptionVerified = false,
 ): boolean {
   return (
     rules.length > 0 &&
@@ -72,6 +74,7 @@ export function evaluateCombinedAuthority(
         approvals,
         conditionVerified,
         incompatibleIdentityIds,
+        exceptionVerified,
       ),
     )
   );

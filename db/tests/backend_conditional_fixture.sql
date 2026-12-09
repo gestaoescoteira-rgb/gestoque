@@ -15,7 +15,7 @@ BEGIN
   INSERT INTO gestoque_stock.membership_profiles(membership_id,profile_code,granted_by_identity_id)
     VALUES(mid,'responsavel_estoque',verifier) RETURNING id INTO pid;
   INSERT INTO gestoque_stock.operation_grants(membership_profile_id,operation_code,organizational_scope,data_scope,granted_by_identity_id)
-    VALUES(pid,'CI-CONTEXT','E1','S1',verifier) RETURNING id INTO gid;
+    VALUES(pid,'CI-CONTEXT','E3','S3',verifier) RETURNING id INTO gid;
   INSERT INTO gestoque_stock.reservation_grant_resources VALUES(gid,'ci-backend-authority','r','l');
   INSERT INTO gestoque_stock.authority_evidence_definitions(rule_id,tenant_id,operation_code,kind,institutional_reference,version,configured_by_identity_id)
     VALUES(rid,'ci-backend-authority','CI-CONTEXT','conditional','CI fixture only',1,verifier) RETURNING id INTO did;

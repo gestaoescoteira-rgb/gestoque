@@ -9,8 +9,8 @@ const adminUrl = "postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_
 const policy: OperationPolicy = {
   operation: "CI-CONTEXT",
   profile: "responsavel_estoque",
-  organizationalScope: "E1",
-  dataScope: "S1",
+  organizationalScope: "E3",
+  dataScope: "S3",
 };
 
 describe("Reservation authority backend with PostgreSQL", () => {
@@ -62,6 +62,129 @@ describe("Reservation authority backend with PostgreSQL", () => {
           [],
         ),
       ).toBe(false);
+      await client.query("SAVEPOINT scope_evidence");
+      // Identical reservation, line and operation IDs in a second Tenant cannot satisfy this membership.
+      await client.query(
+        readFileSync("db/tests/backend_authority_fixture.sql", "utf8").replaceAll(
+          "ci-backend-authority",
+          "ci-backend-authority-other",
+        ),
+      );
+      expect(
+        await hasPersistedAuthorityInTransaction(
+          client,
+          { ...context, tenantId: "ci-backend-authority-other" },
+          policy,
+          instance,
+          resource,
+          [],
+        ),
+      ).toBe(false);
+      await client.query("ROLLBACK TO SAVEPOINT scope_evidence");
+
+      const evaluateScope = (requestedPolicy = policy) =>
+        hasPersistedAuthorityInTransaction(
+          client,
+          context,
+          requestedPolicy,
+          instance,
+          resource,
+          [],
+        );
+      for (const validity of [
+        { from: "-2 hours", until: "-1 hour", authorized: false },
+        { from: "1 hour", until: "2 hours", authorized: false },
+        { from: "0 seconds", until: "0 seconds", authorized: true },
+      ]) {
+        await client.query(
+          `UPDATE gestoque_stock.tenant_memberships
+           SET valid_from = now() + $2::interval, valid_until = now() + $3::interval
+           WHERE id = $1`,
+          [context.membership.id, validity.from, validity.until],
+        );
+        expect(await evaluateScope()).toBe(validity.authorized);
+        await client.query("ROLLBACK TO SAVEPOINT scope_evidence");
+      }
+      expect(
+        await hasPersistedAuthorityInTransaction(
+          client,
+          context,
+          policy,
+          "33333333-3333-4333-8333-333333333333",
+          resource,
+          [],
+        ),
+      ).toBe(false);
+      expect(await evaluateScope({ ...policy, operation: "CI-OTHER" })).toBe(false);
+      await client.query(
+        "UPDATE gestoque_stock.tenant_memberships SET status = 'inactive' WHERE id = $1",
+        [context.membership.id],
+      );
+      expect(await evaluateScope()).toBe(false);
+      await client.query("ROLLBACK TO SAVEPOINT scope_evidence");
+      await client.query(
+        "DELETE FROM gestoque_stock.reservation_grant_resources WHERE tenant_id = $1",
+        [context.tenantId],
+      );
+      expect(await evaluateScope()).toBe(false);
+      await client.query("ROLLBACK TO SAVEPOINT scope_evidence");
+
+      for (const unsupported of [
+        { ...policy, organizationalScope: "E0" },
+        { ...policy, organizationalScope: "E1" },
+        { ...policy, organizationalScope: "E2" },
+        { ...policy, dataScope: "S0" },
+        { ...policy, dataScope: "S1" },
+      ] satisfies OperationPolicy[]) {
+        await client.query(
+          `UPDATE gestoque_stock.operation_grants g
+           SET organizational_scope = $2, data_scope = $3
+           FROM gestoque_stock.membership_profiles p
+           JOIN gestoque_stock.tenant_memberships m ON m.id = p.membership_id
+           WHERE g.membership_profile_id = p.id AND m.tenant_id = $1`,
+          [context.tenantId, unsupported.organizationalScope, unsupported.dataScope],
+        );
+        const unsupportedInstance = "22222222-2222-4222-8222-222222222222";
+        await client.query(
+          `INSERT INTO gestoque_stock.reservation_authority_contexts
+             (tenant_id, operation_code, operation_instance_id, reservation_id, line_id,
+              expected_status, expected_event_sequence, requested_quantity, organizational_scope, data_scope)
+           SELECT tenant_id, operation_code, $3, reservation_id, line_id, expected_status,
+                  expected_event_sequence, requested_quantity, $4, $5
+           FROM gestoque_stock.reservation_authority_contexts
+           WHERE tenant_id = $1 AND operation_instance_id = $2`,
+          [
+            context.tenantId,
+            instance,
+            unsupportedInstance,
+            unsupported.organizationalScope,
+            unsupported.dataScope,
+          ],
+        );
+        await client.query(
+          `INSERT INTO gestoque_stock.operation_approvals
+             (rule_id, tenant_id, operation_code, operation_instance_id, approver_identity_id,
+              grant_id, reservation_context_instance_id)
+           SELECT rule_id, tenant_id, operation_code, $3, approver_identity_id, grant_id, $3
+           FROM gestoque_stock.operation_approvals
+           WHERE tenant_id = $1 AND operation_instance_id = $2`,
+          [context.tenantId, instance, unsupportedInstance],
+        );
+        // Matching stored codes cannot establish the missing relationship.
+        expect(
+          await hasPersistedAuthorityInTransaction(
+            client,
+            context,
+            unsupported,
+            unsupportedInstance,
+            resource,
+            [],
+          ),
+        ).toBe(false);
+        await client.query("ROLLBACK TO SAVEPOINT scope_evidence");
+      }
+      expect(await evaluateScope()).toBe(true);
+
       await client.query("SAVEPOINT actor_grant");
       // A current grant for the requested profile plus a line assignment for another profile.
       await client.query(

@@ -12,9 +12,10 @@ const context = {
 const policy: OperationPolicy = {
   operation: "CI-ONLY",
   profile: "responsavel_estoque",
-  organizationalScope: "E2",
-  dataScope: "S1",
+  organizationalScope: "E3",
+  dataScope: "S3",
 };
+const resolvedScopes = { organizationalScope: "E3", dataScope: "S3" };
 const resource = { id: "reservation", lineId: "line", quantity: 5 };
 
 describe("Exact reservation authority transaction adapter", () => {
@@ -22,6 +23,7 @@ describe("Exact reservation authority transaction adapter", () => {
     const query = vi
       .fn()
       .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({ rows: [resolvedScopes] })
       .mockResolvedValueOnce({
         rows: [
           {
@@ -45,8 +47,8 @@ describe("Exact reservation authority transaction adapter", () => {
         "reservation",
         "line",
         "5",
-        "E2",
-        "S1",
+        "E3",
+        "S3",
         "membership",
         "responsavel_estoque",
       ],
@@ -95,6 +97,7 @@ describe("Exact reservation authority transaction adapter", () => {
       const query = vi
         .fn()
         .mockResolvedValueOnce({})
+        .mockResolvedValueOnce({ rows: [resolvedScopes] })
         .mockResolvedValueOnce({
           rows: [
             {

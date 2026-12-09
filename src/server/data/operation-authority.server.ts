@@ -14,8 +14,8 @@ interface AuthorityRow {
 
 /**
  * Internal evidence evaluation, not a complete operation authorization.
- * Caller must resolve resource scope and incompatible identities from locked
- * persisted records. Both modalities require distinct persisted evidence.
+ * Caller supplies incompatible identities from locked persisted records.
+ * The resource, authority context and matching grant are locked in the caller's transaction.
  * Database execution privilege remains disabled pending the protected mutation boundary.
  */
 export async function hasPersistedAuthorityInTransaction(
@@ -35,14 +35,64 @@ export async function hasPersistedAuthorityInTransaction(
     return false;
   }
   await setOperationGrantContext(client, context);
+  // The active Tenant membership supports E3. S3 also requires an explicit
+  // assignment for this operation and line under the same current grant.
+  const scopeResult = await client.query<
+    Pick<OperationPolicy, "organizationalScope" | "dataScope">
+  >(
+    `SELECT g.organizational_scope AS "organizationalScope", g.data_scope AS "dataScope"
+     FROM gestoque_stock.reservation_authority_contexts c
+     JOIN gestoque_stock.stock_reservations r
+       ON r.tenant_id = c.tenant_id AND r.id = c.reservation_id
+     JOIN gestoque_stock.stock_reservation_lines l
+       ON l.tenant_id = r.tenant_id AND l.reservation_id = r.id AND l.line_id = c.line_id
+     JOIN gestoque_stock.reservation_grant_resources x
+       ON x.tenant_id = l.tenant_id AND x.reservation_id = l.reservation_id AND x.line_id = l.line_id
+     JOIN gestoque_stock.operation_grants g
+       ON g.id = x.grant_id AND g.operation_code = c.operation_code
+       AND g.organizational_scope = c.organizational_scope AND g.data_scope = c.data_scope
+     JOIN gestoque_stock.membership_profiles p ON p.id = g.membership_profile_id
+     JOIN gestoque_stock.tenant_memberships m ON m.id = p.membership_id AND m.tenant_id = c.tenant_id
+     WHERE c.tenant_id = $1 AND c.reservation_id = $2 AND c.line_id = $3
+       AND m.id = $4::uuid AND m.identity_id = $5::uuid AND m.status = 'active'
+       AND (m.valid_from IS NULL OR m.valid_from <= now())
+       AND (m.valid_until IS NULL OR m.valid_until >= now())
+       AND c.operation_code = $6 AND c.operation_instance_id = $7::uuid
+       AND c.requested_quantity = $8::numeric AND p.profile_code = $9
+       AND p.revoked_at IS NULL AND p.created_at <= now()
+       AND g.revoked_at IS NULL AND g.valid_from <= now()
+       AND (g.valid_until IS NULL OR g.valid_until >= now())
+       AND g.organizational_scope = 'E3' AND g.data_scope = 'S3'
+     FOR UPDATE OF r, l
+     FOR SHARE OF c, x, g, p, m`,
+    [
+      context.tenantId,
+      reservation.id,
+      reservation.lineId,
+      context.membership.id,
+      context.identity.userId,
+      policy.operation,
+      operationId,
+      reservation.quantity,
+      policy.profile,
+    ],
+  );
+  const scopes = scopeResult.rows[0];
+  if (
+    !scopes ||
+    scopes.organizationalScope !== policy.organizationalScope ||
+    scopes.dataScope !== policy.dataScope
+  ) {
+    return false;
+  }
   const parameters = [
     policy.operation,
     operationId,
     reservation.id,
     reservation.lineId,
     String(reservation.quantity),
-    policy.organizationalScope,
-    policy.dataScope,
+    scopes.organizationalScope,
+    scopes.dataScope,
     context.membership.id,
     policy.profile,
   ];

@@ -48,48 +48,50 @@ Foram disponibilizados modelos institucionais para [Registro de Mudança](https:
 - [ ] IV — Matriz de Requisitos (requisito → regra → entidade → processo → estado → permissão → teste)
 - [ ] V — Backlog da F1 em tarefas controladas
 
-## Atualização de acompanhamento da F1 — 2026-12-04
+## Atualização de acompanhamento da F1 — 2026-12-09
 
-Esta seção registra o avanço documental e técnico conhecido até esta data. É um espelho executivo subordinado ao Roadmap Mestre, ao backlog controlado e às decisões aprovadas. Não altera critérios de gate nem declara homologação.
+Este acompanhamento registra a situação da branch de desenvolvimento `f1/auth-profiles-permissions` no commit `3443e4ca2b19eb61b8ae6d4f3965eca64bb9d91f`. O Roadmap Mestre, o backlog controlado e as decisões aprovadas mantêm sua autoridade. O Gate F1 segue sem homologação pelo proprietário.
 
 ### F1.1 — Multi-tenancy e estrutura Tenant
-- Estrutura de domínio Tenant, contexto tipado e serviços de consulta implementados no repositório de desenvolvimento.
-- Adaptador de dados em memória e adaptador com escopo Tenant explícito implementados como fundação técnica.
-- Dois Tenants demonstrativos disponíveis.
-- Limite: os mecanismos atuais são simulações de desenvolvimento; não comprovam isolamento G0 real, persistência durável ou autorização de produção.
+- O domínio Tenant e a seleção demonstrativa continuam disponíveis com dados fictícios. O contexto autenticado tem um caminho separado no servidor e exige vínculo ativo e vigente com o Tenant solicitado.
+- O repositório contém adaptadores PostgreSQL para vínculos Tenant, reservas e saldos de estoque. Há testes integrados de isolamento e recusa de acesso cruzado nos caminhos implementados. A comprovação se limita aos cenários e ao ambiente de testes.
 
 ### F1.4 — Identidade e vínculos
-- Estruturas simuladas de identidade, vínculo e contexto Tenant implementadas no backend de desenvolvimento.
-- Resolução simulada valida identidade ativa, vínculo correspondente, situação e vigência, com recusa de ausência ou ambiguidade.
-- Limite: não há autenticação, sessão, concessão/revogação operacional, autorização real ou fluxo completo de ciclo de vida de usuário.
+- O Worker encaminha `POST /api/tenant-context` ao serviço de contexto autenticado. O backend valida um token Bearer com Supabase Auth e consulta o vínculo da identidade no PostgreSQL. O cliente solicita o Tenant e o servidor determina se o vínculo permite estabelecer esse contexto.
+- A integração cobre validação do token e resolução de vínculo. O ciclo completo de usuários, convites, recuperação, gestão de sessões e fluxos institucionais de concessão/revogação permanece pendente.
 
 ### F1.5 — Perfis, permissões e escopos
-- PROP-F1-001 v0.2 publicada como proposta de trabalho.
-- PROP-F1-002 v1.0 publicada para harmonizar E0–E4 (escopo organizacional/relacional) e S0–S4 (escopo de dados), sem equivalência automática.
-- MAT-036 revisão de trabalho v1.6 publicada; MAT-036 mestre v0.1 preservada.
-- CDF1-M1-001 v0.1 publicado como inventário preliminar de 30 operações de identidade e acesso.
-- PEN-009 resolvida conceitualmente (DEC-F1-004); PEN-010 e PEN-011 permanecem abertas. PEN-002 e PEN-003 também permanecem pendentes.
-- Limite: os documentos publicados não congelam a matriz definitiva e não autorizam implementação de autorização real ou simulada. Nenhuma permissão ou escopo definitivo foi atribuído.
+- O catálogo ordinário foi aprovado pela DEC-F1-004 (PEN-009). O backend tem persistência de perfis por vínculo e concessões explícitas por operação e par E/S, com verificações de vigência e revogação. PEN-002, PEN-003, PEN-010 e PEN-011 permanecem abertas.
+- PROP-F1-001 v0.3 e PROP-F1-002 v1.0 orientam o trabalho. A MAT-036 mestre v0.1 está preservada e a revisão de trabalho v1.6 permanece em validação. O CDF1-M1-001 v0.1 registra o inventário preliminar de 30 operações de identidade e acesso.
+- **F1-AUTH-04, Etapa 01** — rodada técnica encerrada no limite comprovado. E3/S3 exige uma concessão vigente e não revogada, vinculada à exata linha de reserva. Os demais escopos relacionais seguem bloqueados sem fonte institucional vigente. A persistência auxiliar e os testes com fixtures demonstram os controles de evidência em Desenvolvimento.
+- **F1-AUTH-04, Etapa 02** — a avaliação interna de alçadas já usa aprovações e atestações persistidas no mesmo snapshot PostgreSQL. AT-02-006 e os demais critérios ainda dependem, conforme o caso, da definição da transição protegida, do ponto de efetivação e de consumo atômico, das alçadas, condições e identidades incompatíveis aplicáveis. `requireOperationAuthorization()` continua negando operações.
+- **Dependências** — F2 para Associado, Grupo/Seção, vínculos e responsabilidades. F4 para Pedido, Item, Solicitante e titularidade. PEN-010/PEN-011 para a definição aplicável por operação, inclusive a necessidade operacional S2 quando ainda não aprovada. [Critérios técnicos da Etapa 02](docs/especificacao/F1-AUTH-04_ETAPA-02_CRITERIOS_DE_FECHAMENTO.md).
 
-### Estado das demais entregas F1
-- F1.2 Root: não iniciada; decisões e especificação próprias necessárias.
-- F1.3 Break-Glass: não iniciada; PEN-001 permanece bloqueadora da definição técnica.
-- F1.6 Auditoria: não iniciada como entrega funcional; requisitos de proteção e retenção permanecem sujeitos à PEN-003.
-- F1.7 Segurança de acesso: validação transversal ainda não realizada; simulações não satisfazem G0.
-- Gate F1: não homologado. F2 não está autorizada.
+### Estado das demais entregas e incrementos independentes
+- **F1.1** — IMPL-004 e IMPL-005 permitem ampliar a comprovação de contexto e isolamento nos caminhos existentes, conforme DEC-F1-003. O recorte executável usa a identidade validada e os vínculos já persistidos.
+- **F1.2 Root** — sem implementação funcional comprovada. IMPL-006/007 definem identidade e contexto próprios. Fluxos que dependam de poderes ou da relação entre proprietário e Root aguardam a definição aplicável.
+- **F1.3 Break-Glass** — sem incremento funcional independente enquanto PEN-001 estiver aberta.
+- **F1.4 Usuários** — IMPL-008 e DEC-F1-003 permitem validar a composição do token e do vínculo já implementados. Os demais fluxos dependem das especificações e autorizações aplicáveis ao ciclo de acesso.
+- **F1.5 Perfis e permissões** — a validação interna do catálogo, dos vínculos e das concessões já implementados pode prosseguir. A integração operacional segue condicionada às definições por operação em PEN-010/PEN-011 e à segregação aplicável.
+- **F1.6 Auditoria** — IMPL-012 exige autoria, Tenant, entidade, ação, resultado e histórico. Eventos técnicos de estoque já existem. A entrega funcional de auditoria G0 permanece pendente, incluindo a proteção e a retenção sujeitas à PEN-003.
+- **F1.7 Segurança de acesso** — a CI já exercita controles de autenticação, contexto, escopo e isolamento em cenários técnicos. IMPL-076 prevê a validação transversal completa, que permanece pendente.
+- **Gate F1** — não homologado. F2 e os gates seguintes permanecem fechados.
+
+### Próxima entrega executável
+- **F1.7 / IMPL-076, com evidência para F1.1 / IMPL-005** — testar de ponta a ponta a rota existente `POST /api/tenant-context`, da entrada no Worker até a consulta de vínculo no PostgreSQL descartável. Cobrir um vínculo válido e a recusa de Tenant alheio ou vínculo inativo/expirado. Controlar a resposta do provedor de identidade no teste, sem credenciais reais. Hoje o handler HTTP e a persistência são testados separadamente.
+- **Requisito e autorização** — DEC-F1-003, §§ 4–6, define validação no servidor e recusa por vínculo inválido ou Tenant divergente. BACKLOG-F1-001, §§ 5.2, 6.2 e 10, prevê segurança e isolamento reproduzíveis. DEC-F0-003, §§ 4–5, autoriza implementação e testes da F1 nos limites aprovados. Esse incremento usa os componentes existentes e independe de F2, F4 e da abertura de permissões operacionais. [DEC-F1-003](docs/especificacao/DEC-F1-003_CONTRATO_INSTITUCIONAL_DE_VINCULO_E_CONTEXTO_TENANT.md) · [Backlog Controlado F1](docs/governanca/BACKLOG_CONTROLADO_F1_FUNDACAO_DA_PLATAFORMA.md) · [DEC-F0-003](docs/especificacao/DEC-F0-003_AUTORIZACAO_EXCEPCIONAL_DE_ABERTURA_DA_F1.md).
 
 ### Registro técnico e validação
-- Código e testes escritos estão no repositório de desenvolvimento; os testes ainda não foram executados.
-- Lint e build não foram executados.
-- Revisão estática não equivale a teste, build, homologação ou evidência de segurança.
-- Sincronização atual com Lovable deve ser confirmada separadamente; commits no GitHub não equivalem a publicação.
-- Supabase permanece adiado, conforme diretriz aprovada; o banco de desenvolvimento continua fictício/em memória.
+- **Base técnica** — [commit 3443e4ca2b19eb61b8ae6d4f3965eca64bb9d91f](https://github.com/gestaoescoteira-rgb/gestoque/commit/3443e4ca2b19eb61b8ae6d4f3965eca64bb9d91f), [CI nº 245 aprovada](https://github.com/gestaoescoteira-rgb/gestoque/actions/runs/48429380832). A validação registrou 186 testes Vitest em 29 arquivos, 22 migrations e três scripts SQL em PostgreSQL descartável, além de lint e build. A CI também aprovou o preview do Worker e o empacotamento Wrangler em modo de simulação.
+- **TypeScript** — a verificação local da base manteve 48 diagnósticos preexistentes, com zero diagnósticos novos.
+- **Persistência e autenticação** — PostgreSQL descartável executa migrations e testes com dados controlados. Supabase Auth é o adaptador presente no código de autenticação. A diretriz institucional para a integração com banco real segue a DEC-F1-001 e as autorizações aplicáveis. A CI nº 245 comprova a execução de teste em banco descartável.
+- **Ambientes** — a sincronização com Lovable e a versão efetivamente publicada em Produção requerem evidência própria. A CI e o preview demonstram validação técnica. A homologação operacional permanece sob responsabilidade do proprietário.
 
 ## Fases seguintes
 
 | Fase | Entrega | Depende de | Marco | Situação |
 | --- | --- | --- | --- | --- |
-| F1 | Fundação: Tenant, Root, break-glass, usuários, perfis/permissões/escopo, auditoria, segurança de acesso | F0 — dispensa excepcional DEC-F0-003 | M1 Plataforma Segura | Em desenvolvimento; base Tenant e contexto simulado implementados; M1 em detalhamento documental |
+| F1 | Fundação: Tenant, Root, break-glass, usuários, perfis/permissões/escopo, auditoria, segurança de acesso | F0 — dispensa excepcional DEC-F0-003 | M1 Plataforma Segura | Em desenvolvimento; contexto autenticado e persistência PostgreSQL verificados em testes; autorização operacional bloqueada; Gate F1 sem homologação |
 | F2 | Cadastros: associados, vínculos, responsabilidade financeira, seções/ramos, configurações do Tenant | F1 | M2 Base Operacional | Não iniciada |
 | F3 | Catálogo, preços, aquisições, estoque, Custo Médio, inventário inicial | F2 | M2 Base Operacional | Não iniciada |
 | F4 | Loja e pedidos: pedido multiassociado, aprovação parcial, estados do item, reposição, cancelamento | F3 | M3 Loja Funcional | Não iniciada |

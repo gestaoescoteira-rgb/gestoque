@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client } from "pg";
-import { hasCurrentOperationGrant } from "./operation-grants.server";
+import {
+  hasCurrentOperationGrant,
+  hasCurrentOperationGrantInTransaction,
+} from "./operation-grants.server";
+import { withPostgresTransaction } from "./postgres-transaction.server";
 import { findActiveTenantMembership } from "./tenant-membership-postgres.server";
 import type { OperationPolicy } from "@/domain/access/operation-policy";
 
@@ -68,6 +72,24 @@ describe("Explicit operation grants in PostgreSQL", () => {
     expect(await hasCurrentOperationGrant(env, { ...context, tenantId: "other" }, policy)).toBe(
       false,
     );
+  });
+
+  it("verifies grants inside the operation transaction and clears context on commit", async () => {
+    const membership = await findActiveTenantMembership(env, identity, tenantId);
+    const context = { identity: { userId: identity }, membership, tenantId };
+    await withPostgresTransaction(env, async (client) => {
+      expect(await hasCurrentOperationGrantInTransaction(client, context, policy)).toBe(true);
+      expect(
+        await hasCurrentOperationGrantInTransaction(client, context, {
+          ...policy,
+          dataScope: "S2",
+        }),
+      ).toBe(false);
+    });
+    await withPostgresTransaction(env, async (client) => {
+      const result = await client.query("SELECT id FROM gestoque_stock.operation_grants");
+      expect(result.rows).toHaveLength(0);
+    });
   });
 
   it("blocks application writes and direct authority evidence access", async () => {

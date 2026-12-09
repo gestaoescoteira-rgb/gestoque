@@ -52,3 +52,27 @@ export function evaluateAuthority(
   }
   return identities.size >= rule.minimumApprovals;
 }
+
+/** All applicable requirements must pass; an empty set never grants authority. */
+export function evaluateCombinedAuthority(
+  rules: readonly AuthorityRule[],
+  operationId: string,
+  tenantId: string,
+  approvals: readonly VerifiedApproval[],
+  conditionVerified: boolean,
+  incompatibleIdentityIds: readonly string[],
+): boolean {
+  return (
+    rules.length > 0 &&
+    rules.every((rule) =>
+      evaluateAuthority(
+        rule,
+        operationId,
+        tenantId,
+        approvals,
+        conditionVerified,
+        incompatibleIdentityIds,
+      ),
+    )
+  );
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   evaluateAuthority,
+  evaluateCombinedAuthority,
   type AuthorityRule,
   type VerifiedApproval,
 } from "./operation-authority";
@@ -64,5 +65,26 @@ describe("authority fail-closed boundaries", () => {
     expect(
       evaluateAuthority({ ...rule, minimumApprovals: 1 }, "operation", "tenant", [first], true, []),
     ).toBe(false);
+  });
+});
+
+describe("combined authority requirements", () => {
+  const conditional: AuthorityRule = {
+    mode: "conditional",
+    minimumApprovals: 1,
+    requiresCondition: true,
+  };
+  const check = (rules: AuthorityRule[], approvals: VerifiedApproval[], verified: boolean) =>
+    evaluateCombinedAuthority(rules, "operation", "tenant", approvals, verified, []);
+
+  it("requires every applicable rule rather than any single rule", () => {
+    expect(check([rule, conditional], [first, second], true)).toBe(true);
+    expect(check([rule, conditional], [first, second], false)).toBe(false);
+    expect(check([rule, conditional], [first], true)).toBe(false);
+  });
+
+  it("rejects empty requirements and unsupported exceptional combinations", () => {
+    expect(check([], [first, second], true)).toBe(false);
+    expect(check([rule, { ...rule, mode: "exceptional" }], [first, second], true)).toBe(false);
   });
 });

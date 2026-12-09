@@ -11,6 +11,7 @@ import {
   type InstitutionalReservationItemSource,
   type InstitutionalReservationRelationshipSource,
   type LockedReservationRelationshipEvidence,
+  type OperationalDataNeedKey,
 } from "./reservation-scope-relationships.server";
 
 const adminUrl = "postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_ci";
@@ -26,25 +27,32 @@ const link = {
 function itemSource(itemId: string): InstitutionalReservationItemSource {
   return {
     async findReservationItem(client, key) {
-      const result = await client.query<{ id: string }>(
-        `SELECT id FROM gestoque_stock.scope_order_items
+      const result = await client.query<{ id: string; tenant_id: string; order_id: string }>(
+        `SELECT id, tenant_id, order_id FROM gestoque_stock.scope_order_items
          WHERE tenant_id = $1 AND order_id = $2 AND id = $3 FOR SHARE`,
         [key.tenantId, key.orderId, itemId],
       );
-      return result.rows[0]?.id ?? null;
+      const item = result.rows[0];
+      return item
+        ? { ...key, tenantId: item.tenant_id, orderId: item.order_id, itemId: item.id }
+        : null;
     },
   };
 }
 
 const needSource: InstitutionalOperationalNeedSource = {
   async lockOperationalDataNeed(client, key) {
-    const result = await client.query<{
-      reference: string;
-      validFrom: string;
-      validUntil: string | null;
-      revokedAt: string | null;
-    }>(
-      `SELECT reference, valid_from::text AS "validFrom", valid_until::text AS "validUntil",
+    const result = await client.query<
+      {
+        reference: string;
+        validFrom: string;
+        validUntil: string | null;
+        revokedAt: string | null;
+      } & OperationalDataNeedKey
+    >(
+      `SELECT tenant_id AS "tenantId", reservation_id AS "reservationId", line_id AS "lineId",
+              operation_code AS operation, instance_id AS "operationId", grant_id AS "grantId",
+              reference, valid_from::text AS "validFrom", valid_until::text AS "validUntil",
               revoked_at::text AS "revokedAt"
        FROM fixture_need_source
        WHERE (tenant_id, operation_code, instance_id, grant_id, reservation_id, line_id) =
@@ -58,18 +66,23 @@ const needSource: InstitutionalOperationalNeedSource = {
 const fixtureRelationships: InstitutionalReservationRelationshipSource = {
   async lockReservationRelationships(client, key) {
     const result = await client.query<LockedReservationRelationshipEvidence>(
-      `SELECT x.order_id AS "orderId", x.order_item_id AS "orderItemId",
+      `SELECT x.tenant_id AS "tenantId", x.reservation_id AS "reservationId", x.line_id AS "lineId",
+              $4::uuid AS "membershipId", x.order_id AS "orderId", x.order_item_id AS "orderItemId",
               o.requester_membership_id AS "requesterMembershipId",
               o.owner_membership_id AS "ownerMembershipId", a.id AS "associateId",
               a.group_id AS "groupId", a.section_id AS "sectionId",
-              ARRAY(SELECT v.id FROM gestoque_stock.scope_associate_relationships v
+              to_jsonb(ARRAY(SELECT jsonb_build_object(
+                'id', v.id, 'validFrom', v.valid_from, 'validUntil', v.valid_until, 'revokedAt', v.revoked_at
+              ) FROM gestoque_stock.scope_associate_relationships v
                 WHERE v.tenant_id = x.tenant_id AND v.membership_id = $4
                   AND v.associate_id = a.id
-                FOR SHARE) AS "associateRelationshipIds",
-              ARRAY(SELECT v.id FROM gestoque_stock.scope_organization_responsibilities v
+                FOR SHARE)) AS "associateRelationships",
+              to_jsonb(ARRAY(SELECT jsonb_build_object(
+                'id', v.id, 'validFrom', v.valid_from, 'validUntil', v.valid_until, 'revokedAt', v.revoked_at
+              ) FROM gestoque_stock.scope_organization_responsibilities v
                 WHERE v.tenant_id = x.tenant_id AND v.membership_id = $4
                   AND v.group_id = a.group_id
-                FOR SHARE) AS "organizationResponsibilityIds"
+                FOR SHARE)) AS "organizationResponsibilities"
        FROM gestoque_stock.reservation_line_order_items x
        JOIN gestoque_stock.scope_order_items i
          ON (i.tenant_id, i.order_id, i.id) = (x.tenant_id, x.order_id, x.order_item_id)
@@ -195,6 +208,31 @@ describe("Persisted reservation relationships", () => {
           expect(await persistOperationalDataNeedInTransaction(client, key, needSource)).toBe(true);
         }
         expect(await evaluate()).toBe(tenantOnly);
+        const wrongGrantSource: InstitutionalOperationalNeedSource = {
+          async lockOperationalDataNeed(connection, requested) {
+            const decision = await needSource.lockOperationalDataNeed(connection, requested);
+            return decision
+              ? { ...decision, grantId: "22222222-2222-4222-8222-222222222222" }
+              : null;
+          },
+        };
+        expect(await persistOperationalDataNeedInTransaction(client, key, wrongGrantSource)).toBe(
+          false,
+        );
+        expect(
+          await hasPersistedAuthorityInTransaction(
+            client,
+            context,
+            policy,
+            instance,
+            resource,
+            [],
+            {
+              operationalNeeds: wrongGrantSource,
+              relationships: fixtureRelationships,
+            },
+          ),
+        ).toBe(false);
         if (needWriter) {
           await needWriter.query("SET lock_timeout = '150ms'");
           await expect(
@@ -241,6 +279,15 @@ describe("Persisted reservation relationships", () => {
         `INSERT INTO gestoque_stock.scope_order_items VALUES
            ($1, 'o', 'item', 'associate'), ($1, 'o', 'other-item', 'other-associate')`,
         [tenant],
+      );
+      const wrongTenantItem: InstitutionalReservationItemSource = {
+        async findReservationItem(connection, key) {
+          const item = await itemSource("item").findReservationItem(connection, key);
+          return item ? { ...item, tenantId: "ci-other-tenant" } : null;
+        },
+      };
+      expect(await bindReservationOrderItemInTransaction(client, link, wrongTenantItem)).toBe(
+        false,
       );
       expect(await bindReservationOrderItemInTransaction(client, link, itemSource("item"))).toBe(
         true,
@@ -303,7 +350,12 @@ describe("Persisted reservation relationships", () => {
             if (!facts) return null;
             return dataScope === "S1"
               ? { ...facts, ownerMembershipId: actor.approver_id }
-              : { ...facts, organizationResponsibilityIds: [] };
+              : {
+                  ...facts,
+                  organizationResponsibilities: facts.organizationResponsibilities.map(
+                    (responsibility) => ({ ...responsibility, revokedAt: "2020-01-01T00:00:00Z" }),
+                  ),
+                };
           },
         };
         expect(

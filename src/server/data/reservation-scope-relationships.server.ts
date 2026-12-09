@@ -6,12 +6,20 @@ interface ReservationLineKey {
   readonly lineId: string;
 }
 
+interface ReservationItemKey extends ReservationLineKey {
+  readonly orderId: string;
+}
+
+interface InstitutionalReservationItem extends ReservationItemKey {
+  readonly itemId: string;
+}
+
 /** Implemented by the authoritative order repository, inside the caller's transaction. */
 export interface InstitutionalReservationItemSource {
   findReservationItem(
     client: Client,
-    key: ReservationLineKey & { readonly orderId: string },
-  ): Promise<string | null>;
+    key: ReservationItemKey,
+  ): Promise<InstitutionalReservationItem | null>;
 }
 
 /** Uses the reservation's stored order and the authoritative Item source. */
@@ -31,14 +39,23 @@ export async function bindReservationOrderItemInTransaction(
   );
   const orderId = reservation.rows[0]?.order_id;
   if (orderId === undefined) return false;
-  const itemId = await source.findReservationItem(client, { ...line, orderId });
-  if (itemId === null || !itemId.trim()) return false;
+  const item = await source.findReservationItem(client, { ...line, orderId });
+  if (
+    !item ||
+    item.tenantId !== line.tenantId ||
+    item.reservationId !== line.reservationId ||
+    item.lineId !== line.lineId ||
+    item.orderId !== orderId ||
+    !item.itemId.trim()
+  ) {
+    return false;
+  }
   await client.query(
     `INSERT INTO gestoque_stock.reservation_line_order_items
        (tenant_id, reservation_id, line_id, order_id, order_item_id)
      VALUES ($1, $2, $3, $4, $5)
      ON CONFLICT (tenant_id, reservation_id, line_id) DO NOTHING`,
-    [...key, orderId, itemId],
+    [...key, orderId, item.itemId],
   );
   const result = await client.query<{ order_id: string; order_item_id: string }>(
     `SELECT order_id, order_item_id FROM gestoque_stock.reservation_line_order_items
@@ -47,7 +64,7 @@ export async function bindReservationOrderItemInTransaction(
     key,
   );
   const persisted = result.rows[0];
-  return persisted?.order_id === orderId && persisted?.order_item_id === itemId;
+  return persisted?.order_id === orderId && persisted?.order_item_id === item.itemId;
 }
 
 export interface OperationalDataNeedKey extends ReservationLineKey {
@@ -56,11 +73,14 @@ export interface OperationalDataNeedKey extends ReservationLineKey {
   readonly grantId: string;
 }
 
-interface InstitutionalOperationalNeed {
-  readonly reference: string;
+interface InstitutionalValidity {
   readonly validFrom: string;
   readonly validUntil: string | null;
   readonly revokedAt: string | null;
+}
+
+interface InstitutionalOperationalNeed extends OperationalDataNeedKey, InstitutionalValidity {
+  readonly reference: string;
 }
 
 /** Reads the institutional decision and holds a share lock on it in the supplied transaction. */
@@ -71,7 +91,15 @@ export interface InstitutionalOperationalNeedSource {
   ): Promise<InstitutionalOperationalNeed | null>;
 }
 
-export interface LockedReservationRelationshipEvidence {
+interface ReservationRelationshipKey extends ReservationLineKey {
+  readonly membershipId: string;
+}
+
+interface InstitutionalRelationship extends InstitutionalValidity {
+  readonly id: string;
+}
+
+export interface LockedReservationRelationshipEvidence extends ReservationRelationshipKey {
   readonly orderId: string;
   readonly orderItemId: string;
   readonly requesterMembershipId: string;
@@ -79,15 +107,15 @@ export interface LockedReservationRelationshipEvidence {
   readonly associateId: string;
   readonly groupId: string | null;
   readonly sectionId: string | null;
-  readonly associateRelationshipIds: readonly string[];
-  readonly organizationResponsibilityIds: readonly string[];
+  readonly associateRelationships: readonly InstitutionalRelationship[];
+  readonly organizationResponsibilities: readonly InstitutionalRelationship[];
 }
 
 /** Reads and locks the current order and applicable institutional relationships. */
 export interface InstitutionalReservationRelationshipSource {
   lockReservationRelationships(
     client: Client,
-    key: ReservationLineKey & { readonly membershipId: string },
+    key: ReservationRelationshipKey,
   ): Promise<LockedReservationRelationshipEvidence | null>;
 }
 
@@ -103,7 +131,17 @@ export async function persistOperationalDataNeedInTransaction(
   source: InstitutionalOperationalNeedSource,
 ): Promise<boolean> {
   const need = await source.lockOperationalDataNeed(client, key);
-  if (!need?.reference.trim()) return false;
+  if (
+    !need?.reference.trim() ||
+    need.tenantId !== key.tenantId ||
+    need.reservationId !== key.reservationId ||
+    need.lineId !== key.lineId ||
+    need.operation !== key.operation ||
+    need.operationId.toLowerCase() !== key.operationId.toLowerCase() ||
+    need.grantId.toLowerCase() !== key.grantId.toLowerCase()
+  ) {
+    return false;
+  }
   const result = await client.query(
     `INSERT INTO gestoque_stock.reservation_operational_data_needs AS existing
        (tenant_id, operation_code, operation_instance_id, grant_id, reservation_id, line_id,

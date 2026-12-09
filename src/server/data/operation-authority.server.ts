@@ -5,12 +5,19 @@ import type { AuthenticatedTenantContext } from "../services/authenticated-tenan
 import { setOperationGrantContext } from "./operation-grants.server";
 import type { ReservationAuthoritySources } from "./reservation-scope-relationships.server";
 
+interface AuthorityAttestation {
+  rule_id: string;
+  kind: string;
+  verifier_identity_id: string;
+}
+
 interface AuthorityRow {
   rule_id: string;
   mode: AuthorityRule["mode"];
   minimum_approvals: number;
   requires_condition: boolean;
   approver_identity_id: string | null;
+  attestations: AuthorityAttestation[];
 }
 
 /**
@@ -146,8 +153,23 @@ export async function hasPersistedAuthorityInTransaction(
     context.membership.id,
     policy.profile,
   ];
+  // Approvals and attestations must come from the same PostgreSQL statement snapshot.
   const result = await client.query<AuthorityRow>(
-    "SELECT * FROM gestoque_stock.read_exact_reservation_authority($1, $2::uuid, $3, $4, $5::numeric, $6, $7, $8::uuid, $9)",
+    `WITH evidence AS MATERIALIZED (
+       SELECT * FROM gestoque_stock.read_exact_reservation_authority(
+         $1, $2::uuid, $3, $4, $5::numeric, $6, $7, $8::uuid, $9
+       )
+     ), verified AS MATERIALIZED (
+       SELECT CASE WHEN EXISTS (
+         SELECT 1 FROM evidence
+         WHERE mode IN ('conditional', 'exceptional') OR requires_condition
+       ) THEN COALESCE((
+         SELECT jsonb_agg(a) FROM gestoque_stock.read_verified_authority_attestations(
+           $1, $2::uuid, $3, $4, $5::numeric, $6, $7, $8::uuid, $9
+         ) a
+       ), '[]'::jsonb) ELSE '[]'::jsonb END AS attestations
+     )
+     SELECT evidence.*, verified.attestations FROM evidence CROSS JOIN verified`,
     parameters,
   );
   const first = result.rows[0];
@@ -163,36 +185,17 @@ export async function hasPersistedAuthorityInTransaction(
     });
     if (row.approver_identity_id !== null) identities.add(row.approver_identity_id);
   }
-  let conditionVerified = false;
-  let exceptionVerified = false;
-  if (
-    [...rules.values()].some(
-      (rule) =>
-        rule.mode === "conditional" || rule.mode === "exceptional" || rule.requiresCondition,
-    )
-  ) {
-    const attestations = await client.query<{
-      rule_id: string;
-      kind: string;
-      verifier_identity_id: string;
-    }>(
-      "SELECT * FROM gestoque_stock.read_verified_authority_attestations($1, $2::uuid, $3, $4, $5::numeric, $6, $7, $8::uuid, $9)",
-      parameters,
+  const excludedVerifiers = new Set(
+    [...incompatibleIdentityIds, context.identity.userId].map((id) => id.toLowerCase()),
+  );
+  const verifiedAttestation = (kind: string) =>
+    first.attestations.some(
+      (row) =>
+        row.rule_id === first.rule_id &&
+        row.kind === kind &&
+        !!row.verifier_identity_id.trim() &&
+        !excludedVerifiers.has(row.verifier_identity_id.toLowerCase()),
     );
-    const excluded = new Set(
-      [...incompatibleIdentityIds, context.identity.userId].map((id) => id.toLowerCase()),
-    );
-    const verified = (kind: string) =>
-      attestations.rows.some(
-        (row) =>
-          row.rule_id === first.rule_id &&
-          row.kind === kind &&
-          !!row.verifier_identity_id.trim() &&
-          !excluded.has(row.verifier_identity_id.toLowerCase()),
-      );
-    conditionVerified = verified("conditional");
-    exceptionVerified = verified("exceptional");
-  }
   return evaluateCombinedAuthority(
     [...rules.values()],
     operationId,
@@ -203,8 +206,8 @@ export async function hasPersistedAuthorityInTransaction(
       tenantId: context.tenantId,
       authorized: true,
     })),
-    conditionVerified,
+    verifiedAttestation("conditional"),
     incompatibleIdentityIds,
-    exceptionVerified,
+    verifiedAttestation("exceptional"),
   );
 }

@@ -33,6 +33,7 @@ describe("Exact reservation authority transaction adapter", () => {
             minimum_approvals: 1,
             requires_condition: false,
             approver_identity_id: "approver",
+            attestations: [],
           },
         ],
       });
@@ -41,7 +42,7 @@ describe("Exact reservation authority transaction adapter", () => {
       await hasPersistedAuthorityInTransaction(client, context, policy, "instance", resource, []),
     ).toBe(true);
     expect(query).toHaveBeenLastCalledWith(
-      "SELECT * FROM gestoque_stock.read_exact_reservation_authority($1, $2::uuid, $3, $4, $5::numeric, $6, $7, $8::uuid, $9)",
+      expect.stringContaining("read_exact_reservation_authority"),
       [
         "CI-ONLY",
         "instance",
@@ -108,10 +109,10 @@ describe("Exact reservation authority transaction adapter", () => {
               minimum_approvals: 1,
               requires_condition: true,
               approver_identity_id: "approver",
+              attestations: rows,
             },
           ],
-        })
-        .mockResolvedValueOnce({ rows });
+        });
       expect(
         await hasPersistedAuthorityInTransaction(
           { query } as unknown as Client,
@@ -122,6 +123,10 @@ describe("Exact reservation authority transaction adapter", () => {
           [],
         ),
       ).toBe(expected);
+      expect(query).toHaveBeenCalledTimes(4);
+      const statement = query.mock.lastCall?.[0];
+      expect(statement).toContain("read_exact_reservation_authority");
+      expect(statement).toContain("read_verified_authority_attestations");
     }
   });
 });

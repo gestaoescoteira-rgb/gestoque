@@ -280,6 +280,7 @@ describe("Persisted reservation relationships", () => {
            ($1, 'o', 'item', 'associate'), ($1, 'o', 'other-item', 'other-associate')`,
         [tenant],
       );
+      expect(await bindReservationOrderItemInTransaction(client, link)).toBe(false);
       const wrongTenantItem: InstitutionalReservationItemSource = {
         async findReservationItem(connection, key) {
           const item = await itemSource("item").findReservationItem(connection, key);
@@ -369,6 +370,36 @@ describe("Persisted reservation relationships", () => {
             {
               operationalNeeds: needSource,
               relationships: changed,
+            },
+          ),
+        ).toBe(false);
+      }
+      if (dataScope === "S2") {
+        expect(
+          await hasPersistedAuthorityInTransaction(
+            client,
+            context,
+            policy,
+            instance,
+            resource,
+            [],
+            {
+              relationships: fixtureRelationships,
+            },
+          ),
+        ).toBe(false);
+      }
+      if (organizationalScope !== "E3" || dataScope === "S1") {
+        expect(
+          await hasPersistedAuthorityInTransaction(
+            client,
+            context,
+            policy,
+            instance,
+            resource,
+            [],
+            {
+              operationalNeeds: needSource,
             },
           ),
         ).toBe(false);

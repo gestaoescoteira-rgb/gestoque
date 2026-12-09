@@ -244,6 +244,41 @@ describe("Reservation authority backend with PostgreSQL", () => {
       expect(await check([verifier.rows[0].verified_by_identity_id])).toBe(false);
       await client.query("SAVEPOINT evidence");
       await client.query(
+        "UPDATE gestoque_stock.reservation_authority_attestations SET revoked_at = now() WHERE tenant_id = $1",
+        [context.tenantId],
+      );
+      let evidenceChanged = false;
+      const changingEvidenceClient = {
+        async query(statement: string, parameters: unknown[]) {
+          const rows = await client.query(statement, parameters);
+          if (!evidenceChanged && statement.includes("read_exact_reservation_authority")) {
+            evidenceChanged = true;
+            await client.query(
+              "UPDATE gestoque_stock.operation_approvals SET revoked_at = now() WHERE tenant_id = $1",
+              [context.tenantId],
+            );
+            await client.query(
+              "UPDATE gestoque_stock.reservation_authority_attestations SET revoked_at = NULL WHERE tenant_id = $1",
+              [context.tenantId],
+            );
+          }
+          return rows;
+        },
+      } as unknown as Client;
+      expect(
+        await hasPersistedAuthorityInTransaction(
+          changingEvidenceClient,
+          context,
+          policy,
+          instance,
+          resource,
+          [],
+        ),
+      ).toBe(false);
+      expect(evidenceChanged).toBe(true);
+      expect(await check()).toBe(false);
+      await client.query("ROLLBACK TO SAVEPOINT evidence");
+      await client.query(
         "UPDATE gestoque_stock.reservation_authority_attestations SET verified_at = now() - interval '2 hours', valid_until = now() - interval '1 hour' WHERE tenant_id = $1",
         [context.tenantId],
       );

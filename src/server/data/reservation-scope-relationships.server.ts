@@ -26,8 +26,9 @@ export interface InstitutionalReservationItemSource {
 export async function bindReservationOrderItemInTransaction(
   client: Client,
   line: ReservationLineKey,
-  source: InstitutionalReservationItemSource,
+  source?: InstitutionalReservationItemSource,
 ): Promise<boolean> {
+  if (!source) return false;
   const key = [line.tenantId, line.reservationId, line.lineId];
   const reservation = await client.query<{ order_id: string }>(
     `SELECT r.order_id FROM gestoque_stock.stock_reservations r

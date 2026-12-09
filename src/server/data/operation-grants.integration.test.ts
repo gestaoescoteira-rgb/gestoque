@@ -65,9 +65,9 @@ describe("Explicit operation grants in PostgreSQL", () => {
     ]) {
       expect(await hasCurrentOperationGrant(env, context, denied)).toBe(false);
     }
-    expect(
-      await hasCurrentOperationGrant(env, { ...context, tenantId: "other" }, policy),
-    ).toBe(false);
+    expect(await hasCurrentOperationGrant(env, { ...context, tenantId: "other" }, policy)).toBe(
+      false,
+    );
   });
 
   it("blocks application writes and direct authority evidence access", async () => {
@@ -75,7 +75,11 @@ describe("Explicit operation grants in PostgreSQL", () => {
       query("UPDATE gestoque_stock.operation_grants SET revoked_at = now()", [], appUrl),
     ).rejects.toThrow();
     await expect(
-      query("SELECT * FROM gestoque_stock.read_authority_evidence($1,$2)", ["CI-ONLY", grantId], appUrl),
+      query(
+        "SELECT * FROM gestoque_stock.read_authority_evidence($1,$2)",
+        ["CI-ONLY", grantId],
+        appUrl,
+      ),
     ).rejects.toThrow();
   });
 

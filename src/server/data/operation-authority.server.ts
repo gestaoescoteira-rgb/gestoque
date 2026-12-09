@@ -2,7 +2,7 @@ import type { Client } from "pg";
 import { evaluateCombinedAuthority, type AuthorityRule } from "@/domain/access/operation-authority";
 import type { OperationPolicy } from "@/domain/access/operation-policy";
 import type { AuthenticatedTenantContext } from "../services/authenticated-tenant-context-service";
-import { hasCurrentOperationGrantInTransaction } from "./operation-grants.server";
+import { setOperationGrantContext } from "./operation-grants.server";
 
 interface AuthorityRow {
   rule_id: string;
@@ -34,7 +34,7 @@ export async function hasPersistedAuthorityInTransaction(
   ) {
     return false;
   }
-  if (!(await hasCurrentOperationGrantInTransaction(client, context, policy))) return false;
+  await setOperationGrantContext(client, context);
   const parameters = [
     policy.operation,
     operationId,
@@ -43,9 +43,11 @@ export async function hasPersistedAuthorityInTransaction(
     String(reservation.quantity),
     policy.organizationalScope,
     policy.dataScope,
+    context.membership.id,
+    policy.profile,
   ];
   const result = await client.query<AuthorityRow>(
-    "SELECT * FROM gestoque_stock.read_exact_reservation_authority($1, $2::uuid, $3, $4, $5::numeric, $6, $7)",
+    "SELECT * FROM gestoque_stock.read_exact_reservation_authority($1, $2::uuid, $3, $4, $5::numeric, $6, $7, $8::uuid, $9)",
     parameters,
   );
   const first = result.rows[0];
@@ -74,7 +76,7 @@ export async function hasPersistedAuthorityInTransaction(
       kind: string;
       verifier_identity_id: string;
     }>(
-      "SELECT * FROM gestoque_stock.read_verified_authority_attestations($1, $2::uuid, $3, $4, $5::numeric, $6, $7)",
+      "SELECT * FROM gestoque_stock.read_verified_authority_attestations($1, $2::uuid, $3, $4, $5::numeric, $6, $7, $8::uuid, $9)",
       parameters,
     );
     const excluded = new Set(

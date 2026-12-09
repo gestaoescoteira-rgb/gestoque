@@ -28,16 +28,19 @@ export async function hasCurrentOperationGrantInTransaction(
   context: AuthenticatedTenantContext,
   policy: OperationPolicy,
 ): Promise<boolean> {
-  await client.query(
-    "SELECT set_config('gestoque.identity_id', $1, true), set_config('gestoque.tenant_id', $2, true)",
-    [context.identity.userId.toLowerCase(), context.tenantId],
-  );
+  await setOperationGrantContext(client, context);
   const result = await client.query<{ granted: boolean }>(
     `SELECT EXISTS (
       SELECT 1 FROM gestoque_stock.operation_grants g
       JOIN gestoque_stock.membership_profiles p ON p.id = g.membership_profile_id
       JOIN gestoque_stock.tenant_memberships m ON m.id = p.membership_id
       WHERE m.id = $1::uuid AND m.identity_id = $2::uuid AND m.tenant_id = $3
+        AND m.status = 'active'
+        AND (m.valid_from IS NULL OR m.valid_from <= now())
+        AND (m.valid_until IS NULL OR m.valid_until >= now())
+        AND p.revoked_at IS NULL AND p.created_at <= now()
+        AND g.revoked_at IS NULL AND g.valid_from <= now()
+        AND (g.valid_until IS NULL OR g.valid_until >= now())
         AND p.profile_code = $4 AND g.operation_code = $5
         AND g.organizational_scope = $6 AND g.data_scope = $7
     ) AS granted`,
@@ -52,4 +55,15 @@ export async function hasCurrentOperationGrantInTransaction(
     ],
   );
   return result.rows[0]?.granted === true;
+}
+
+/** Establishes the transaction-local identity and tenant for grant and evidence reads. */
+export async function setOperationGrantContext(
+  client: Client,
+  context: AuthenticatedTenantContext,
+): Promise<void> {
+  await client.query(
+    "SELECT set_config('gestoque.identity_id', $1, true), set_config('gestoque.tenant_id', $2, true)",
+    [context.identity.userId.toLowerCase(), context.tenantId],
+  );
 }

@@ -18,11 +18,10 @@ const policy: OperationPolicy = {
 const resource = { id: "reservation", lineId: "line", quantity: 5 };
 
 describe("Exact reservation authority transaction adapter", () => {
-  it("passes exact resource, quantity and scopes to the evidence reader", async () => {
+  it("passes resource, quantity, scopes, membership and profile to the evidence reader", async () => {
     const query = vi
       .fn()
       .mockResolvedValueOnce({})
-      .mockResolvedValueOnce({ rows: [{ granted: true }] })
       .mockResolvedValueOnce({
         rows: [
           {
@@ -39,8 +38,18 @@ describe("Exact reservation authority transaction adapter", () => {
       await hasPersistedAuthorityInTransaction(client, context, policy, "instance", resource, []),
     ).toBe(true);
     expect(query).toHaveBeenLastCalledWith(
-      "SELECT * FROM gestoque_stock.read_exact_reservation_authority($1, $2::uuid, $3, $4, $5::numeric, $6, $7)",
-      ["CI-ONLY", "instance", "reservation", "line", "5", "E2", "S1"],
+      "SELECT * FROM gestoque_stock.read_exact_reservation_authority($1, $2::uuid, $3, $4, $5::numeric, $6, $7, $8::uuid, $9)",
+      [
+        "CI-ONLY",
+        "instance",
+        "reservation",
+        "line",
+        "5",
+        "E2",
+        "S1",
+        "membership",
+        "responsavel_estoque",
+      ],
     );
   });
 
@@ -63,11 +72,7 @@ describe("Exact reservation authority transaction adapter", () => {
   });
 
   it("rejects missing resource evidence", async () => {
-    const query = vi
-      .fn()
-      .mockResolvedValueOnce({})
-      .mockResolvedValueOnce({ rows: [{ granted: true }] })
-      .mockResolvedValueOnce({ rows: [] });
+    const query = vi.fn().mockResolvedValueOnce({}).mockResolvedValueOnce({ rows: [] });
     expect(
       await hasPersistedAuthorityInTransaction(
         { query } as unknown as Client,
@@ -90,7 +95,6 @@ describe("Exact reservation authority transaction adapter", () => {
       const query = vi
         .fn()
         .mockResolvedValueOnce({})
-        .mockResolvedValueOnce({ rows: [{ granted: true }] })
         .mockResolvedValueOnce({
           rows: [
             {

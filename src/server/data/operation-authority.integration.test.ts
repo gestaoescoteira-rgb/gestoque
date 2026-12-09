@@ -62,6 +62,54 @@ describe("Reservation authority backend with PostgreSQL", () => {
           [],
         ),
       ).toBe(false);
+      await client.query("SAVEPOINT actor_grant");
+      // A current grant for the requested profile plus a line assignment for another profile.
+      await client.query(
+        "UPDATE gestoque_stock.membership_profiles SET profile_code = 'chefe_secao' WHERE membership_id = $1",
+        [context.membership.id],
+      );
+      await client.query(
+        `WITH requested_profile AS (
+           INSERT INTO gestoque_stock.membership_profiles
+             (membership_id, profile_code, granted_by_identity_id)
+           VALUES ($1, $2, $3)
+           RETURNING id
+         )
+         INSERT INTO gestoque_stock.operation_grants
+           (membership_profile_id, operation_code, organizational_scope, data_scope, granted_by_identity_id)
+         SELECT id, $4, $5, $6, $3 FROM requested_profile`,
+        [
+          context.membership.id,
+          policy.profile,
+          context.identity.userId,
+          policy.operation,
+          policy.organizationalScope,
+          policy.dataScope,
+        ],
+      );
+      const checkActor = () =>
+        hasPersistedAuthorityInTransaction(client, context, policy, instance, resource, []);
+      expect(await checkActor()).toBe(false);
+      await client.query("ROLLBACK TO SAVEPOINT actor_grant");
+
+      for (const change of [
+        "organizational_scope = 'E2'",
+        "data_scope = 'S2'",
+        "operation_code = 'CI-OTHER'",
+        "valid_from = now() + interval '1 hour'",
+        "valid_from = now() - interval '2 hours', valid_until = now() - interval '1 hour'",
+        "revoked_at = now()",
+      ]) {
+        await client.query(
+          `UPDATE gestoque_stock.operation_grants g SET ${change}
+           FROM gestoque_stock.membership_profiles p
+           WHERE g.membership_profile_id = p.id AND p.membership_id = $1`,
+          [context.membership.id],
+        );
+        expect(await checkActor()).toBe(false);
+        await client.query("ROLLBACK TO SAVEPOINT actor_grant");
+      }
+      expect(await checkActor()).toBe(true);
       await client.query(readFileSync("db/tests/backend_conditional_fixture.sql", "utf8"));
       const check = (excluded: string[] = []) =>
         hasPersistedAuthorityInTransaction(client, context, policy, instance, resource, excluded);

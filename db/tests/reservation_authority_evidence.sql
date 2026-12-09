@@ -4,6 +4,7 @@ DECLARE
   actor uuid := gen_random_uuid();
   approver uuid := gen_random_uuid();
   member uuid;
+  actor_member uuid;
   profile uuid;
   grant_id uuid;
   actor_grant uuid;
@@ -14,6 +15,7 @@ DECLARE
 BEGIN
   INSERT INTO gestoque_stock.tenant_memberships(identity_id,tenant_id,status,granted_by_identity_id)
   VALUES(actor,'ci-context','active',actor) RETURNING id INTO member;
+  actor_member := member;
   INSERT INTO gestoque_stock.membership_profiles(membership_id,profile_code,granted_by_identity_id)
   VALUES(member,'responsavel_estoque',actor) RETURNING id INTO profile;
   INSERT INTO gestoque_stock.operation_grants(membership_profile_id,operation_code,organizational_scope,data_scope,granted_by_identity_id)
@@ -40,14 +42,14 @@ BEGIN
   PERFORM set_config('gestoque.tenant_id','ci-context',true);
   SELECT count(approver_identity_id) INTO n FROM gestoque_stock.read_authority_evidence('CI-CONTEXT',instance);
   IF n <> 1 THEN RAISE EXCEPTION 'CT01 valid evidence rejected'; END IF;
-  SELECT count(approver_identity_id) INTO n FROM gestoque_stock.read_exact_reservation_authority('CI-CONTEXT',instance,'r','l',5,'E1','S1');
+  SELECT count(approver_identity_id) INTO n FROM gestoque_stock.read_exact_reservation_authority('CI-CONTEXT',instance,'r','l',5,'E1','S1',actor_member,'responsavel_estoque');
   IF n <> 0 THEN RAISE EXCEPTION 'Missing resource assignment accepted'; END IF;
   INSERT INTO gestoque_stock.reservation_grant_resources VALUES(actor_grant,'ci-context','r','l'),(grant_id,'ci-context','r','l');
-  SELECT count(approver_identity_id) INTO n FROM gestoque_stock.read_exact_reservation_authority('CI-CONTEXT',instance,'r','l',5,'E1','S1');
+  SELECT count(approver_identity_id) INTO n FROM gestoque_stock.read_exact_reservation_authority('CI-CONTEXT',instance,'r','l',5,'E1','S1',actor_member,'responsavel_estoque');
   IF n <> 1 THEN RAISE EXCEPTION 'Exact resource evidence rejected'; END IF;
-  SELECT count(approver_identity_id) INTO n FROM gestoque_stock.read_exact_reservation_authority('CI-CONTEXT',instance,'r','l',6,'E1','S1');
+  SELECT count(approver_identity_id) INTO n FROM gestoque_stock.read_exact_reservation_authority('CI-CONTEXT',instance,'r','l',6,'E1','S1',actor_member,'responsavel_estoque');
   IF n <> 0 THEN RAISE EXCEPTION 'Changed request quantity accepted'; END IF;
-  SELECT count(approver_identity_id) INTO n FROM gestoque_stock.read_exact_reservation_authority('CI-CONTEXT',instance,'r','other',5,'E1','S1');
+  SELECT count(approver_identity_id) INTO n FROM gestoque_stock.read_exact_reservation_authority('CI-CONTEXT',instance,'r','other',5,'E1','S1',actor_member,'responsavel_estoque');
   IF n <> 0 THEN RAISE EXCEPTION 'Changed line accepted'; END IF;
   SELECT count(approver_identity_id) INTO n FROM gestoque_stock.read_authority_evidence('CI-CONTEXT',historical);
   IF n <> 0 THEN RAISE EXCEPTION 'CT06 unbound approval accepted'; END IF;

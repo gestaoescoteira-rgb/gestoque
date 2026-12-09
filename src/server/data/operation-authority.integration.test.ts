@@ -62,6 +62,34 @@ describe("Reservation authority backend with PostgreSQL", () => {
           [],
         ),
       ).toBe(false);
+      await client.query(readFileSync("db/tests/backend_conditional_fixture.sql", "utf8"));
+      const check = (excluded: string[] = []) =>
+        hasPersistedAuthorityInTransaction(client, context, policy, instance, resource, excluded);
+      expect(await check()).toBe(true);
+      const verifier = await client.query(
+        "SELECT verified_by_identity_id FROM gestoque_stock.reservation_authority_attestations WHERE tenant_id = $1",
+        [context.tenantId],
+      );
+      expect(await check([verifier.rows[0].verified_by_identity_id])).toBe(false);
+      await client.query("SAVEPOINT evidence");
+      await client.query(
+        "UPDATE gestoque_stock.reservation_authority_attestations SET verified_at = now() - interval '2 hours', valid_until = now() - interval '1 hour' WHERE tenant_id = $1",
+        [context.tenantId],
+      );
+      expect(await check()).toBe(false);
+      await client.query("ROLLBACK TO SAVEPOINT evidence");
+      await client.query(
+        "UPDATE gestoque_stock.reservation_authority_attestations SET revoked_at = now() WHERE tenant_id = $1",
+        [context.tenantId],
+      );
+      expect(await check()).toBe(false);
+      await client.query("ROLLBACK TO SAVEPOINT evidence");
+      await client.query(
+        "UPDATE gestoque_stock.operation_authority_rules SET mode = 'exceptional' WHERE tenant_id = $1",
+        [context.tenantId],
+      );
+      expect(await check()).toBe(false);
+      await client.query("ROLLBACK TO SAVEPOINT evidence");
       await client.query("SET LOCAL ROLE gestoque_app");
       await expect(
         hasPersistedAuthorityInTransaction(client, context, policy, instance, resource, []),

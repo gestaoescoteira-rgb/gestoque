@@ -2,6 +2,7 @@ import { Client } from "pg";
 
 export interface PostgresEnvironment {
   HYPERDRIVE?: { connectionString: string };
+  AUDIT_HYPERDRIVE?: { connectionString: string };
 }
 
 export async function withPostgres<T>(

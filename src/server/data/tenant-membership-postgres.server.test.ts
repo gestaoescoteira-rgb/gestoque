@@ -66,18 +66,18 @@ describe("persistent Tenant membership lookup", () => {
   });
 
   it("rolls back context establishment when the audit event cannot be written", async () => {
-    mocks.query.mockResolvedValue({ rows: [membership] });
-    mocks.query
-      .mockResolvedValueOnce({})
-      .mockResolvedValueOnce({})
-      .mockResolvedValueOnce({ rows: [membership] })
-      .mockRejectedValueOnce(new Error("Audit write failed"));
-    await expect(establishAuditedTenantMembership({}, identityId, "tenant-001")).rejects.toThrow(
-      "Audit write failed",
-    );
+    const auditBinding = { connectionString: "postgresql://fixture-audit" };
+    mocks.query.mockResolvedValueOnce({}).mockRejectedValueOnce(new Error("Audit write failed"));
+    await expect(
+      establishAuditedTenantMembership(
+        { AUDIT_HYPERDRIVE: auditBinding },
+        identityId,
+        "tenant-001",
+      ),
+    ).rejects.toThrow("Audit write failed");
     expect(mocks.query).toHaveBeenCalledWith(
-      "SELECT gestoque_stock.record_tenant_context_established($1::uuid)",
-      [membership.id],
+      expect.stringContaining("gestoque_stock.establish_authenticated_tenant_context"),
+      [identityId, "tenant-001"],
     );
     expect(mocks.query).toHaveBeenLastCalledWith("ROLLBACK");
     expect(mocks.query).not.toHaveBeenCalledWith("COMMIT");

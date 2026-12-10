@@ -9,8 +9,10 @@ import {
 
 const adminUrl = "postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_ci";
 const appUrl = "postgresql://gestoque_app:ci_app_only_password@127.0.0.1:5432/gestoque_ci";
+const auditUrl = "postgresql://ci_audit_context:ci_audit_only_password@127.0.0.1:5432/gestoque_ci";
 const env = {
   HYPERDRIVE: { connectionString: appUrl },
+  AUDIT_HYPERDRIVE: { connectionString: auditUrl },
   SUPABASE_URL: "https://fixture.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test_fixture",
 };
@@ -55,13 +57,14 @@ function requestContext(
   body: { tenantId: string; userId?: string },
   authorization: string | null = actorToken,
   extraHeaders?: HeadersInit,
+  bindings: unknown = env,
 ) {
   const headers = new Headers(extraHeaders);
   headers.set("content-type", "application/json");
   if (authorization !== null) headers.set("authorization", authorization);
   return worker.fetch(
     new Request(endpoint, { method: "POST", headers, body: JSON.stringify(body) }),
-    env,
+    bindings,
     undefined,
   );
 }
@@ -240,12 +243,24 @@ describe("Worker tenant context with PostgreSQL", () => {
     expect((await switchEvents()).rows).toEqual(before.rows);
   });
 
-  it("restricts the database application role to recording a verified context", async () => {
-    const otherMembership = await adminQuery(
-      "SELECT id FROM gestoque_stock.tenant_memberships WHERE identity_id = $1 AND tenant_id = $2",
-      [otherIdentityId, otherTenant],
-    );
-    const client = new Client({ connectionString: appUrl });
+  it.each([undefined, env.HYPERDRIVE])(
+    "does not establish context without a dedicated audit credential",
+    async (auditBinding) => {
+      await expectDenied(
+        await requestContext({ tenantId: tenant }, actorToken, undefined, {
+          ...env,
+          AUDIT_HYPERDRIVE: auditBinding,
+        }),
+      );
+      expect(providerFetch).toHaveBeenCalledOnce();
+    },
+  );
+
+  it.each([
+    ["application", appUrl],
+    ["auditor", auditUrl],
+  ])("blocks direct audit table access for the %s connection", async (_role, url) => {
+    const client = new Client({ connectionString: url });
     try {
       await client.connect();
       for (const statement of [
@@ -256,18 +271,47 @@ describe("Worker tenant context with PostgreSQL", () => {
       ]) {
         await expect(client.query(statement)).rejects.toMatchObject({ code: "42501" });
       }
+    } finally {
+      await client.end();
+    }
+  });
+
+  it("rejects audit attribution by the ordinary connection even with matching session settings", async () => {
+    const otherMembership = await adminQuery(
+      "SELECT id FROM gestoque_stock.tenant_memberships WHERE identity_id = $1 AND tenant_id = $2",
+      [otherIdentityId, otherTenant],
+    );
+    const events = () =>
+      adminQuery(
+        "SELECT id FROM gestoque_stock.audit_events WHERE actor_identity_id = $1 AND tenant_id = $2",
+        [otherIdentityId, otherTenant],
+      );
+    const before = await events();
+    const client = new Client({ connectionString: appUrl });
+    try {
+      await client.connect();
       await client.query("BEGIN");
       await client.query(
         "SELECT set_config('gestoque.identity_id', $1, true), set_config('gestoque.tenant_id', $2, true)",
-        [actorId, tenant],
+        [otherIdentityId, otherTenant],
       );
+      await client.query("SAVEPOINT common_role");
       await expect(
         client.query("SELECT gestoque_stock.record_tenant_context_established($1::uuid)", [
           otherMembership.rows[0].id,
         ]),
+      ).rejects.toMatchObject({ code: "42883" });
+      await client.query("ROLLBACK TO SAVEPOINT common_role");
+      await expect(
+        client.query(
+          "SELECT * FROM gestoque_stock.establish_authenticated_tenant_context($1::uuid, $2)",
+          [otherIdentityId, otherTenant],
+        ),
       ).rejects.toMatchObject({ code: "42501" });
+      await client.query("ROLLBACK");
     } finally {
       await client.end();
     }
+    expect((await events()).rows).toEqual(before.rows);
   });
 });

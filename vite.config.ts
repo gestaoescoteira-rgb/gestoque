@@ -7,7 +7,15 @@ import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
   plugins: [
-    cloudflare({ viteEnvironment: { name: "ssr" } }),
+    cloudflare({
+      viteEnvironment: { name: "ssr" },
+      config(worker) {
+        if (worker.targetEnvironment === "development" && worker.name === "gestoque-dev") {
+          // Wrangler reads keep_vars from the root of the generated config.
+          return { keep_vars: true };
+        }
+      },
+    }),
     tanstackStart({
       // Preserve the existing custom SSR error wrapper.
       server: { entry: "server" },

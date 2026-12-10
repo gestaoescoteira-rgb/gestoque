@@ -98,6 +98,10 @@ describe("Worker tenant context with PostgreSQL", () => {
   afterAll(async () => {
     if (process.env["TEST_DATABASE_URL"] !== adminUrl) return;
     await adminQuery(
+      "DELETE FROM gestoque_stock.audit_events WHERE actor_identity_id = ANY($1::uuid[])",
+      [[actorId, otherIdentityId]],
+    );
+    await adminQuery(
       "DELETE FROM gestoque_stock.tenant_memberships WHERE identity_id = ANY($1::uuid[])",
       [[actorId, otherIdentityId]],
     );
@@ -151,6 +155,26 @@ describe("Worker tenant context with PostgreSQL", () => {
     const context = await expectContext(await requestContext({ tenantId: tenant }), tenant);
     expect(providerFetch).toHaveBeenCalledTimes(1);
     expect(() => requireOperationAuthorization(context)).toThrow(OperationAuthorizationDenied);
+    const membership = await adminQuery(
+      "SELECT id FROM gestoque_stock.tenant_memberships WHERE identity_id = $1 AND tenant_id = $2",
+      [actorId, tenant],
+    );
+    const events = await adminQuery(
+      "SELECT * FROM gestoque_stock.audit_events WHERE actor_identity_id = $1 AND tenant_id = $2",
+      [actorId, tenant],
+    );
+    expect(events.rows).toEqual([
+      {
+        id: expect.any(String),
+        occurred_at: expect.any(Date),
+        actor_identity_id: actorId,
+        tenant_id: tenant,
+        entity_type: "tenant_membership",
+        entity_id: membership.rows[0].id,
+        action: "establish_tenant_context",
+        result: "succeeded",
+      },
+    ]);
   });
 
   it.each([
@@ -160,6 +184,11 @@ describe("Worker tenant context with PostgreSQL", () => {
   ])("denies an authenticated identity with an %s membership", async (_kind, tenantId) => {
     await expectDenied(await requestContext({ tenantId }));
     expect(providerFetch).toHaveBeenCalledTimes(1);
+    const events = await adminQuery(
+      "SELECT id FROM gestoque_stock.audit_events WHERE actor_identity_id = $1 AND tenant_id = $2",
+      [actorId, tenantId],
+    );
+    expect(events.rows).toEqual([]);
   });
 
   it.each([
@@ -194,6 +223,13 @@ describe("Worker tenant context with PostgreSQL", () => {
   it("revalidates explicit Tenant changes against current PostgreSQL membership", async () => {
     await expectContext(await requestContext({ tenantId: tenant }), tenant);
     await expectContext(await requestContext({ tenantId: switchTenant }), switchTenant);
+    const switchEvents = () =>
+      adminQuery(
+        "SELECT * FROM gestoque_stock.audit_events WHERE actor_identity_id = $1 AND tenant_id = $2",
+        [actorId, switchTenant],
+      );
+    const before = await switchEvents();
+    expect(before.rows).toHaveLength(1);
     await adminQuery(
       "UPDATE gestoque_stock.tenant_memberships SET status = 'inactive' WHERE identity_id = $1 AND tenant_id = $2",
       [actorId, switchTenant],
@@ -201,5 +237,37 @@ describe("Worker tenant context with PostgreSQL", () => {
     await expectContext(await requestContext({ tenantId: tenant }), tenant);
     await expectDenied(await requestContext({ tenantId: switchTenant }));
     expect(providerFetch).toHaveBeenCalledTimes(4);
+    expect((await switchEvents()).rows).toEqual(before.rows);
+  });
+
+  it("restricts the database application role to recording a verified context", async () => {
+    const otherMembership = await adminQuery(
+      "SELECT id FROM gestoque_stock.tenant_memberships WHERE identity_id = $1 AND tenant_id = $2",
+      [otherIdentityId, otherTenant],
+    );
+    const client = new Client({ connectionString: appUrl });
+    try {
+      await client.connect();
+      for (const statement of [
+        "SELECT id FROM gestoque_stock.audit_events",
+        "INSERT INTO gestoque_stock.audit_events DEFAULT VALUES",
+        "UPDATE gestoque_stock.audit_events SET result = 'succeeded'",
+        "DELETE FROM gestoque_stock.audit_events",
+      ]) {
+        await expect(client.query(statement)).rejects.toMatchObject({ code: "42501" });
+      }
+      await client.query("BEGIN");
+      await client.query(
+        "SELECT set_config('gestoque.identity_id', $1, true), set_config('gestoque.tenant_id', $2, true)",
+        [actorId, tenant],
+      );
+      await expect(
+        client.query("SELECT gestoque_stock.record_tenant_context_established($1::uuid)", [
+          otherMembership.rows[0].id,
+        ]),
+      ).rejects.toMatchObject({ code: "42501" });
+    } finally {
+      await client.end();
+    }
   });
 });

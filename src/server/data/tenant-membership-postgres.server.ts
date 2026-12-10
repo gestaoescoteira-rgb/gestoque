@@ -21,6 +21,25 @@ export async function findActiveTenantMembership(
   tenantId: string,
   now: Date = new Date(),
 ): Promise<TenantMembershipRecord> {
+  return readMembership(env, identityId, tenantId, now, false);
+}
+
+/** Resolves the membership and commits the context audit event before returning it. */
+export async function establishAuditedTenantMembership(
+  env: PostgresEnvironment,
+  identityId: string,
+  tenantId: string,
+): Promise<TenantMembershipRecord> {
+  return readMembership(env, identityId, tenantId, new Date(), true);
+}
+
+async function readMembership(
+  env: PostgresEnvironment,
+  identityId: string,
+  tenantId: string,
+  now: Date,
+  recordContext: boolean,
+): Promise<TenantMembershipRecord> {
   if (!UUID_PATTERN.test(identityId) || !tenantId.trim() || !Number.isFinite(now.getTime())) {
     throw new Error("Tenant membership context is invalid");
   }
@@ -29,7 +48,7 @@ export async function findActiveTenantMembership(
   try {
     return await withPostgres(env, async (client) => {
       stage = "DB-02";
-      await client.query("BEGIN READ ONLY");
+      await client.query(recordContext ? "BEGIN" : "BEGIN READ ONLY");
       try {
         await client.query(
           "SELECT set_config('gestoque.identity_id', $1, true), set_config('gestoque.tenant_id', $2, true)",
@@ -57,14 +76,22 @@ export async function findActiveTenantMembership(
           [identityId, tenantId, now.toISOString()],
         );
 
-        if (result.rows.length !== 1) {
+        const membership = result.rows[0];
+        if (result.rows.length !== 1 || !membership) {
           stage = "TENANT-01";
           throw new Error("No unique active Tenant membership exists for this identity");
         }
 
+        if (recordContext) {
+          stage = "AUDIT-01";
+          await client.query("SELECT gestoque_stock.record_tenant_context_established($1::uuid)", [
+            membership.id,
+          ]);
+        }
+
         stage = "DB-02";
         await client.query("COMMIT");
-        return Object.freeze(result.rows[0]!);
+        return Object.freeze(membership);
       } catch (error) {
         await client.query("ROLLBACK");
         throw error;

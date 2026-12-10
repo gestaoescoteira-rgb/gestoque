@@ -4,7 +4,7 @@ import {
   type SupabaseAuthEnvironment,
 } from "../data/supabase-auth.server";
 import {
-  findActiveTenantMembership,
+  establishAuditedTenantMembership,
   type TenantMembershipRecord,
 } from "../data/tenant-membership-postgres.server";
 import type { PostgresEnvironment } from "../data/postgres.server";
@@ -29,7 +29,11 @@ export async function resolveAuthenticatedTenantContext(
     console.warn("GESTOQUE_F1 AUTH-01");
     throw error;
   });
-  const membership = await findActiveTenantMembership(env, identity.userId, requestedTenantId);
+  const membership = await establishAuditedTenantMembership(
+    env,
+    identity.userId,
+    requestedTenantId,
+  );
 
   return Object.freeze({
     identity,

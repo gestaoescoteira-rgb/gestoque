@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { findActiveTenantMembership } from "./tenant-membership-postgres.server";
+import {
+  establishAuditedTenantMembership,
+  findActiveTenantMembership,
+} from "./tenant-membership-postgres.server";
 
 const mocks = vi.hoisted(() => ({ query: vi.fn() }));
 vi.mock("./postgres.server", () => ({
@@ -60,5 +63,23 @@ describe("persistent Tenant membership lookup", () => {
       findActiveTenantMembership({}, identityId, "tenant-001", new Date(Number.NaN)),
     ).rejects.toThrow("Tenant membership context is invalid");
     expect(mocks.query).not.toHaveBeenCalled();
+  });
+
+  it("rolls back context establishment when the audit event cannot be written", async () => {
+    mocks.query.mockResolvedValue({ rows: [membership] });
+    mocks.query
+      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({ rows: [membership] })
+      .mockRejectedValueOnce(new Error("Audit write failed"));
+    await expect(establishAuditedTenantMembership({}, identityId, "tenant-001")).rejects.toThrow(
+      "Audit write failed",
+    );
+    expect(mocks.query).toHaveBeenCalledWith(
+      "SELECT gestoque_stock.record_tenant_context_established($1::uuid)",
+      [membership.id],
+    );
+    expect(mocks.query).toHaveBeenLastCalledWith("ROLLBACK");
+    expect(mocks.query).not.toHaveBeenCalledWith("COMMIT");
   });
 });

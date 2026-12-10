@@ -3,14 +3,14 @@ import { resolveAuthenticatedTenantContext } from "./authenticated-tenant-contex
 
 const mocks = vi.hoisted(() => ({
   authenticateSupabase: vi.fn(),
-  findActiveTenantMembership: vi.fn(),
+  establishAuditedTenantMembership: vi.fn(),
 }));
 
 vi.mock("../data/supabase-auth.server", () => ({
   authenticateSupabase: mocks.authenticateSupabase,
 }));
 vi.mock("../data/tenant-membership-postgres.server", () => ({
-  findActiveTenantMembership: mocks.findActiveTenantMembership,
+  establishAuditedTenantMembership: mocks.establishAuditedTenantMembership,
 }));
 
 const identity = { userId: "123e4567-e89b-12d3-a456-426614174000" };
@@ -28,13 +28,13 @@ const membership = {
 
 beforeEach(() => {
   mocks.authenticateSupabase.mockReset();
-  mocks.findActiveTenantMembership.mockReset();
+  mocks.establishAuditedTenantMembership.mockReset();
 });
 
 describe("authenticated Tenant context", () => {
   it("resolves the requested Tenant only after Supabase authenticates the identity", async () => {
     mocks.authenticateSupabase.mockResolvedValue(identity);
-    mocks.findActiveTenantMembership.mockResolvedValue(membership);
+    mocks.establishAuditedTenantMembership.mockResolvedValue(membership);
 
     await expect(
       resolveAuthenticatedTenantContext(
@@ -47,7 +47,7 @@ describe("authenticated Tenant context", () => {
       ),
     ).resolves.toEqual({ identity, membership, tenantId: "tenant-001" });
 
-    expect(mocks.findActiveTenantMembership).toHaveBeenCalledWith(
+    expect(mocks.establishAuditedTenantMembership).toHaveBeenCalledWith(
       expect.any(Object),
       identity.userId,
       "tenant-001",
@@ -61,12 +61,12 @@ describe("authenticated Tenant context", () => {
       resolveAuthenticatedTenantContext({}, "Bearer invalid.token.value", "tenant-001"),
     ).rejects.toThrow("Authentication rejected");
 
-    expect(mocks.findActiveTenantMembership).not.toHaveBeenCalled();
+    expect(mocks.establishAuditedTenantMembership).not.toHaveBeenCalled();
   });
 
   it("does not establish context when no active membership exists", async () => {
     mocks.authenticateSupabase.mockResolvedValue(identity);
-    mocks.findActiveTenantMembership.mockRejectedValue(
+    mocks.establishAuditedTenantMembership.mockRejectedValue(
       new Error("No unique active Tenant membership exists for this identity"),
     );
 

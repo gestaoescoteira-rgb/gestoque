@@ -1,13 +1,20 @@
 BEGIN;
 
-DROP FUNCTION gestoque_stock.record_tenant_context_established(uuid);
+DROP FUNCTION IF EXISTS gestoque_stock.record_tenant_context_established(uuid);
 
-CREATE ROLE gestoque_audit_writer NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+-- Roles are cluster-wide and the audit login may already have been provisioned.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'gestoque_audit_writer') THEN
+    CREATE ROLE gestoque_audit_writer NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+  END IF;
+END;
+$$;
 GRANT USAGE ON SCHEMA gestoque_stock TO gestoque_audit_writer;
 
 -- This capability belongs only to the authenticated backend connection.
 -- Neither the actor nor the Tenant comes from caller-writable session settings.
-CREATE FUNCTION gestoque_stock.establish_authenticated_tenant_context(p_identity uuid, p_tenant text)
+CREATE OR REPLACE FUNCTION gestoque_stock.establish_authenticated_tenant_context(p_identity uuid, p_tenant text)
 RETURNS gestoque_stock.tenant_memberships
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog
 AS $$

@@ -20,6 +20,19 @@
     "SUPABASE_URL": "https://delwrnylxxrxgiqaoono.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_RduwSw9q1Lvy4hRa6alq_Q_Lpy6roNS"
   },
+  "env": {
+    "development": {
+      "name": "gestoque-dev",
+      "workers_dev": true,
+      "vars": {},
+      "hyperdrive": [
+        {
+          "binding": "AUDIT_HYPERDRIVE",
+          "id": "38f0f31bf26a498b814a70ba6c8fd525"
+        }
+      ]
+    }
+  },
   "previews": {
     "vars": {
       "SUPABASE_URL": "https://delwrnylxxrxgiqaoono.supabase.co",

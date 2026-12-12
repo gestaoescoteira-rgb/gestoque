@@ -15,7 +15,71 @@ const policy: OperationPolicy = {
 };
 
 describe("Reservation authority backend with PostgreSQL", () => {
-  it("holds the approval against concurrent revocation and rechecks it after release", async () => {
+  it.each([
+    [
+      "rule",
+      "UPDATE gestoque_stock.operation_authority_rules SET revoked_at = clock_timestamp() WHERE tenant_id = $1",
+    ],
+    [
+      "approval",
+      "UPDATE gestoque_stock.operation_approvals SET revoked_at = clock_timestamp() WHERE tenant_id = $1 AND reservation_context_instance_id IS NOT NULL",
+    ],
+    [
+      "conditional",
+      "UPDATE gestoque_stock.reservation_authority_attestations SET revoked_at = clock_timestamp() WHERE tenant_id = $1",
+    ],
+    [
+      "exceptional",
+      "UPDATE gestoque_stock.reservation_authority_attestations SET revoked_at = clock_timestamp() WHERE tenant_id = $1",
+    ],
+    [
+      "definition",
+      "UPDATE gestoque_stock.authority_evidence_definitions SET revoked_at = clock_timestamp() WHERE tenant_id = $1",
+    ],
+    [
+      "delegation",
+      `UPDATE gestoque_stock.authority_verifier_delegations SET revoked_at = clock_timestamp()
+      WHERE definition_id IN (SELECT id FROM gestoque_stock.authority_evidence_definitions WHERE tenant_id = $1)`,
+    ],
+    [
+      "verifier profile",
+      `UPDATE gestoque_stock.membership_profiles SET revoked_at = clock_timestamp()
+      WHERE id IN (SELECT g.membership_profile_id FROM gestoque_stock.operation_grants g
+      JOIN gestoque_stock.reservation_authority_attestations a ON a.verifier_grant_id = g.id WHERE a.tenant_id = $1)`,
+    ],
+    [
+      "approver grant",
+      `UPDATE gestoque_stock.operation_grants SET revoked_at = clock_timestamp()
+      WHERE id IN (SELECT grant_id FROM gestoque_stock.operation_approvals WHERE tenant_id = $1)`,
+    ],
+    [
+      "approver membership",
+      `UPDATE gestoque_stock.tenant_memberships SET valid_until = clock_timestamp()
+      WHERE tenant_id = $1 AND identity_id IN (SELECT approver_identity_id FROM gestoque_stock.operation_approvals WHERE tenant_id = $1)`,
+    ],
+    [
+      "line assignment",
+      `DELETE FROM gestoque_stock.reservation_grant_resources WHERE tenant_id = $1
+      AND grant_id IN (SELECT grant_id FROM gestoque_stock.operation_approvals WHERE tenant_id = $1)`,
+    ],
+    [
+      "requirement",
+      `UPDATE gestoque_stock.operation_authority_requirements SET minimum_approvals = 2
+      WHERE rule_id IN (SELECT id FROM gestoque_stock.operation_authority_rules WHERE tenant_id = $1)`,
+    ],
+    [
+      "new definition",
+      `INSERT INTO gestoque_stock.authority_evidence_definitions
+        (rule_id, tenant_id, operation_code, kind, institutional_reference, version, configured_by_identity_id)
+       SELECT rule_id, tenant_id, operation_code, kind, institutional_reference, version + 1, configured_by_identity_id
+       FROM gestoque_stock.authority_evidence_definitions WHERE tenant_id = $1`,
+    ],
+    [
+      "new requirement",
+      `INSERT INTO gestoque_stock.operation_authority_requirements
+      SELECT id, 'dual', 2, false FROM gestoque_stock.operation_authority_rules WHERE tenant_id = $1`,
+    ],
+  ])("protects %s and rechecks after concurrent change", async (target, change) => {
     if (process.env.TEST_DATABASE_URL !== adminUrl) throw new Error("Disposable database required");
     const reader = new Client({ connectionString: adminUrl });
     const writer = new Client({ connectionString: adminUrl });
@@ -36,6 +100,29 @@ describe("Reservation authority backend with PostgreSQL", () => {
          WHERE tenant_id = $1 AND identity_id = granted_by_identity_id`,
         [tenantId],
       );
+      await reader.query(
+        readFileSync("db/tests/backend_conditional_fixture.sql", "utf8").replaceAll(
+          "ci-backend-authority",
+          tenantId,
+        ),
+      );
+      if (target === "exceptional") {
+        await reader.query(
+          "UPDATE gestoque_stock.operation_authority_rules SET mode='exceptional', requires_condition=false WHERE tenant_id=$1",
+          [tenantId],
+        );
+        await reader.query(
+          "UPDATE gestoque_stock.authority_evidence_definitions SET kind='exceptional' WHERE tenant_id=$1",
+          [tenantId],
+        );
+      }
+      if (target === "requirement") {
+        await reader.query(
+          `INSERT INTO gestoque_stock.operation_authority_requirements
+          SELECT id, 'simple', 1, false FROM gestoque_stock.operation_authority_rules WHERE tenant_id = $1`,
+          [tenantId],
+        );
+      }
       const context = {
         tenantId,
         identity: { userId: actor.rows[0].identity_id },
@@ -50,18 +137,101 @@ describe("Reservation authority backend with PostgreSQL", () => {
           { id: "r", lineId: "l", quantity: 5 },
           [],
         );
-      const revoke = () =>
-        writer.query(
-          `UPDATE gestoque_stock.operation_approvals SET revoked_at = clock_timestamp()
-         WHERE tenant_id = $1 AND operation_instance_id = $2 AND revoked_at IS NULL`,
-          [tenantId, instance],
-        );
+      const revoke = () => writer.query(change, [tenantId]);
       await writer.query("SET lock_timeout = '250ms'");
       await reader.query("BEGIN");
       expect(await check()).toBe(true);
+      if (target === "approval") {
+        const otherTenant = `ci-other-${randomUUID()}`;
+        await writer.query(
+          readFileSync("db/tests/backend_authority_fixture.sql", "utf8").replaceAll(
+            "ci-backend-authority",
+            otherTenant,
+          ),
+        );
+        expect(
+          (
+            await writer.query(
+              "UPDATE gestoque_stock.operation_authority_rules SET revoked_at=clock_timestamp() WHERE tenant_id=$1",
+              [otherTenant],
+            )
+          ).rowCount,
+        ).toBe(1);
+        const other = await writer.query(
+          `UPDATE gestoque_stock.operation_approvals a SET revoked_at = clock_timestamp()
+           FROM gestoque_stock.operation_approvals b
+           WHERE a.tenant_id = $1 AND a.rule_id = b.rule_id
+             AND a.approver_identity_id = b.approver_identity_id AND a.id <> b.id
+             AND a.operation_instance_id <> $2 AND b.operation_instance_id = $2
+           RETURNING b.approver_identity_id`,
+          [tenantId, instance],
+        );
+        expect(other.rowCount).toBe(1);
+        expect(await check()).toBe(true);
+        const resource = { id: "r", lineId: "l", quantity: 5 };
+        expect(
+          await hasPersistedAuthorityInTransaction(reader, context, policy, instance, resource, [
+            other.rows[0].approver_identity_id,
+          ]),
+        ).toBe(false);
+        expect(
+          await hasPersistedAuthorityInTransaction(
+            reader,
+            { ...context, tenantId: otherTenant } as AuthenticatedTenantContext,
+            policy,
+            instance,
+            resource,
+            [],
+          ),
+        ).toBe(false);
+        expect(
+          await hasPersistedAuthorityInTransaction(
+            reader,
+            context,
+            policy,
+            instance,
+            { ...resource, id: "other" },
+            [],
+          ),
+        ).toBe(false);
+      }
       await expect(revoke()).rejects.toMatchObject({ code: "55P03" });
       await reader.query("ROLLBACK");
-      expect((await revoke()).rowCount).toBe(1);
+      if (target === "new requirement") {
+        await reader.query("BEGIN ISOLATION LEVEL REPEATABLE READ");
+        await reader.query("SELECT 1");
+        expect((await revoke()).rowCount).toBe(1);
+        expect(await check()).toBe(false);
+        await reader.query("ROLLBACK");
+      } else if (target === "conditional") {
+        // A revocation committing between the approval and attestation reads must win.
+        let changed = false;
+        const interleaved = {
+          async query(sql: string, values: unknown[]) {
+            const result = await reader.query(sql, values);
+            if (sql.includes("FOR SHARE OF a, g") && !changed) {
+              expect((await revoke()).rowCount).toBe(1);
+              changed = true;
+            }
+            return result;
+          },
+        } as unknown as Client;
+        await reader.query("BEGIN");
+        expect(
+          await hasPersistedAuthorityInTransaction(
+            interleaved,
+            context,
+            policy,
+            instance,
+            { id: "r", lineId: "l", quantity: 5 },
+            [],
+          ),
+        ).toBe(false);
+        expect(changed).toBe(true);
+        await reader.query("ROLLBACK");
+      } else {
+        expect((await revoke()).rowCount).toBe(1);
+      }
       await reader.query("BEGIN");
       expect(await check()).toBe(false);
       await reader.query("ROLLBACK");

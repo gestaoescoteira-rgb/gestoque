@@ -20,22 +20,27 @@ const resource = { id: "reservation", lineId: "line", quantity: 5 };
 
 describe("Exact reservation authority transaction adapter", () => {
   it.each([
-    ["rule", "approver", true],
-    ["other-rule", "approver", false],
-    ["rule", "other-approver", false],
+    ["rule", "approver", "approval", true],
+    ["rule", "approver", "different", false],
+    ["other-rule", "approver", "approval", false],
+    ["rule", "other-approver", "approval", false],
   ] as const)(
-    "counts only locked evidence for rule %s and approver %s",
-    async (rule, approver, expected) => {
+    "counts only locked evidence for rule %s and approver %s with ID %s",
+    async (rule, approver, id, expected) => {
       const query = vi
         .fn()
         .mockResolvedValueOnce({})
         .mockResolvedValueOnce({ rows: [resolvedScopes] })
         .mockResolvedValueOnce({ rows: [{ verified: true }] })
-        .mockResolvedValueOnce({ rows: [{ rule_id: rule, approver_identity_id: approver }] })
+        .mockResolvedValueOnce({ rows: [{ id: rule }] })
+        .mockResolvedValueOnce({ rows: [{ id, approver_identity_id: approver }] })
+        .mockResolvedValueOnce({})
+        .mockResolvedValueOnce({ rows: [] })
         .mockResolvedValueOnce({
           rows: [
             {
               rule_id: "rule",
+              approval_id: "approval",
               mode: "simple",
               minimum_approvals: 1,
               requires_condition: false,
@@ -102,6 +107,17 @@ describe("Exact reservation authority transaction adapter", () => {
       [[{ rule_id: "other", kind: "conditional", verifier_identity_id: "verifier" }], false],
       [[{ rule_id: "rule", kind: "conditional", verifier_identity_id: "actor" }], false],
       [[{ rule_id: "rule", kind: "exceptional", verifier_identity_id: "verifier" }], false],
+      [
+        [
+          {
+            rule_id: "rule",
+            kind: "conditional",
+            verifier_identity_id: "verifier",
+            attestation_id: "different",
+          },
+        ],
+        false,
+      ],
       [[{ rule_id: "rule", kind: "conditional", verifier_identity_id: "verifier" }], true],
     ] as const) {
       const query = vi
@@ -109,16 +125,20 @@ describe("Exact reservation authority transaction adapter", () => {
         .mockResolvedValueOnce({})
         .mockResolvedValueOnce({ rows: [resolvedScopes] })
         .mockResolvedValueOnce({ rows: [{ verified: true }] })
-        .mockResolvedValueOnce({ rows: [{ rule_id: "rule", approver_identity_id: "approver" }] })
+        .mockResolvedValueOnce({ rows: [{ id: "rule" }] })
+        .mockResolvedValueOnce({ rows: [{ id: "approval", approver_identity_id: "approver" }] })
+        .mockResolvedValueOnce({})
+        .mockResolvedValueOnce({ rows: [{ id: "attestation" }] })
         .mockResolvedValueOnce({
           rows: [
             {
               rule_id: "rule",
+              approval_id: "approval",
               mode: "conditional",
               minimum_approvals: 1,
               requires_condition: true,
               approver_identity_id: "approver",
-              attestations: rows,
+              attestations: rows.map((row) => ({ attestation_id: "attestation", ...row })),
             },
           ],
         });
@@ -132,7 +152,7 @@ describe("Exact reservation authority transaction adapter", () => {
           [],
         ),
       ).toBe(expected);
-      expect(query).toHaveBeenCalledTimes(5);
+      expect(query).toHaveBeenCalledTimes(8);
       const statement = query.mock.lastCall?.[0];
       expect(statement).toContain("read_exact_reservation_authority");
       expect(statement).toContain("read_verified_authority_attestations");

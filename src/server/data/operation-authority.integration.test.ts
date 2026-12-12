@@ -80,7 +80,8 @@ describe("Reservation authority backend with PostgreSQL", () => {
       SELECT id, 'dual', 2, false FROM gestoque_stock.operation_authority_rules WHERE tenant_id = $1`,
     ],
   ])("protects %s and rechecks after concurrent change", async (target, change) => {
-    if (process.env.TEST_DATABASE_URL !== adminUrl) throw new Error("Disposable database required");
+    if (process.env["TEST_DATABASE_URL"] !== adminUrl)
+      throw new Error("Disposable database required");
     const reader = new Client({ connectionString: adminUrl });
     const writer = new Client({ connectionString: adminUrl });
     // Both sessions need committed rows. Contexts are immutable, so isolate each run.
@@ -240,8 +241,137 @@ describe("Reservation authority backend with PostgreSQL", () => {
     }
   });
 
+  it("resolves only the exact approval and attestation across instances and Tenants", async () => {
+    if (process.env["TEST_DATABASE_URL"] !== adminUrl)
+      throw new Error("Disposable database required");
+    const client = new Client({ connectionString: adminUrl });
+    await client.connect();
+    try {
+      await client.query("BEGIN");
+      const tenantId = "ci-backend-authority";
+      const otherTenant = "ci-other-evidence";
+      const instance = "11111111-1111-4111-8111-111111111111";
+      const fixture = readFileSync("db/tests/backend_authority_fixture.sql", "utf8");
+      await client.query(fixture);
+      await client.query(fixture.replaceAll(tenantId, otherTenant));
+      const actor = (
+        await client.query(
+          "SELECT id, identity_id FROM gestoque_stock.tenant_memberships WHERE tenant_id=$1 AND identity_id=granted_by_identity_id",
+          [tenantId],
+        )
+      ).rows[0];
+      const context = {
+        tenantId,
+        identity: { userId: actor.identity_id },
+        membership: { id: actor.id },
+      } as AuthenticatedTenantContext;
+      const conditional = readFileSync("db/tests/backend_conditional_fixture.sql", "utf8");
+      await client.query(conditional);
+      await client.query(conditional.replaceAll(tenantId, otherTenant));
+
+      // Create a second fully bound intent without modifying historical approvals.
+      const second = randomUUID();
+      await client.query(
+        `INSERT INTO gestoque_stock.reservation_authority_contexts
+         (tenant_id,operation_code,operation_instance_id,reservation_id,line_id,expected_status,
+          expected_event_sequence,requested_quantity,organizational_scope,data_scope)
+         SELECT tenant_id,operation_code,$3,reservation_id,line_id,expected_status,
+          expected_event_sequence,requested_quantity,organizational_scope,data_scope
+         FROM gestoque_stock.reservation_authority_contexts WHERE tenant_id=$1 AND operation_instance_id=$2`,
+        [tenantId, instance, second],
+      );
+      const copyApproval = `INSERT INTO gestoque_stock.operation_approvals
+        (rule_id,tenant_id,operation_code,operation_instance_id,approver_identity_id,grant_id,reservation_context_instance_id)
+        SELECT rule_id,$3,operation_code,$4,approver_identity_id,grant_id,$4
+        FROM gestoque_stock.operation_approvals WHERE tenant_id=$1 AND operation_instance_id=$2 RETURNING id`;
+      const copyAttestation = `INSERT INTO gestoque_stock.reservation_authority_attestations
+        (definition_id,tenant_id,operation_code,operation_instance_id,verified_by_identity_id,
+         evidence_reference,justification,valid_until,verifier_grant_id)
+        SELECT definition_id,$3,operation_code,$4,verified_by_identity_id,
+         evidence_reference,justification,valid_until,verifier_grant_id
+        FROM gestoque_stock.reservation_authority_attestations WHERE tenant_id=$1 AND operation_instance_id=$2 RETURNING id`;
+      const args = [tenantId, instance, tenantId, second];
+      const approval = (await client.query(copyApproval, args)).rows[0].id;
+      const attestation = (await client.query(copyAttestation, args)).rows[0].id;
+      // Observe the adapter's actual result, without substituting a test JOIN.
+      let evidence: unknown;
+      const observed = {
+        async query(sql: string, values: unknown[]) {
+          const result = await client.query(sql, values);
+          if (sql.includes("read_exact_reservation_authority")) {
+            evidence = result.rows;
+          }
+          return result;
+        },
+      } as unknown as Client;
+      expect(
+        await hasPersistedAuthorityInTransaction(
+          observed,
+          context,
+          policy,
+          second,
+          { id: "r", lineId: "l", quantity: 5 },
+          [],
+        ),
+      ).toBe(true);
+      expect(evidence).toMatchObject([
+        { approval_id: approval, attestations: [{ attestation_id: attestation }] },
+      ]);
+      const check = (id: string) =>
+        hasPersistedAuthorityInTransaction(
+          client,
+          context,
+          policy,
+          id,
+          { id: "r", lineId: "l", quantity: 5 },
+          [],
+        );
+      expect(await check(instance)).toBe(true);
+      expect(await check(second)).toBe(true);
+      for (const mismatch of [
+        `UPDATE gestoque_stock.operation_approvals a SET grant_id=t.verifier_grant_id
+         FROM gestoque_stock.reservation_authority_attestations t WHERE a.id=$1 AND t.id=$2`,
+        `UPDATE gestoque_stock.reservation_authority_attestations t SET verified_by_identity_id=a.approver_identity_id
+         FROM gestoque_stock.operation_approvals a WHERE a.id=$1 AND t.id=$2`,
+      ]) {
+        await client.query("SAVEPOINT mismatched_grant");
+        expect((await client.query(mismatch, [approval, attestation])).rowCount).toBe(1);
+        expect(await check(second)).toBe(false);
+        expect(await check(instance)).toBe(true);
+        await client.query("ROLLBACK TO mismatched_grant");
+      }
+      for (const [table, id, copy] of [
+        ["operation_approvals", approval, copyApproval],
+        ["reservation_authority_attestations", attestation, copyAttestation],
+      ] as const) {
+        await client.query("SAVEPOINT exact_evidence");
+        await client.query(`UPDATE gestoque_stock.${table} SET revoked_at=now() WHERE id=$1`, [id]);
+        expect(await check(second)).toBe(false);
+        expect(await check(instance)).toBe(true);
+        // Revocation does not release the unique key. The other Tenant also has
+        // the same instance, but cannot borrow this rule or definition.
+        for (const [tenant, intent, code] of [
+          [tenantId, second, "23505"],
+          [otherTenant, instance, "23503"],
+        ]) {
+          await client.query("SAVEPOINT rejected_copy");
+          await expect(
+            client.query(copy, [tenantId, instance, tenant, intent]),
+          ).rejects.toMatchObject({ code });
+          await client.query("ROLLBACK TO rejected_copy");
+        }
+        await client.query("ROLLBACK TO exact_evidence");
+        expect(await check(second)).toBe(true);
+      }
+    } finally {
+      await client.query("ROLLBACK");
+      await client.end();
+    }
+  });
+
   it("evaluates real persisted evidence and denies changed requests", async () => {
-    if (process.env.TEST_DATABASE_URL !== adminUrl) throw new Error("Disposable database required");
+    if (process.env["TEST_DATABASE_URL"] !== adminUrl)
+      throw new Error("Disposable database required");
     const client = new Client({ connectionString: adminUrl });
     await client.connect();
     try {

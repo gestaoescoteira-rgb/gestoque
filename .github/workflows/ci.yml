@@ -73,6 +73,7 @@ jobs:
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 -c "CREATE ROLE gestoque_audit_writer NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;"
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 -c "CREATE ROLE ci_audit_context LOGIN NOSUPERUSER NOBYPASSRLS INHERIT PASSWORD 'ci_audit_only_password' IN ROLE gestoque_audit_writer;"
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/024_isolate_tenant_context_audit_writer.sql
+          docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/025_audit_tenant_context_denials.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/tests/authority_requirements.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/tests/authority_condition_basis.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/tests/reservation_authority_evidence.sql

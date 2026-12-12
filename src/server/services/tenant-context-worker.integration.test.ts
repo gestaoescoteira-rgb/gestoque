@@ -188,10 +188,21 @@ describe("Worker tenant context with PostgreSQL", () => {
     await expectDenied(await requestContext({ tenantId }));
     expect(providerFetch).toHaveBeenCalledTimes(1);
     const events = await adminQuery(
-      "SELECT id FROM gestoque_stock.audit_events WHERE actor_identity_id = $1 AND tenant_id = $2",
+      "SELECT * FROM gestoque_stock.audit_events WHERE actor_identity_id = $1 AND tenant_id = $2",
       [actorId, tenantId],
     );
-    expect(events.rows).toEqual([]);
+    expect(events.rows).toEqual([
+      {
+        id: expect.any(String),
+        occurred_at: expect.any(Date),
+        actor_identity_id: actorId,
+        tenant_id: tenantId,
+        entity_type: "tenant_membership",
+        entity_id: null,
+        action: "establish_tenant_context",
+        result: "denied",
+      },
+    ]);
   });
 
   it.each([
@@ -240,7 +251,10 @@ describe("Worker tenant context with PostgreSQL", () => {
     await expectContext(await requestContext({ tenantId: tenant }), tenant);
     await expectDenied(await requestContext({ tenantId: switchTenant }));
     expect(providerFetch).toHaveBeenCalledTimes(4);
-    expect((await switchEvents()).rows).toEqual(before.rows);
+    const after = (await switchEvents()).rows;
+    expect(after).toHaveLength(2);
+    expect(after).toContainEqual(before.rows[0]);
+    expect(after).toContainEqual(expect.objectContaining({ result: "denied", entity_id: null }));
   });
 
   it.each([undefined, env.HYPERDRIVE])(

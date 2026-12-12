@@ -92,16 +92,25 @@ export async function establishAuditedTenantMembership(
   if (!auditConnection?.connectionString) {
     throw new Error("PostgreSQL audit binding unavailable");
   }
-  return withPostgresTransaction({ HYPERDRIVE: auditConnection }, async (client) => {
-    const result = await client.query<TenantMembershipRecord>(
-      `SELECT ${membershipColumns}
+  const decision = await withPostgresTransaction(
+    { HYPERDRIVE: auditConnection },
+    async (client) => {
+      const result = await client.query<TenantMembershipRecord>(
+        `SELECT ${membershipColumns}
        FROM gestoque_stock.establish_authenticated_tenant_context($1::uuid, $2)`,
-      [identityId, tenantId],
-    );
-    const membership = result.rows[0];
-    if (result.rows.length !== 1 || !membership) {
-      throw new Error("No unique active Tenant membership exists for this identity");
-    }
-    return Object.freeze(membership);
-  });
+        [identityId, tenantId],
+      );
+      // Commit the denial event before propagating the rejection to HTTP.
+      if (result.rows.length === 0) return null;
+      const membership = result.rows[0];
+      if (result.rows.length !== 1 || !membership) {
+        throw new Error("No unique active Tenant membership exists for this identity");
+      }
+      return Object.freeze(membership);
+    },
+  );
+  if (!decision) {
+    throw new Error("No unique active Tenant membership exists for this identity");
+  }
+  return decision;
 }

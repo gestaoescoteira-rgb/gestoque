@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { describe, expect, it } from "vitest";
 import { hasPersistedAuthorityInTransaction } from "./operation-authority.server";
@@ -14,6 +15,61 @@ const policy: OperationPolicy = {
 };
 
 describe("Reservation authority backend with PostgreSQL", () => {
+  it("holds the approval against concurrent revocation and rechecks it after release", async () => {
+    if (process.env.TEST_DATABASE_URL !== adminUrl) throw new Error("Disposable database required");
+    const reader = new Client({ connectionString: adminUrl });
+    const writer = new Client({ connectionString: adminUrl });
+    // Both sessions need committed rows. Contexts are immutable, so isolate each run.
+    const tenantId = `ci-concurrency-${randomUUID()}`;
+    const instance = "11111111-1111-4111-8111-111111111111";
+    try {
+      await reader.connect();
+      await writer.connect();
+      await reader.query(
+        readFileSync("db/tests/backend_authority_fixture.sql", "utf8").replaceAll(
+          "ci-backend-authority",
+          tenantId,
+        ),
+      );
+      const actor = await reader.query(
+        `SELECT id, identity_id FROM gestoque_stock.tenant_memberships
+         WHERE tenant_id = $1 AND identity_id = granted_by_identity_id`,
+        [tenantId],
+      );
+      const context = {
+        tenantId,
+        identity: { userId: actor.rows[0].identity_id },
+        membership: { id: actor.rows[0].id },
+      } as AuthenticatedTenantContext;
+      const check = () =>
+        hasPersistedAuthorityInTransaction(
+          reader,
+          context,
+          policy,
+          instance,
+          { id: "r", lineId: "l", quantity: 5 },
+          [],
+        );
+      const revoke = () =>
+        writer.query(
+          `UPDATE gestoque_stock.operation_approvals SET revoked_at = clock_timestamp()
+         WHERE tenant_id = $1 AND operation_instance_id = $2 AND revoked_at IS NULL`,
+          [tenantId, instance],
+        );
+      await writer.query("SET lock_timeout = '250ms'");
+      await reader.query("BEGIN");
+      expect(await check()).toBe(true);
+      await expect(revoke()).rejects.toMatchObject({ code: "55P03" });
+      await reader.query("ROLLBACK");
+      expect((await revoke()).rowCount).toBe(1);
+      await reader.query("BEGIN");
+      expect(await check()).toBe(false);
+      await reader.query("ROLLBACK");
+    } finally {
+      await Promise.all([reader.end(), writer.end()]);
+    }
+  });
+
   it("evaluates real persisted evidence and denies changed requests", async () => {
     if (process.env.TEST_DATABASE_URL !== adminUrl) throw new Error("Disposable database required");
     const client = new Client({ connectionString: adminUrl });

@@ -142,6 +142,20 @@ export async function hasPersistedAuthorityInTransaction(
     }
   }
   if (!verified) return false;
+  // Wait for pending revocations before taking the evidence snapshot. Keep
+  // the matching rows locked and exclude approvals inserted after this read.
+  const locked = await client.query<{ rule_id: string; approver_identity_id: string }>(
+    `SELECT a.rule_id, a.approver_identity_id
+     FROM gestoque_stock.operation_authority_rules r
+     JOIN gestoque_stock.operation_approvals a ON a.rule_id = r.id
+     WHERE r.tenant_id = $1 AND r.operation_code = $2 AND r.revoked_at IS NULL
+       AND a.operation_instance_id = $3::uuid AND a.revoked_at IS NULL
+       AND a.reservation_context_instance_id = a.operation_instance_id
+     ORDER BY r.id, a.id
+     FOR SHARE OF r, a`,
+    [context.tenantId, policy.operation, operationId],
+  );
+  if (!locked.rows.length) return false;
   const parameters = [
     policy.operation,
     operationId,
@@ -174,6 +188,11 @@ export async function hasPersistedAuthorityInTransaction(
   );
   const first = result.rows[0];
   if (!first || result.rows.some((row) => row.rule_id !== first.rule_id)) return false;
+  const lockedApprovers = new Set(
+    locked.rows
+      .filter((row) => row.rule_id === first.rule_id)
+      .map((row) => row.approver_identity_id),
+  );
   const rules = new Map<string, AuthorityRule>();
   const identities = new Set<string>();
   for (const row of result.rows) {
@@ -183,7 +202,9 @@ export async function hasPersistedAuthorityInTransaction(
       minimumApprovals: row.minimum_approvals,
       requiresCondition: row.requires_condition,
     });
-    if (row.approver_identity_id !== null) identities.add(row.approver_identity_id);
+    if (row.approver_identity_id !== null && lockedApprovers.has(row.approver_identity_id)) {
+      identities.add(row.approver_identity_id);
+    }
   }
   const excludedVerifiers = new Set(
     [...incompatibleIdentityIds, context.identity.userId].map((id) => id.toLowerCase()),

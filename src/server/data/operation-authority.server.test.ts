@@ -19,43 +19,51 @@ const resolvedScopes = { grantId: "grant", organizationalScope: "E3", dataScope:
 const resource = { id: "reservation", lineId: "line", quantity: 5 };
 
 describe("Exact reservation authority transaction adapter", () => {
-  it("passes resource, quantity, scopes, membership and profile to the evidence reader", async () => {
-    const query = vi
-      .fn()
-      .mockResolvedValueOnce({})
-      .mockResolvedValueOnce({ rows: [resolvedScopes] })
-      .mockResolvedValueOnce({ rows: [{ verified: true }] })
-      .mockResolvedValueOnce({
-        rows: [
-          {
-            rule_id: "rule",
-            mode: "simple",
-            minimum_approvals: 1,
-            requires_condition: false,
-            approver_identity_id: "approver",
-            attestations: [],
-          },
+  it.each([
+    ["rule", "approver", true],
+    ["other-rule", "approver", false],
+    ["rule", "other-approver", false],
+  ] as const)(
+    "counts only locked evidence for rule %s and approver %s",
+    async (rule, approver, expected) => {
+      const query = vi
+        .fn()
+        .mockResolvedValueOnce({})
+        .mockResolvedValueOnce({ rows: [resolvedScopes] })
+        .mockResolvedValueOnce({ rows: [{ verified: true }] })
+        .mockResolvedValueOnce({ rows: [{ rule_id: rule, approver_identity_id: approver }] })
+        .mockResolvedValueOnce({
+          rows: [
+            {
+              rule_id: "rule",
+              mode: "simple",
+              minimum_approvals: 1,
+              requires_condition: false,
+              approver_identity_id: "approver",
+              attestations: [],
+            },
+          ],
+        });
+      const client = { query } as unknown as Client;
+      expect(
+        await hasPersistedAuthorityInTransaction(client, context, policy, "instance", resource, []),
+      ).toBe(expected);
+      expect(query).toHaveBeenLastCalledWith(
+        expect.stringContaining("read_exact_reservation_authority"),
+        [
+          "CI-ONLY",
+          "instance",
+          "reservation",
+          "line",
+          "5",
+          "E3",
+          "S3",
+          "membership",
+          "responsavel_estoque",
         ],
-      });
-    const client = { query } as unknown as Client;
-    expect(
-      await hasPersistedAuthorityInTransaction(client, context, policy, "instance", resource, []),
-    ).toBe(true);
-    expect(query).toHaveBeenLastCalledWith(
-      expect.stringContaining("read_exact_reservation_authority"),
-      [
-        "CI-ONLY",
-        "instance",
-        "reservation",
-        "line",
-        "5",
-        "E3",
-        "S3",
-        "membership",
-        "responsavel_estoque",
-      ],
-    );
-  });
+      );
+    },
+  );
 
   it("rejects invalid quantity before querying", async () => {
     const query = vi.fn();
@@ -101,6 +109,7 @@ describe("Exact reservation authority transaction adapter", () => {
         .mockResolvedValueOnce({})
         .mockResolvedValueOnce({ rows: [resolvedScopes] })
         .mockResolvedValueOnce({ rows: [{ verified: true }] })
+        .mockResolvedValueOnce({ rows: [{ rule_id: "rule", approver_identity_id: "approver" }] })
         .mockResolvedValueOnce({
           rows: [
             {
@@ -123,7 +132,7 @@ describe("Exact reservation authority transaction adapter", () => {
           [],
         ),
       ).toBe(expected);
-      expect(query).toHaveBeenCalledTimes(4);
+      expect(query).toHaveBeenCalledTimes(5);
       const statement = query.mock.lastCall?.[0];
       expect(statement).toContain("read_exact_reservation_authority");
       expect(statement).toContain("read_verified_authority_attestations");

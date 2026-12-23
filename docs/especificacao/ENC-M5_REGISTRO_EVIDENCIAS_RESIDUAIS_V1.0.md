@@ -63,7 +63,7 @@
 | M5-D09 | Registrar atendimento parcial | Humana candidata | Sem equivalência demonstrada; preservar referência | 342–431 | Parcial; PER/alçada e evidência específica a validar |
 | M5-D10 | Solicitar reprogramação | Humana candidata | Sem equivalência demonstrada; preservar referência | 342–431 | Parcial; PER/alçada e evidência específica a validar |
 | M5-D11 | Autorizar reprogramação | Humana candidata | Sem equivalência demonstrada; preservar referência | 342–431 | Parcial; PER/alçada e evidência específica a validar |
-| M5-D12 | Liberar reserva autorizada | Humana/sistêmica a validar | Sem equivalência demonstrada; preservar referência | 342–431 | Parcial; PER/alçada e evidência específica a validar |
+| M5-D12 | Liberar reserva autorizada | EST autorizado ou processo limitado ao efeito autorizado | Sem equivalência PER automática | 342–431 | Atualização de 23/12/2026 à v1.0. [Deliberações 01–08](REGISTRO_DELIBERACOES_ALCADAS_SEGREGACAO_PEN-010_V1.0.md#m5-d12--liberar-reserva-autorizada) aprovadas. Pendente comprovação da origem. Intervenção independente bloqueada. |
 | M5-D13 | Encerrar reserva | Humana/sistêmica a validar | Sem equivalência demonstrada; preservar referência | 342–431 | Parcial; PER/alçada e evidência específica a validar |
 | M5-D14 | Consultar histórico da reserva | Humana candidata | Sem equivalência demonstrada; preservar referência | 342–431 | Parcial; PER/alçada e evidência específica a validar |
 | M5-E01 | Solicitar guarda temporária | Humana candidata | Sem equivalência demonstrada; preservar referência | 432–491 | Parcial; PER/alçada e evidência específica a validar |

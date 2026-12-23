@@ -1,6 +1,14 @@
 # PEN-011 — Registro de deliberações de escopos v1.0
 Data: 2026-12-06. Aprovado pelo proprietário.
 
+## M5-D12
+
+Atualização de 23/12/2026 à v1.0. O proprietário aprovou **E3/S2 exclusivamente para Liberar reserva autorizada**, conforme [deliberação 05 e demais controles da M5-D12](REGISTRO_DELIBERACOES_ALCADAS_SEGREGACAO_PEN-010_V1.0.md#m5-d12--liberar-reserva-autorizada).
+
+Verificar Tenant, vínculo vigente e necessidade operacional. Observar, conforme aplicabilidade, pedido, item, reserva, linha, produto, variação, localização, lote, quantidade autorizada, custódia e situação física. O par aprovado não dispensa evidência do escopo efetivo nem concede acesso geral ao perfil EST. A distribuição preliminar das demais operações permanece inalterada. PEN-011 continua aberta.
+
+## Registro de 06/12/2026
+
 - DEL-30: distribuição E preliminar dos mestres como referência, sem concessão automática.
 - DEL-31: matriz S candidata, sujeita a validação por operação.
 - DEL-32: restringir dados à responsabilidade e operação autorizada, inclusive E3/S3.

@@ -1,4 +1,7 @@
 # PEN-011 — M5 — Matriz candidata consolidada v1.0
+
+Atualização de 23/12/2026 à v1.0. Somente a linha D12 recebeu aprovação específica. O par EST/processo e E3/S2, antes candidato, passa a observar as [oito deliberações do proprietário](REGISTRO_DELIBERACOES_ALCADAS_SEGREGACAO_PEN-010_V1.0.md#m5-d12--liberar-reserva-autorizada) e o [escopo aprovado](REGISTRO_DELIBERACOES_ESCOPOS_PEN-011_V1.0.md#m5-d12). A matriz geral continua candidata.
+
 2026-12-06. DEL-66 a DEL-77 aprovadas. Preservar DEL-59 a DEL-65 e AUD-01 a 04.
 
 DEL-66 a 74: grupos B a J conforme tabela. DEL-75: reconciliação intermodular. DEL-76: 24 critérios complementares. DEL-77: consolidação preliminar, sem encerramento.
@@ -75,7 +78,7 @@ Grupos: A aquisição/recebimento; B saldos/movimentações; C localizações/tr
 | M5-D09 | Registrar atendimento parcial | EST | E3/S2 |
 | M5-D10 | Solicitar reprogramação | SOL/CS/EST | Contextual/S1 ou S2 |
 | M5-D11 | Autorizar reprogramação | Autoridade pendente | Contextual/S2 |
-| M5-D12 | Liberar reserva autorizada | EST/processo | E3/S2 |
+| M5-D12 | Liberar reserva autorizada | EST expressamente autorizado ou processo sem autoridade própria, limitado ao efeito autorizado. Intervenção independente bloqueada. | E3/S2 aprovado para D12 |
 | M5-D13 | Encerrar reserva | EST/processo | E3/S2 |
 | M5-D14 | Consultar histórico da reserva | EST/AG | E3/S2 |
 | M5-E01 | Solicitar guarda temporária | Autoridade contextual | Contextual/S2 |

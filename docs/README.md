@@ -252,3 +252,5 @@ Revisões de trabalho (não substituem PDFs mestres): [MAT-036 v1.5](especificac
 - [ENC-M5_REGISTRO_EVIDENCIAS_RESIDUAIS_V1.0.md](especificacao/ENC-M5_REGISTRO_EVIDENCIAS_RESIDUAIS_V1.0.md)
 
 M5 permanece aberto; registros candidatos não substituem PDFs mestres nem autorizam implementação.
+
+**M5-D12 — Liberar reserva autorizada, 23/12/2026.** O proprietário aprovou as [oito deliberações específicas na PEN-010](especificacao/REGISTRO_DELIBERACOES_ALCADAS_SEGREGACAO_PEN-010_V1.0.md#m5-d12--liberar-reserva-autorizada), incluindo o [escopo E3/S2 na PEN-011](especificacao/REGISTRO_DELIBERACOES_ESCOPOS_PEN-011_V1.0.md#m5-d12). Ver [ENC-M5, § 4, R-11](especificacao/ENC-M5_MATRIZ_FECHAMENTO_RESIDUOS_AUTORIDADE_SEGREGACAO_TRANSICOES_V1.0.md#r-11--reserva-liberação-e-encerramento) e [F1-AUTH-04, Etapa 02](especificacao/F1-AUTH-04_ETAPA-02_CRITERIOS_DE_FECHAMENTO.md). PEN-010, PEN-011 e a Etapa 02 continuam abertas. A operação permanece bloqueada.

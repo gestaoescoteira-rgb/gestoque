@@ -61,6 +61,8 @@ Esta seção traduz as decisões funcionais já aprovadas em contratos verificá
 
 ### R-11 — Reserva, liberação e encerramento
 
+**Atualização de 23/12/2026 à v1.0, limitada à D12.** As [deliberações 01 a 08](REGISTRO_DELIBERACOES_ALCADAS_SEGREGACAO_PEN-010_V1.0.md#m5-d12--liberar-reserva-autorizada) complementam a regra geral da seção 2 e o registro histórico R-11 da seção 3. Estão definidos executor, escopo E3/S2, alçada ordinária, segregação e limites do efeito derivado. Continuam pendentes a competência autorizadora e a permissão específica para intervenção independente, a comprovação das origens e a validação técnica. R-11 permanece aberto. D03 e D13 não recebem autorização por esta atualização.
+
 **Dados mínimos do comando/evento:** identificador estável da operação; Tenant; pedido e itens; produto/variação; localização/lote quando aplicável; quantidade solicitada/alocada/liberada; tipo de transição; estado de origem e destino; identidade e autorização de origem; correlação; data/hora; resultado.
 
 **Pré-condições e invariantes:**

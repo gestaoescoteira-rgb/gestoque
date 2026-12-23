@@ -1,6 +1,23 @@
 # GESTOQUE — Registro de deliberações de alçadas e segregação — PEN-010
 Versão: 1.0 | Data: 2026-12-06 | Status: deliberações aprovadas pelo proprietário.
 
+## M5-D12 — Liberar reserva autorizada
+
+Atualização de 23/12/2026 à v1.0, por aprovação expressa do proprietário. As oito deliberações abaixo aplicam-se exclusivamente à M5-D12. O registro de 06/12/2026 permanece preservado. PEN-010 e PEN-011 continuam abertas.
+
+| Nº | Objeto | Deliberação aprovada |
+|---|---|---|
+| 01 | Permissão | Admitir efeitos previamente autorizados pela operação de origem. Exigir competência funcional específica para liberação humana independente. Esta deliberação não atribui nem cria código PER. |
+| 02 | Executor | Responsável pelo Estoque (EST) expressamente autorizado ou processamento automático limitado ao efeito autorizado. O processo não possui autoridade própria. |
+| 03 | Autoridade de origem | Reconhecer a autorização do evento originador quando abranger expressamente a liberação correspondente. |
+| 04 | Alçada | Combinar as modalidades simples e condicionada para execução ordinária. Preservar integralmente as exigências superiores da autorização de origem. |
+| 05 | Escopos | E3/S2, com as restrições e a necessidade operacional registradas na [PEN-011](REGISTRO_DELIBERACOES_ESCOPOS_PEN-011_V1.0.md#m5-d12). |
+| 06 | Segregação | Preservar todas as incompatibilidades da origem. Nas liberações humanas independentes, separar solicitante de autorizador e autorizador de executor. Verificar a identidade real mesmo quando houver acumulação de perfis. |
+| 07 | Processamento automático | Admitir exclusivamente quando evento, autorização, quantidade e condições estiverem determinados e comprovados por evidências confiáveis. |
+| 08 | Intervenção independente | Manter bloqueada até definição expressa da competência autorizadora e da permissão funcional específica correspondente. |
+
+A regra de segregação do item 06 não suspende o bloqueio do item 08. A aprovação não concede acesso individual nem ativa a operação.
+
 ## Decisões complementares
 - 2.3: admitir combinação das modalidades simples, dupla, condicionada e excepcional, conforme operação.
 - 2.5: impedir execução protegida quando faltar definição obrigatória de alçada.

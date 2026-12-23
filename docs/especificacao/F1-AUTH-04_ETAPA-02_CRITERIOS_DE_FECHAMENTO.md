@@ -1,6 +1,37 @@
 # F1-AUTH-04 — Etapa 02: critérios de fechamento
 Status: controle técnico de trabalho; não substitui documentos oficiais nem constitui homologação.
 
+## M5-D12 — Contrato técnico da liberação autorizada
+
+Registro de 23/12/2026. Base de código `6589d7d`. Aplicam-se as [deliberações 01–08 do proprietário](REGISTRO_DELIBERACOES_ALCADAS_SEGREGACAO_PEN-010_V1.0.md#m5-d12--liberar-reserva-autorizada), o [escopo E3/S2](REGISTRO_DELIBERACOES_ESCOPOS_PEN-011_V1.0.md#m5-d12), [R-11, §§ 2 e 4](ENC-M5_MATRIZ_FECHAMENTO_RESIDUOS_AUTORIDADE_SEGREGACAO_TRANSICOES_V1.0.md#r-11--reserva-liberação-e-encerramento) e as [decisões 420–425](MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.47.md). Este contrato especifica a verificação técnica. A operação continua bloqueada.
+
+### Origem e evidência disponível
+
+| Hipótese | Evidência encontrada na base | Consequência para D12 |
+|---|---|---|
+| Cancelamento de item ou pedido e redução aprovada | Nenhum evento persistido identificado que vincule a decisão autorizada à parcela da reserva. O identificador do pedido não comprova o evento. | Exigir evento formal, autorização de origem e quantidade expressamente abrangida. Cancelar item não autoriza cancelar o pedido inteiro. |
+| Entrega definitiva | As migrations 001 e 002 registram `fulfilled` em reserva e saldo. O efeito consome quantidade reservada. Não há comprovação da autorização de origem para D12 nesses registros. | Não usar o atendimento como autorização nem liberar novamente a quantidade já atendida. |
+| Unidades separadas ou sob guarda externa | O inventário registra custódia no corte. Não se identificou comprovação do destino ou do retorno vinculada à parcela da reserva. | Aplicar as decisões 423 e 424. A confirmação física isolada não autoriza a liberação. |
+| Outra hipótese autorizada | Nenhuma fonte adicional elegível identificada. | Ausência de fundamento ou evidência mantém a negação. |
+
+`persistReservationTransition()` e `releaseReservedStock()` persistem efeitos. No adaptador de saldo, `validateMovementCommand()` exige textos não vazios para `actorId` e `authorizationReference`. A função `insertBalanceEvent()` não grava esses campos nem verifica se a autorização abrange D12. Os registros `reserved` e `released`, o identificador de operação e a correlação não comprovam a autorização de origem. O serviço de desenvolvimento não constitui fonte institucional. Nenhum evento encontrado permite ativar D12.
+
+### Verificação exigida na transição protegida
+
+**Vínculo obrigatório da origem.** A fonte persistida deve permitir verificar em conjunto o identificador e o tipo do evento formal, a operação e a autorização de origem, a identidade real autorizada, o Tenant e o efeito expresso M5-D12. Para a instância UUID de D12, comparar reserva, linha, quantidade exata, estado de origem e sequência esperada do último evento com o contexto imutável e a leitura bloqueada. A sequência da reserva não substitui o identificador do evento de origem. Guardar a distinção entre autorizador, executor e processo. Recusar a combinação de evidências de intenções distintas, mesmo quando a correlação coincidir.
+
+**Limite da base 6589d7d.** As migrations 010 e 011 vinculam contexto e aprovação à instância. As funções da migration 018 verificam alçada e atestações. Esses vínculos não identificam qual evento de negócio autorizou exatamente a liberação. A leitura de necessidade operacional da migration 022 exige fonte S2 vigente. Nenhuma dessas verificações isoladas substitui as demais.
+
+1. Vincular a intenção UUID, operação D12 e correlação ao evento formal e à autorização que cobre expressamente o efeito. Resolver no servidor identidade de origem, executor ou processo, Tenant, vínculo vigente, pedido, item, reserva, linha, estado e sequência esperados, quantidade exata e demais dimensões aplicáveis de E3/S2. Rejeitar evidência ausente, divergente, revogada ou fora da vigência.
+2. Exigir EST expressamente autorizado para atuação humana derivada. O processo automático só pode reproduzir o efeito determinado e comprovado. Preservar as incompatibilidades por identidade real e todas as exigências superiores da origem, cumulativamente com a alçada simples e condicionada. Negar intervenção independente mesmo que as identidades estejam separadas.
+3. Na mesma conexão e transação da efetivação, revalidar sob bloqueio a origem, os vínculos, as evidências, a necessidade operacional S2, o recurso e a quantidade. Conferir produto, variação, localização, lote, custódia e situação física conforme aplicabilidade. A quantidade deve ser positiva, coberta pela autorização e limitada à parcela ainda comprometida. Preservar o restante (420–421).
+4. Cancelamento não gera baixa física nem apaga separação ou custódia (422). Antes de devolver unidades separadas à disponibilidade, exigir destino físico definido (423). Sob guarda externa, exigir análise e retorno físico confirmado pelo Responsável pelo Estoque antes da eventual liberação (424). A D12 não autoriza o encerramento D13 (425).
+5. No ponto de efetivação, impedir duplicação e efeitos parciais sobre linha, saldo e histórico. Registrar estados, quantidades, autoria, autorização, correlação, data/hora e resultado. Em conflito, reavaliar ou negar sem efetivar. Em resultado incerto, reconciliar antes de repetir. A liberação não reduz estoque físico.
+
+O contrato não concede PER, não habilita `requireOperationAuthorization()` e não inicia CT12. A integração CT11 na efetivação depende de fonte autorizadora verificável e dos vínculos aplicáveis de F2/F4. Permanecem abertos R-11, PEN-010, PEN-011 e a Etapa 02.
+
+## Critérios gerais da Etapa 02
+
 Referências: documentos mestres 000_1 a 000_4, DOC-003, DOC-016, DOC-017 e registro PEN-010 (decisões 2.3, 2.5 e 2.6). O confronto integral com os PDFs oficiais permanece pendente.
 
 | Achado | Critério de aceitação | Evidência exigida |

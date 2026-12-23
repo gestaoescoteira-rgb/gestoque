@@ -111,17 +111,26 @@ async function connect() {
   return client;
 }
 
-// Technical AG decision only. No order event, physical confirmation or release.
-async function seedDecision(client: Client) {
-  const tenantId = `ci-joint-${randomUUID()}`;
-  const { actor, key, grantId } = await seed(client, tenantId);
+async function addAttestation(
+  client: Client,
+  tenantId: string,
+  kind: "conditional" | "exceptional",
+) {
   await client.query(
     readFileSync("db/tests/backend_conditional_fixture.sql", "utf8")
       .replaceAll("ci-backend-authority", tenantId)
       .replaceAll("CI-CONTEXT", "PER-005")
       .replaceAll("'E3','S3'", "'E3','S2'")
-      .replace("mode='conditional'", "mode='simple'"),
+      .replace("mode='conditional'", "mode='simple'")
+      .replace("'conditional'", `'${kind}'`),
   );
+}
+
+// Technical AG decision only. No order event, physical confirmation or release.
+async function seedDecision(client: Client) {
+  const tenantId = `ci-joint-${randomUUID()}`;
+  const { actor, key, grantId } = await seed(client, tenantId);
+  await addAttestation(client, tenantId, "conditional");
   const result = await client.query(
     `SELECT a.id, p.requester, (clock_timestamp()+interval '2 hours')::text AS deadline
      FROM gestoque_stock.reservation_authority_attestations a
@@ -297,8 +306,75 @@ it("records only an express, conditioned PER-005 decision for the exact parcel",
   }
 });
 
-it.each(["attestation", "S2"])(
-  "rejects expired %s evidence after a real lock wait",
+it("uses only the evaluated conditional deadline and the earliest applicable optional limit", async () => {
+  const client = await connect();
+  try {
+    await client.query("BEGIN");
+    const { actor, decision } = await seedDecision(client);
+    await addAttestation(client, actor.tenantId, "exceptional");
+    const extra = await client.query(
+      `UPDATE gestoque_stock.reservation_authority_attestations
+       SET valid_until=now()+interval '1 minute'
+       WHERE tenant_id=$1 AND id<>$2 RETURNING id`,
+      [actor.tenantId, decision.conditionalAttestationId],
+    );
+    expect(extra.rowCount).toBe(1);
+    const record = (patch: Partial<JointCancellationDecision> = {}) =>
+      recordJointCancellationDecisionInTransaction(
+        client,
+        actor,
+        { ...decision, ...patch },
+        sources,
+      );
+    expect(await record({ conditionalAttestationId: extra.rows[0].id })).toBeNull();
+    // Fail at INSERT after projecting S2. The caller's transaction remains usable.
+    await expect(record({ effectInstanceId: "invalid-uuid" })).rejects.toMatchObject({
+      code: "22P02",
+    });
+    const empty = await client.query(
+      `SELECT tenant_id FROM gestoque_stock.reservation_operational_data_needs WHERE tenant_id=$1
+       UNION ALL SELECT tenant_id FROM gestoque_stock.cancellation_release_authorizations WHERE tenant_id=$1`,
+      [actor.tenantId],
+    );
+    expect(empty.rowCount).toBe(0);
+    // Only optional deadlines start unbounded. The delegation and condition expire in 60 min.
+    for (const minutes of [60, 40, 10]) {
+      if (minutes === 40)
+        await client.query("UPDATE fixture_parcel SET ends=now()+interval '40 minutes'");
+      if (minutes === 10) {
+        await client.query(
+          "UPDATE gestoque_stock.operation_grants SET valid_until=now()+interval '30 minutes' WHERE id=$1",
+          [decision.grantId],
+        );
+        await client.query(
+          "UPDATE gestoque_stock.tenant_memberships SET valid_until=now()+interval '10 minutes' WHERE tenant_id=$1 AND identity_id=$2",
+          [actor.tenantId, decision.requesterIdentityId],
+        );
+      }
+      await client.query("SAVEPOINT deadlines");
+      expect(await record()).toBe("recorded");
+      const verified = await client.query(
+        `SELECT kind FROM gestoque_stock.read_verified_authority_attestations(
+           'PER-005',$1,'r','l',5,'E3','S2',$2,'administracao_grupo') ORDER BY kind`,
+        [decision.instanceId, actor.membership.id],
+      );
+      expect(verified.rows).toEqual([{ kind: "conditional" }, { kind: "exceptional" }]);
+      const stored = await client.query(
+        `SELECT attestation_id FROM gestoque_stock.cancellation_release_authorizations
+         WHERE approval_id=$1 AND valid_until=now()+make_interval(mins => $2)`,
+        [decision.approvalId, minutes],
+      );
+      expect(stored.rows).toEqual([{ attestation_id: decision.conditionalAttestationId }]);
+      await client.query("ROLLBACK TO deadlines");
+    }
+  } finally {
+    await client.query("ROLLBACK");
+    await client.end();
+  }
+});
+
+it.each(["attestation", "S2", "revocation"])(
+  "rejects stale evidence after a real lock wait (%s)",
   async (target) => {
     const reader = await connect();
     const writer = await connect();
@@ -315,7 +391,7 @@ it.each(["attestation", "S2"])(
       await reader.query("BEGIN");
       await reader.query("SET LOCAL lock_timeout='3s'");
       await writer.query("BEGIN");
-      if (target === "attestation") {
+      if (target !== "S2") {
         await writer.query(
           "SELECT id FROM gestoque_stock.reservation_authority_attestations WHERE id=$1 FOR UPDATE",
           [decision.conditionalAttestationId],
@@ -346,7 +422,12 @@ it.each(["attestation", "S2"])(
           if (!blocked) await writer.query("SELECT pg_sleep(0.01)");
         }
         expect(blocked).toBe(true);
-        if (target === "attestation") {
+        if (target === "revocation") {
+          await writer.query(
+            "UPDATE gestoque_stock.reservation_authority_attestations SET revoked_at=clock_timestamp() WHERE id=$1",
+            [decision.conditionalAttestationId],
+          );
+        } else if (target === "attestation") {
           // Still valid at transaction start, expired by the time this lock is released.
           await writer.query(
             "UPDATE gestoque_stock.reservation_authority_attestations SET valid_until=clock_timestamp() WHERE id=$1",

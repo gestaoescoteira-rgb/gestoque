@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { createReservation, releaseReservation } from "@/domain/stock/reservation";
 import { createTenantContext, createTenantId } from "@/domain/tenant/tenant";
 import { withPostgresTransaction } from "./postgres-transaction.server";
+import { releaseReservedStock } from "./stock-balance-postgres.server";
+import {
+  OperationAuthorizationDenied,
+  requireOperationAuthorization,
+} from "../services/operation-authorization.server";
 import {
   insertReservation,
   persistReservationTransition,
@@ -9,10 +14,10 @@ import {
   reconstructReservation,
 } from "./reservation-postgres.server";
 
-const connectionString = process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE;
+const connectionString = process.env["CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE"];
 const tenantId = createTenantId("r11-persistence-test");
 const context = createTenantContext(tenantId);
-const reservation = createReservation({
+const reservationCommand = {
   id: "reservation-1",
   tenantId,
   orderId: "order-1",
@@ -29,7 +34,8 @@ const reservation = createReservation({
       availableQuantity: 3,
     },
   ],
-});
+};
+const reservation = createReservation(reservationCommand);
 
 describe.skipIf(!connectionString || process.env.CI !== "true")(
   "reservation PostgreSQL persistence",
@@ -101,6 +107,107 @@ describe.skipIf(!connectionString || process.env.CI !== "true")(
 describe.skipIf(!connectionString || process.env.CI !== "true")(
   "reservation transition persistence",
   () => {
+    it("keeps M5-D12 closed for a stored reservation event and independent human requests", async () => {
+      const env = { HYPERDRIVE: { connectionString: connectionString! } };
+      await expect(
+        withPostgresTransaction(env, async (client) => {
+          await insertReservation(client, context, reservation);
+          const stored = await readLockedReservation(client, context, reservation.id);
+          expect(stored?.events[0].event_type).toBe("reserved");
+          for (const request of [
+            { mode: "automatic", event: stored?.events[0] },
+            { mode: "independent", profile: "responsavel_estoque" },
+          ]) {
+            expect(() =>
+              requireOperationAuthorization({
+                operation: "M5-D12",
+                tenantId,
+                reservationId: reservation.id,
+                lineId: "line-1",
+                quantity: 1,
+                organizationalScope: "E3",
+                dataScope: "S2",
+                ...request,
+              }),
+            ).toThrow(OperationAuthorizationDenied);
+          }
+          expect(await readLockedReservation(client, context, reservation.id)).toEqual(stored);
+          throw new Error("discard denied release fixture");
+        }),
+      ).rejects.toThrow("discard denied release fixture");
+    });
+
+    it("rolls back a partial release across reservation, balance and both histories", async () => {
+      // Exercise the internal persistence ports only. No business authorization is assumed.
+      const env = { HYPERDRIVE: { connectionString: connectionString! } };
+      const locationId = "release-location";
+      const command = {
+        operationId: "partial-release",
+        actorId: "ci-persistence-only",
+        authorizationReference: "ci-unverified-reference",
+        correlationId: reservation.correlationId,
+        occurredAt: "2026-12-07T00:01:00Z",
+        lineId: "line-1",
+        quantity: 1,
+        productVariantId: "variant-1",
+        locationId,
+      };
+      await expect(
+        withPostgresTransaction(env, async (client) => {
+          const fixture = createReservation({
+            ...reservationCommand,
+            lines: reservationCommand.lines.map((line) => ({ ...line, locationId })),
+          });
+          await insertReservation(client, context, fixture);
+          await client.query(
+            `INSERT INTO gestoque_stock.stock_balances
+           (tenant_id, product_variant_id, location_id, physical_quantity, reserved_quantity, updated_at)
+           VALUES ($1,$2,$3,3,2,now())`,
+            [tenantId, command.productVariantId, locationId],
+          );
+          const before = await readLockedReservation(client, context, fixture.id);
+          if (!before) throw new Error("missing reservation");
+          const current = reconstructReservation(context, before);
+          const next = releaseReservation(current, command);
+          await persistReservationTransition(client, context, current, next);
+          expect(await releaseReservedStock(client, context, command)).toMatchObject({
+            physicalQuantity: "3",
+            reservedQuantity: "1",
+            availableQuantity: "2",
+          });
+          const after = await readLockedReservation(client, context, fixture.id);
+          expect(after?.header.status).toBe("active");
+          expect(after?.lines[0]).toMatchObject({
+            allocated_quantity: "2",
+            released_quantity: "1",
+            fulfilled_quantity: "0",
+          });
+          expect(after?.events[1]).toMatchObject({ event_type: "released", quantity: "1" });
+          const history = await client.query(
+            "SELECT event_type FROM gestoque_stock.stock_balance_events WHERE tenant_id=$1 AND operation_id=$2",
+            [tenantId, command.operationId],
+          );
+          expect(history.rows).toEqual([{ event_type: "released" }]);
+          throw new Error("failure after partial release");
+        }),
+      ).rejects.toThrow("failure after partial release");
+      await withPostgresTransaction(env, async (client) => {
+        for (const table of [
+          "stock_reservations",
+          "stock_reservation_lines",
+          "stock_reservation_events",
+          "stock_balances",
+          "stock_balance_events",
+        ]) {
+          const result = await client.query(
+            `SELECT 1 FROM gestoque_stock.${table} WHERE tenant_id=$1`,
+            [tenantId],
+          );
+          expect(result.rowCount).toBe(0);
+        }
+      });
+    });
+
     it("updates the line and appends history atomically", async () => {
       const env = { HYPERDRIVE: { connectionString: connectionString! } };
       await expect(

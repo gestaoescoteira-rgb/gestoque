@@ -1,6 +1,10 @@
 # GESTOQUE — Registro de deliberações de alçadas e segregação — PEN-010
 Versão: 1.0 | Data: 2026-12-06 | Status: deliberações aprovadas pelo proprietário.
 
+## PER-005 → M5-D12
+
+Complemento à v1.0 de 23/12/2026, aprovado pelo proprietário ([DEC-F1-006, § 10](DEC-F1-006_DELIBERACOES_DO_DOMINIO_M7_PEDIDOS.md#10-per-005--m5-d12)). A AG expressamente habilitada analisa e autoriza com concessão específica, vínculo vigente e escopo efetivo. Comparar a identidade real de quem solicitou com a de quem autoriza. Impedir autoautorização mesmo sob outro perfil. Aplicar alçada simples e condicionada cumulativamente e preservar exigências superiores. EST verifica as condições físicas aplicáveis. A execução do cancelamento é exclusivamente sistêmica. Somente o efeito expresso sobre a parcela elegível pode alcançar D12. PEN-010 permanece aberta.
+
 ## M5-D12 — Liberar reserva autorizada
 
 Atualização de 23/12/2026 à v1.0, por aprovação expressa do proprietário. As oito deliberações abaixo aplicam-se exclusivamente à M5-D12. O registro de 06/12/2026 permanece preservado. PEN-010 e PEN-011 continuam abertas.

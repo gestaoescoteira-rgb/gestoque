@@ -1,6 +1,18 @@
 # PEN-011 — Registro de deliberações de escopos v1.0
 Data: 2026-12-06. Aprovado pelo proprietário.
 
+## PER-005 → M5-D12
+
+Complemento à v1.0 de 23/12/2026. O proprietário aprovou na [DEC-F1-006, § 10](DEC-F1-006_DELIBERACOES_DO_DOMINIO_M7_PEDIDOS.md#10-per-005--m5-d12) estes pares exclusivos por responsabilidade na origem.
+
+| Responsabilidade | Par | Comprovação necessária |
+|---|---|---|
+| Solicitação própria | E0/S1 | Identidade, pedido e item próprios |
+| Solicitação por representação | E1/S2 restrito | Vínculo institucional efetivo, item abrangido e necessidade operacional |
+| Análise funcional e autorização pela AG | E3/S2 | Atribuição expressa de alcance Tenant, concessão específica, vínculo vigente e necessidade operacional |
+
+O processo não recebe escopo próprio. E3/S2 não se estende aos demais participantes. Preservar F2/F4 e verificar separadamente o escopo do efeito D12. PEN-011 permanece aberta.
+
 ## M5-D12
 
 Atualização de 23/12/2026 à v1.0. O proprietário aprovou **E3/S2 exclusivamente para Liberar reserva autorizada**, conforme [deliberação 05 e demais controles da M5-D12](REGISTRO_DELIBERACOES_ALCADAS_SEGREGACAO_PEN-010_V1.0.md#m5-d12--liberar-reserva-autorizada).

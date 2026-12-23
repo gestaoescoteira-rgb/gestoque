@@ -90,3 +90,25 @@ Nenhum código PER novo é criado nesta decisão. Nenhuma permissão é concedid
 Estas deliberações não definem a matriz definitiva de atribuição por perfil para todos os domínios, escopos finais, alçadas, dupla autorização, segregações remanescentes, mecanismos técnicos ou codificação futura das autorizações distintas. Permanecem aplicáveis PEN-002, PEN-010 e PEN-011, conforme seus escopos.
 
 A aprovação desta decisão não autoriza implementação do M7, nem altera a máquina de estados mestre ou as especificações originais. A consolidação de trabalho deverá manter rastreabilidade com DOC-009, DOC-013 e MAT-036 mestre v0.1.
+
+## 10. PER-005 → M5-D12
+
+Complemento à v1.0 aprovado expressamente pelo proprietário em 23/12/2026. Aplica-se exclusivamente ao cancelamento de item que pode produzir autorização de liberação de reserva. Preservam-se as seções 1 a 9, o cancelamento integral como operação distinta e as deliberações próprias da M5-D12.
+
+| Nº | Objeto | Deliberação |
+|---|---|---|
+| 01 | Solicitação | O Solicitante pode solicitar o cancelamento próprio. O representante institucionalmente autorizado pode solicitá-lo dentro do vínculo e escopo efetivos. |
+| 02 | Análise | A própria autoridade autorizadora realiza a análise funcional. O Responsável pelo Estoque (EST) realiza as verificações físicas aplicáveis. |
+| 03 | Autoridade | Administração do Grupo (AG) é perfil habilitável para autorizar PER-005 e seu efeito expresso M5-D12. Exigir concessão específica, identidade real, vínculo vigente, competência e escopo efetivos. O perfil isolado não concede autoridade. |
+| 04 | Execução | Nesta primeira versão, somente o processamento sistêmico determinado por autorização humana válida executa o cancelamento. O backend não possui autoridade institucional própria. |
+| 05 | Alçada | Combinar as modalidades simples e condicionada nas hipóteses ordinárias e preservar integralmente as exigências superiores aplicáveis. |
+| 06 | Escopos | E0/S1 para solicitação própria, E1/S2 restrito para representação comprovada e E3/S2 para autoridade de alcance Tenant mediante atribuição expressa. Não generalizar E3/S2. |
+| 07 | Segregação | Impedir autorização da própria solicitação de cancelamento. Comparar identidades reais, inclusive na acumulação de perfis. |
+| 08 | Efeito | Admitir autorização conjunta e condicionada somente para a parcela elegível expressamente vinculada ao item cancelado. O cancelamento por si só não autoriza a liberação. |
+| 09 | Evento formal | O mecanismo de autoridade registra a autorização. Pedidos emite o evento formal de cancelamento. Estoque verifica ambos antes de executar o efeito. |
+| 10 | Persistência | Aprovar o [contrato mínimo de evidência](F1-AUTH-04_ETAPA-02_CRITERIOS_DE_FECHAMENTO.md#per-005--m5-d12), preservando integridade, associação exata, vigência, revogação e rastreabilidade. |
+| 11 | Limite | Admitir somente persistência técnica independente comprovadamente elegível e autorizada, sem ativar M7, M5-D12 ou CT12 e sem substituir F2/F4. |
+
+**Definições complementares aprovadas** — A. Autoridade autorizadora exercida pela AG expressamente habilitada. B. Análise funcional pela própria autoridade autorizadora. C. Execução do cancelamento exclusivamente sistêmica nesta primeira versão.
+
+O complemento não cria PER, não altera transições da máquina de estados, não concede acesso individual e não encerra PEN-010 ou PEN-011.

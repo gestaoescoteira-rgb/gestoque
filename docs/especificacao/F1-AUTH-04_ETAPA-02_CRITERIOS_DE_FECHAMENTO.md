@@ -1,6 +1,21 @@
 # F1-AUTH-04 — Etapa 02: critérios de fechamento
 Status: controle técnico de trabalho; não substitui documentos oficiais nem constitui homologação.
 
+## PER-005 → M5-D12
+
+Contrato mínimo aprovado em 23/12/2026 na [DEC-F1-006, § 10](DEC-F1-006_DELIBERACOES_DO_DOMINIO_M7_PEDIDOS.md#10-per-005--m5-d12). Complementa a análise histórica abaixo somente para cancelamento de item. Preservar [alçadas e segregação](REGISTRO_DELIBERACOES_ALCADAS_SEGREGACAO_PEN-010_V1.0.md#per-005--m5-d12) e [escopos por responsabilidade](REGISTRO_DELIBERACOES_ESCOPOS_PEN-011_V1.0.md#per-005--m5-d12).
+
+| Registro | Vínculos e verificações |
+|---|---|
+| Solicitação | Identidade real do solicitante, Tenant, pedido, item, titularidade e, se houver representação, vínculo institucional efetivo. Exigir E0/S1 próprio ou E1/S2 restrito com necessidade operacional comprovada. |
+| Autorização | Identificador único, PER-005 e instância, Tenant, solicitante, analista e autorizador. Analista e autorizador são a mesma identidade AG, distinta de quem solicitou. Verificar vínculo, perfil, concessão específica, E3/S2 atribuído, necessidade operacional, regra, versão aplicável, alçada simples e condicionada, requisitos superiores, evidências, fundamento, vigência, revogação e momento da decisão. |
+| Evento de Pedidos | Identificador formal, autorização exata, pedido e item, quantidade cancelada, estado anterior e posterior, sequência, motivo, executor sistêmico, correlação, data/hora e resultado. Preservar autoria e histórico. |
+| Efeito conjunto | Indicação expressa de M5-D12 na autorização, evento originador, instância da liberação, Tenant, pedido, item, reserva, linha, quantidade autorizada, produto e variação, localização e lote quando aplicáveis, estado e sequência esperados da reserva. Vincular a parcela ao cancelamento e conferir elegibilidade, saldo comprometido, separação, custódia e confirmações físicas do EST. |
+
+Preservar DOC-013, §§ 15–16 e 35–36. Para o destino Cancelado, manter Em análise (impossibilidade ou cancelamento formal), Aprovado (cancelamento formal), Aguardando pagamento (cancelamento autorizado) e Aguardando reposição (impossibilidade definitiva). Não inferir novas transições das decisões 420–425. Cancelar um item não cancela os demais nem o pedido integral.
+
+**Limite técnico.** A aprovação identificada por UUID nas estruturas 006, 010 e 011 pode demonstrar a associação da AG à concessão e ao contexto de reserva. Isoladamente não comprova solicitação, titularidade, efeito expresso, autorização completa nem evento de Pedidos. Não atribuir à sequência da reserva o significado de sequência do item. A origem só pode ser aceita com todos os vínculos verificados nas fontes institucionais, inclusive F2/F4 quando aplicáveis. Sem essa cadeia, manter bloqueados a efetivação CT11 e o consumo CT12. Nenhuma execução humana do cancelamento é admitida.
+
 ## M5-D12 — Contrato técnico da liberação autorizada
 
 Registro de 23/12/2026. Base de código `6589d7d`. Aplicam-se as [deliberações 01–08 do proprietário](REGISTRO_DELIBERACOES_ALCADAS_SEGREGACAO_PEN-010_V1.0.md#m5-d12--liberar-reserva-autorizada), o [escopo E3/S2](REGISTRO_DELIBERACOES_ESCOPOS_PEN-011_V1.0.md#m5-d12), [R-11, §§ 2 e 4](ENC-M5_MATRIZ_FECHAMENTO_RESIDUOS_AUTORIDADE_SEGREGACAO_TRANSICOES_V1.0.md#r-11--reserva-liberação-e-encerramento) e as [decisões 420–425](MAPA_DE_PENDENCIAS_DO_FLUXO_DE_ESTOQUE_V1.47.md). Este contrato especifica a verificação técnica. A operação continua bloqueada.

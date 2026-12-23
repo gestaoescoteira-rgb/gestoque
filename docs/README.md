@@ -242,6 +242,8 @@ Revisões de trabalho (não substituem PDFs mestres): [MAT-036 v1.5](especificac
 
 ## PEN-011 — registros de trabalho
 
+**PER-005 → M5-D12, 23/12/2026.** [DEC-F1-006, § 10, deliberações 01–11 e definições A–C](especificacao/DEC-F1-006_DELIBERACOES_DO_DOMINIO_M7_PEDIDOS.md#10-per-005--m5-d12) · [PEN-010](especificacao/REGISTRO_DELIBERACOES_ALCADAS_SEGREGACAO_PEN-010_V1.0.md#per-005--m5-d12) · [PEN-011](especificacao/REGISTRO_DELIBERACOES_ESCOPOS_PEN-011_V1.0.md#per-005--m5-d12) · [Contrato de evidência da Etapa 02](especificacao/F1-AUTH-04_ETAPA-02_CRITERIOS_DE_FECHAMENTO.md#per-005--m5-d12). Aprovação limitada à origem do efeito. M7 e D12 continuam bloqueados.
+
 - [PEN-011_M1_ESCOPOS_POR_OPERACAO_V1.0.md](especificacao/PEN-011_M1_ESCOPOS_POR_OPERACAO_V1.0.md)
 - [PEN-011_M2_ESCOPOS_POR_OPERACAO_V1.0.md](especificacao/PEN-011_M2_ESCOPOS_POR_OPERACAO_V1.0.md)
 - [PEN-011_M3_ESCOPOS_POR_OPERACAO_V1.0.md](especificacao/PEN-011_M3_ESCOPOS_POR_OPERACAO_V1.0.md)

@@ -30,6 +30,13 @@ interface AuthorityRow {
  * Database execution privilege remains disabled pending the protected mutation boundary.
  */
 export async function hasPersistedAuthorityInTransaction(
+  ...args: Parameters<typeof readPersistedAuthorityEvidenceInTransaction>
+): Promise<boolean> {
+  return (await readPersistedAuthorityEvidenceInTransaction(...args)) !== false;
+}
+
+/** Returns the exact evidence used, so a writer can check its deadlines after lock waits. */
+export async function readPersistedAuthorityEvidenceInTransaction(
   client: Client,
   context: AuthenticatedTenantContext,
   policy: OperationPolicy,
@@ -37,7 +44,12 @@ export async function hasPersistedAuthorityInTransaction(
   reservation: { readonly id: string; readonly lineId: string; readonly quantity: number },
   incompatibleIdentityIds: readonly string[],
   sources?: ReservationAuthoritySources,
-): Promise<boolean> {
+  requiredEvidence?: {
+    readonly approvalId: string;
+    readonly grantId: string;
+    readonly conditionalAttestationId: string;
+  },
+): Promise<false | { approvalIds: string[]; attestationIds: string[] }> {
   if (
     !reservation.id.trim() ||
     !reservation.lineId.trim() ||
@@ -113,6 +125,7 @@ export async function hasPersistedAuthorityInTransaction(
 
   let verified = false;
   for (const scope of scopeResult.rows) {
+    if (requiredEvidence && scope.grantId !== requiredEvidence.grantId) continue;
     const need =
       scope.dataScope === "S2"
         ? await sources?.operationalNeeds?.lockOperationalDataNeed(client, {
@@ -265,15 +278,33 @@ export async function hasPersistedAuthorityInTransaction(
     [...incompatibleIdentityIds, context.identity.userId].map((id) => id.toLowerCase()),
   );
   const verifiedAttestation = (kind: string) =>
-    first.attestations.some(
+    first.attestations.find(
       (row) =>
         row.rule_id === first.rule_id &&
         lockedAttestations.has(row.attestation_id) &&
         row.kind === kind &&
+        (!requiredEvidence ||
+          kind !== "conditional" ||
+          row.attestation_id === requiredEvidence.conditionalAttestationId) &&
         !!row.verifier_identity_id.trim() &&
         !excludedVerifiers.has(row.verifier_identity_id.toLowerCase()),
     );
-  return evaluateCombinedAuthority(
+  // An express joint decision must itself contribute to the evaluated set.
+  // Neither an unrelated approval nor a simple-only rule can stand in for it.
+  if (
+    requiredEvidence &&
+    (!result.rows.some(
+      (row) =>
+        row.approval_id === requiredEvidence.approvalId &&
+        row.approver_identity_id === context.identity.userId.toLowerCase(),
+    ) ||
+      !result.rows.some((row) => row.mode === "conditional" || row.requires_condition) ||
+      !verifiedAttestation("conditional"))
+  )
+    return false;
+  const conditional = verifiedAttestation("conditional");
+  const exceptional = verifiedAttestation("exceptional");
+  const satisfied = evaluateCombinedAuthority(
     [...rules.values()],
     operationId,
     context.tenantId,
@@ -283,8 +314,23 @@ export async function hasPersistedAuthorityInTransaction(
       tenantId: context.tenantId,
       authorized: true,
     })),
-    verifiedAttestation("conditional"),
+    !!conditional,
     incompatibleIdentityIds,
-    verifiedAttestation("exceptional"),
+    !!exceptional,
   );
+  if (!satisfied) return false;
+  const attestationIds: string[] = [];
+  if (
+    conditional &&
+    result.rows.some((row) => row.mode === "conditional" || row.requires_condition)
+  )
+    attestationIds.push(conditional.attestation_id);
+  if (exceptional && result.rows.some((row) => row.mode === "exceptional"))
+    attestationIds.push(exceptional.attestation_id);
+  return {
+    approvalIds: [
+      ...new Set(result.rows.flatMap((row) => (row.approval_id ? [row.approval_id] : []))),
+    ],
+    attestationIds,
+  };
 }

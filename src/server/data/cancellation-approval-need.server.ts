@@ -17,6 +17,19 @@ interface CancellationParcel {
   readonly quantity: number;
 }
 
+/** The authenticated AG's explicit decision, separate from the request and
+ * from any later order event. These fields must match locked records. */
+export interface JointCancellationDecision extends CancellationParcel {
+  readonly approvalId: string;
+  readonly grantId: string;
+  readonly conditionalAttestationId: string;
+  readonly effectCode: "M5-D12";
+  readonly effectInstanceId: string;
+  readonly expectedStatus: "active";
+  readonly expectedSequence: number;
+  readonly validUntil: string;
+}
+
 /** Server repositories only. The request must come from the authoritative
  * order/item records, with ownership or representation verified and locked.
  * No production implementation is available before F2/F4. */
@@ -37,9 +50,11 @@ export interface CancellationNeedSources {
 export async function persistCancellationApprovalNeedInTransaction(
   client: Client,
   actor: AuthenticatedTenantContext,
-  key: Pick<CancellationParcel, "instanceId" | "reservationId" | "lineId"> & {
-    readonly approvalId: string;
-  },
+  key:
+    | JointCancellationDecision
+    | (Pick<CancellationParcel, "instanceId" | "reservationId" | "lineId"> & {
+        readonly approvalId: string;
+      }),
   sources?: CancellationNeedSources,
 ): Promise<"projected" | null> {
   if (!sources) return null;
@@ -80,6 +95,25 @@ export async function persistCancellationApprovalNeedInTransaction(
     parcel.quantity <= 0
   )
     return null;
+
+  const decision = "effectCode" in key ? key : null;
+  if (decision) {
+    if (
+      decision.orderId !== parcel.orderId ||
+      decision.itemId !== parcel.itemId ||
+      decision.quantity !== parcel.quantity ||
+      decision.requesterIdentityId !== parcel.requesterIdentityId ||
+      decision.tenantId !== tenantId
+    )
+      return null;
+    // Acquire the evaluator's rule lock before taking any shared approval
+    // locks. Two decisions for different reservations must not both upgrade.
+    await client.query(
+      `SELECT id FROM gestoque_stock.operation_authority_rules
+       WHERE tenant_id=$1 AND operation_code='PER-005' AND revoked_at IS NULL FOR UPDATE`,
+      [tenantId],
+    );
+  }
 
   // Follow the approval's own grant, never a different grant held by the same actor.
   const result = await client.query<{ grant_id: string; expires: string | null }>(
@@ -132,7 +166,8 @@ export async function persistCancellationApprovalNeedInTransaction(
     ],
   );
   const approval = result.rows[0];
-  if (!approval) return null;
+  if (!approval || (decision && decision.grantId !== approval.grant_id)) return null;
+  await client.query("SAVEPOINT cancellation_need");
   const projected = await persistOperationalDataNeedInTransaction(
     client,
     {
@@ -158,5 +193,21 @@ export async function persistCancellationApprovalNeedInTransaction(
       },
     },
   );
-  return projected ? "projected" : null;
+  // The UPSERT may have waited on a competing projection. A stale update
+  // must be undone even if the caller subsequently commits this transaction.
+  const fresh =
+    projected &&
+    (
+      await client.query(
+        `SELECT 1 FROM gestoque_stock.reservation_operational_data_needs
+     WHERE tenant_id=$1 AND operation_code='PER-005' AND operation_instance_id=$2 AND grant_id=$3
+       AND revoked_at IS NULL AND valid_from<=statement_timestamp()
+       AND (valid_until IS NULL OR valid_until>=statement_timestamp())
+       AND ($4::timestamptz IS NULL OR $4>=statement_timestamp())`,
+        [tenantId, instanceId, approval.grant_id, approval.expires],
+      )
+    ).rowCount === 1;
+  if (!fresh) await client.query("ROLLBACK TO cancellation_need");
+  await client.query("RELEASE SAVEPOINT cancellation_need");
+  return fresh ? "projected" : null;
 }

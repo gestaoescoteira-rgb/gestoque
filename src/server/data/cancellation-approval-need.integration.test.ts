@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { Client } from "pg";
 import { expect, it } from "vitest";
 import type { AuthenticatedTenantContext } from "../services/authenticated-tenant-context-service";
+import { recordJointCancellationDecisionInTransaction } from "./cancellation-release-authorization.server";
+import type { JointCancellationDecision } from "./cancellation-approval-need.server";
 import {
   OperationAuthorizationDenied,
   requireOperationAuthorization,
@@ -108,6 +110,272 @@ async function connect() {
   await client.connect();
   return client;
 }
+
+// Technical AG decision only. No order event, physical confirmation or release.
+async function seedDecision(client: Client) {
+  const tenantId = `ci-joint-${randomUUID()}`;
+  const { actor, key, grantId } = await seed(client, tenantId);
+  await client.query(
+    readFileSync("db/tests/backend_conditional_fixture.sql", "utf8")
+      .replaceAll("ci-backend-authority", tenantId)
+      .replaceAll("CI-CONTEXT", "PER-005")
+      .replaceAll("'E3','S3'", "'E3','S2'")
+      .replace("mode='conditional'", "mode='simple'"),
+  );
+  const result = await client.query(
+    `SELECT a.id, p.requester, (clock_timestamp()+interval '2 hours')::text AS deadline
+     FROM gestoque_stock.reservation_authority_attestations a
+     JOIN fixture_parcel p ON p.tenant=a.tenant_id AND p.instance=a.operation_instance_id
+     WHERE a.tenant_id=$1`,
+    [tenantId],
+  );
+  const decision: JointCancellationDecision = {
+    ...key,
+    tenantId,
+    grantId,
+    requesterIdentityId: result.rows[0].requester,
+    orderId: "o",
+    itemId: "item",
+    quantity: 5,
+    expectedStatus: "active",
+    expectedSequence: 1,
+    conditionalAttestationId: result.rows[0].id,
+    effectCode: "M5-D12",
+    effectInstanceId: randomUUID(),
+    validUntil: result.rows[0].deadline,
+  };
+  return { actor, decision };
+}
+
+it("records only an express, conditioned PER-005 decision for the exact parcel", async () => {
+  const client = await connect();
+  try {
+    await client.query("BEGIN");
+    const { actor, decision } = await seedDecision(client);
+    const { tenantId, approvalId, conditionalAttestationId } = decision;
+    const record = (patch: Partial<JointCancellationDecision> = {}) =>
+      recordJointCancellationDecisionInTransaction(
+        client,
+        actor,
+        { ...decision, ...patch },
+        sources,
+      );
+    const counts = async () =>
+      (
+        await client.query(
+          `SELECT
+       (SELECT count(*)::int FROM gestoque_stock.cancellation_release_authorizations WHERE tenant_id=$1) AS decisions,
+       (SELECT count(*)::int FROM gestoque_stock.reservation_operational_data_needs WHERE tenant_id=$1) AS needs,
+       (SELECT count(*)::int FROM gestoque_stock.stock_reservation_events WHERE tenant_id=$1 AND event_type='released') AS releases`,
+          [tenantId],
+        )
+      ).rows[0];
+    const empty = { decisions: 0, needs: 0, releases: 0 };
+    expect(await recordJointCancellationDecisionInTransaction(client, actor, decision)).toBeNull();
+    const missingEffect = { ...decision };
+    Reflect.deleteProperty(missingEffect, "effectCode");
+    expect(
+      await recordJointCancellationDecisionInTransaction(client, actor, missingEffect, sources),
+    ).toBeNull();
+    await client.query("SAVEPOINT different_tenant");
+    const other = await seedDecision(client);
+    expect(await record({ approvalId: other.decision.approvalId })).toBeNull();
+    expect(
+      await record({ conditionalAttestationId: other.decision.conditionalAttestationId }),
+    ).toBeNull();
+    expect(await counts()).toEqual(empty);
+    await client.query("ROLLBACK TO different_tenant");
+    for (const patch of [
+      { effectInstanceId: "" },
+      { approvalId: randomUUID() },
+      { grantId: randomUUID() },
+      { conditionalAttestationId: randomUUID() },
+      { tenantId: "different" },
+      { instanceId: randomUUID() },
+      { reservationId: "different" },
+      { lineId: "other" },
+      { orderId: "different" },
+      { itemId: "different" },
+      { quantity: 4 },
+      { expectedSequence: 2 },
+      { validUntil: "2000-01-01T00:00:00Z" },
+    ]) {
+      expect(await record(patch)).toBeNull();
+      expect(await counts()).toEqual(empty);
+    }
+    const changes: [string, string][] = [
+      ["UPDATE fixture_parcel SET requester=$1", actor.identity.userId],
+      ["UPDATE gestoque_stock.operation_grants SET revoked_at=now() WHERE id=$1", decision.grantId],
+      ["UPDATE gestoque_stock.operation_approvals SET revoked_at=now() WHERE id=$1", approvalId],
+      [
+        "UPDATE gestoque_stock.operation_authority_rules SET requires_condition=false WHERE tenant_id=$1",
+        tenantId,
+      ],
+      [
+        "UPDATE gestoque_stock.operation_authority_rules SET minimum_approvals=2 WHERE tenant_id=$1",
+        tenantId,
+      ],
+      [
+        "UPDATE gestoque_stock.reservation_authority_attestations SET revoked_at=now() WHERE id=$1",
+        conditionalAttestationId,
+      ],
+      [
+        "UPDATE gestoque_stock.stock_reservations SET status='released' WHERE tenant_id=$1",
+        tenantId,
+      ],
+      ["DELETE FROM fixture_parcel WHERE tenant=$1", tenantId],
+    ];
+    for (const [sql, value] of changes) {
+      await client.query("SAVEPOINT change");
+      expect((await client.query(sql, [value])).rowCount).toBe(1);
+      expect(await record(), sql).toBeNull();
+      expect(await counts()).toEqual(empty);
+      await client.query("ROLLBACK TO change");
+    }
+    expect(await record()).toBe("recorded");
+    expect(await record()).toBeNull();
+    expect(await counts()).toEqual({ decisions: 1, needs: 1, releases: 0 });
+    const row = await client.query(
+      `SELECT j.*, c.requested_quantity, c.expected_status, c.expected_event_sequence,
+              j.valid_until=t.valid_until AS bounded
+       FROM gestoque_stock.cancellation_release_authorizations j
+       JOIN gestoque_stock.reservation_authority_contexts c USING (tenant_id,operation_code,operation_instance_id)
+       JOIN gestoque_stock.reservation_authority_attestations t ON t.id=j.attestation_id
+       WHERE j.approval_id=$1`,
+      [approvalId],
+    );
+    expect(row.rows[0]).toMatchObject({
+      tenant_id: tenantId,
+      approval_id: approvalId,
+      approver_identity_id: actor.identity.userId,
+      requester_identity_id: decision.requesterIdentityId,
+      grant_id: decision.grantId,
+      attestation_id: conditionalAttestationId,
+      operation_code: "PER-005",
+      effect_code: "M5-D12",
+      effect_instance_id: decision.effectInstanceId,
+      operation_instance_id: instanceId,
+      order_id: "o",
+      order_item_id: "item",
+      reservation_id: "r",
+      line_id: "l",
+      requested_quantity: "5",
+      expected_status: "active",
+      expected_event_sequence: "1",
+      bounded: true,
+    });
+    expect(() => requireOperationAuthorization(row.rows[0])).toThrow(OperationAuthorizationDenied);
+    await client.query("SAVEPOINT immutable_decision");
+    await expect(
+      client.query(
+        "UPDATE gestoque_stock.cancellation_release_authorizations SET effect_instance_id=gen_random_uuid() WHERE approval_id=$1",
+        [approvalId],
+      ),
+    ).rejects.toMatchObject({ code: "P0001" });
+    await client.query("ROLLBACK TO immutable_decision");
+    await client.query("SAVEPOINT bound_approval");
+    await expect(
+      client.query("DELETE FROM gestoque_stock.operation_approvals WHERE id=$1", [approvalId]),
+    ).rejects.toMatchObject({ code: "23503" });
+    await client.query("ROLLBACK TO bound_approval");
+    await client.query(
+      "UPDATE gestoque_stock.operation_approvals SET revoked_at=clock_timestamp() WHERE id=$1",
+      [approvalId],
+    );
+    expect(await record()).toBeNull();
+    expect(await counts()).toEqual({ decisions: 1, needs: 1, releases: 0 });
+    await client.query("SAVEPOINT restricted");
+    await client.query("SET LOCAL ROLE gestoque_app");
+    await expect(
+      client.query("SELECT * FROM gestoque_stock.cancellation_release_authorizations"),
+    ).rejects.toMatchObject({ code: "42501" });
+    await client.query("ROLLBACK TO restricted");
+    await client.query("ROLLBACK");
+    expect(await counts()).toEqual(empty);
+  } finally {
+    await client.end();
+  }
+});
+
+it.each(["attestation", "S2"])(
+  "rejects expired %s evidence after a real lock wait",
+  async (target) => {
+    const reader = await connect();
+    const writer = await connect();
+    try {
+      const { actor, decision } = await seedDecision(reader);
+      const pid = (await reader.query("SELECT pg_backend_pid() AS id")).rows[0].id;
+      if (target === "S2") {
+        await reader.query("BEGIN");
+        expect(
+          await persistCancellationApprovalNeedInTransaction(reader, actor, decision, sources),
+        ).toBe("projected");
+        await reader.query("COMMIT");
+      }
+      await reader.query("BEGIN");
+      await reader.query("SET LOCAL lock_timeout='3s'");
+      await writer.query("BEGIN");
+      if (target === "attestation") {
+        await writer.query(
+          "SELECT id FROM gestoque_stock.reservation_authority_attestations WHERE id=$1 FOR UPDATE",
+          [decision.conditionalAttestationId],
+        );
+      } else {
+        await writer.query(
+          "SELECT grant_id FROM gestoque_stock.reservation_operational_data_needs WHERE grant_id=$1 FOR UPDATE",
+          [decision.grantId],
+        );
+        await reader.query(
+          "UPDATE fixture_parcel SET ends=clock_timestamp()+interval '500 milliseconds'",
+        );
+      }
+      const pending = recordJointCancellationDecisionInTransaction(
+        reader,
+        actor,
+        decision,
+        sources,
+      );
+      try {
+        let blocked = false;
+        for (let i = 0; i < 100 && !blocked; i++) {
+          const wait = await writer.query(
+            "SELECT pg_backend_pid()=ANY(pg_blocking_pids($1)) AS blocked",
+            [pid],
+          );
+          blocked = wait.rows[0].blocked;
+          if (!blocked) await writer.query("SELECT pg_sleep(0.01)");
+        }
+        expect(blocked).toBe(true);
+        if (target === "attestation") {
+          // Still valid at transaction start, expired by the time this lock is released.
+          await writer.query(
+            "UPDATE gestoque_stock.reservation_authority_attestations SET valid_until=clock_timestamp() WHERE id=$1",
+            [decision.conditionalAttestationId],
+          );
+        } else {
+          await writer.query("SELECT pg_sleep(0.55)");
+        }
+        await writer.query("COMMIT");
+      } finally {
+        await writer.query("ROLLBACK");
+        expect(await pending).toBeNull();
+      }
+      await reader.query("COMMIT");
+      const result = await reader.query(
+        "SELECT 1 FROM gestoque_stock.cancellation_release_authorizations WHERE tenant_id=$1",
+        [actor.tenantId],
+      );
+      expect(result.rowCount).toBe(0);
+      const needs = await reader.query(
+        "SELECT valid_until FROM gestoque_stock.reservation_operational_data_needs WHERE tenant_id=$1",
+        [actor.tenantId],
+      );
+      expect(needs.rows).toEqual(target === "S2" ? [{ valid_until: null }] : []);
+    } finally {
+      await Promise.all([reader.end(), writer.end()]);
+    }
+  },
+);
 
 it("projects only the exact PER-005 AG need and rolls it back without authorizing D12", async () => {
   const client = await connect();

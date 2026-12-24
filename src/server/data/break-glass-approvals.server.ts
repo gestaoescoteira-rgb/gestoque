@@ -55,8 +55,29 @@ function matches(proof: Proof | null, approval: Approval, now: number) {
  * Database errors propagate to abort the transaction. Never issues access. */
 export async function evaluateBreakGlassApprovalsInTransaction(
   client: Client,
-  { intent, firstEvidenceId, secondEvidenceId }: ApprovalPair,
+  pair: ApprovalPair,
   source?: BreakGlassDesignationSource,
+) {
+  return verifyApprovalPrefix(client, pair, source, null);
+}
+
+/** Recheck the two original decisions underneath one exact, still active
+ * release. This verifies only the approval prefix, never execution rights. */
+export async function recheckReleasedApprovals(
+  client: Client,
+  pair: ApprovalPair,
+  source: BreakGlassDesignationSource,
+  releaseId: string,
+) {
+  if (!releaseId) return denied;
+  return verifyApprovalPrefix(client, pair, source, releaseId);
+}
+
+async function verifyApprovalPrefix(
+  client: Client,
+  { intent, firstEvidenceId, secondEvidenceId }: ApprovalPair,
+  source: BreakGlassDesignationSource | undefined,
+  releaseId: string | null,
 ) {
   // Bind the same immutable input across all asynchronous reads.
   if (
@@ -101,7 +122,8 @@ export async function evaluateBreakGlassApprovalsInTransaction(
        AND ((e.action='first' AND e.evidence_id=$15) OR (e.action='second' AND e.evidence_id=$16))
        AND NOT EXISTS (
          SELECT FROM gestoque_stock.break_glass_events h WHERE h.request_id=r.id
-           AND (h.version > i.version OR (h.version=i.version AND h.action NOT IN ('request','first','second'))))
+           AND (h.version > i.version OR (h.version=i.version AND h.action NOT IN ('request','first','second')
+             AND NOT (h.action='release' AND h.evidence_id IS NOT DISTINCT FROM $17::uuid))))
        AND current_setting('transaction_isolation')='read committed'
      ORDER BY e.seq`,
     [
@@ -121,6 +143,7 @@ export async function evaluateBreakGlassApprovalsInTransaction(
       intent.justification,
       firstEvidenceId,
       secondEvidenceId,
+      releaseId,
     ],
   );
   const last = rows[1];
@@ -156,8 +179,13 @@ export async function evaluateBreakGlassApprovalsInTransaction(
     `
     SELECT floor(extract(epoch FROM checked_at)*1000)::bigint AS now
       FROM gestoque_stock.read_break_glass_lifetime($2,$4,$5)
-     WHERE pg_current_xact_id()::text=$1 AND head_seq=$3 AND state='APPROVED'`,
-    [last.xid, intent.requestId, last.seq, intent.version, intent.evidenceId],
+     WHERE pg_current_xact_id()::text=$1 AND (
+       ($6::uuid IS NULL AND head_seq=$3 AND state='APPROVED') OR
+       ($6::uuid IS NOT NULL AND state='ACTIVE' AND head_seq=$3::bigint+1 AND EXISTS (
+         SELECT FROM gestoque_stock.break_glass_events r
+          WHERE r.request_id=$2 AND r.version=$4 AND r.seq=head_seq
+            AND r.action='release' AND r.evidence_id=$6)))`,
+    [last.xid, intent.requestId, last.seq, intent.version, intent.evidenceId, releaseId],
   );
   if (!head) return denied;
   const now = Number(head.now);

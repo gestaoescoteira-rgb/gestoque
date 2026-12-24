@@ -36,7 +36,8 @@ async function lockChain(
           AND (($2::uuid IS NULL AND d.capacity='custodian') OR EXISTS (
             SELECT FROM gestoque_stock.break_glass_events e
             JOIN gestoque_stock.break_glass_intents i USING (request_id,version)
-            WHERE e.designation_id=d.id AND e.evidence_id=$2
+            WHERE (e.designation_id=d.id OR (e.action='release' AND d.capacity='executor'
+              AND d.actor_id=i.executor_id)) AND e.evidence_id=$2
               AND i.evidence_id=d.intent_evidence_id AND a.registered_at<=e.recorded_at))
           AND current_setting('transaction_isolation')='read committed'
         ORDER BY CASE a.kind WHEN 'association' THEN 1 WHEN 'mandate' THEN 2 ELSE 3 END
@@ -59,6 +60,16 @@ async function lockChain(
     [rows.map((a) => a.id)],
   );
   return result.rows.length ? null : window;
+}
+
+/** Both designations must already have existed when custody was released. */
+export function lockReleaseParticipant(
+  client: Client,
+  originals: InstitutionalActSource,
+  expected: Parameters<typeof designationWindow>[1] & { role: "executor" | "custodian" },
+  releaseId: string,
+) {
+  return lockChain(client, originals, expected, releaseId);
 }
 
 export async function lockCustodianProof(

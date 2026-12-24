@@ -1,4 +1,6 @@
 import { randomUUID as uuid } from "node:crypto";
+import { assessPostgresDiagnosticInTransaction as assess } from "./break-glass-diagnostic.server";
+import { checkPostgresConnection } from "./postgres.server";
 import { Client } from "pg";
 import type { BreakGlassCustodyProvider, CustodyOrder } from "@/domain/access/break-glass-custody";
 import { simulateCustody, reconcileCustody } from "./break-glass-custody.server";
@@ -38,6 +40,7 @@ async function fixture(
     person: string,
     role: "owner" | "independent-approver",
   ) => Promise<void>,
+  diagnostic = false,
 ) {
   const intent: BreakGlassIntent = Object.freeze({
     requestId: uuid(),
@@ -50,21 +53,31 @@ async function fixture(
     requester: actor(),
     executor: actor(),
     purpose: "diagnosis",
-    context: "tenant",
-    tenantId: "test-a",
-    operation: "test",
-    resource: "a",
+    context: diagnostic ? "platform" : "tenant",
+    tenantId: diagnostic ? null : "test-a",
+    operation: diagnostic ? "checkPostgresConnection" : "test",
+    resource: diagnostic ? "HYPERDRIVE" : "a",
     scope: "E3",
   });
   const pair = { intent, firstEvidenceId: uuid(), secondEvidenceId: uuid() };
-  await c.query(
-    "INSERT INTO gestoque_stock.break_glass_requests VALUES ($1,$2,$3,$4,'tenant','test-a')",
-    [intent.requestId, intent.incidentId, intent.requester.realIdentityId, uuid()],
-  );
+  await c.query("INSERT INTO gestoque_stock.break_glass_requests VALUES ($1,$2,$3,$4,$5,$6)", [
+    intent.requestId,
+    intent.incidentId,
+    intent.requester.realIdentityId,
+    uuid(),
+    intent.context,
+    intent.tenantId,
+  ]);
   await c.query(
     `INSERT INTO gestoque_stock.break_glass_intents VALUES
-    ($1,1,$2,$3,'fixture',true,true,'diagnosis','test','a','E3',NULL)`,
-    [intent.requestId, intent.evidenceId, intent.executor.realIdentityId],
+    ($1,1,$2,$3,'fixture',true,true,'diagnosis',$4,$5,'E3',NULL)`,
+    [
+      intent.requestId,
+      intent.evidenceId,
+      intent.executor.realIdentityId,
+      intent.operation,
+      intent.resource,
+    ],
   );
   for (const [slot, role, id] of [
     ["first", "owner", pair.firstEvidenceId],
@@ -139,7 +152,7 @@ async function indexAct(c: Client, act: DesignationAct) {
   );
 }
 
-async function indexedPair(c: Client) {
+async function indexedPair(c: Client, diagnostic = false) {
   const originals = new Map<string, DesignationAct>();
   const store = async (act: DesignationAct) => {
     originals.set(act.instrumentId, Object.freeze(act));
@@ -163,39 +176,44 @@ async function indexedPair(c: Client) {
   };
   let owner: DesignationAct;
   let mandate: DesignationAct;
-  const pair = await fixture(c, false, async (intent, id, actorId, role) => {
-    if (role === "owner") {
-      owner = { ...binding, actorId };
-      await store(owner);
-    } else {
-      mandate = {
+  const pair = await fixture(
+    c,
+    false,
+    async (intent, id, actorId, role) => {
+      if (role === "owner") {
+        owner = { ...binding, actorId };
+        await store(owner);
+      } else {
+        mandate = {
+          ...binding,
+          id: uuid(),
+          instrumentId: uuid(),
+          actorId: uuid(),
+          kind: "mandate",
+          associationId: owner.id,
+          issuerId: owner.actorId,
+          intentEvidenceId: intent.evidenceId,
+          power: "designate",
+          capacity: role,
+          validUntil: start + 180000,
+        };
+        await store(mandate);
+      }
+      await store({
         ...binding,
-        id: uuid(),
+        id,
         instrumentId: uuid(),
-        actorId: uuid(),
-        kind: "mandate",
+        kind: "designation",
+        actorId,
+        issuerId: role === "owner" ? owner.actorId : mandate.actorId,
         associationId: owner.id,
-        issuerId: owner.actorId,
+        mandateId: role === "owner" ? null : mandate.id,
         intentEvidenceId: intent.evidenceId,
-        power: "designate",
         capacity: role,
-        validUntil: start + 180000,
-      };
-      await store(mandate);
-    }
-    await store({
-      ...binding,
-      id,
-      instrumentId: uuid(),
-      kind: "designation",
-      actorId,
-      issuerId: role === "owner" ? owner.actorId : mandate.actorId,
-      associationId: owner.id,
-      mandateId: role === "owner" ? null : mandate.id,
-      intentEvidenceId: intent.evidenceId,
-      capacity: role,
-    });
-  });
+      });
+    },
+    diagnostic,
+  );
   const adapter = postgresBreakGlassDesignations({
     async lockVerifiedAct(_client, id) {
       return originals.get(id) ?? null;
@@ -210,8 +228,8 @@ const revokeAct = `INSERT INTO gestoque_stock.break_glass_designation_acts
           statement_timestamp()-interval '1 second',statement_timestamp()-interval '1 second')`;
 
 const env = { HYPERDRIVE: { connectionString: url } };
-async function custodyFixture(c: Client, durationMs = 60000) {
-  const { pair, owner, originals } = await indexedPair(c);
+async function custodyFixture(c: Client, durationMs = 60000, diagnostic = false) {
+  const { pair, owner, originals } = await indexedPair(c, diagnostic);
   const custodian = actor();
   const act: DesignationAct = {
     ...owner,
@@ -594,6 +612,151 @@ const release = `INSERT INTO gestoque_stock.break_glass_events
   (request_id,version,evidence_id,action,actor_id,designation_id,capacity,valid_until)
   SELECT $1,1,gen_random_uuid(),'release',actor_id,id,capacity,clock_timestamp()+$3::interval
   FROM gestoque_stock.break_glass_designation_refs WHERE id=$2`;
+
+it("keeps ordinary connectivity independent and rejects simulated custody with atomic audit", async () => {
+  await withClients(async (c) => {
+    expect(await checkPostgresConnection(env)).toBe(true);
+    const { input, source, provider } = await custodyFixture(c, 60000, true);
+    const i = input.intent;
+    const attempt = { ...input, executorDesignationId: uuid(), releaseId: uuid() };
+    const proof = {
+      ...source,
+      async lockIncident() {
+        return {
+          incidentId: i.incidentId,
+          intentEvidenceId: i.evidenceId,
+          critical: true,
+          ordinaryMeansInsufficient: true,
+        };
+      },
+    };
+    const reasons = async () =>
+      (
+        await c.query(
+          "SELECT reason FROM gestoque_stock.break_glass_diagnostic_denials WHERE actor_id=$1 AND NOT access_granted ORDER BY occurred_at,id",
+          [i.executor.realIdentityId],
+        )
+      ).rows.map((r) => r.reason);
+    await c.query("BEGIN");
+    for (const intent of [
+      { ...i, resource: "other" },
+      { ...i, operation: "other" },
+      { ...i, tenantId: "test-a" },
+    ]) {
+      expect(
+        await assess(c, i.executor, { ...attempt, intent: Object.freeze(intent) }, proof),
+      ).toEqual({ accessGranted: false });
+    }
+    await assess(c, i.executor, attempt, {
+      ...source,
+      async lockIncident() {
+        return null;
+      },
+    });
+    await assess(c, i.executor, attempt, {
+      ...source,
+      async lockIncident() {
+        return { ...(await proof.lockIncident()), ordinaryMeansInsufficient: false };
+      },
+    });
+    await assess(c, i.executor, attempt, proof);
+    expect(await reasons()).toEqual([
+      "MISMATCH",
+      "MISMATCH",
+      "MISMATCH",
+      "NEED_UNVERIFIED",
+      "ORDINARY_SUFFICIENT",
+      "NO_RELEASE",
+    ]);
+    await c.query("ROLLBACK");
+    expect(await reasons()).toEqual([]);
+    await simulateCustody(env, input, source, provider);
+    await c.query("BEGIN");
+    expect(await assess(c, i.executor, attempt, proof)).toEqual({ accessGranted: false });
+    await c.query("COMMIT");
+    expect(await reasons()).toEqual(["SIMULATED_CUSTODY"]);
+    await expect(
+      c.query("DELETE FROM gestoque_stock.break_glass_diagnostic_denials WHERE actor_id=$1", [
+        i.executor.realIdentityId,
+      ]),
+    ).rejects.toMatchObject({ code: "23514" });
+  });
+});
+
+it("rechecks the exact released pair and revocation during execution without dispatch", async () => {
+  await withClients(async (c, other) => {
+    const { input, source, act, originals } = await custodyFixture(c, 60000, true);
+    const i = input.intent;
+    const executor: DesignationAct = {
+      ...act,
+      id: uuid(),
+      instrumentId: uuid(),
+      actorId: i.executor.realIdentityId,
+      capacity: "executor",
+    };
+    await c.query(
+      "INSERT INTO gestoque_stock.break_glass_designation_refs VALUES ($1,$2,'executor')",
+      [executor.id, executor.actorId],
+    );
+    await indexAct(c, executor);
+    originals.set(executor.instrumentId, executor);
+    const {
+      rows: [event],
+    } = await c.query(release + " RETURNING evidence_id", [i.requestId, act.id, "1 minute"]);
+    const attempt = { ...input, executorDesignationId: executor.id, releaseId: event.evidence_id };
+    const proof = {
+      ...source,
+      async lockIncident() {
+        return {
+          incidentId: i.incidentId,
+          intentEvidenceId: i.evidenceId,
+          critical: true,
+          ordinaryMeansInsufficient: true,
+        };
+      },
+    };
+    await c.query("BEGIN");
+    expect(await evaluate(c, input, postgresBreakGlassDesignations(source))).toEqual(denied);
+    await assess(c, i.executor, { ...attempt, firstEvidenceId: uuid() }, proof);
+    await assess(c, i.executor, { ...attempt, executorDesignationId: act.id }, proof);
+    await assess(c, i.executor, attempt, {
+      ...proof,
+      async lockVerifiedAct(client, id) {
+        return id === act.instrumentId ? null : source.lockVerifiedAct(client, id);
+      },
+    });
+    expect(await assess(c, i.executor, attempt, proof)).toEqual({ accessGranted: false });
+    let revoked = false;
+    await assess(c, i.executor, attempt, {
+      ...proof,
+      async lockVerifiedAct(client, id) {
+        if (!revoked && originals.get(id)?.capacity === "owner") {
+          await other.query(
+            `INSERT INTO gestoque_stock.break_glass_events (request_id,version,evidence_id,action,actor_id,designation_id,capacity,reason)
+ SELECT request_id,version,gen_random_uuid(),'revoke',actor_id,designation_id,capacity,'fixture'
+ FROM gestoque_stock.break_glass_events WHERE evidence_id=$1`,
+            [input.firstEvidenceId],
+          );
+          revoked = true;
+        }
+        return source.lockVerifiedAct(client, id);
+      },
+    });
+    const audit = await c.query(
+      "SELECT reason FROM gestoque_stock.break_glass_diagnostic_denials WHERE actor_id=$1 AND request_audit_id IS NOT NULL AND NOT access_granted ORDER BY occurred_at",
+      [executor.actorId],
+    );
+    expect(audit.rows.map((r) => r.reason)).toEqual([
+      "INVALID_AUTHORITY",
+      "INVALID_AUTHORITY",
+      "INVALID_AUTHORITY",
+      "NO_OPERATIONAL_CUSTODY",
+      "INVALID_AUTHORITY",
+    ]);
+    expect(revoked).toBe(true);
+    await c.query("ROLLBACK");
+  });
+});
 
 it("expires at the shorter release deadline and requires a fresh approval pair for renewal", async () => {
   await withClients(async (c, other) => {

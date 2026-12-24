@@ -22,9 +22,18 @@ export async function withPostgres<T>(
   }
 }
 
-export async function checkPostgresConnection(env: PostgresEnvironment): Promise<boolean> {
-  return withPostgres(env, async (client) => {
+// One fixed probe for ordinary use and DEL-07. No caller-supplied query or target.
+export const postgresConnectivity = Object.freeze({
+  operation: "checkPostgresConnection",
+  resource: "HYPERDRIVE",
+  context: "platform",
+  purpose: "diagnosis",
+  async probe(client: Client): Promise<boolean> {
     const result = await client.query<{ ready: number }>("SELECT 1 AS ready");
     return result.rows[0]?.ready === 1;
-  });
+  },
+} as const);
+
+export async function checkPostgresConnection(env: PostgresEnvironment): Promise<boolean> {
+  return withPostgres(env, postgresConnectivity.probe);
 }

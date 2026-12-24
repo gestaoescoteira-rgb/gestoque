@@ -26,8 +26,8 @@ interface Proof {
 }
 
 /** Trusted server repository only. Lock the institutional designation and
- * its applicability to this decision through transaction end. No production
- * source exists yet. Neither request data nor designation_refs can supply it. */
+ * its applicability to this decision through transaction end. Neither
+ * request data nor designation_refs can supply it. */
 export interface BreakGlassDesignationSource {
   lockProof(client: Client, approval: Approval): Promise<Proof | null>;
 }

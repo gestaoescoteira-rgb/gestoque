@@ -1,6 +1,8 @@
 import { randomUUID as uuid } from "node:crypto";
 import { Client } from "pg";
 import { expect, it } from "vitest";
+import type { DesignationAct } from "@/domain/access/break-glass-designation";
+import { postgresBreakGlassDesignations } from "./break-glass-designations.server";
 import {
   BREAK_GLASS,
   type BreakGlassActor,
@@ -25,7 +27,16 @@ const source: BreakGlassDesignationSource = {
   },
 };
 
-async function fixture(c: Client, short = false) {
+async function fixture(
+  c: Client,
+  short = false,
+  beforeApproval?: (
+    intent: BreakGlassIntent,
+    ref: string,
+    person: string,
+    role: "owner" | "independent-approver",
+  ) => Promise<void>,
+) {
   const intent: BreakGlassIntent = Object.freeze({
     requestId: uuid(),
     version: 1,
@@ -64,6 +75,7 @@ async function fixture(c: Client, short = false) {
       person,
       role,
     ]);
+    await beforeApproval?.(intent, ref, person, role);
     await c.query(
       `INSERT INTO gestoque_stock.break_glass_events
       (request_id,version,evidence_id,action,actor_id,designation_id,capacity,valid_until)
@@ -98,6 +110,179 @@ async function withClients(run: (c: Client, other: Client) => Promise<void>) {
 }
 
 const denied = { dualApprovalVerified: false, accessGranted: false };
+
+// Originals are controlled independently of the PostgreSQL index. No real
+// institutional instrument or credential is issued by these fixtures.
+async function indexAct(c: Client, act: DesignationAct) {
+  await c.query(
+    `INSERT INTO gestoque_stock.break_glass_designation_acts
+    (id,instrument_id,kind,actor_id,issuer_id,association_id,mandate_id,intent_evidence_id,
+     capacity,power,issued_at,valid_from,valid_until)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+    [
+      act.id,
+      act.instrumentId,
+      act.kind,
+      act.actorId,
+      act.issuerId,
+      act.associationId,
+      act.mandateId,
+      act.intentEvidenceId,
+      act.capacity,
+      act.power,
+      new Date(act.issuedAt),
+      new Date(act.validFrom),
+      act.validUntil === null ? null : new Date(act.validUntil),
+    ],
+  );
+}
+
+async function indexedPair(c: Client) {
+  const originals = new Map<string, DesignationAct>();
+  const store = async (act: DesignationAct) => {
+    originals.set(act.instrumentId, Object.freeze(act));
+    await indexAct(c, act);
+  };
+  const start = Date.now() - 60000;
+  const binding: DesignationAct = {
+    id: uuid(),
+    instrumentId: uuid(),
+    kind: "association",
+    actorId: "",
+    issuerId: uuid(),
+    associationId: null,
+    mandateId: null,
+    intentEvidenceId: null,
+    capacity: null,
+    power: null,
+    issuedAt: start,
+    validFrom: start,
+    validUntil: null,
+  };
+  let owner: DesignationAct;
+  let mandate: DesignationAct;
+  const pair = await fixture(c, false, async (intent, id, actorId, role) => {
+    if (role === "owner") {
+      owner = { ...binding, actorId };
+      await store(owner);
+    } else {
+      mandate = {
+        ...binding,
+        id: uuid(),
+        instrumentId: uuid(),
+        actorId: uuid(),
+        kind: "mandate",
+        associationId: owner.id,
+        issuerId: owner.actorId,
+        intentEvidenceId: intent.evidenceId,
+        power: "designate",
+        capacity: role,
+        validUntil: start + 180000,
+      };
+      await store(mandate);
+    }
+    await store({
+      ...binding,
+      id,
+      instrumentId: uuid(),
+      kind: "designation",
+      actorId,
+      issuerId: role === "owner" ? owner.actorId : mandate.actorId,
+      associationId: owner.id,
+      mandateId: role === "owner" ? null : mandate.id,
+      intentEvidenceId: intent.evidenceId,
+      capacity: role,
+    });
+  });
+  const adapter = postgresBreakGlassDesignations({
+    async lockVerifiedAct(_client, id) {
+      return originals.get(id) ?? null;
+    },
+  });
+  return { pair, originals, adapter, owner: owner!, mandate: mandate! };
+}
+
+const revokeAct = `INSERT INTO gestoque_stock.break_glass_designation_acts
+  (id,instrument_id,kind,actor_id,issuer_id,association_id,mandate_id,target_id,issued_at,valid_from)
+  VALUES (gen_random_uuid(), gen_random_uuid(),'revocation',$1,$2,$3,$4,$5,
+          statement_timestamp()-interval '1 second',statement_timestamp()-interval '1 second')`;
+
+it("requires independently verified owner, mandate and exact designations", async () => {
+  await withClients(async (c) => {
+    await c.query("BEGIN");
+    const { pair, adapter, originals, owner, mandate } = await indexedPair(c);
+    expect(await evaluate(c, pair, postgresBreakGlassDesignations())).toEqual(denied);
+    expect(await evaluate(c, pair, adapter)).toEqual({
+      dualApprovalVerified: true,
+      accessGranted: false,
+    });
+    for (const [id, act] of originals) {
+      originals.set(id, { ...act, issuerId: uuid() });
+      expect(await evaluate(c, pair, adapter)).toEqual(denied);
+      originals.set(id, act);
+    }
+    originals.delete(owner.instrumentId);
+    expect(await evaluate(c, pair, adapter)).toEqual(denied);
+    originals.set(owner.instrumentId, owner);
+    const second = [...originals.values()].find((act) => act.mandateId === mandate.id)!;
+    await c.query("SAVEPOINT incompatible");
+    await expect(
+      c.query(revokeAct, [second.actorId, mandate.actorId, owner.id, mandate.id, second.id]),
+    ).rejects.toMatchObject({ code: "23514" });
+    await c.query("ROLLBACK TO incompatible");
+    await indexAct(c, {
+      ...mandate,
+      id: uuid(),
+      instrumentId: uuid(),
+      power: "revoke",
+      actorId: mandate.actorId,
+    });
+    const {
+      rows: [revoker],
+    } = await c.query(
+      "SELECT id FROM gestoque_stock.break_glass_designation_acts WHERE association_id=$1 AND power='revoke'",
+      [owner.id],
+    );
+    await c.query(revokeAct, [second.actorId, mandate.actorId, owner.id, revoker.id, second.id]);
+    expect(await evaluate(c, pair, adapter)).toEqual(denied);
+    await c.query("ROLLBACK");
+    expect(
+      (
+        await c.query("SELECT FROM gestoque_stock.break_glass_designation_acts WHERE id=$1", [
+          owner.id,
+        ])
+      ).rowCount,
+    ).toBe(0);
+  });
+});
+
+it("rechecks a committed mandate revocation after a conflicting proof lock", async () => {
+  await withClients(async (c, other) => {
+    const { pair, adapter, owner, mandate } = await indexedPair(c);
+    const {
+      rows: [{ pid }],
+    } = await c.query("SELECT pg_backend_pid() AS pid");
+    await other.query("BEGIN");
+    await other.query(revokeAct, [mandate.actorId, owner.actorId, owner.id, null, mandate.id]);
+    await c.query("BEGIN");
+    const evaluating = evaluate(c, pair, adapter);
+    const blocked = await waitForBlock(other, pid);
+    await other.query("COMMIT");
+    expect(await evaluating).toEqual(denied);
+    expect(blocked).toBe(true);
+    await c.query("ROLLBACK");
+    await expect(
+      other.query(
+        "UPDATE gestoque_stock.break_glass_designation_acts SET actor_id=gen_random_uuid() WHERE id=$1",
+        [owner.id],
+      ),
+    ).rejects.toMatchObject({ code: "23514" });
+    await other.query("SET ROLE gestoque_app");
+    await expect(
+      other.query("SELECT FROM gestoque_stock.break_glass_designation_acts"),
+    ).rejects.toMatchObject({ code: "42501" });
+  });
+});
 it("requires both independent live proofs for exactly the persisted Break-Glass intent", async () => {
   await withClients(async (c, other) => {
     const pair = await fixture(c);

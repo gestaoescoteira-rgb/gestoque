@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { Client } from "pg";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { Client, type QueryResult } from "pg";
 import { listMembershipProfiles } from "./membership-profiles.server";
 import { findActiveTenantMembership } from "./tenant-membership-postgres.server";
 
@@ -12,7 +12,8 @@ const ids = Array.from({ length: 5 }, () => randomUUID());
 const tenants = ids.map((id) => "profile-ci-" + id);
 
 async function query(sql: string, values: unknown[] = [], url = adminUrl) {
-  if (process.env.TEST_DATABASE_URL !== adminUrl) throw new Error("Disposable database required");
+  if (process.env["TEST_DATABASE_URL"] !== adminUrl)
+    throw new Error("Disposable database required");
   const client = new Client({ connectionString: url });
   await client.connect();
   try {
@@ -49,7 +50,7 @@ describe("Membership profile PostgreSQL integration", () => {
   });
 
   afterAll(async () => {
-    if (process.env.TEST_DATABASE_URL !== adminUrl) return;
+    if (process.env["TEST_DATABASE_URL"] !== adminUrl) return;
     await query(
       "DELETE FROM gestoque_stock.membership_profiles WHERE membership_id = ANY($1::uuid[])",
       [ids],
@@ -73,6 +74,36 @@ describe("Membership profile PostgreSQL integration", () => {
         tenantId: tenants[1]!,
       }),
     ).toEqual([]);
+  });
+
+  it("excludes profiles if membership expires after BEGIN and before the profile query", async () => {
+    const tenantId = tenants[0]!;
+    const membership = await findActiveTenantMembership(env, identity, tenantId);
+    // Synchronize two real connections without locking the entire profiles table.
+    const original: (this: Client, sql: string) => Promise<QueryResult> = Client.prototype.query;
+    const begin = vi.spyOn(Client.prototype, "query").mockImplementationOnce(async function (
+      this: Client,
+      sql: string,
+    ) {
+      expect(sql).toBe("BEGIN READ ONLY");
+      const result = await original.call(this, sql);
+      await query(
+        "UPDATE gestoque_stock.tenant_memberships SET valid_until=clock_timestamp() WHERE id=$1",
+        [membership.id],
+      );
+      return result;
+    });
+    try {
+      expect(
+        await listMembershipProfiles(env, { identity: { userId: identity }, membership, tenantId }),
+      ).toEqual([]);
+      expect(begin).toHaveBeenCalled();
+    } finally {
+      begin.mockRestore();
+      await query("UPDATE gestoque_stock.tenant_memberships SET valid_until=NULL WHERE id=$1", [
+        membership.id,
+      ]);
+    }
   });
 
   it("rejects inactive and expired memberships", async () => {

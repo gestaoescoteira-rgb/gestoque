@@ -25,7 +25,8 @@ const policy: OperationPolicy = {
 };
 
 async function query(sql: string, values: unknown[] = [], url = adminUrl) {
-  if (process.env.TEST_DATABASE_URL !== adminUrl) throw new Error("Disposable database required");
+  if (process.env["TEST_DATABASE_URL"] !== adminUrl)
+    throw new Error("Disposable database required");
   const client = new Client({ connectionString: url });
   await client.connect();
   try {
@@ -52,7 +53,7 @@ describe("Explicit operation grants in PostgreSQL", () => {
   });
 
   afterAll(async () => {
-    if (process.env.TEST_DATABASE_URL !== adminUrl) return;
+    if (process.env["TEST_DATABASE_URL"] !== adminUrl) return;
     await query("DELETE FROM gestoque_stock.operation_grants WHERE id = $1", [grantId]);
     await query("DELETE FROM gestoque_stock.membership_profiles WHERE id = $1", [profileId]);
     await query("DELETE FROM gestoque_stock.tenant_memberships WHERE id = $1", [membershipId]);
@@ -74,6 +75,28 @@ describe("Explicit operation grants in PostgreSQL", () => {
     );
   });
 
+  it("never combines E and S from different grants of the same profile", async () => {
+    const membership = await findActiveTenantMembership(env, identity, tenantId);
+    const context = { identity: { userId: identity }, membership, tenantId };
+    const second = randomUUID();
+    await query(
+      `INSERT INTO gestoque_stock.operation_grants
+         (id,membership_profile_id,operation_code,organizational_scope,data_scope,granted_by_identity_id)
+       VALUES ($1,$2,'CI-ONLY','E3','S2',$3)`,
+      [second, profileId, identity],
+    );
+    try {
+      const check = (organizationalScope: string, dataScope: string) =>
+        hasCurrentOperationGrant(env, context, { ...policy, organizationalScope, dataScope });
+      expect(await check("E2", "S1")).toBe(true);
+      expect(await check("E3", "S2")).toBe(true);
+      expect(await check("E2", "S2")).toBe(false);
+      expect(await check("E3", "S1")).toBe(false);
+    } finally {
+      await query("DELETE FROM gestoque_stock.operation_grants WHERE id=$1", [second]);
+    }
+  });
+
   it("verifies grants inside the operation transaction and clears context on commit", async () => {
     const membership = await findActiveTenantMembership(env, identity, tenantId);
     const context = { identity: { userId: identity }, membership, tenantId };
@@ -90,6 +113,48 @@ describe("Explicit operation grants in PostgreSQL", () => {
       const result = await client.query("SELECT id FROM gestoque_stock.operation_grants");
       expect(result.rows).toHaveLength(0);
     });
+  });
+
+  it.each([
+    ["grant expiration", "operation_grants", "valid_until", grantId],
+    ["membership expiration", "tenant_memberships", "valid_until", membershipId],
+    ["profile revocation", "membership_profiles", "revoked_at", profileId],
+  ] as const)("rechecks %s committed after the first read", async (_, table, field, id) => {
+    const membership = await findActiveTenantMembership(env, identity, tenantId);
+    const context = { identity: { userId: identity }, membership, tenantId };
+    try {
+      await withPostgresTransaction(env, async (client) => {
+        expect(await hasCurrentOperationGrantInTransaction(client, context, policy)).toBe(true);
+        const changed = await query(
+          `UPDATE gestoque_stock.${table} SET ${field}=clock_timestamp() WHERE id=$1`,
+          [id],
+        );
+        expect(changed.rowCount).toBe(1);
+        expect(await hasCurrentOperationGrantInTransaction(client, context, policy)).toBe(false);
+      });
+    } finally {
+      await query(`UPDATE gestoque_stock.${table} SET ${field}=NULL WHERE id=$1`, [id]);
+    }
+  });
+
+  it("does not reuse a snapshot taken before a grant was revoked", async () => {
+    const membership = await findActiveTenantMembership(env, identity, tenantId);
+    const context = { identity: { userId: identity }, membership, tenantId };
+    try {
+      await withPostgresTransaction(env, async (client) => {
+        await client.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
+        await client.query("SELECT 1");
+        await query(
+          "UPDATE gestoque_stock.operation_grants SET revoked_at=clock_timestamp() WHERE id=$1",
+          [grantId],
+        );
+        expect(await hasCurrentOperationGrantInTransaction(client, context, policy)).toBe(false);
+      });
+    } finally {
+      await query("UPDATE gestoque_stock.operation_grants SET revoked_at=NULL WHERE id=$1", [
+        grantId,
+      ]);
+    }
   });
 
   it("blocks application writes and direct authority evidence access", async () => {

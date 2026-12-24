@@ -29,18 +29,21 @@ export async function hasCurrentOperationGrantInTransaction(
   policy: OperationPolicy,
 ): Promise<boolean> {
   await setOperationGrantContext(client, context);
+  // Fixed snapshots can conceal committed revocations. Require a fresh statement
+  // snapshot and check expiry against the database clock, not BEGIN.
   const result = await client.query<{ granted: boolean }>(
     `SELECT EXISTS (
       SELECT 1 FROM gestoque_stock.operation_grants g
       JOIN gestoque_stock.membership_profiles p ON p.id = g.membership_profile_id
       JOIN gestoque_stock.tenant_memberships m ON m.id = p.membership_id
       WHERE m.id = $1::uuid AND m.identity_id = $2::uuid AND m.tenant_id = $3
+        AND current_setting('transaction_isolation') IN ('read committed', 'read uncommitted')
         AND m.status = 'active'
         AND (m.valid_from IS NULL OR m.valid_from <= now())
-        AND (m.valid_until IS NULL OR m.valid_until >= now())
+        AND (m.valid_until IS NULL OR m.valid_until >= clock_timestamp())
         AND p.revoked_at IS NULL AND p.created_at <= now()
         AND g.revoked_at IS NULL AND g.valid_from <= now()
-        AND (g.valid_until IS NULL OR g.valid_until >= now())
+        AND (g.valid_until IS NULL OR g.valid_until >= clock_timestamp())
         AND p.profile_code = $4 AND g.operation_code = $5
         AND g.organizational_scope = $6 AND g.data_scope = $7
     ) AS granted`,

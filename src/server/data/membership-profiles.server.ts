@@ -19,6 +19,7 @@ export async function listMembershipProfiles(
           FROM gestoque_stock.membership_profiles p
           JOIN gestoque_stock.tenant_memberships m ON m.id = p.membership_id
           WHERE m.id = $1::uuid AND m.identity_id = $2::uuid AND m.tenant_id = $3
+            AND (m.valid_until IS NULL OR m.valid_until >= clock_timestamp())
             AND p.revoked_at IS NULL AND p.created_at <= now()
           ORDER BY p.profile_code`,
         [context.membership.id, context.identity.userId, context.tenantId],

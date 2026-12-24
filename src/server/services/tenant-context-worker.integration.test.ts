@@ -308,6 +308,7 @@ describe("Worker tenant context with PostgreSQL", () => {
     const claims = {
       userId: otherIdentityId,
       kind: "root",
+      context: "root-global",
       owner: "true",
       realIdentityId: otherIdentityId,
       profile: "administracao_grupo",
@@ -322,8 +323,13 @@ describe("Worker tenant context with PostgreSQL", () => {
             authorization: actorToken,
             "content-type": "application/json",
             "x-root": "true",
+            "x-context": "root-global",
           },
-          body: JSON.stringify({ tenantId, ...claims }),
+          body: JSON.stringify({
+            tenantId,
+            ...claims,
+            context: { kind: "root-global", identity: claims },
+          }),
         }),
         env,
         undefined,

@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ORDINARY_USER, type RootIdentity } from "@/domain/access/root-identity";
-import { resolveAuthenticatedTenantContext } from "./authenticated-tenant-context-service";
+import {
+  requireTenantContext,
+  resolveAuthenticatedTenantContext,
+} from "./authenticated-tenant-context-service";
 
 const mocks = vi.hoisted(() => ({
   authenticateSupabase: vi.fn(),
@@ -60,7 +63,7 @@ describe("authenticated Tenant context", () => {
         "Bearer valid.token.value",
         "tenant-001",
       ),
-    ).resolves.toEqual({ identity, membership, tenantId: "tenant-001" });
+    ).resolves.toEqual({ kind: expect.any(Symbol), identity, membership, tenantId: "tenant-001" });
 
     expect(mocks.establishAuditedTenantMembership).toHaveBeenCalledWith(
       expect.any(Object),
@@ -68,6 +71,30 @@ describe("authenticated Tenant context", () => {
       "tenant-001",
     );
   });
+
+  it("denies global Root and serialized contexts at the ordinary Tenant boundary", async () => {
+    const tenant = membership.tenantId;
+    expect(() => requireTenantContext({ kind: "root-global", identity: root }, tenant)).toThrow(
+      "Authenticated Tenant context required",
+    );
+    mocks.authenticateSupabase.mockResolvedValue(identity);
+    mocks.establishAuditedTenantMembership.mockResolvedValue(membership);
+    const context = await resolveAuthenticatedTenantContext({}, "Bearer valid.token.value", tenant);
+    expect(() => requireTenantContext(JSON.parse(JSON.stringify(context)), tenant)).toThrow(
+      "Authenticated Tenant context required",
+    );
+  });
+
+  it.each([{ identityId: membership.grantedByIdentityId }, { tenantId: "tenant-002" }])(
+    "rejects membership inconsistent with the authenticated actor or selection %o",
+    async (change) => {
+      mocks.authenticateSupabase.mockResolvedValue(identity);
+      mocks.establishAuditedTenantMembership.mockResolvedValue({ ...membership, ...change });
+      await expect(
+        resolveAuthenticatedTenantContext({}, "Bearer valid.token.value", membership.tenantId),
+      ).rejects.toThrow("Authenticated Tenant context required");
+    },
+  );
 
   it("does not query Tenant membership when Supabase rejects the identity", async () => {
     mocks.authenticateSupabase.mockRejectedValue(new Error("Authentication rejected"));

@@ -1,4 +1,4 @@
-import { requireOrdinaryUser } from "@/domain/access/root-identity";
+import { requireOrdinaryUser, type RootIdentity } from "@/domain/access/root-identity";
 import {
   authenticateSupabase,
   type AuthenticatedIdentity,
@@ -16,6 +16,38 @@ export interface AuthenticatedTenantContext {
   readonly tenantId: string;
 }
 
+const TENANT = Symbol("tenant-context");
+
+export interface TenantActingContext extends AuthenticatedTenantContext {
+  readonly kind: typeof TENANT;
+}
+
+// Structural only. No issuer or authority is available for global Root.
+export type ActingContext =
+  | TenantActingContext
+  | {
+      readonly kind: "root-global";
+      readonly identity: RootIdentity;
+      readonly tenantId?: never;
+      readonly membership?: never;
+    };
+
+export function requireTenantContext(
+  context: ActingContext,
+  requestedTenantId: string,
+): TenantActingContext {
+  if (
+    context.kind !== TENANT ||
+    context.tenantId !== requestedTenantId ||
+    context.membership.tenantId !== requestedTenantId ||
+    context.membership.status !== "active" ||
+    context.membership.identityId !== requireOrdinaryUser(context.identity).userId
+  ) {
+    throw new Error("Authenticated Tenant context required");
+  }
+  return context;
+}
+
 /**
  * Establishes identity and Tenant membership from trusted server-side checks.
  * This confirms membership only; profiles, permissions and operation-specific
@@ -25,7 +57,7 @@ export async function resolveAuthenticatedTenantContext(
   env: SupabaseAuthEnvironment & PostgresEnvironment,
   authorization: string | null,
   requestedTenantId: string,
-): Promise<AuthenticatedTenantContext> {
+): Promise<TenantActingContext> {
   const authenticated = await authenticateSupabase(env, authorization).catch((error: unknown) => {
     console.warn("GESTOQUE_F1 AUTH-01");
     throw error;
@@ -37,9 +69,11 @@ export async function resolveAuthenticatedTenantContext(
     requestedTenantId,
   );
 
-  return Object.freeze({
+  const context = Object.freeze<TenantActingContext>({
+    kind: TENANT,
     identity,
     membership,
     tenantId: membership.tenantId,
   });
+  return requireTenantContext(context, requestedTenantId);
 }

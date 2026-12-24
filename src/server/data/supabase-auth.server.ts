@@ -62,7 +62,8 @@ export async function authenticateSupabase(
     ) {
       throw new Error("Authentication rejected");
     }
-    return Object.freeze({ userId: user.id });
+    // PostgreSQL returns UUIDs in lowercase, including in membership and audit records.
+    return Object.freeze({ userId: user.id.toLowerCase() });
   } catch (error) {
     console.warn("GESTOQUE_F1 " + stage);
     throw error;

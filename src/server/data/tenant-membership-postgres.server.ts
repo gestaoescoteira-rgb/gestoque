@@ -15,6 +15,14 @@ export interface TenantMembershipRecord {
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+function validMembershipKey(identityId: string, tenantId: string): boolean {
+  // UTF-8 encoding replaces lone surrogates with U+FFFD, potentially selecting
+  // another key. Unicode mode preserves well-formed pairs as one code point.
+  return (
+    UUID_PATTERN.test(identityId) && tenantId.trim() !== "" && !/\p{Surrogate}/u.test(tenantId)
+  );
+}
+
 const membershipColumns = `id::text AS "id",
   identity_id::text AS "identityId",
   tenant_id AS "tenantId",
@@ -32,7 +40,7 @@ export async function findActiveTenantMembership(
   tenantId: string,
   now: Date = new Date(),
 ): Promise<TenantMembershipRecord> {
-  if (!UUID_PATTERN.test(identityId) || !tenantId.trim() || !Number.isFinite(now.getTime())) {
+  if (!validMembershipKey(identityId, tenantId) || !Number.isFinite(now.getTime())) {
     throw new Error("Tenant membership context is invalid");
   }
 
@@ -85,7 +93,7 @@ export async function establishAuditedTenantMembership(
   identityId: string,
   tenantId: string,
 ): Promise<TenantMembershipRecord> {
-  if (!UUID_PATTERN.test(identityId) || !tenantId.trim()) {
+  if (!validMembershipKey(identityId, tenantId)) {
     throw new Error("Tenant membership context is invalid");
   }
   const auditConnection = env.AUDIT_HYPERDRIVE;

@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../../server";
+import { resolveTenantContextFromRequest } from "./tenant-context-request.server";
+import { findActiveTenantMembership } from "../data/tenant-membership-postgres.server";
 import { getDefaultDemoTenant, getDemoTenantById, listDemoTenants } from "./tenant-service";
 import {
   OperationAuthorizationDenied,
@@ -214,6 +216,50 @@ describe("Worker tenant context with PostgreSQL", () => {
   ] as const)("denies %s", async (_kind, authorization, calls) => {
     await expectDenied(await requestContext({ tenantId: tenant }, authorization));
     expect(providerFetch).toHaveBeenCalledTimes(calls);
+  });
+
+  it("keeps the verified UUID consistent with PostgreSQL and reauthenticates the next request", async () => {
+    const tenantId = prefix + "-canonical";
+    await adminQuery(
+      `INSERT INTO gestoque_stock.tenant_memberships
+         (identity_id, tenant_id, status, granted_by_identity_id)
+       VALUES ($1, $2, 'active', $1)`,
+      [actorId, tenantId],
+    );
+    const request = new Request(endpoint, { headers: { authorization: actorToken } });
+    providerFetch.mockResolvedValueOnce(
+      Response.json({ id: actorId.toUpperCase(), is_anonymous: false }),
+    );
+    const context = await resolveTenantContextFromRequest(request, env, tenantId);
+    expect(context.identity.userId).toBe(context.membership.identityId);
+    expect(context.identity.userId).toBe(actorId);
+    providerFetch.mockRejectedValueOnce(new Error("Provider unavailable"));
+    await expectDenied(await requestContext({ tenantId }));
+    expect(providerFetch).toHaveBeenCalledTimes(2);
+    const events = await adminQuery(
+      "SELECT actor_identity_id, result FROM gestoque_stock.audit_events WHERE tenant_id=$1",
+      [tenantId],
+    );
+    expect(events.rows).toEqual([{ actor_identity_id: actorId, result: "succeeded" }]);
+  });
+
+  it("does not resolve a different Tenant through lossy UTF-8 conversion", async () => {
+    const tenantId = prefix + "-\u{1F332}\uFFFD";
+    const malformed = prefix + "-\u{1F332}\uD800";
+    await adminQuery(
+      `INSERT INTO gestoque_stock.tenant_memberships
+         (identity_id, tenant_id, status, granted_by_identity_id)
+       VALUES ($1, $2, 'active', $1)`,
+      [actorId, tenantId],
+    );
+    await expect(findActiveTenantMembership(env, actorId, malformed)).rejects.toThrow();
+    await expectDenied(await requestContext({ tenantId: malformed }));
+    const events = await adminQuery(
+      "SELECT result FROM gestoque_stock.audit_events WHERE tenant_id=$1",
+      [tenantId],
+    );
+    expect(events.rows).toEqual([]);
+    await expectContext(await requestContext({ tenantId }), tenantId);
   });
 
   it("uses the token identity even when the request claims another user's identity", async () => {

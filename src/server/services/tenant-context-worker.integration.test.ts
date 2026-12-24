@@ -370,6 +370,112 @@ describe("Worker tenant context with PostgreSQL", () => {
     },
   );
 
+  it("persists only committed audit decisions with the verified actor and exact membership", async () => {
+    const tenantId = prefix + "-history";
+    const membership = await adminQuery(
+      `INSERT INTO gestoque_stock.tenant_memberships
+         (identity_id, tenant_id, status, granted_by_identity_id)
+       VALUES ($1,$2,'active',$1) RETURNING id`,
+      [actorId, tenantId],
+    );
+    const history = async () =>
+      (
+        await adminQuery(
+          `SELECT actor_identity_id, entity_id, result FROM gestoque_stock.audit_events
+         WHERE tenant_id=$1 ORDER BY result`,
+          [tenantId],
+        )
+      ).rows;
+    const writer = new Client({ connectionString: auditUrl });
+    await writer.connect();
+    try {
+      await writer.query("BEGIN");
+      for (const id of [actorId, otherIdentityId]) {
+        const decision = await writer.query(
+          "SELECT id FROM gestoque_stock.establish_authenticated_tenant_context($1,$2)",
+          [id, tenantId],
+        );
+        expect(decision.rows).toEqual(id === actorId ? membership.rows : []);
+      }
+      expect(await history()).toEqual([]);
+      await writer.query("ROLLBACK");
+      expect(await history()).toEqual([]);
+    } finally {
+      await writer.end();
+    }
+
+    await expectDenied(await requestContext({ tenantId, userId: actorId }, null));
+    await expectDenied(await requestContext({ tenantId }, "Bearer fixture.invalid.token"));
+    expect(await history()).toEqual([]);
+    const [allowed, denied] = await Promise.all([
+      requestContext({ tenantId, userId: otherIdentityId }, actorToken),
+      requestContext({ tenantId, userId: actorId }, otherToken),
+    ]);
+    await expectContext(allowed, tenantId);
+    await expectDenied(denied);
+    const persisted = await history();
+    expect(persisted).toEqual([
+      { actor_identity_id: otherIdentityId, entity_id: null, result: "denied" },
+      { actor_identity_id: actorId, entity_id: membership.rows[0].id, result: "succeeded" },
+    ]);
+    await adminQuery("DELETE FROM gestoque_stock.tenant_memberships WHERE id=$1", [
+      membership.rows[0].id,
+    ]);
+    expect(await history()).toEqual(persisted);
+  });
+
+  it("does not record success after membership expiration while the audit insert waits", async () => {
+    const tenantId = prefix + "-audit-wait";
+    const blocker = new Client({ connectionString: adminUrl });
+    await blocker.connect();
+    try {
+      await adminQuery(
+        `INSERT INTO gestoque_stock.tenant_memberships
+           (identity_id, tenant_id, status, granted_by_identity_id, valid_until)
+         VALUES ($1, $2, 'active', $1, clock_timestamp() + interval '1 second')`,
+        [actorId, tenantId],
+      );
+      await blocker.query("BEGIN");
+      await blocker.query("LOCK TABLE gestoque_stock.audit_events IN SHARE MODE");
+      const pending = requestContext({ tenantId });
+      try {
+        let blocked = false;
+        for (let i = 0; i < 100 && !blocked; i++) {
+          const wait = await blocker.query(
+            `SELECT 1 FROM pg_locks WHERE relation='gestoque_stock.audit_events'::regclass
+               AND NOT granted AND mode='RowExclusiveLock'
+               AND pg_backend_pid()=ANY(pg_blocking_pids(pid))`,
+          );
+          blocked = wait.rowCount === 1;
+          if (!blocked) await blocker.query("SELECT pg_sleep(0.01)");
+        }
+        expect(blocked).toBe(true);
+        const deadline = await blocker.query(
+          `SELECT pg_sleep(extract(epoch FROM valid_until-clock_timestamp())::double precision)
+           FROM gestoque_stock.tenant_memberships
+           WHERE identity_id=$1 AND tenant_id=$2 AND valid_until>clock_timestamp()`,
+          [actorId, tenantId],
+        );
+        expect(deadline.rowCount).toBe(1);
+      } finally {
+        await blocker.query("ROLLBACK");
+      }
+      const response = await pending;
+      const events = await adminQuery(
+        `SELECT e.result, e.entity_id, e.occurred_at > m.valid_until AS expired
+         FROM gestoque_stock.audit_events e
+         JOIN gestoque_stock.tenant_memberships m
+           ON m.identity_id=e.actor_identity_id AND m.tenant_id=e.tenant_id
+         WHERE e.actor_identity_id=$1 AND e.tenant_id=$2`,
+        [actorId, tenantId],
+      );
+      expect(events.rows).toEqual([{ result: "denied", entity_id: null, expired: true }]);
+      await expectDenied(response);
+    } finally {
+      await blocker.end();
+    }
+  });
+
   it.each([undefined, env.HYPERDRIVE])(
     "does not establish context without a dedicated audit credential",
     async (auditBinding) => {

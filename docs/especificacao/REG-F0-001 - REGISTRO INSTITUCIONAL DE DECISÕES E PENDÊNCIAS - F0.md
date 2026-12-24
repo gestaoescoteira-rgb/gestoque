@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.9<br>
-**Status:** Aprovado pelo proprietário e publicado — versão 1.9<br>
+**Versão:** 1.10<br>
+**Status:** Aprovado pelo proprietário e publicado — versão 1.10<br>
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -239,6 +239,7 @@ A regra geral de passagem para a F1 dependerá de avaliação das evidências e 
 | 1.7 | Formalização institucional da PEN-001 (PEN-F0-001): procedimento de Break-Glass, matriz de autoridade, DEL-BG-07 a DEL-BG-20, parâmetros e condições finais de ativação; sem implementação funcional | Aprovada e publicada em 2026-12-24 |
 | 1.8 | Designações excepcionais da F1.3, DEL-01 a DEL-03 (§18.6) | Aprovada em 2026-12-24 |
 | 1.9 | Custódia excepcional, DEL-04 a DEL-06 (§18.7) | Aprovada em 2026-12-24 |
+| 1.10 | Diagnóstico de conectividade PostgreSQL, DEL-07 (§18.8) | Aprovada em 2026-12-24 |
 
 ---
 
@@ -406,3 +407,11 @@ Em 2026-12-24, o proprietário aprovou expressamente as seguintes deliberações
 - **DEL-06 — Falhas e divergências.** Negar por padrão diante de indisponibilidade, inconsistência ou falta de confirmação. Se houver possibilidade de disponibilização externa sem confirmação integral, exigir revogação compensatória e reconciliação. Proibir reativação automática, reutilização e renovação sem nova dupla aprovação.
 
 O sétimo incremento autoriza somente infraestrutura estrutural com provedor simulado e auditoria sem segredos. Permanecem pendentes a seleção e autorização do provedor, os atos individuais, a custódia efetiva, a integração operacional, a ativação e a homologação. Nenhuma conta ou credencial é criada por esta decisão.
+
+### 18.8. DEL-07 — Diagnóstico de conectividade PostgreSQL
+
+Em 2026-12-24, o proprietário aprovou exclusivamente a integração estrutural interna de checkPostgresConnection() para diagnóstico de plataforma. Preserva-se a utilização técnica ordinária. A necessidade excepcional exige incidente crítico comprovado e insuficiência comprovada dos meios ordinários.
+
+O recurso é a conexão PostgreSQL configurada no servidor. A sondagem limita-se a SELECT 1 e ao resultado booleano, sem seleção de destino pelo cliente, leitura de dados institucionais, mutação de negócio, exposição de detalhes da conexão ou nova rota pública.
+
+A avaliação no ponto de execução é distinta da aprovação anterior à disponibilização. Exige correspondência exata da intenção, operação, recurso, contexto e executor, revalidação das evidências institucionais, vigência, revogação, custódia efetiva e auditoria. Custódia simulada não comprova disponibilidade operacional. Preservam-se os §§18.1–18.7, a negação por padrão e os bloqueios existentes. Esta decisão não cria PER, amplia escopo, concede acesso ou autoriza ativação.

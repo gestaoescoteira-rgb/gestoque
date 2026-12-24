@@ -4,6 +4,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import worker from "../../server";
 import { resolveTenantContextFromRequest } from "./tenant-context-request.server";
 import { findActiveTenantMembership } from "../data/tenant-membership-postgres.server";
+import { listMembershipProfiles } from "../data/membership-profiles.server";
+import { hasCurrentOperationGrantInTransaction } from "../data/operation-grants.server";
 import { getDefaultDemoTenant, getDemoTenantById, listDemoTenants } from "./tenant-service";
 import {
   OperationAuthorizationDenied,
@@ -334,6 +336,95 @@ describe("Worker tenant context with PostgreSQL", () => {
       const demo = getDemoTenantById(id);
       expect(() => requireOperationAuthorization(demo)).toThrow(OperationAuthorizationDenied);
       await expectDenied(await requestContext({ tenantId: demo.id }));
+    }
+  });
+
+  it("isolates two active memberships of one identity even for the same profile and operation", async () => {
+    const tenants = [prefix + "-a", prefix + "-b"];
+    const memberships = [randomUUID(), randomUUID()];
+    const profiles = [randomUUID(), randomUUID()];
+    const base = { profile: "responsavel_estoque", operation: "CI-ONLY" } as const;
+    const a = { ...base, organizationalScope: "E2", dataScope: "S1" };
+    const b = { ...base, organizationalScope: "E3", dataScope: "S2" };
+    const client = new Client({ connectionString: appUrl });
+    await client.connect();
+    try {
+      await adminQuery(
+        `INSERT INTO gestoque_stock.tenant_memberships (id, identity_id, tenant_id, status, granted_by_identity_id)
+         VALUES ($1,$3,$4,'active',$3), ($2,$3,$5,'active',$3)`,
+        [...memberships, actorId, ...tenants],
+      );
+      await adminQuery(
+        `INSERT INTO gestoque_stock.membership_profiles (id, membership_id, profile_code, granted_by_identity_id)
+         VALUES ($1,$3,'responsavel_estoque',$5), ($2,$4,'responsavel_estoque',$5),
+                (gen_random_uuid(),$3,'solicitante',$5)`,
+        [...profiles, ...memberships, actorId],
+      );
+      await adminQuery(
+        `INSERT INTO gestoque_stock.operation_grants
+           (membership_profile_id,operation_code,organizational_scope,data_scope,granted_by_identity_id)
+         VALUES ($1,'CI-ONLY','E2','S1',$3), ($2,'CI-ONLY','E3','S2',$3)`,
+        [...profiles, actorId],
+      );
+
+      // No Tenant filter here: the application role's row policies must isolate the results.
+      const visible = async () =>
+        (await client.query("SELECT membership_profile_id FROM gestoque_stock.operation_grants"))
+          .rows;
+      for (const [index, end] of [
+        [0, "COMMIT"],
+        [1, "ROLLBACK"],
+        [0, "COMMIT"],
+      ] as const) {
+        const tenantId = tenants[index]!;
+        const context = await resolveTenantContextFromRequest(
+          new Request(endpoint, { headers: { authorization: actorToken } }),
+          env,
+          tenantId,
+        );
+        expect(context.identity.userId).toBe(actorId);
+        expect(context.tenantId).toBe(tenantId);
+        expect(context.membership).toMatchObject({
+          id: memberships[index],
+          identityId: actorId,
+          tenantId,
+        });
+        expect(await listMembershipProfiles(env, context)).toEqual(
+          index === 0 ? [base.profile, "solicitante"] : [base.profile],
+        );
+        await client.query("BEGIN READ ONLY");
+        const check = (policy: typeof a) =>
+          hasCurrentOperationGrantInTransaction(client, context, policy);
+        expect(await check(a)).toBe(index === 0);
+        expect(await check(b)).toBe(index === 1);
+        expect(await check({ ...a, dataScope: b.dataScope })).toBe(false);
+        expect(await check({ ...b, dataScope: a.dataScope })).toBe(false);
+        expect(await visible()).toEqual([{ membership_profile_id: profiles[index] }]);
+        await client.query(end);
+        expect(await visible()).toEqual([]);
+        expect(() => requireOperationAuthorization(context)).toThrow(OperationAuthorizationDenied);
+      }
+      expect(providerFetch).toHaveBeenCalledTimes(3);
+      const events = await adminQuery(
+        `SELECT tenant_id, entity_id, count(*)::int AS total FROM gestoque_stock.audit_events
+         WHERE actor_identity_id=$1 AND tenant_id=ANY($2::text[]) AND result='succeeded'
+         GROUP BY tenant_id, entity_id ORDER BY tenant_id`,
+        [actorId, tenants],
+      );
+      expect(events.rows).toEqual([
+        { tenant_id: tenants[0], entity_id: memberships[0], total: 2 },
+        { tenant_id: tenants[1], entity_id: memberships[1], total: 1 },
+      ]);
+    } finally {
+      await client.end();
+      await adminQuery(
+        "DELETE FROM gestoque_stock.operation_grants WHERE membership_profile_id=ANY($1::uuid[])",
+        [profiles],
+      );
+      await adminQuery(
+        "DELETE FROM gestoque_stock.membership_profiles WHERE membership_id=ANY($1::uuid[])",
+        [memberships],
+      );
     }
   });
 

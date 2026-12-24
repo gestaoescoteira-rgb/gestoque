@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { describe, expect, it } from "vitest";
 import { hasPersistedAuthorityInTransaction } from "./operation-authority.server";
+import { hasCurrentOperationGrantInTransaction } from "./operation-grants.server";
 import type { AuthenticatedTenantContext } from "../services/authenticated-tenant-context-service";
 import type { OperationPolicy } from "@/domain/access/operation-policy";
 
@@ -15,6 +16,102 @@ const policy: OperationPolicy = {
 };
 
 describe("Reservation authority backend with PostgreSQL", () => {
+  it.each([
+    [
+      "actor",
+      "operation_grants",
+      "id IN (SELECT g.id FROM gestoque_stock.operation_grants g JOIN gestoque_stock.membership_profiles p ON p.id=g.membership_profile_id WHERE p.membership_id=$1)",
+    ],
+    [
+      "approval",
+      "operation_grants",
+      "id IN (SELECT grant_id FROM gestoque_stock.operation_approvals WHERE tenant_id=$1)",
+    ],
+    ["attestation", "reservation_authority_attestations", "tenant_id=$1"],
+    [
+      "delegation",
+      "authority_verifier_delegations",
+      "definition_id IN (SELECT id FROM gestoque_stock.authority_evidence_definitions WHERE tenant_id=$1)",
+    ],
+  ])("rejects %s expiration during a lock wait", async (target, table, where) => {
+    if (process.env["TEST_DATABASE_URL"] !== adminUrl)
+      throw new Error("Disposable database required");
+    const reader = new Client({ connectionString: adminUrl });
+    const writer = new Client({ connectionString: adminUrl });
+    const tenantId = "ci-expiry-" + randomUUID();
+    try {
+      await reader.connect();
+      await writer.connect();
+      for (const fixture of ["authority", "conditional"]) {
+        await reader.query(
+          readFileSync(`db/tests/backend_${fixture}_fixture.sql`, "utf8").replaceAll(
+            "ci-backend-authority",
+            tenantId,
+          ),
+        );
+      }
+      const actor = (
+        await reader.query(
+          "SELECT id, identity_id, pg_backend_pid() AS pid FROM gestoque_stock.tenant_memberships WHERE tenant_id=$1 AND identity_id=granted_by_identity_id AND identity_id NOT IN (SELECT verified_by_identity_id FROM gestoque_stock.reservation_authority_attestations WHERE tenant_id=$1)",
+          [tenantId],
+        )
+      ).rows[0];
+      const context = {
+        tenantId,
+        identity: { userId: actor.identity_id },
+        membership: { id: actor.id },
+      } as AuthenticatedTenantContext;
+      const check = () =>
+        hasPersistedAuthorityInTransaction(
+          reader,
+          context,
+          policy,
+          "11111111-1111-4111-8111-111111111111",
+          { id: "r", lineId: "l", quantity: 5 },
+          [],
+        );
+      await reader.query("BEGIN");
+      expect(await check()).toBe(true);
+      await reader.query("COMMIT");
+      const key = [target === "actor" ? actor.id : tenantId];
+      await writer.query("BEGIN");
+      expect(
+        (await writer.query(`SELECT 1 FROM gestoque_stock.${table} WHERE ${where} FOR UPDATE`, key))
+          .rowCount,
+      ).toBe(1);
+      await reader.query("BEGIN");
+      await reader.query("SET LOCAL lock_timeout='5s'");
+      const pending = check();
+      try {
+        let blocked = false;
+        for (let i = 0; i < 100 && !blocked; i++) {
+          blocked = (
+            await writer.query("SELECT pg_backend_pid()=ANY(pg_blocking_pids($1)) AS waiting", [
+              actor.pid,
+            ])
+          ).rows[0].waiting;
+          if (!blocked) await writer.query("SELECT pg_sleep(0.01)");
+        }
+        expect(blocked).toBe(true);
+        await writer.query(
+          `UPDATE gestoque_stock.${table} SET valid_until=clock_timestamp() WHERE ${where}`,
+          key,
+        );
+        await writer.query("COMMIT");
+      } catch (error) {
+        await writer.query("ROLLBACK");
+        await pending;
+        throw error;
+      }
+      const decision = await pending;
+      if (target === "actor")
+        expect(await hasCurrentOperationGrantInTransaction(reader, context, policy)).toBe(false);
+      expect(decision).toBe(false);
+    } finally {
+      await Promise.all([reader.end(), writer.end()]);
+    }
+  });
+
   it.each([
     [
       "rule",
@@ -450,7 +547,9 @@ describe("Reservation authority backend with PostgreSQL", () => {
       for (const validity of [
         { from: "-2 hours", until: "-1 hour", authorized: false },
         { from: "1 hour", until: "2 hours", authorized: false },
-        { from: "0 seconds", until: "0 seconds", authorized: true },
+        // now() is BEGIN, which precedes the final decision in this transaction.
+        { from: "0 seconds", until: "0 seconds", authorized: false },
+        { from: "0 seconds", until: "1 hour", authorized: true },
       ]) {
         await client.query(
           `UPDATE gestoque_stock.tenant_memberships

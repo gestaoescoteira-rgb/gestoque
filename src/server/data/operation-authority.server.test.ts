@@ -31,7 +31,7 @@ describe("Exact reservation authority transaction adapter", () => {
         .fn()
         .mockResolvedValueOnce({})
         .mockResolvedValueOnce({ rows: [resolvedScopes] })
-        .mockResolvedValueOnce({ rows: [{ verified: true }] })
+        .mockResolvedValueOnce({ rows: [{ deadline: "infinity" }] })
         .mockResolvedValueOnce({ rows: [{ id: rule }] })
         .mockResolvedValueOnce({ rows: [{ id, approver_identity_id: approver }] })
         .mockResolvedValueOnce({})
@@ -65,6 +65,7 @@ describe("Exact reservation authority transaction adapter", () => {
           "S3",
           "membership",
           "responsavel_estoque",
+          "infinity",
         ],
       );
     },
@@ -124,7 +125,7 @@ describe("Exact reservation authority transaction adapter", () => {
         .fn()
         .mockResolvedValueOnce({})
         .mockResolvedValueOnce({ rows: [resolvedScopes] })
-        .mockResolvedValueOnce({ rows: [{ verified: true }] })
+        .mockResolvedValueOnce({ rows: [{ deadline: "infinity" }] })
         .mockResolvedValueOnce({ rows: [{ id: "rule" }] })
         .mockResolvedValueOnce({ rows: [{ id: "approval", approver_identity_id: "approver" }] })
         .mockResolvedValueOnce({})

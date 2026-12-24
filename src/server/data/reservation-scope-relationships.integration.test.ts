@@ -334,6 +334,30 @@ describe("Persisted reservation relationships", () => {
         [tenant, actor.id],
       );
       expect(await evaluate()).toBe(true);
+      if (organizationalScope !== "E3") {
+        await client.query("SAVEPOINT relationship_expiry");
+        // Unrelated associations and sections still have unlimited validity.
+        await client.query(
+          organizationalScope === "E1"
+            ? `UPDATE gestoque_stock.scope_associate_relationships SET valid_until=clock_timestamp()
+               WHERE tenant_id=$1 AND membership_id=$2 AND associate_id='associate'`
+            : `UPDATE gestoque_stock.scope_organization_responsibilities SET valid_until=clock_timestamp()
+               WHERE tenant_id=$1 AND membership_id=$2 AND section_id='section'`,
+          [tenant, actor.id],
+        );
+        expect(await evaluate()).toBe(false);
+        await client.query("ROLLBACK TO relationship_expiry");
+      }
+      if (dataScope === "S2") {
+        await client.query("SAVEPOINT need_expiry");
+        await client.query("UPDATE fixture_need_source SET valid_until=clock_timestamp()");
+        await client.query(
+          `UPDATE gestoque_stock.reservation_operational_data_needs SET valid_until=(SELECT valid_until FROM fixture_need_source) WHERE tenant_id=$1`,
+          [tenant],
+        );
+        expect(await evaluate()).toBe(false);
+        await client.query("ROLLBACK TO need_expiry");
+      }
       expect(
         await hasPersistedAuthorityInTransaction(
           client,

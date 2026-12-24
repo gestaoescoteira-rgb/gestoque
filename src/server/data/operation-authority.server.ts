@@ -62,9 +62,13 @@ export async function readPersistedAuthorityEvidenceInTransaction(
   // The active Tenant membership supports E3. S3 also requires an explicit
   // assignment for this operation and line under the same current grant.
   const scopeResult = await client.query<
-    Pick<OperationPolicy, "organizationalScope" | "dataScope"> & { grantId: string }
+    Pick<OperationPolicy, "organizationalScope" | "dataScope"> & {
+      grantId: string;
+      expires: string | null;
+    }
   >(
-    `SELECT g.id AS "grantId", g.organizational_scope AS "organizationalScope", g.data_scope AS "dataScope"
+    `SELECT g.id AS "grantId", g.organizational_scope AS "organizationalScope", g.data_scope AS "dataScope",
+            least(g.valid_until, m.valid_until)::text AS expires
      FROM gestoque_stock.reservation_authority_contexts c
      JOIN gestoque_stock.stock_reservations r
        ON r.tenant_id = c.tenant_id AND r.id = c.reservation_id
@@ -123,7 +127,7 @@ export async function readPersistedAuthorityEvidenceInTransaction(
     : null;
   if (needsRelationships && !subject) return false;
 
-  let verified = false;
+  let scopeDeadline: string | undefined;
   for (const scope of scopeResult.rows) {
     if (requiredEvidence && scope.grantId !== requiredEvidence.grantId) continue;
     const need =
@@ -136,10 +140,12 @@ export async function readPersistedAuthorityEvidenceInTransaction(
           })
         : null;
     if (scope.dataScope === "S2" && !need) continue;
-    const result = await client.query<{ verified: boolean }>(
-      `SELECT gestoque_stock.lock_reservation_scope_relationships(
+    const result = await client.query<{ deadline: string }>(
+      `SELECT least(s.deadline, $12::timestamptz)::text AS deadline
+       FROM gestoque_stock.lock_reservation_scope_deadline(
          $1, $2, $3, $4::uuid, $5, $6, $7, $8::uuid, $9::uuid, $10::jsonb, $11::jsonb
-       ) AS verified`,
+       ) AS s(deadline)
+       WHERE s.deadline IS NOT NULL AND least(s.deadline, $12::timestamptz) >= clock_timestamp()`,
       [
         line.tenantId,
         line.reservationId,
@@ -152,14 +158,15 @@ export async function readPersistedAuthorityEvidenceInTransaction(
         scope.grantId,
         need ?? null,
         subject ?? null,
+        scope.expires,
       ],
     );
-    if (result.rows[0]?.verified === true) {
-      verified = true;
+    if (result.rows[0]?.deadline) {
+      scopeDeadline = result.rows[0].deadline;
       break;
     }
   }
-  if (!verified) return false;
+  if (!scopeDeadline) return false;
   // Only the current rule for this Tenant/operation needs an exclusive row lock.
   // FOR SHARE would allow FK inserts of stricter requirements or newer definitions.
   // Read children in a fresh statement after any wait on the parent.
@@ -231,15 +238,24 @@ export async function readPersistedAuthorityEvidenceInTransaction(
     policy.dataScope,
     context.membership.id,
     policy.profile,
+    scopeDeadline,
   ];
   // Approvals and attestations must come from the same PostgreSQL statement snapshot.
   const result = await client.query<AuthorityRow>(
-    `WITH evidence AS MATERIALIZED (
+    `WITH decision AS MATERIALIZED (SELECT clock_timestamp() AS at),
+     evidence AS MATERIALIZED (
        SELECT e.*, a.id AS approval_id FROM gestoque_stock.read_exact_reservation_authority(
          $1, $2::uuid, $3, $4, $5::numeric, $6, $7, $8::uuid, $9
        ) e
        LEFT JOIN gestoque_stock.operation_approvals a ON a.rule_id = e.rule_id
          AND a.operation_instance_id = $2 AND a.approver_identity_id = e.approver_identity_id
+       LEFT JOIN gestoque_stock.operation_grants g ON g.id = a.grant_id
+       LEFT JOIN gestoque_stock.membership_profiles p ON p.id = g.membership_profile_id
+       LEFT JOIN gestoque_stock.tenant_memberships m ON m.id = p.membership_id
+       CROSS JOIN decision d
+       WHERE $10::timestamptz >= d.at
+         AND (g.valid_until IS NULL OR g.valid_until >= d.at)
+         AND (m.valid_until IS NULL OR m.valid_until >= d.at)
      ), verified AS MATERIALIZED (
        SELECT CASE WHEN EXISTS (
          SELECT 1 FROM evidence
@@ -250,6 +266,15 @@ export async function readPersistedAuthorityEvidenceInTransaction(
          ) a
          JOIN gestoque_stock.reservation_authority_attestations t ON t.definition_id = a.definition_id
            AND t.operation_instance_id = $2 AND t.verified_by_identity_id = a.verifier_identity_id
+         JOIN gestoque_stock.authority_verifier_delegations v
+           ON v.definition_id = t.definition_id AND v.grant_id = t.verifier_grant_id
+         JOIN gestoque_stock.operation_grants g ON g.id = v.grant_id
+         JOIN gestoque_stock.membership_profiles p ON p.id = g.membership_profile_id
+         JOIN gestoque_stock.tenant_memberships m ON m.id = p.membership_id
+         CROSS JOIN decision d
+         WHERE t.valid_until > d.at AND v.valid_until > d.at
+           AND (g.valid_until IS NULL OR g.valid_until >= d.at)
+           AND (m.valid_until IS NULL OR m.valid_until >= d.at)
        ), '[]'::jsonb) ELSE '[]'::jsonb END AS attestations
      )
      SELECT evidence.*, verified.attestations FROM evidence CROSS JOIN verified`,

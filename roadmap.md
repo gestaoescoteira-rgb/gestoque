@@ -70,7 +70,7 @@ Este acompanhamento registra a situação da branch de desenvolvimento `f1/auth-
 ### Estado das demais entregas e incrementos independentes
 - **F1.1** — IMPL-004 e IMPL-005 permitem ampliar a comprovação de contexto e isolamento nos caminhos existentes, conforme DEC-F1-003. O recorte executável usa a identidade validada e os vínculos já persistidos.
 - **F1.2 Root** — sem implementação funcional comprovada. IMPL-006/007 definem identidade e contexto próprios. Fluxos que dependam de poderes ou da relação entre proprietário e Root aguardam a definição aplicável.
-- **F1.3 Break-Glass** — atualização institucional de 2026-12-24: PEN-001 encerrada no âmbito da definição do procedimento, conforme REG-F0-001 v1.7, §18, e BACKLOG-F1-001 v2.8, §6.1. Especificação técnica pendente; mecanismo não implementado, não ativado e não homologado. Nenhuma liberação funcional nesta rodada.
+- **F1.3 Break-Glass** — PEN-001 formalizada. Integração estrutural das designações conforme REG-F0-001 v1.8, §18.6, e BACKLOG-F1-001 v2.9, §6.1. Sem ativação ou homologação.
 - **F1.4 Usuários** — IMPL-008 e DEC-F1-003 permitem validar a composição do token e do vínculo já implementados. Os demais fluxos dependem das especificações e autorizações aplicáveis ao ciclo de acesso.
 - **F1.5 Perfis e permissões** — a validação interna do catálogo, dos vínculos e das concessões já implementados pode prosseguir. A integração operacional segue condicionada às definições por operação em PEN-010/PEN-011 e à segregação aplicável.
 - **F1.6 Auditoria** — IMPL-012 exige autoria, Tenant, entidade, ação, resultado e histórico. Eventos técnicos de estoque já existem. A entrega funcional de auditoria G0 permanece pendente, incluindo a proteção e a retenção sujeitas à PEN-003.
@@ -106,7 +106,7 @@ Este acompanhamento registra a situação da branch de desenvolvimento `f1/auth-
 
 Dependem de decisão do responsável do projeto; não resolver por hipótese.
 
-- F1.3 Break-Glass: procedimento institucional formalizado (PEN-001); especificação técnica, controles efetivos, designações necessárias à ativação e homologação ainda pendentes, sem liberação funcional.
+- F1.3 Break-Glass: procedimento institucional formalizado (PEN-001); controles estruturais em desenvolvimento, designações individuais e homologação pendentes, sem liberação funcional.
 - F1.5 Perfis e permissões: matriz definitiva precisa ser validada antes da liberação ampla
 - F6.1 Autorização de pagamento posterior: alçada, responsável, validade, limite, revogação, uso
 - F6.5 Baixa de estoque: momento formal da baixa

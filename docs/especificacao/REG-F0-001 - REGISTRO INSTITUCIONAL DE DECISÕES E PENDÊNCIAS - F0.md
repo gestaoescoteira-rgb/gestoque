@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.7  
-**Status:** Aprovado pelo proprietário e publicado — versão 1.7  
+**Versão:** 1.8<br>
+**Status:** Aprovado pelo proprietário e publicado — versão 1.8<br>
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -237,6 +237,7 @@ A regra geral de passagem para a F1 dependerá de avaliação das evidências e 
 | 1.5 | Registro da DEC-F1-003: formalização do contrato institucional de vínculo, validação do contexto Tenant, autorização no processamento efetivo e negação por falha ou ambiguidade | Aprovada e publicada em 2026-12-04 |
 | 1.6 | Registro da aprovação do proprietário ao CDF1-M1-002 v0.1 já publicado, sem alteração do conteúdo do caderno e sem encerramento das pendências da matriz definitiva | Aprovada e publicada em 2026-12-04 |
 | 1.7 | Formalização institucional da PEN-001 (PEN-F0-001): procedimento de Break-Glass, matriz de autoridade, DEL-BG-07 a DEL-BG-20, parâmetros e condições finais de ativação; sem implementação funcional | Aprovada e publicada em 2026-12-24 |
+| 1.8 | Designações excepcionais da F1.3, DEL-01 a DEL-03 (§18.6) | Aprovada em 2026-12-24 |
 
 ---
 
@@ -384,3 +385,13 @@ PEN-002, PEN-003, PEN-010 e PEN-011 permanecem abertas. Preservam-se a fonte ins
 - Base técnica preservada: branch `f1/auth-profiles-permissions`, commit `015c370ac8026ca75611f41edf0722fe6340b0b5`, CI #274 previamente aprovada.
 - Instrumentos existentes atualizados: REG-F0-001 v1.7, BACKLOG-F1-001 v2.8, índice documental e espelho do roadmap. A rastreabilidade da revisão é mantida no commit documental da branch, sem nova documentação paralela.
 - Validação desta formalização: conferência do conteúdo aprovado, correspondência entre registro, backlog, índice e roadmap e delimitação do diff a esses instrumentos. Sem mudança funcional, teste operacional ou homologação; os PDFs mestres e especificações-base permanecem preservados.
+
+### 18.6. Fonte institucional das designações excepcionais — F1.3
+
+Em 2026-12-24, o proprietário aprovou expressamente as três deliberações seguintes, preservando a PEN-001 e a matriz do §18.2.
+
+- **DEL-01 — Fonte institucional.** A designação ou delegação decorre de ato formal individualizado, datado e verificável, emitido por autoridade competente. O registro controlado preserva a evidência de origem, o emissor, a identidade real, a competência, a abrangência, a vigência e a rastreabilidade de substituições e revogações. Uma referência cadastral isolada é insuficiente.
+- **DEL-02 — Competência designante.** O proprietário possui competência originária para emitir, substituir e revogar designações excepcionais. A delegação dessa competência exige ato formal específico com limites expressos. Aprovar uma intervenção não habilita a designar autoridades. Permanece distinta a revogação de uma intervenção em curso, regida pelo §18.2.
+- **DEL-03 — Identidade institucional do proprietário.** A associação inicial exige ato institucional expresso, identificação individual, UUID autenticado correspondente e evidência de origem verificável. A associação deve ser rastreável, protegida contra alteração unilateral e substituída somente por procedimento formal. E-mail, ordem de cadastro, perfil administrativo, propriedade técnica da infraestrutura ou identidade Root não comprovam essa condição. O proprietário não se torna Root.
+
+O sexto incremento admite exclusivamente implementação estrutural. A decisão não identifica pessoas, emite atos individuais, concede acesso ou ativa custódia. Na ausência de comprovação independente da origem ou da competência aplicável, permanece a negação. Preservam-se os demais bloqueios do §18.4.

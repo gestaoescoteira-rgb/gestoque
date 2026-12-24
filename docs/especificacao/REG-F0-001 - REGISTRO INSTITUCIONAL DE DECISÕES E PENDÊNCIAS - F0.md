@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.10<br>
-**Status:** Aprovado pelo proprietário e publicado — versão 1.10<br>
+**Versão:** 1.11<br>
+**Status:** Aprovado pelo proprietário e publicado — versão 1.11<br>
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -240,6 +240,7 @@ A regra geral de passagem para a F1 dependerá de avaliação das evidências e 
 | 1.8 | Designações excepcionais da F1.3, DEL-01 a DEL-03 (§18.6) | Aprovada em 2026-12-24 |
 | 1.9 | Custódia excepcional, DEL-04 a DEL-06 (§18.7) | Aprovada em 2026-12-24 |
 | 1.10 | Diagnóstico de conectividade PostgreSQL, DEL-07 (§18.8) | Aprovada em 2026-12-24 |
+| 1.11 | Fontes independentes, avaliação de custódia e conta técnica, DEL-08 a DEL-11 (§18.9) | Aprovada em 2026-12-24 |
 
 ---
 
@@ -415,3 +416,14 @@ Em 2026-12-24, o proprietário aprovou exclusivamente a integração estrutural 
 O recurso é a conexão PostgreSQL configurada no servidor. A sondagem limita-se a SELECT 1 e ao resultado booleano, sem seleção de destino pelo cliente, leitura de dados institucionais, mutação de negócio, exposição de detalhes da conexão ou nova rota pública.
 
 A avaliação no ponto de execução é distinta da aprovação anterior à disponibilização. Exige correspondência exata da intenção, operação, recurso, contexto e executor, revalidação das evidências institucionais, vigência, revogação, custódia efetiva e auditoria. Custódia simulada não comprova disponibilidade operacional. Preservam-se os §§18.1–18.7, a negação por padrão e os bloqueios existentes. Esta decisão não cria PER, amplia escopo, concede acesso ou autoriza ativação.
+
+### 18.9. DEL-08 a DEL-11 — Preparação operacional do Break-Glass
+
+Em 2026-12-24, o proprietário aprovou as seguintes deliberações, preservados os §§18.1–18.8.
+
+- **DEL-08 — Atos institucionais.** Exigir fonte documental independente de atos assinados digitalmente. Verificar original, assinatura, identidade, competência, abrangência, vigência e revogação antes de aceitar o índice local.
+- **DEL-09 — Incidente.** Exigir monitoramento externo e declaração formal de criticidade pelo proprietário ou autoridade de segurança especificamente designada. Comprovar a insuficiência dos meios ordinários e vincular as evidências ao incidente e à intenção exata.
+- **DEL-10 — Custódia.** Avaliar prioritariamente o OpenBao em isolamento, incluindo revogação e reconciliação. A avaliação não implica adoção definitiva ou contratação.
+- **DEL-11 — Conta técnica.** Reservar conta exclusiva de emergência sob custódia externa, sem acesso interativo nem privilégios administrativos globais. Preservar a identificação pessoal do executor.
+
+Estas decisões não autorizam criar contas, credenciais ou designações reais, conceder acesso, ativar ou declarar homologado o Break-Glass.

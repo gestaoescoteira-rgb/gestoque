@@ -257,6 +257,62 @@ describe("Worker tenant context with PostgreSQL", () => {
     expect(after).toContainEqual(expect.objectContaining({ result: "denied", entity_id: null }));
   });
 
+  it.each(["expired", "inactive"])(
+    "denies a membership that becomes %s while the Worker waits for the row lock",
+    async (change) => {
+      const tenantId = prefix + "-wait-" + change;
+      await adminQuery(
+        `INSERT INTO gestoque_stock.tenant_memberships
+           (identity_id, tenant_id, status, granted_by_identity_id)
+         VALUES ($1, $2, 'active', $1)`,
+        [actorId, tenantId],
+      );
+      const writer = new Client({ connectionString: adminUrl });
+      await writer.connect();
+      try {
+        await writer.query("BEGIN");
+        await writer.query(
+          "SELECT id FROM gestoque_stock.tenant_memberships WHERE identity_id=$1 AND tenant_id=$2 FOR UPDATE",
+          [actorId, tenantId],
+        );
+        const pending = requestContext({ tenantId });
+        try {
+          let waiting = false;
+          for (let attempt = 0; attempt < 100 && !waiting; attempt++) {
+            const locks = await writer.query(
+              `SELECT 1 FROM pg_locks WHERE NOT granted AND locktype='transactionid'
+               AND pg_backend_pid()=ANY(pg_blocking_pids(pid))`,
+            );
+            waiting = !!locks.rowCount;
+            if (!waiting) await writer.query("SELECT pg_sleep(0.01)");
+          }
+          expect(waiting).toBe(true);
+          await writer.query(
+            `UPDATE gestoque_stock.tenant_memberships
+             SET status=CASE WHEN $3='inactive' THEN 'inactive' ELSE status END,
+                 valid_until=CASE WHEN $3='expired' THEN clock_timestamp() ELSE valid_until END
+             WHERE identity_id=$1 AND tenant_id=$2`,
+            [actorId, tenantId, change],
+          );
+          await writer.query("COMMIT");
+        } catch (error) {
+          await writer.query("ROLLBACK");
+          await pending;
+          throw error;
+        }
+        await expectDenied(await pending);
+        expect(providerFetch).toHaveBeenCalledOnce();
+        const events = await adminQuery(
+          "SELECT result, entity_id FROM gestoque_stock.audit_events WHERE actor_identity_id=$1 AND tenant_id=$2",
+          [actorId, tenantId],
+        );
+        expect(events.rows).toEqual([{ result: "denied", entity_id: null }]);
+      } finally {
+        await writer.end();
+      }
+    },
+  );
+
   it.each([undefined, env.HYPERDRIVE])(
     "does not establish context without a dedicated audit credential",
     async (auditBinding) => {

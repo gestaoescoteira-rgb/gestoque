@@ -1,6 +1,7 @@
 // DEL-10. Standalone disposable lab, never connects to a configured provider.
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, fork } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -89,51 +90,123 @@ async function exercise() {
   assert.equal((await api(path, { data: {} }, auth.client_token)).status, 403);
   console.log("Isolated custody: bounded read, resource isolation, no write, duplicate refused");
 
-  // A lost issuance response leaves no accessor at the caller. Restrict
-  // enumeration to this throwaway process. Never grant it to a Worker.
-  const orphanOrder = randomUUID();
-  const lost = await api("auth/token/create", {
-    policies: ["fixture"],
-    ttl: "30s",
-    renewable: false,
-    no_default_policy: true,
-    meta: { order: orphanOrder },
-  });
-  assert(lost.ok);
-  await lost.body.cancel();
-  // Metadata alone does not make issuance idempotent. Exercise the
-  // duplicate explicitly and compensate every match, not just the first.
-  const duplicate = await api("auth/token/create", {
-    policies: ["fixture"],
-    ttl: "30s",
-    renewable: false,
-    no_default_policy: true,
-    meta: { order: orphanOrder },
-  });
-  assert(duplicate.ok);
-  await duplicate.body.cancel();
-  async function discover(orderId) {
-    const listing = await api("auth/token/accessors?list=true");
-    assert(listing.ok);
-    const matches = [];
-    for (const accessor of (await listing.json()).data.keys) {
-      const lookup = await api("auth/token/lookup-accessor", { accessor });
-      assert(lookup.ok);
-      const { data } = await lookup.json();
-      if (data.meta?.order === orderId) matches.push(accessor);
-    }
-    return matches;
+  // Root is confined to isolated fixture provisioning and independent assertions.
+  async function identity(name, policy, orderId) {
+    assert((await api("sys/policies/acl/" + name, { policy })).ok);
+    const response = await api("auth/token/create", {
+      policies: [name],
+      ttl: "90s",
+      renewable: false,
+      no_default_policy: true,
+      meta: { order: orderId },
+    });
+    assert.equal(response.status, 200);
+    return (await response.json()).auth;
   }
-  async function compensate(orderId) {
-    for (const accessor of await discover(orderId)) {
-      assert((await api("auth/token/revoke-accessor", { accessor })).ok);
+  const worker = await identity("worker", 'path "*" { capabilities=["deny"] }', id);
+  const lookup = "auth/token/lookup-accessor",
+    revoke = "auth/token/revoke-accessor";
+  async function setup() {
+    const key = randomUUID();
+    assert(
+      (
+        await api("auth/token/roles/" + key, {
+          allowed_policies: ["fixture"],
+          orphan: false,
+          renewable: false,
+          token_explicit_max_ttl: 30,
+        })
+      ).ok,
+    );
+    const issuer = await identity(
+      "issuer-" + key,
+      'path "auth/token/create/' +
+        key +
+        '" { capabilities=["update"] }\npath "auth/token/lookup-self" { capabilities=["read"] }',
+      key,
+    );
+    const accessor = issuer.accessor;
+    const policy = [lookup, revoke]
+      .map(
+        (endpoint) =>
+          'path "' +
+          endpoint +
+          '" { capabilities=["update"] allowed_parameters={ "accessor" = ["' +
+          accessor +
+          '"] } }',
+      )
+      .join("\n");
+    const closer = await identity("closer-" + key, policy, key);
+    for (const token of [worker.client_token, issuer.client_token, closer.client_token]) {
+      for (const endpoint of ["auth/token/accessors?list=true", path]) {
+        assert.equal((await api(endpoint, undefined, token)).status, 403);
+      }
+      for (const endpoint of [lookup, revoke]) {
+        assert.equal((await api(endpoint, { accessor: auth.accessor }, token)).status, 403);
+      }
+      assert.equal((await api("auth/token/create", {}, token)).status, 403);
     }
-    assert.equal((await discover(orderId)).length, 0);
+    assert.equal((await api("auth/token/create/" + key, {}, worker.client_token)).status, 403);
+    assert.equal((await api(revoke, { accessor }, worker.client_token)).status, 403);
+    const bind = (token) => ({ id: key, accessor, port: Number(address.split(":")[1]), token });
+    return {
+      issue: { ...bind(issuer.client_token), action: "issue" },
+      close: { ...bind(closer.client_token), action: "close" },
+    };
   }
-  assert.equal((await discover(orphanOrder)).length, 2);
-  await compensate(orphanOrder);
-  await compensate(orphanOrder);
-  assert(await probe());
+  async function run(input, interrupt) {
+    const child = fork(new URL("./break-glass-broker.mjs", import.meta.url), [], {
+      cwd: home,
+      env: { SystemRoot: process.env.SystemRoot },
+      silent: true,
+      timeout: 10000,
+    });
+    let result;
+    const exit = once(child, "exit");
+    child.on("message", (message) => {
+      if (typeof message !== "string") {
+        result = message;
+        return;
+      }
+      if (message === interrupt) {
+        result = { state: "INTERRUPTED", accessGranted: false };
+        child.kill();
+      } else child.send("continue");
+    });
+    child.send(input);
+    await exit;
+    assert.equal(result?.accessGranted, false);
+    return result.state;
+  }
+  const { issue, close } = await setup();
+  const states = await Promise.all(Array.from({ length: 5 }, () => run(issue)));
+  assert.deepEqual(states.sort(), ["BLOCKED", "BLOCKED", "BLOCKED", "BLOCKED", "RECORDED"]);
+  const receipt = JSON.parse(await readFile(join(home, issue.id + ".receipt"), "utf8"));
+  assert.equal((await api(lookup, receipt)).status, 200);
+  assert.equal(await run({ ...close, token: worker.client_token }), "UNKNOWN");
+  assert.equal(await run({ ...close, accessor: auth.accessor }), "UNKNOWN");
+  assert.equal((await api(lookup, receipt)).status, 200);
+  assert.equal(await run(issue), "BLOCKED");
+  assert.equal(await run(close, "REVOKED"), "INTERRUPTED");
+  assert.equal(await run(close), "CLOSED");
+  assert.equal((await api(lookup, receipt)).status, 400);
+  assert.equal(await run(issue), "BLOCKED");
+  for (const stage of ["CLAIMED", "SENT"]) {
+    const attempt = await setup();
+    assert.equal(await run(attempt.issue, stage), "INTERRUPTED");
+    assert.equal(await run(attempt.issue), "BLOCKED");
+    assert.equal(await run(attempt.close), "CLOSED");
+    assert.equal(await run(attempt.close), "CLOSED");
+    assert.equal(await run(attempt.issue), "BLOCKED");
+    assert.equal(
+      (await api("auth/token/create/" + attempt.issue.id, {}, attempt.issue.token)).status,
+      403,
+    );
+    assert(await probe());
+  }
+  console.log(
+    "Single durable claim, restart recovery, restricted subtree revocation and closure verified",
+  );
   const temporary = await api("auth/token/create", {
     policies: ["fixture"],
     ttl: "3s",
@@ -147,8 +220,7 @@ async function exercise() {
   assert.equal((await api(path, undefined, transient)).status, 200);
   await delay(4100);
   assert.equal((await api(path, undefined, transient)).status, 403);
-  assert.equal((await discover(id)).length, 1);
-  await compensate(id);
+  assert((await api("auth/token/revoke-accessor", { accessor: auth.accessor })).ok);
   assert.equal((await api(path, undefined, auth.client_token)).status, 403);
   // Persist a terminal reference and reject stale retries by KV version.
   assert((await api(path, { options: { cas: 1 }, data: { closed: true } })).ok);

@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.9<br>
+**Versão:** 2.10<br>
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -242,7 +242,7 @@ A Matriz de Perfis identifica o conceito Break-Glass como estrutura excepcional 
 - encerramento e revogação: revogação imediata, bloqueio de novas operações, não reutilização e integridade transacional;
 - auditoria e revisão posterior: obrigatórias, revisão independente em até 24 horas após o término e proteção/retenção conforme PEN-003.
 
-**Estado de F1.3.** Os cinco primeiros incrementos têm evidência técnica nas CIs #276 a #280. O sexto segue DEL-01 a DEL-03 do REG-F0-001 v1.8, §18.6. Exige atos verificáveis, competência designante expressa, associação institucional independente de Root e negação por ausência de prova. A autorização é estrutural. Designações individuais, custódia efetiva, ativação e homologação permanecem pendentes. Preservam-se G0 e PEN-002, PEN-003, PEN-010 e PEN-011.
+**Estado de F1.3.** Os cinco primeiros incrementos têm evidência técnica nas CIs #276 a #280. O sexto (CI #282) segue DEL-01 a DEL-03 do REG-F0-001 v1.8, §18.6. Exige atos verificáveis, competência designante expressa, associação institucional independente de Root e negação por ausência de prova. O sétimo implementa exclusivamente a infraestrutura de custódia externa, temporária e intermediada com negação, compensação e reconciliação conforme REG-F0-001 v1.9, §18.7 (DEL-04 a DEL-06). Designações individuais, custódia efetiva, ativação e homologação permanecem pendentes. Preservam-se G0 e PEN-002, PEN-003, PEN-010 e PEN-011.
 
 O Break-Glass não substitui Root, recuperação de senha, login administrativo comum ou fluxo ordinário. Não se cria identificador IMPL neste backlog porque a Matriz Operacional não apresenta um identificador próprio para essa entrega.
 
@@ -431,6 +431,7 @@ Este documento consolida o planejamento controlado da F1. A autorização para i
 | 2.6 | 05/12/2026 | Atualização do acompanhamento após o fechamento documental do domínio funcional M3 — Catálogo: referência ao registro de fechamento e ao adendo do Roadmap Mestre; distinção expressa em relação ao MARCO M3 — Loja Funcional; preservação de PEN-010, PEN-011, pendências operacionais de estoque, Gate F1 e bloqueio de passagem para F2. |
 | 2.8 | 24/12/2026 | Atualização de F1.3 e da PEN-001 após formalização do procedimento institucional no REG-F0-001 v1.7; sem implementação, ativação ou homologação e sem alteração dos demais bloqueios. |
 | 2.9 | 24/12/2026 | DEL-01 a DEL-03 da F1.3, conforme REG-F0-001 v1.8, §18.6. Integração estrutural sem ativação. |
+| 2.10 | 24/12/2026 | Custódia estrutural da F1.3 conforme REG-F0-001 v1.9, §18.7, DEL-04 a DEL-06. |
 
 
 ## 16. Autorização de início e limites vigentes

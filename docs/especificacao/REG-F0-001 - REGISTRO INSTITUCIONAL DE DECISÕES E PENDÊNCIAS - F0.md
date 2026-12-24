@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.8<br>
-**Status:** Aprovado pelo proprietário e publicado — versão 1.8<br>
+**Versão:** 1.9<br>
+**Status:** Aprovado pelo proprietário e publicado — versão 1.9<br>
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -238,6 +238,7 @@ A regra geral de passagem para a F1 dependerá de avaliação das evidências e 
 | 1.6 | Registro da aprovação do proprietário ao CDF1-M1-002 v0.1 já publicado, sem alteração do conteúdo do caderno e sem encerramento das pendências da matriz definitiva | Aprovada e publicada em 2026-12-04 |
 | 1.7 | Formalização institucional da PEN-001 (PEN-F0-001): procedimento de Break-Glass, matriz de autoridade, DEL-BG-07 a DEL-BG-20, parâmetros e condições finais de ativação; sem implementação funcional | Aprovada e publicada em 2026-12-24 |
 | 1.8 | Designações excepcionais da F1.3, DEL-01 a DEL-03 (§18.6) | Aprovada em 2026-12-24 |
+| 1.9 | Custódia excepcional, DEL-04 a DEL-06 (§18.7) | Aprovada em 2026-12-24 |
 
 ---
 
@@ -395,3 +396,13 @@ Em 2026-12-24, o proprietário aprovou expressamente as três deliberações seg
 - **DEL-03 — Identidade institucional do proprietário.** A associação inicial exige ato institucional expresso, identificação individual, UUID autenticado correspondente e evidência de origem verificável. A associação deve ser rastreável, protegida contra alteração unilateral e substituída somente por procedimento formal. E-mail, ordem de cadastro, perfil administrativo, propriedade técnica da infraestrutura ou identidade Root não comprovam essa condição. O proprietário não se torna Root.
 
 O sexto incremento admite exclusivamente implementação estrutural. A decisão não identifica pessoas, emite atos individuais, concede acesso ou ativa custódia. Na ausência de comprovação independente da origem ou da competência aplicável, permanece a negação. Preservam-se os demais bloqueios do §18.4.
+
+### 18.7. Custódia da conta de emergência — F1.3
+
+Em 2026-12-24, o proprietário aprovou expressamente as seguintes deliberações, preservando os §§18.1 a 18.6.
+
+- **DEL-04 — Custódia externa.** A conta ficará sob custódia de provedor externo especializado e independente da aplicação principal. A integração será privada, pelo servidor, com gestão protegida de segredos. A credencial permanente permanecerá sob controle do provedor.
+- **DEL-05 — Disponibilização temporária intermediada.** Exigir custodiante comprovado, dupla aprovação prévia e vínculo exato ao executor individual, à intenção, ao contexto, às operações, aos recursos e ao menor prazo aplicável, limitado a 30 minutos. Proibir exposição de credenciais privilegiadas ao operador ou navegador. Exigir revogação comprovável e indisponibilidade após encerramento.
+- **DEL-06 — Falhas e divergências.** Negar por padrão diante de indisponibilidade, inconsistência ou falta de confirmação. Se houver possibilidade de disponibilização externa sem confirmação integral, exigir revogação compensatória e reconciliação. Proibir reativação automática, reutilização e renovação sem nova dupla aprovação.
+
+O sétimo incremento autoriza somente infraestrutura estrutural com provedor simulado e auditoria sem segredos. Permanecem pendentes a seleção e autorização do provedor, os atos individuais, a custódia efetiva, a integração operacional, a ativação e a homologação. Nenhuma conta ou credencial é criada por esta decisão.

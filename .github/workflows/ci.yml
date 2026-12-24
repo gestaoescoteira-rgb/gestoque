@@ -103,6 +103,7 @@ jobs:
           assert 'demo-tenant' in html, 'The Tenant selector was not rendered'
           print('Production Worker preview rendered the GESTOQUE page and Tenant selector.')
           PY
+          node tests/tenant-functions.preview.mjs
 
       - name: Validate Wrangler deployment package without publishing
         run: bunx wrangler deploy --dry-run

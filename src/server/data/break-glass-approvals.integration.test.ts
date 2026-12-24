@@ -81,8 +81,7 @@ async function fixture(c: Client, short = false) {
   return pair;
 }
 
-const denied = { dualApprovalVerified: false, accessGranted: false };
-it("requires both independent live proofs for exactly the persisted Break-Glass intent", async () => {
+async function withClients(run: (c: Client, other: Client) => Promise<void>) {
   if (process.env["TEST_DATABASE_URL"] !== url) throw new Error("Disposable PostgreSQL required");
   const c = new Client({ connectionString: url });
   const other = new Client({ connectionString: url });
@@ -92,6 +91,15 @@ it("requires both independent live proofs for exactly the persisted Break-Glass 
     await c.query(`CREATE TEMP TABLE bg_proof (
       "designationId" uuid PRIMARY KEY,"actorId" uuid,role text,"intentEvidenceId" uuid,
       "approvalId" uuid,"validFrom" float8,"validUntil" float8,"revokedAt" float8)`);
+    await run(c, other);
+  } finally {
+    await Promise.all([c.end(), other.end()]);
+  }
+}
+
+const denied = { dualApprovalVerified: false, accessGranted: false };
+it("requires both independent live proofs for exactly the persisted Break-Glass intent", async () => {
+  await withClients(async (c, other) => {
     const pair = await fixture(c);
     expect(await evaluate(c, pair, source)).toEqual(denied); // autocommit
     await c.query("BEGIN");
@@ -154,6 +162,10 @@ it("requires both independent live proofs for exactly the persisted Break-Glass 
     expect(await evaluate(c, pair, concurrent)).toEqual(denied);
     expect(revoked).toBe(true);
     expect(await evaluate(c, pair, source)).toEqual(denied);
+    expect(await lifetime(c, pair.intent)).toMatchObject({
+      state: "REVOKED",
+      access_granted: false,
+    });
 
     const expiring = await fixture(c, true);
     const delay: BreakGlassDesignationSource = {
@@ -163,6 +175,10 @@ it("requires both independent live proofs for exactly the persisted Break-Glass 
       },
     };
     expect(await evaluate(c, expiring, delay)).toEqual(denied);
+    expect(await lifetime(c, expiring.intent)).toMatchObject({
+      state: "EXPIRED",
+      atDeadline: true,
+    });
     await c.query("ROLLBACK");
     expect(
       (
@@ -172,7 +188,171 @@ it("requires both independent live proofs for exactly the persisted Break-Glass 
         )
       ).rows.map((r) => r.action),
     ).toEqual(["request", "first", "second", "revoke"]);
-  } finally {
-    await Promise.all([c.end(), other.end()]);
+  });
+});
+
+async function lifetime(client: Client, intent: BreakGlassIntent) {
+  const result = await client.query(
+    `SELECT state,access_granted,closed_at=deadline AS "atDeadline"
+    FROM gestoque_stock.read_break_glass_lifetime($1,$2,$3)`,
+    [intent.requestId, intent.version, intent.evidenceId],
+  );
+  return result.rows[0];
+}
+
+const release = `INSERT INTO gestoque_stock.break_glass_events
+  (request_id,version,evidence_id,action,actor_id,designation_id,capacity,valid_until)
+  SELECT $1,1,gen_random_uuid(),'release',actor_id,id,capacity,clock_timestamp()+$3::interval
+  FROM gestoque_stock.break_glass_designation_refs WHERE id=$2`;
+
+it("expires at the shorter release deadline and requires a fresh approval pair for renewal", async () => {
+  await withClients(async (c, other) => {
+    const pair = await fixture(c);
+    const { intent } = pair;
+    const ref = uuid();
+    await c.query(
+      "INSERT INTO gestoque_stock.break_glass_designation_refs VALUES ($1,gen_random_uuid(),'custodian')",
+      [ref],
+    );
+    await expect(c.query(release, [intent.requestId, ref, "31 minutes"])).rejects.toMatchObject({
+      code: "23514",
+    });
+    await c.query(release, [intent.requestId, ref, "800 milliseconds"]);
+    expect(await lifetime(other, intent)).toMatchObject({ state: "ACTIVE", access_granted: false });
+    await expect(c.query(release, [intent.requestId, ref, "10 minutes"])).rejects.toMatchObject({
+      code: "23514",
+    });
+    await other.query("BEGIN");
+    await other.query("SELECT pg_sleep(0.85)");
+    expect(await lifetime(other, intent)).toMatchObject({
+      state: "EXPIRED",
+      atDeadline: true,
+      access_granted: false,
+    });
+    await other.query(
+      `INSERT INTO gestoque_stock.break_glass_events
+      (request_id,version,evidence_id,action) VALUES ($1,1,gen_random_uuid(),'expire')`,
+      [intent.requestId],
+    );
+    await other.query("COMMIT");
+    expect(await lifetime(c, intent)).toMatchObject({ state: "EXPIRED", atDeadline: true });
+    await expect(c.query(release, [intent.requestId, ref, "10 minutes"])).rejects.toMatchObject({
+      code: "23514",
+    });
+    const fresh = await fixture(c);
+    await c.query("BEGIN");
+    expect(await evaluate(c, { ...fresh, firstEvidenceId: pair.firstEvidenceId }, source)).toEqual(
+      denied,
+    );
+    expect(
+      await evaluate(c, { ...fresh, secondEvidenceId: pair.secondEvidenceId }, source),
+    ).toEqual(denied);
+    expect(await evaluate(c, fresh, source)).toEqual({
+      dualApprovalVerified: true,
+      accessGranted: false,
+    });
+    await c.query("ROLLBACK");
+  });
+});
+
+async function waitForBlock(blocker: Client, pid: number) {
+  for (let i = 0; i < 100; i++) {
+    const result = await blocker.query(
+      "SELECT pg_backend_pid()=ANY(pg_blocking_pids($1)) AS waiting",
+      [pid],
+    );
+    if (result.rows[0].waiting) return true;
+    await blocker.query("SELECT pg_sleep(0.005)");
   }
+  return false;
+}
+
+it("serializes competing revocation and expiry without a second terminal event", async () => {
+  await withClients(async (c, other) => {
+    const {
+      rows: [{ pid }],
+    } = await c.query("SELECT pg_backend_pid() AS pid");
+    const pair = await fixture(c, true);
+    await other.query("BEGIN");
+    await other.query(
+      `INSERT INTO gestoque_stock.break_glass_events
+      (request_id,version,evidence_id,action,actor_id,designation_id,capacity,reason)
+      SELECT request_id,version,gen_random_uuid(),'revoke',actor_id,designation_id,capacity,'fixture'
+      FROM gestoque_stock.break_glass_events WHERE evidence_id=$1`,
+      [pair.firstEvidenceId],
+    );
+    await c.query("BEGIN");
+    await c.query("SELECT pg_sleep(0.55)");
+    expect(await evaluate(c, pair, source)).toEqual(denied);
+    const pending = c
+      .query(
+        `INSERT INTO gestoque_stock.break_glass_events
+      (request_id,version,evidence_id,action) VALUES ($1,1,gen_random_uuid(),'expire')`,
+        [pair.intent.requestId],
+      )
+      .then(
+        () => "inserted",
+        (e) => e.code,
+      );
+    const blocked = await waitForBlock(other, pid);
+    await other.query("COMMIT");
+    expect(await pending).toBe("23505");
+    expect(blocked).toBe(true);
+    await c.query("ROLLBACK");
+    expect(await lifetime(c, pair.intent)).toMatchObject({
+      state: "REVOKED",
+      access_granted: false,
+    });
+  });
+});
+
+it("rolls back a release expiring during a foreign key lock wait", async () => {
+  await withClients(async (c, other) => {
+    const { intent } = await fixture(c);
+    const ref = uuid();
+    await c.query(
+      "INSERT INTO gestoque_stock.break_glass_designation_refs VALUES ($1,gen_random_uuid(),'custodian')",
+      [ref],
+    );
+    await other.query("BEGIN");
+    await other.query(
+      "SELECT id FROM gestoque_stock.break_glass_designation_refs WHERE id=$1 FOR UPDATE",
+      [ref],
+    );
+    const {
+      rows: [{ pid }],
+    } = await c.query("SELECT pg_backend_pid() AS pid");
+    await c.query("BEGIN");
+    const marker = uuid();
+    await c.query(
+      "INSERT INTO gestoque_stock.break_glass_designation_refs VALUES ($1,gen_random_uuid(),'custodian')",
+      [marker],
+    );
+    const pending = c.query(release, [intent.requestId, ref, "800 milliseconds"]).then(
+      () => "inserted",
+      (e) => e.code,
+    );
+    const blocked = await waitForBlock(other, pid);
+    await other.query("SELECT pg_sleep(0.85)");
+    await other.query("COMMIT");
+    const outcome = await pending;
+    await c.query("COMMIT");
+    expect(blocked).toBe(true);
+    expect(outcome).toBe("23514");
+    expect(
+      (
+        await other.query("SELECT FROM gestoque_stock.break_glass_designation_refs WHERE id=$1", [
+          marker,
+        ])
+      ).rowCount,
+    ).toBe(0);
+    expect(
+      (
+        await other.query(
+          "SELECT FROM gestoque_stock.break_glass_events WHERE request_id=$1 AND action='release'",
+          [intent.requestId],
+        )
+      ).rowCount,
+    ).toBe(0);
+  });
 });

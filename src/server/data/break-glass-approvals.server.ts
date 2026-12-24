@@ -154,15 +154,10 @@ export async function evaluateBreakGlassApprovalsInTransaction(
     rows: [head],
   } = await client.query<{ now: string }>(
     `
-    WITH instant AS MATERIALIZED (SELECT clock_timestamp() AS t)
-    SELECT floor(extract(epoch FROM t)*1000)::bigint AS now FROM instant
-     WHERE pg_current_xact_id()::text=$1
-       AND (SELECT max(seq) FROM gestoque_stock.break_glass_events WHERE request_id=$2)=$3
-       AND NOT EXISTS (
-         SELECT FROM gestoque_stock.break_glass_events
-          WHERE request_id=$2 AND version=$4 AND action IN ('first','second')
-            AND (recorded_at > t OR valid_until <= t))`,
-    [last.xid, intent.requestId, last.seq, intent.version],
+    SELECT floor(extract(epoch FROM checked_at)*1000)::bigint AS now
+      FROM gestoque_stock.read_break_glass_lifetime($2,$4,$5)
+     WHERE pg_current_xact_id()::text=$1 AND head_seq=$3 AND state='APPROVED'`,
+    [last.xid, intent.requestId, last.seq, intent.version, intent.evidenceId],
   );
   if (!head) return denied;
   const now = Number(head.now);

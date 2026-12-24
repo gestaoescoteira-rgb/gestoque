@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.12<br>
+**Versão:** 2.13<br>
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -242,7 +242,7 @@ A Matriz de Perfis identifica o conceito Break-Glass como estrutura excepcional 
 - encerramento e revogação: revogação imediata, bloqueio de novas operações, não reutilização e integridade transacional;
 - auditoria e revisão posterior: obrigatórias, revisão independente em até 24 horas após o término e proteção/retenção conforme PEN-003.
 
-**Estado de F1.3.** Os cinco primeiros incrementos têm evidência técnica nas CIs #276 a #280. O sexto (CI #282) segue DEL-01 a DEL-03 do REG-F0-001 v1.8, §18.6. Exige atos verificáveis, competência designante expressa, associação institucional independente de Root e negação por ausência de prova. O sétimo implementa exclusivamente a infraestrutura de custódia externa, temporária e intermediada com negação, compensação e reconciliação conforme REG-F0-001 v1.9, §18.7 (DEL-04 a DEL-06). O oitavo limita-se à fronteira interna de diagnóstico PostgreSQL conforme DEL-07 (REG-F0-001 v1.10, §18.8), preservando a sondagem ordinária e a negação de acesso excepcional. O nono incremento limita-se à verificação de atos assinados, à comprovação independente de incidentes e à avaliação isolada do OpenBao conforme REG-F0-001 v1.11, §18.9 (DEL-08 a DEL-11). Designações individuais, custódia efetiva, ativação e homologação permanecem pendentes. Preservam-se G0 e PEN-002, PEN-003, PEN-010 e PEN-011.
+**Estado de F1.3.** Os cinco primeiros incrementos têm evidência técnica nas CIs #276 a #280. O sexto (CI #282) segue DEL-01 a DEL-03 do REG-F0-001 v1.8, §18.6. Exige atos verificáveis, competência designante expressa, associação institucional independente de Root e negação por ausência de prova. O sétimo implementa exclusivamente a infraestrutura de custódia externa, temporária e intermediada com negação, compensação e reconciliação conforme REG-F0-001 v1.9, §18.7 (DEL-04 a DEL-06). O oitavo limita-se à fronteira interna de diagnóstico PostgreSQL conforme DEL-07 (REG-F0-001 v1.10, §18.8), preservando a sondagem ordinária e a negação de acesso excepcional. O nono incremento limita-se à verificação de atos assinados, à comprovação independente de incidentes e à avaliação isolada do OpenBao conforme REG-F0-001 v1.11, §18.9 (DEL-08 a DEL-11). A preparação dos adaptadores de S3, KMS e Grafana e dos ensaios em Oracle Cloud Always Free segue as DEL-12 a DEL-15 do REG-F0-001 v1.12, §18.10. A adoção do OpenBao depende da validação da infraestrutura definitiva e da homologação. Designações individuais, custódia efetiva, ativação e homologação permanecem pendentes. Preservam-se G0 e PEN-002, PEN-003, PEN-010 e PEN-011.
 
 O Break-Glass não substitui Root, recuperação de senha, login administrativo comum ou fluxo ordinário. Não se cria identificador IMPL neste backlog porque a Matriz Operacional não apresenta um identificador próprio para essa entrega.
 
@@ -434,6 +434,7 @@ Este documento consolida o planejamento controlado da F1. A autorização para i
 | 2.10 | 24/12/2026 | Custódia estrutural da F1.3 conforme REG-F0-001 v1.9, §18.7, DEL-04 a DEL-06. |
 | 2.11 | 24/12/2026 | DEL-07, integração estrutural do diagnóstico PostgreSQL conforme REG-F0-001 v1.10, §18.8. |
 | 2.12 | 24/12/2026 | Preparação do nono incremento conforme REG-F0-001 v1.11, §18.9. |
+| 2.13 | 24/12/2026 | Infraestrutura preparatória conforme REG-F0-001 v1.12, §18.10. |
 
 
 ## 16. Autorização de início e limites vigentes

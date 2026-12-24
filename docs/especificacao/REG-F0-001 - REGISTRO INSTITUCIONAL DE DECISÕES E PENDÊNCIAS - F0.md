@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.11<br>
-**Status:** Aprovado pelo proprietário e publicado — versão 1.11<br>
+**Versão:** 1.12<br>
+**Status:** Aprovado pelo proprietário e publicado — versão 1.12<br>
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -241,6 +241,7 @@ A regra geral de passagem para a F1 dependerá de avaliação das evidências e 
 | 1.9 | Custódia excepcional, DEL-04 a DEL-06 (§18.7) | Aprovada em 2026-12-24 |
 | 1.10 | Diagnóstico de conectividade PostgreSQL, DEL-07 (§18.8) | Aprovada em 2026-12-24 |
 | 1.11 | Fontes independentes, avaliação de custódia e conta técnica, DEL-08 a DEL-11 (§18.9) | Aprovada em 2026-12-24 |
+| 1.12 | Infraestrutura preparatória do Break-Glass, DEL-12 a DEL-15 (§18.10) | Aprovada em 2026-12-24 |
 
 ---
 
@@ -427,3 +428,14 @@ Em 2026-12-24, o proprietário aprovou as seguintes deliberações, preservados 
 - **DEL-11 — Conta técnica.** Reservar conta exclusiva de emergência sob custódia externa, sem acesso interativo nem privilégios administrativos globais. Preservar a identificação pessoal do executor.
 
 Estas decisões não autorizam criar contas, credenciais ou designações reais, conceder acesso, ativar ou declarar homologado o Break-Glass.
+
+### 18.10. DEL-12 a DEL-15 — Infraestrutura preparatória do Break-Glass
+
+Em 2026-12-24, o proprietário aprovou a adoção do OpenBao condicionada à validação da infraestrutura definitiva e à homologação operacional. Permanecem vigentes os controles dos §§18.1–18.9.
+
+- **DEL-12 — Oracle Cloud Always Free.** Limitar o uso à preparação técnica e aos ensaios controlados. A escolha da infraestrutura definitiva continua pendente.
+- **DEL-13 — Amazon S3.** Manter os atos em repositório privado, com versionamento e capacidade de Object Lock. Preservar a PEN-003 sem fixar retenção ou descarte.
+- **DEL-14 — AWS KMS.** Utilizar ECC P-256 com ECDSA SHA-256, condicionado à interoperabilidade das assinaturas e à vinculação institucional verificável de cada emissor.
+- **DEL-15 — Grafana Cloud Free.** Utilizar monitoramento externo independente. Exigir a correlação da observação com o recurso e a declaração formal prevista na DEL-09.
+
+A preparação independe de contas e credenciais reais. Contratação, provisionamento faturável, criação de credenciais reais e ativação exigem autorização específica.

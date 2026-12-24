@@ -1,5 +1,7 @@
 import { randomUUID as uuid } from "node:crypto";
 import { Client } from "pg";
+import type { BreakGlassCustodyProvider, CustodyOrder } from "@/domain/access/break-glass-custody";
+import { simulateCustody, reconcileCustody } from "./break-glass-custody.server";
 import { expect, it } from "vitest";
 import type { DesignationAct } from "@/domain/access/break-glass-designation";
 import { postgresBreakGlassDesignations } from "./break-glass-designations.server";
@@ -206,6 +208,209 @@ const revokeAct = `INSERT INTO gestoque_stock.break_glass_designation_acts
   (id,instrument_id,kind,actor_id,issuer_id,association_id,mandate_id,target_id,issued_at,valid_from)
   VALUES (gen_random_uuid(), gen_random_uuid(),'revocation',$1,$2,$3,$4,$5,
           statement_timestamp()-interval '1 second',statement_timestamp()-interval '1 second')`;
+
+const env = { HYPERDRIVE: { connectionString: url } };
+async function custodyFixture(c: Client, durationMs = 60000) {
+  const { pair, owner, originals } = await indexedPair(c);
+  const custodian = actor();
+  const act: DesignationAct = {
+    ...owner,
+    id: uuid(),
+    instrumentId: uuid(),
+    kind: "designation",
+    issuerId: owner.actorId,
+    associationId: owner.id,
+    actorId: custodian.realIdentityId,
+    capacity: "custodian",
+    intentEvidenceId: pair.intent.evidenceId,
+    validUntil: Date.now() + durationMs,
+  };
+  await c.query(
+    "INSERT INTO gestoque_stock.break_glass_designation_refs VALUES ($1,$2,'custodian')",
+    [act.id, act.actorId],
+  );
+  await indexAct(c, act);
+  originals.set(act.instrumentId, act);
+  const input = { ...pair, custodian, designationId: act.id };
+  const source = {
+    async lockVerifiedAct(_c: Client, id: string) {
+      return originals.get(id) ?? null;
+    },
+  };
+  const calls: string[] = [];
+  const provider: BreakGlassCustodyProvider = {
+    mode: "simulation",
+    async prepareCustody({ id, deadline }) {
+      calls.push("prepare");
+      return { id, deadline, status: "PREPARED" };
+    },
+    async releaseCustody({ id, deadline }) {
+      calls.push("release");
+      return { id, deadline, status: "SIMULATED_RELEASE" };
+    },
+    async closeCustody() {
+      calls.push("close");
+    },
+    async revokeCustody() {
+      calls.push("revoke");
+    },
+    async readCustodyStatus(id) {
+      return { id, deadline: 0, status: "CLOSED" };
+    },
+    async verifyClosure() {
+      return true;
+    },
+  };
+  const history = async () =>
+    (
+      await c.query(
+        `SELECT * FROM gestoque_stock.break_glass_custody_audit
+    WHERE request_id=$1 ORDER BY seq`,
+        [input.intent.requestId],
+      )
+    ).rows;
+  return { input, provider, calls, history, source, act, owner, originals };
+}
+
+it("custody binds the independent custodian and single simulation to the audited approvals", async () => {
+  await withClients(async (c) => {
+    const { input, provider, calls, history, source, act, originals } = await custodyFixture(c);
+    originals.delete(act.instrumentId);
+    await simulateCustody(env, input, source, provider);
+    originals.set(act.instrumentId, act);
+    await simulateCustody(env, { ...input, custodian: actor() }, source, provider);
+    await simulateCustody(
+      env,
+      { ...input, intent: Object.freeze({ ...input.intent, resource: "other" }) },
+      source,
+      provider,
+    );
+    await simulateCustody(env, { ...input, secondEvidenceId: uuid() }, source, provider);
+    expect(calls).toEqual([]);
+    expect(await history()).toEqual([]);
+    const run = () => simulateCustody(env, input, source, provider);
+    expect(await Promise.all([run(), run()])).toEqual([
+      { accessGranted: false },
+      { accessGranted: false },
+    ]);
+    await run();
+    expect(calls).toEqual(["prepare", "release", "close"]);
+    const rows = await history();
+    expect(rows.map((r) => r.stage)).toEqual([
+      "PENDING",
+      "PREPARED",
+      "SIMULATED_RELEASE",
+      "CLOSING",
+      "CLOSED",
+    ]);
+    expect(rows[0]).toMatchObject({
+      custodian_id: act.actorId,
+      executor_id: input.intent.executor.realIdentityId,
+      tenant_id: "test-a",
+      operation_code: "test",
+      resource_id: "a",
+      intent_evidence_id: input.intent.evidenceId,
+    });
+    expect(rows[0].deadline.getTime()).toBe(act.validUntil);
+    expect(rows.every((r) => r.access_granted === false)).toBe(true);
+    expect(await lifetime(c, input.intent)).toMatchObject({
+      state: "APPROVED",
+      access_granted: false,
+    });
+    await expect(
+      c.query("DELETE FROM gestoque_stock.break_glass_custody_steps WHERE custody_id=$1", [
+        rows[0].id,
+      ]),
+    ).rejects.toMatchObject({ code: "23514" });
+  });
+});
+
+it("custody cannot extend a designation expiring during preparation", async () => {
+  await withClients(async (c) => {
+    const { input, provider, calls, history, source } = await custodyFixture(c, 1200);
+    const prepare = provider.prepareCustody;
+    provider.prepareCustody = async (order) => {
+      await c.query("SELECT pg_sleep_until(to_timestamp($1::float8/1000))", [order.deadline]);
+      return prepare(order);
+    };
+    await simulateCustody(env, input, source, provider);
+    expect(calls).toEqual(["prepare", "revoke"]);
+    expect((await history()).map((r) => r.stage)).toEqual(["PENDING", "REVOKING", "CLOSED"]);
+  });
+});
+
+it("custody compensates after concurrent revocation without calling release", async () => {
+  await withClients(async (c, other) => {
+    const { input, provider, calls, history, source, act, owner } = await custodyFixture(c);
+    const prepare = provider.prepareCustody;
+    provider.prepareCustody = async (order) => {
+      await other.query(revokeAct, [act.actorId, owner.actorId, owner.id, null, act.id]);
+      return prepare(order);
+    };
+    await simulateCustody(env, input, source, provider);
+    expect(calls).toEqual(["prepare", "revoke"]);
+    expect((await history()).map((r) => r.stage)).toEqual(["PENDING", "REVOKING", "CLOSED"]);
+  });
+});
+
+it("custody reconciles uncertain release without exposing provider data or retrying release", async () => {
+  await withClients(async (c) => {
+    const { input, provider, calls, history, source } = await custodyFixture(c);
+    provider.releaseCustody = async () => {
+      calls.push("release");
+      throw new Error("sensitive-fixture");
+    };
+    provider.verifyClosure = async () => false;
+    await simulateCustody(env, input, source, provider);
+    const rows = await history();
+    expect(rows.at(-1).stage).toBe("RECONCILIATION_REQUIRED");
+    expect(JSON.stringify(rows)).not.toContain("sensitive-fixture");
+    provider.verifyClosure = async () => true;
+    await reconcileCustody(env, rows[0].id, provider);
+    await reconcileCustody(env, rows[0].id, provider);
+    expect((await history()).at(-1).stage).toBe("CLOSED");
+    expect(calls).toEqual(["prepare", "release", "revoke", "revoke"]);
+  });
+});
+
+it("custody compensates even when local confirmation cannot reach PostgreSQL", async () => {
+  await withClients(async (c) => {
+    const { input, provider, calls, history, source } = await custodyFixture(c);
+    const disconnected: { HYPERDRIVE?: typeof env.HYPERDRIVE } = { ...env };
+    const releaseOrder = provider.releaseCustody;
+    provider.releaseCustody = async (order) => {
+      delete disconnected.HYPERDRIVE;
+      return releaseOrder(order);
+    };
+    expect(await simulateCustody(disconnected, input, source, provider)).toEqual({
+      accessGranted: false,
+    });
+    expect(calls).toEqual(["prepare", "release", "revoke"]);
+    const rows = await history();
+    expect(rows.at(-1).stage).toBe("PREPARED");
+    await reconcileCustody(env, rows[0].id, provider);
+    expect((await history()).at(-1).stage).toBe("CLOSED");
+  });
+});
+
+it("custody refuses provider substitution of deadline or order", async () => {
+  await withClients(async (c) => {
+    const { input, provider, calls, history, source } = await custodyFixture(c);
+    provider.releaseCustody = async (order: CustodyOrder) => ({
+      id: uuid(),
+      deadline: order.deadline + 1,
+      status: "SIMULATED_RELEASE",
+    });
+    await simulateCustody(env, input, source, provider);
+    expect(calls).toEqual(["prepare", "revoke"]);
+    expect((await history()).map((r) => r.stage)).toEqual([
+      "PENDING",
+      "PREPARED",
+      "REVOKING",
+      "CLOSED",
+    ]);
+  });
+});
 
 it("requires independently verified owner, mandate and exact designations", async () => {
   await withClients(async (c) => {

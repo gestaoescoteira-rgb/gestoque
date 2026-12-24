@@ -229,6 +229,13 @@ it("expires at the shorter release deadline and requires a fresh approval pair f
       atDeadline: true,
       access_granted: false,
     });
+    const pending = await other.query(
+      `SELECT status, closed_at=valid_until AS exact FROM gestoque_stock.break_glass_reviews
+       JOIN gestoque_stock.break_glass_events USING(request_id,version)
+       WHERE request_id=$1 AND action='release'`,
+      [intent.requestId],
+    );
+    expect(pending.rows).toEqual([{ status: "PENDING", exact: true }]);
     await other.query(
       `INSERT INTO gestoque_stock.break_glass_events
       (request_id,version,evidence_id,action) VALUES ($1,1,gen_random_uuid(),'expire')`,
@@ -236,6 +243,14 @@ it("expires at the shorter release deadline and requires a fresh approval pair f
     );
     await other.query("COMMIT");
     expect(await lifetime(c, intent)).toMatchObject({ state: "EXPIRED", atDeadline: true });
+    const expiry = await c.query(
+      `SELECT actor_identity_id, occurred_at=closed_at AS exact
+       FROM gestoque_stock.break_glass_audit_history
+       JOIN gestoque_stock.break_glass_reviews USING(request_id,version)
+       WHERE request_id=$1 AND action='expire'`,
+      [intent.requestId],
+    );
+    expect(expiry.rows).toEqual([{ actor_identity_id: null, exact: true }]);
     await expect(c.query(release, [intent.requestId, ref, "10 minutes"])).rejects.toMatchObject({
       code: "23514",
     });

@@ -1,3 +1,4 @@
+import { ORDINARY_USER } from "@/domain/access/root-identity";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client } from "pg";
@@ -13,6 +14,7 @@ const adminUrl = "postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_
 const appUrl = "postgresql://gestoque_app:ci_app_only_password@127.0.0.1:5432/gestoque_ci";
 const env = { HYPERDRIVE: { connectionString: appUrl } };
 const identity = randomUUID();
+const actor = { kind: ORDINARY_USER, userId: identity } as const;
 const membershipId = randomUUID();
 const profileId = randomUUID();
 const grantId = randomUUID();
@@ -61,7 +63,7 @@ describe("Explicit operation grants in PostgreSQL", () => {
 
   it("requires an explicit grant matching both independent scopes", async () => {
     const membership = await findActiveTenantMembership(env, identity, tenantId);
-    const context = { identity: { userId: identity }, membership, tenantId };
+    const context = { identity: actor, membership, tenantId };
     expect(await hasCurrentOperationGrant(env, context, policy)).toBe(true);
     for (const denied of [
       { ...policy, organizationalScope: "E3" },
@@ -77,7 +79,7 @@ describe("Explicit operation grants in PostgreSQL", () => {
 
   it("never combines E and S from different grants of the same profile", async () => {
     const membership = await findActiveTenantMembership(env, identity, tenantId);
-    const context = { identity: { userId: identity }, membership, tenantId };
+    const context = { identity: actor, membership, tenantId };
     const second = randomUUID();
     await query(
       `INSERT INTO gestoque_stock.operation_grants
@@ -99,7 +101,7 @@ describe("Explicit operation grants in PostgreSQL", () => {
 
   it("verifies grants inside the operation transaction and clears context on commit", async () => {
     const membership = await findActiveTenantMembership(env, identity, tenantId);
-    const context = { identity: { userId: identity }, membership, tenantId };
+    const context = { identity: actor, membership, tenantId };
     await withPostgresTransaction(env, async (client) => {
       expect(await hasCurrentOperationGrantInTransaction(client, context, policy)).toBe(true);
       expect(
@@ -121,7 +123,7 @@ describe("Explicit operation grants in PostgreSQL", () => {
     ["profile revocation", "membership_profiles", "revoked_at", profileId],
   ] as const)("rechecks %s committed after the first read", async (_, table, field, id) => {
     const membership = await findActiveTenantMembership(env, identity, tenantId);
-    const context = { identity: { userId: identity }, membership, tenantId };
+    const context = { identity: actor, membership, tenantId };
     try {
       await withPostgresTransaction(env, async (client) => {
         expect(await hasCurrentOperationGrantInTransaction(client, context, policy)).toBe(true);
@@ -139,7 +141,7 @@ describe("Explicit operation grants in PostgreSQL", () => {
 
   it("does not reuse a snapshot taken before a grant was revoked", async () => {
     const membership = await findActiveTenantMembership(env, identity, tenantId);
-    const context = { identity: { userId: identity }, membership, tenantId };
+    const context = { identity: actor, membership, tenantId };
     try {
       await withPostgresTransaction(env, async (client) => {
         await client.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
@@ -176,11 +178,7 @@ describe("Explicit operation grants in PostgreSQL", () => {
       grantId,
     ]);
     expect(
-      await hasCurrentOperationGrant(
-        env,
-        { identity: { userId: identity }, membership, tenantId },
-        policy,
-      ),
+      await hasCurrentOperationGrant(env, { identity: actor, membership, tenantId }, policy),
     ).toBe(false);
   });
 });

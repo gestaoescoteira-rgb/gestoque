@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ORDINARY_USER, type RootIdentity } from "@/domain/access/root-identity";
 import { resolveAuthenticatedTenantContext } from "./authenticated-tenant-context-service";
 
 const mocks = vi.hoisted(() => ({
@@ -13,7 +14,7 @@ vi.mock("../data/tenant-membership-postgres.server", () => ({
   establishAuditedTenantMembership: mocks.establishAuditedTenantMembership,
 }));
 
-const identity = { userId: "123e4567-e89b-12d3-a456-426614174000" };
+const identity = { kind: ORDINARY_USER, userId: "123e4567-e89b-12d3-a456-426614174000" } as const;
 const membership = {
   id: "223e4567-e89b-12d3-a456-426614174000",
   identityId: identity.userId,
@@ -32,6 +33,20 @@ beforeEach(() => {
 });
 
 describe("authenticated Tenant context", () => {
+  const root: RootIdentity = { kind: "root", realIdentityId: identity.userId };
+  it.each([
+    ["platform identity", root],
+    ["mixed identity", { ...identity, realIdentityId: root.realIdentityId }],
+    ["serialized user", JSON.parse(JSON.stringify(identity))],
+    ["client discriminator", { kind: "ordinary-user", userId: identity.userId }],
+  ])("rejects a %s before membership resolution and audit", async (_, candidate) => {
+    mocks.authenticateSupabase.mockResolvedValue(candidate);
+    await expect(
+      resolveAuthenticatedTenantContext({}, "Bearer valid.token.value", membership.tenantId),
+    ).rejects.toThrow("Ordinary user identity required");
+    expect(mocks.establishAuditedTenantMembership).not.toHaveBeenCalled();
+  });
+
   it("resolves the requested Tenant only after Supabase authenticates the identity", async () => {
     mocks.authenticateSupabase.mockResolvedValue(identity);
     mocks.establishAuditedTenantMembership.mockResolvedValue(membership);

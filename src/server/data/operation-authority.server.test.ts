@@ -1,3 +1,4 @@
+import { ORDINARY_USER } from "@/domain/access/root-identity";
 import type { Client } from "pg";
 import { describe, expect, it, vi } from "vitest";
 import type { OperationPolicy } from "@/domain/access/operation-policy";
@@ -5,7 +6,7 @@ import type { AuthenticatedTenantContext } from "../services/authenticated-tenan
 import { hasPersistedAuthorityInTransaction } from "./operation-authority.server";
 
 const context = {
-  identity: { userId: "actor" },
+  identity: { kind: ORDINARY_USER, userId: "actor" },
   membership: { id: "membership" },
   tenantId: "tenant",
 } as AuthenticatedTenantContext;

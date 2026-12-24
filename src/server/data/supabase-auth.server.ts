@@ -1,11 +1,11 @@
+import { ORDINARY_USER, type OrdinaryUserIdentity } from "@/domain/access/root-identity";
+
 export interface SupabaseAuthEnvironment {
   readonly SUPABASE_URL?: string;
   readonly SUPABASE_PUBLISHABLE_KEY?: string;
 }
 
-export interface AuthenticatedIdentity {
-  readonly userId: string;
-}
+export type AuthenticatedIdentity = OrdinaryUserIdentity;
 
 /** Validates a bearer token with Supabase Auth; does not grant Tenant access. */
 export async function authenticateSupabase(
@@ -63,7 +63,10 @@ export async function authenticateSupabase(
       throw new Error("Authentication rejected");
     }
     // PostgreSQL returns UUIDs in lowercase, including in membership and audit records.
-    return Object.freeze({ userId: user.id.toLowerCase() });
+    return Object.freeze<AuthenticatedIdentity>({
+      kind: ORDINARY_USER,
+      userId: user.id.toLowerCase(),
+    });
   } catch (error) {
     console.warn("GESTOQUE_F1 " + stage);
     throw error;

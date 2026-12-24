@@ -1,3 +1,4 @@
+import { ORDINARY_USER } from "@/domain/access/root-identity";
 import { readFileSync } from "node:fs";
 import { Client } from "pg";
 import { describe, expect, it } from "vitest";
@@ -130,7 +131,7 @@ describe("Persisted reservation relationships", () => {
       const actor = result.rows[0];
       if (!actor) throw new Error("Fixture did not establish actor and approver");
       const context = {
-        identity: { userId: actor.identity_id },
+        identity: { kind: ORDINARY_USER, userId: actor.identity_id },
         membership: { id: actor.id },
         tenantId: tenant,
       } as AuthenticatedTenantContext;

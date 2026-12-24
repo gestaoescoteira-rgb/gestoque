@@ -1,3 +1,4 @@
+import { ORDINARY_USER } from "@/domain/access/root-identity";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Client } from "pg";
@@ -93,7 +94,7 @@ async function seed(client: Client, tenantId: string) {
   );
   const actor = {
     tenantId,
-    identity: { userId: row.actor },
+    identity: { kind: ORDINARY_USER, userId: row.actor },
     membership: { id: row.membership },
   } as AuthenticatedTenantContext;
   return {

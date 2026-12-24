@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { ORDINARY_USER } from "@/domain/access/root-identity";
 import { authenticateSupabase } from "./supabase-auth.server";
 
 const env = {
@@ -10,10 +11,18 @@ const userId = "12345678-1234-1234-1234-123456789abc";
 
 describe("Supabase identity verification", () => {
   it("returns only the verified identity", async () => {
-    const request = vi
-      .fn<typeof fetch>()
-      .mockResolvedValue(Response.json({ id: userId, is_anonymous: false, role: "admin" }));
-    await expect(authenticateSupabase(env, token, request)).resolves.toEqual({ userId });
+    const request = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({
+        id: userId,
+        is_anonymous: false,
+        role: "admin",
+        user_metadata: { kind: "root", owner: true, profile: "administrador_tenant" },
+      }),
+    );
+    await expect(authenticateSupabase(env, token, request)).resolves.toEqual({
+      kind: ORDINARY_USER,
+      userId,
+    });
     expect(request).toHaveBeenCalledWith(
       new URL("https://example.supabase.co/auth/v1/user"),
       expect.objectContaining({

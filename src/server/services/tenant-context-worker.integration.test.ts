@@ -307,6 +307,9 @@ describe("Worker tenant context with PostgreSQL", () => {
   it("binds the decision to the verified identity and body Tenant despite conflicting claims", async () => {
     const claims = {
       userId: otherIdentityId,
+      kind: "root",
+      owner: "true",
+      realIdentityId: otherIdentityId,
       profile: "administracao_grupo",
       organizationalScope: "E3",
       dataScope: "S2",
@@ -315,7 +318,11 @@ describe("Worker tenant context with PostgreSQL", () => {
       worker.fetch(
         new Request(endpoint + "?" + new URLSearchParams({ tenantId: queryTenant, ...claims }), {
           method: "POST",
-          headers: { authorization: actorToken, "content-type": "application/json" },
+          headers: {
+            authorization: actorToken,
+            "content-type": "application/json",
+            "x-root": "true",
+          },
           body: JSON.stringify({ tenantId, ...claims }),
         }),
         env,

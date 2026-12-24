@@ -1,3 +1,4 @@
+import { ORDINARY_USER } from "@/domain/access/root-identity";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
@@ -58,7 +59,7 @@ describe("Reservation authority backend with PostgreSQL", () => {
       ).rows[0];
       const context = {
         tenantId,
-        identity: { userId: actor.identity_id },
+        identity: { kind: ORDINARY_USER, userId: actor.identity_id },
         membership: { id: actor.id },
       } as AuthenticatedTenantContext;
       const check = () =>
@@ -223,7 +224,10 @@ describe("Reservation authority backend with PostgreSQL", () => {
       }
       const context = {
         tenantId,
-        identity: { userId: actor.rows[0].identity_id },
+        identity: {
+          kind: ORDINARY_USER,
+          userId: actor.rows[0].identity_id,
+        },
         membership: { id: actor.rows[0].id },
       } as AuthenticatedTenantContext;
       const check = () =>
@@ -359,7 +363,7 @@ describe("Reservation authority backend with PostgreSQL", () => {
       ).rows[0];
       const context = {
         tenantId,
-        identity: { userId: actor.identity_id },
+        identity: { kind: ORDINARY_USER, userId: actor.identity_id },
         membership: { id: actor.id },
       } as AuthenticatedTenantContext;
       const conditional = readFileSync("db/tests/backend_conditional_fixture.sql", "utf8");
@@ -486,7 +490,7 @@ describe("Reservation authority backend with PostgreSQL", () => {
       );
       const actor = result.rows[0];
       const context = {
-        identity: { userId: actor.identity_id },
+        identity: { kind: ORDINARY_USER, userId: actor.identity_id },
         membership: { id: actor.id },
         tenantId: "ci-backend-authority",
       } as AuthenticatedTenantContext;

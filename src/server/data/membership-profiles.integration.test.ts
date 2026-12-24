@@ -1,3 +1,4 @@
+import { ORDINARY_USER } from "@/domain/access/root-identity";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Client, type QueryResult } from "pg";
@@ -8,6 +9,7 @@ const adminUrl = "postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_
 const appUrl = "postgresql://gestoque_app:ci_app_only_password@127.0.0.1:5432/gestoque_ci";
 const env = { HYPERDRIVE: { connectionString: appUrl } };
 const identity = randomUUID();
+const actor = { kind: ORDINARY_USER, userId: identity } as const;
 const ids = Array.from({ length: 5 }, () => randomUUID());
 const tenants = ids.map((id) => "profile-ci-" + id);
 
@@ -62,14 +64,14 @@ describe("Membership profile PostgreSQL integration", () => {
     const membership = await findActiveTenantMembership(env, identity, tenants[0]!);
     expect(
       await listMembershipProfiles(env, {
-        identity: { userId: identity },
+        identity: actor,
         membership,
         tenantId: tenants[0]!,
       }),
     ).toEqual(["solicitante"]);
     expect(
       await listMembershipProfiles(env, {
-        identity: { userId: identity },
+        identity: actor,
         membership,
         tenantId: tenants[1]!,
       }),
@@ -94,9 +96,9 @@ describe("Membership profile PostgreSQL integration", () => {
       return result;
     });
     try {
-      expect(
-        await listMembershipProfiles(env, { identity: { userId: identity }, membership, tenantId }),
-      ).toEqual([]);
+      expect(await listMembershipProfiles(env, { identity: actor, membership, tenantId })).toEqual(
+        [],
+      );
       expect(begin).toHaveBeenCalled();
     } finally {
       begin.mockRestore();
@@ -116,7 +118,7 @@ describe("Membership profile PostgreSQL integration", () => {
     const membership = await findActiveTenantMembership(env, identity, tenants[4]!);
     expect(
       await listMembershipProfiles(env, {
-        identity: { userId: identity },
+        identity: actor,
         membership,
         tenantId: tenants[4]!,
       }),

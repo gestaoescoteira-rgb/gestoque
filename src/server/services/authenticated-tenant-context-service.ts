@@ -1,3 +1,4 @@
+import { requireOrdinaryUser } from "@/domain/access/root-identity";
 import {
   authenticateSupabase,
   type AuthenticatedIdentity,
@@ -25,10 +26,11 @@ export async function resolveAuthenticatedTenantContext(
   authorization: string | null,
   requestedTenantId: string,
 ): Promise<AuthenticatedTenantContext> {
-  const identity = await authenticateSupabase(env, authorization).catch((error: unknown) => {
+  const authenticated = await authenticateSupabase(env, authorization).catch((error: unknown) => {
     console.warn("GESTOQUE_F1 AUTH-01");
     throw error;
   });
+  const identity = requireOrdinaryUser(authenticated);
   const membership = await establishAuditedTenantMembership(
     env,
     identity.userId,

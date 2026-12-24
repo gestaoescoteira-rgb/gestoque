@@ -88,6 +88,76 @@ async function exercise() {
   assert.equal((await api("secret/data/other", undefined, auth.client_token)).status, 403);
   assert.equal((await api(path, { data: {} }, auth.client_token)).status, 403);
   console.log("Isolated custody: bounded read, resource isolation, no write, duplicate refused");
+
+  // A lost issuance response leaves no accessor at the caller. Restrict
+  // enumeration to this throwaway process. Never grant it to a Worker.
+  const orphanOrder = randomUUID();
+  const lost = await api("auth/token/create", {
+    policies: ["fixture"],
+    ttl: "30s",
+    renewable: false,
+    no_default_policy: true,
+    meta: { order: orphanOrder },
+  });
+  assert(lost.ok);
+  await lost.body.cancel();
+  // Metadata alone does not make issuance idempotent. Exercise the
+  // duplicate explicitly and compensate every match, not just the first.
+  const duplicate = await api("auth/token/create", {
+    policies: ["fixture"],
+    ttl: "30s",
+    renewable: false,
+    no_default_policy: true,
+    meta: { order: orphanOrder },
+  });
+  assert(duplicate.ok);
+  await duplicate.body.cancel();
+  async function discover(orderId) {
+    const listing = await api("auth/token/accessors?list=true");
+    assert(listing.ok);
+    const matches = [];
+    for (const accessor of (await listing.json()).data.keys) {
+      const lookup = await api("auth/token/lookup-accessor", { accessor });
+      assert(lookup.ok);
+      const { data } = await lookup.json();
+      if (data.meta?.order === orderId) matches.push(accessor);
+    }
+    return matches;
+  }
+  async function compensate(orderId) {
+    for (const accessor of await discover(orderId)) {
+      assert((await api("auth/token/revoke-accessor", { accessor })).ok);
+    }
+    assert.equal((await discover(orderId)).length, 0);
+  }
+  assert.equal((await discover(orphanOrder)).length, 2);
+  await compensate(orphanOrder);
+  await compensate(orphanOrder);
+  assert(await probe());
+  const temporary = await api("auth/token/create", {
+    policies: ["fixture"],
+    ttl: "3s",
+    explicit_max_ttl: "3s",
+    renewable: false,
+    no_default_policy: true,
+    meta: { order: randomUUID() },
+  });
+  assert(temporary.ok);
+  const transient = (await temporary.json()).auth.client_token;
+  assert.equal((await api(path, undefined, transient)).status, 200);
+  await delay(4100);
+  assert.equal((await api(path, undefined, transient)).status, 403);
+  assert.equal((await discover(id)).length, 1);
+  await compensate(id);
+  assert.equal((await api(path, undefined, auth.client_token)).status, 403);
+  // Persist a terminal reference and reject stale retries by KV version.
+  assert((await api(path, { options: { cas: 1 }, data: { closed: true } })).ok);
+  assert.equal((await api(path, { options: { cas: 1 }, data: { marker } })).status, 400);
+  const terminal = await api(path);
+  assert.deepEqual((await terminal.json()).data.data, { closed: true });
+  console.log(
+    "Lost response reconciled, repeat compensation safe, revoked access denied, stale update rejected",
+  );
 }
 try {
   for (let n = 0; !root && n < 150 && server.exitCode === null; n++) await delay(100);

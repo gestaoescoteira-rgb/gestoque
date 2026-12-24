@@ -12,7 +12,7 @@ import {
 } from "./break-glass-designations.server";
 import { postgresConnectivity } from "./postgres.server";
 
-interface DiagnosticSource extends InstitutionalActSource {
+export interface DiagnosticSource extends InstitutionalActSource {
   /** Independently lock the current incident assessment for this exact intent. */
   lockIncident(
     client: Client,
@@ -22,6 +22,7 @@ interface DiagnosticSource extends InstitutionalActSource {
     intentEvidenceId: string;
     critical: boolean;
     ordinaryMeansInsufficient: boolean;
+    validUntil: number;
   } | null>;
 }
 
@@ -97,7 +98,8 @@ export async function assessPostgresDiagnosticInTransaction(
   if (
     need?.incidentId !== i.incidentId ||
     need.intentEvidenceId !== i.evidenceId ||
-    need.critical !== true
+    need.critical !== true ||
+    !Number.isSafeInteger(need.validUntil)
   )
     return deny("NEED_UNVERIFIED");
   if (need.ordinaryMeansInsufficient !== true) return deny("ORDINARY_SUFFICIENT");
@@ -138,8 +140,15 @@ export async function assessPostgresDiagnosticInTransaction(
   const { rowCount } = await client.query(
     `
  SELECT FROM gestoque_stock.read_break_glass_lifetime($1,$2,$3)
- WHERE state='ACTIVE' AND checked_at < least(to_timestamp($4::float8/1000),to_timestamp($5::float8/1000),'infinity'::timestamptz)`,
-    [i.requestId, i.version, i.evidenceId, custodian.validUntil, executor.validUntil],
+ WHERE state='ACTIVE' AND checked_at < least(to_timestamp($4::float8/1000),to_timestamp($5::float8/1000),to_timestamp($6::float8/1000))`,
+    [
+      i.requestId,
+      i.version,
+      i.evidenceId,
+      custodian.validUntil,
+      executor.validUntil,
+      need.validUntil,
+    ],
   );
   if (rowCount !== 1) return deny("INVALID_AUTHORITY");
   // No operational custody verifier exists. Never dispatch target.probe

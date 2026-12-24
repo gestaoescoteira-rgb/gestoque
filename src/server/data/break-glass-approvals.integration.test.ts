@@ -627,6 +627,7 @@ it("keeps ordinary connectivity independent and rejects simulated custody with a
           intentEvidenceId: i.evidenceId,
           critical: true,
           ordinaryMeansInsufficient: true,
+          validUntil: Date.now() + 60000,
         };
       },
     };
@@ -712,11 +713,18 @@ it("rechecks the exact released pair and revocation during execution without dis
           intentEvidenceId: i.evidenceId,
           critical: true,
           ordinaryMeansInsufficient: true,
+          validUntil: Date.now() + 60000,
         };
       },
     };
     await c.query("BEGIN");
     expect(await evaluate(c, input, postgresBreakGlassDesignations(source))).toEqual(denied);
+    await assess(c, i.executor, attempt, {
+      ...proof,
+      async lockIncident() {
+        return { ...(await proof.lockIncident()), validUntil: Date.now() - 1 };
+      },
+    });
     await assess(c, i.executor, { ...attempt, firstEvidenceId: uuid() }, proof);
     await assess(c, i.executor, { ...attempt, executorDesignationId: act.id }, proof);
     await assess(c, i.executor, attempt, {
@@ -747,6 +755,7 @@ it("rechecks the exact released pair and revocation during execution without dis
       [executor.actorId],
     );
     expect(audit.rows.map((r) => r.reason)).toEqual([
+      "INVALID_AUTHORITY",
       "INVALID_AUTHORITY",
       "INVALID_AUTHORITY",
       "INVALID_AUTHORITY",

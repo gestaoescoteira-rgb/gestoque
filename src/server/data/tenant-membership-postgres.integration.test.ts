@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client } from "pg";
 import { findActiveTenantMembership } from "./tenant-membership-postgres.server";
 
-const connectionString = process.env.TEST_DATABASE_URL;
+const connectionString = process.env["TEST_DATABASE_URL"];
 const disposableUrl = "postgresql://ci_user:ci_only_password@127.0.0.1:5432/gestoque_ci";
 const appUrl = "postgresql://gestoque_app:ci_app_only_password@127.0.0.1:5432/gestoque_ci";
 const databaseEnv = { HYPERDRIVE: { connectionString: appUrl } };
@@ -98,6 +98,43 @@ describe("Tenant membership PostgreSQL integration", () => {
       ).rejects.toThrow("No unique active Tenant membership exists");
       const other = await findActiveTenantMembership(databaseEnv, identityB, tenantB, now);
       expect(other.tenantId).toBe(tenantB);
+    } finally {
+      await client.end();
+    }
+  });
+
+  it("restricts explicit filters and clears both context keys on rollback before connection reuse", async () => {
+    const client = new Client({ connectionString: appUrl });
+    await client.connect();
+    try {
+      const read = async () =>
+        (
+          await client.query(
+            `SELECT identity_id, tenant_id FROM gestoque_stock.tenant_memberships
+           WHERE tenant_id IN ($1, $2) AND identity_id IN ($3, $4)`,
+            [tenantA, tenantB, identityA, identityB],
+          )
+        ).rows;
+      await client.query("BEGIN READ ONLY");
+      await client.query("SELECT set_config('gestoque.identity_id', $1, true)", [identityA]);
+      expect(await read()).toEqual([]);
+      await client.query("SELECT set_config('gestoque.tenant_id', $1, true)", [tenantA]);
+      expect(await read()).toEqual([{ identity_id: identityA, tenant_id: tenantA }]);
+      await client.query("ROLLBACK");
+      const cleared = await client.query(
+        `SELECT nullif(current_setting('gestoque.identity_id', true), '') AS identity_id,
+                nullif(current_setting('gestoque.tenant_id', true), '') AS tenant_id`,
+      );
+      expect(cleared.rows).toEqual([{ identity_id: null, tenant_id: null }]);
+      expect(await read()).toEqual([]);
+      await client.query("BEGIN READ ONLY");
+      await client.query("SELECT set_config('gestoque.tenant_id', $1, true)", [tenantA]);
+      expect(await read()).toEqual([]);
+      await client.query("SELECT set_config('gestoque.identity_id', $1, true)", [identityB]);
+      expect(await read()).toEqual([]);
+      await client.query("SELECT set_config('gestoque.tenant_id', $1, true)", [tenantB]);
+      expect(await read()).toEqual([{ identity_id: identityB, tenant_id: tenantB }]);
+      await client.query("COMMIT");
     } finally {
       await client.end();
     }

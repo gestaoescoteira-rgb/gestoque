@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../../server";
+import { getDefaultDemoTenant, getDemoTenantById, listDemoTenants } from "./tenant-service";
 import {
   OperationAuthorizationDenied,
   requireOperationAuthorization,
@@ -232,6 +233,62 @@ describe("Worker tenant context with PostgreSQL", () => {
     await expectDenied(
       await requestContext({ tenantId: otherTenant }, actorToken, { "x-tenant-id": tenant }),
     );
+  });
+
+  it("does not establish context from a direct URL or credentials in query parameters", async () => {
+    const url = new URL(endpoint);
+    url.searchParams.set("tenantId", tenant);
+    url.searchParams.set("access_token", actorToken.slice(7));
+    const direct = await worker.fetch(new Request(url), env, undefined);
+    await expectDenied(direct, 405);
+    const post = (body: object, headers: Record<string, string>) =>
+      worker.fetch(
+        new Request(url, {
+          method: "POST",
+          headers: { "content-type": "application/json", ...headers },
+          body: JSON.stringify(body),
+        }),
+        env,
+        undefined,
+      );
+    await expectDenied(await post({}, { authorization: actorToken }), 400);
+    await expectDenied(await post({ tenantId: tenant }, {}));
+    expect(providerFetch).not.toHaveBeenCalled();
+  });
+
+  it("binds the decision to the verified identity and body Tenant despite conflicting claims", async () => {
+    const claims = {
+      userId: otherIdentityId,
+      profile: "administracao_grupo",
+      organizationalScope: "E3",
+      dataScope: "S2",
+    };
+    const post = (tenantId: string, queryTenant: string) =>
+      worker.fetch(
+        new Request(endpoint + "?" + new URLSearchParams({ tenantId: queryTenant, ...claims }), {
+          method: "POST",
+          headers: { authorization: actorToken, "content-type": "application/json" },
+          body: JSON.stringify({ tenantId, ...claims }),
+        }),
+        env,
+        undefined,
+      );
+    await expectDenied(await post(otherTenant, tenant));
+    const context = await expectContext(await post(tenant, otherTenant), tenant);
+    expect(() => requireOperationAuthorization(context)).toThrow(OperationAuthorizationDenied);
+    expect(providerFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps public demo queries separate from authenticated PostgreSQL memberships", async () => {
+    const choices = listDemoTenants();
+    expect(choices).toContainEqual(getDefaultDemoTenant());
+    expect(choices.map(({ id }) => id)).not.toContain(tenant);
+    expect(() => getDemoTenantById(tenant)).toThrow();
+    for (const { id } of choices) {
+      const demo = getDemoTenantById(id);
+      expect(() => requireOperationAuthorization(demo)).toThrow(OperationAuthorizationDenied);
+      await expectDenied(await requestContext({ tenantId: demo.id }));
+    }
   });
 
   it("revalidates explicit Tenant changes against current PostgreSQL membership", async () => {

@@ -53,7 +53,10 @@ BEGIN
     RAISE EXCEPTION 'Removed audit';
   EXCEPTION WHEN check_violation THEN NULL; END;
   BEGIN
-    TRUNCATE gestoque_stock.audit_events;
+    -- Include the dependent journal so PostgreSQL reaches the immutable
+    -- history trigger instead of rejecting the FK dependency first.
+    TRUNCATE gestoque_stock.audit_events, gestoque_stock.break_glass_custody,
+      gestoque_stock.break_glass_custody_steps;
     RAISE EXCEPTION 'Truncated audit';
   EXCEPTION WHEN check_violation THEN NULL; END;
   BEGIN

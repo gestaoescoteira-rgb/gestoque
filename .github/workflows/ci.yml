@@ -93,6 +93,17 @@ jobs:
       - name: Tests
         run: bun run test
 
+      - name: Isolated Break-Glass custody evaluation
+        if: github.ref == 'refs/heads/f1/auth-profiles-permissions'
+        run: |
+          lab="$(mktemp -d)"
+          trap 'rm -rf "$lab"' EXIT
+          curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+            https://github.com/openbao/openbao/releases/download/v2.7.4/openbao_2.7.4_linux_amd64.tar.gz -o "$lab/bao.tar.gz"
+          echo "07da74902ea02b35acf06dd5e446e02fd8dd982f82ca06a0ae6c4e27a38d0cd4  $lab/bao.tar.gz" | sha256sum --check
+          tar -xzf "$lab/bao.tar.gz" -C "$lab"
+          node tests/break-glass-openbao.mjs "$lab/bao"
+
       - name: Production build
         run: bun run build
         env:

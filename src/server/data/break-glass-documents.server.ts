@@ -1,4 +1,5 @@
 import type { Client } from "pg";
+import { KeyObject, verify } from "node:crypto";
 import type { DesignationAct } from "@/domain/access/break-glass-designation";
 import type { InstitutionalActSource } from "./break-glass-designations.server";
 
@@ -8,6 +9,7 @@ import type { InstitutionalActSource } from "./break-glass-designations.server";
 export interface SignedOriginal<T> {
   readonly record: T;
   readonly signature: Uint8Array<ArrayBuffer>;
+  readonly encoding?: "kms-der";
 }
 export interface DocumentTrust {
   lockSigner(
@@ -34,6 +36,7 @@ export async function verifyOriginal<T extends { instrumentId: string; issuerId:
     JSON.stringify(["gestoque.break-glass.v1", purpose, record]),
   );
   const signature = new Uint8Array(original.signature);
+  const encoding = original.encoding;
   const key = await trust.lockSigner(client, record.instrumentId, record.issuerId, purpose);
   if (
     !key ||
@@ -42,6 +45,11 @@ export async function verifyOriginal<T extends { instrumentId: string; issuerId:
     (key.algorithm as EcKeyAlgorithm).namedCurve !== "P-256"
   )
     return null;
+  if (encoding === "kms-der") {
+    return verify("sha256", bytes, { key: KeyObject.from(key), dsaEncoding: "der" }, signature)
+      ? record
+      : null;
+  }
   return (await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, signature, bytes))
     ? record
     : null;
@@ -58,8 +66,8 @@ export function signedActSource(archive: ActArchive, trust: DocumentTrust): Inst
       // The existing designationWindow and sameInstrument checks bind every
       // field to the locked index, authority chain and historical event.
       return verifyOriginal(client, trust, act.kind, {
+        ...original,
         record: act,
-        signature: original.signature,
       });
     },
   };

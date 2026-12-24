@@ -18,7 +18,7 @@ interface Alert {
   observedAt: number;
   validUntil: number;
 }
-interface Declaration extends Pick<
+export interface Declaration extends Pick<
   BreakGlassIntent,
   | "incidentId"
   | "requestId"
@@ -41,7 +41,7 @@ interface Declaration extends Pick<
 }
 // Each independent source must guarantee current standing through transaction
 // end or return null. A generic security profile cannot establish competence.
-interface IncidentRegistry extends DocumentTrust {
+export interface IncidentRegistry extends DocumentTrust {
   lockDeclaration(c: Client, evidenceId: string): Promise<SignedOriginal<Declaration> | null>;
   lockDeclarationAuthority(
     c: Client,
@@ -54,7 +54,7 @@ interface IncidentRegistry extends DocumentTrust {
     validUntil: number | null;
   } | null>;
 }
-interface Monitor {
+export interface Monitor {
   lockActiveObservation(c: Client, incidentId: string): Promise<Alert | null>;
 }
 

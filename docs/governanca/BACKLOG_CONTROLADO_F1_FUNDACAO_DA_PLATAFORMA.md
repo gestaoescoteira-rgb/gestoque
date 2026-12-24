@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.7  
+**Versão:** 2.8  
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -67,7 +67,7 @@ O Roadmap Mestre organiza a fase nas seguintes entregas:
 |---|---|
 | F1.1 — Multi-tenancy | Tenant, identificação, isolamento, contexto de Tenant e controle estrutural |
 | F1.2 — Root | Identidade Root, administração global, acesso aos Tenants, contexto, preservação da identidade real e auditoria do contexto assumido |
-| F1.3 — Break-Glass | Estrutura conforme regra formalizada; não inventar mecanismo técnico antes da definição |
+| F1.3 — Break-Glass | Procedimento institucional formalizado na PEN-001; especificação técnica própria ainda pendente, sem antecipar implementação funcional |
 | F1.4 — Usuários | Identidade, convite, ativação, suspensão, inativação, recuperação e ciclo de vida |
 | F1.5 — Perfis e permissões | Estrutura de perfil, permissão e escopo; matriz definitiva validada antes da liberação ampla |
 | F1.6 — Auditoria | Eventos, identidade, Tenant, entidade, ação, resultado e histórico |
@@ -232,17 +232,17 @@ A política de retenção e proteção permanece pendente em PEN-003.
 
 ### 6.1 F1.3 — Break-Glass
 
-A Matriz de Perfis identifica o conceito Break-Glass como estrutura excepcional (P-09, C/A), e os registros de decisões confirmam sua existência como mecanismo separado. O procedimento operacional permanece pendente.
+A Matriz de Perfis identifica o conceito Break-Glass como estrutura excepcional (P-09, C/A), e os registros de decisões confirmam sua existência como mecanismo separado. O procedimento operacional foi aprovado pelo proprietário e formalizado em 2026-12-24 na [seção 18 do REG-F0-001 v1.7](../especificacao/REG-F0-001%20-%20REGISTRO%20INSTITUCIONAL%20DE%20DECIS%C3%95ES%20E%20PEND%C3%8ANCIAS%20-%20F0.md#18-formalização-institucional-do-procedimento-break-glass--pen-001).
 
-**Pendência condicionante:** PEN-001.
+**PEN-001 (PEN-F0-001): encerrada exclusivamente quanto à definição institucional.** O registro oficial consolida, sem duplicar a norma neste backlog, os seis requisitos:
+- condições de acionamento: incidente crítico comprovado e insuficiência dos meios ordinários;
+- autoridade e autorização: dupla aprovação prévia e independente, designações formais, conta de emergência distinta de Root, custódia controlada, identificação real e negação por padrão;
+- justificativa e evidências: incidente, justificativa, evidências, contexto, recursos e operações delimitados;
+- duração e limites de escopo: máximo de 30 minutos, renovação por nova aprovação dupla, menor privilégio e E4 somente mediante autorização excepcional específica;
+- encerramento e revogação: revogação imediata, bloqueio de novas operações, não reutilização e integridade transacional;
+- auditoria e revisão posterior: obrigatórias, revisão independente em até 24 horas após o término e proteção/retenção conforme PEN-003.
 
-Antes de definir a implementação, devem ser formalizados:
-- condições de acionamento;
-- autoridade e autorização;
-- justificativa e evidências;
-- duração e limites de escopo;
-- encerramento e revogação;
-- auditoria e revisão posterior.
+**Estado de F1.3:** especificação técnica, implementação, designações aplicáveis à ativação, comprovação dos controles e homologação permanecem pendentes. A formalização não concede acesso nem autoriza antecipar a implementação funcional; a ausência de pré-requisitos exige negação. Permanecem aplicáveis os bloqueios institucionais e G0, bem como PEN-002, PEN-003, PEN-010 e PEN-011 nos respectivos escopos.
 
 O Break-Glass não substitui Root, recuperação de senha, login administrativo comum ou fluxo ordinário. Não se cria identificador IMPL neste backlog porque a Matriz Operacional não apresenta um identificador próprio para essa entrega.
 
@@ -286,11 +286,11 @@ Os testes de segurança são relacionados ao IMPL-076 e devem verificar os compo
 
 ## 8. Pendências condicionantes
 
-Os identificadores e estados abaixo preservam o Registro de Pendências publicado no repositório de desenvolvimento.
+Os identificadores e estados abaixo preservam o Registro de Pendências publicado no repositório de desenvolvimento, observadas as decisões institucionais posteriores expressamente formalizadas no REG-F0-001.
 
 | Pendência | Tema | Situação registrada | Tratamento no backlog F1 |
 |---|---|---|---|
-| PEN-001 | Procedimento operacional Break-Glass | Pendente | Bloqueia a definição técnica e a conclusão de F1.3 |
+| PEN-001 | Procedimento operacional Break-Glass | Encerrada institucionalmente — REG-F0-001 v1.7, §18 | Especificação técnica própria pendente; F1.3 não implementada, não ativada e não homologada. Sem liberação funcional por esta formalização |
 | PEN-002 | Dupla autorização para ações críticas | Pendente | Definir operações, autoridades e evidências antes de implementar os fluxos que dependam dela |
 | PEN-003 | Retenção e proteção da auditoria | Pendente | Formalizar política; requisitos de auditoria devem ser considerados desde a fundação |
 | PEN-004 | Congelamento e descongelamento | Pendente — F0 | Permanece no Gate F0; não transferir para F1 |
@@ -377,7 +377,7 @@ A tabela abaixo é uma avaliação de planejamento deste backlog, não uma alter
 |---|---|---|
 | F1.1 — Multi-tenancy | Fundamentos confirmados | DEC-F0-003 e especificação técnica controlada; preservar isolamento G0 desde o primeiro incremento |
 | F1.2 — Root | Fundamentos confirmados | Preservar identidade, contexto e autoridade; esclarecer relação institucional quando aplicável |
-| F1.3 — Break-Glass | Regra operacional pendente | Resolver PEN-001 antes da definição técnica |
+| F1.3 — Break-Glass | Regra operacional formalizada (PEN-001) | Elaborar especificação técnica nos limites institucionais aprovados; sem antecipar implementação ou ativação |
 | F1.4 — Usuários | Arquitetura conceitual disponível | Validar DOC-033/DOC-034; considerar múltiplos vínculos conforme DEC-F1-002 e aplicar o contrato institucional DEC-F1-003; manter pendentes os mecanismos técnicos |
 | F1.5 — Perfis e permissões | Validação parcial | PEN-009 resolvida; deliberações funcionais M1, M2, M3, M4, M7 e M8 registradas; domínio M3 — Catálogo documentalmente fechado, sem encerrar PEN-010/PEN-011; resolver matriz definitiva e escopos |
 | F1.6 — Auditoria | Núcleo conceitual confirmado | Formalizar proteção e retenção conforme PEN-003 |
@@ -401,7 +401,8 @@ Este documento consolida o planejamento controlado da F1. A autorização para i
 - Gate F0: dispensado excepcionalmente como condição prévia para esta nova F1, sem declaração de encerramento operacional integral;
 - F1: autorizada pelo proprietário conforme DEC-F0-003;
 - implementação: autorizada, sujeita aos limites, pendências e controles deste backlog;
-- homologação da F1: não realizada.
+- homologação da F1: não realizada;
+- PEN-001: encerrada no âmbito institucional conforme REG-F0-001 v1.7, §18; F1.3 não implementada, não ativada e não homologada.
 - domínio funcional M3 — Catálogo: fechamento documental concluído em 2026-12-05; não confundir com o MARCO M3 — Loja Funcional do Roadmap Mestre;
 - MARCO M2 — Base Operacional e MARCO M3 — Loja Funcional: não declarados concluídos;
 - Gate F1: não declarado aprovado; F2: não liberada;
@@ -428,13 +429,14 @@ Este documento consolida o planejamento controlado da F1. A autorização para i
 | 2.2 | 05/12/2026 | Registro das deliberações aprovadas para M3 — Catálogo (DEC-F1-009) e atualização da revisão de trabalho para MAT-036 v1.1. PEN-010 e PEN-011 permanecem abertas; matriz definitiva, atribuições finais por perfil, escopos, alçadas, estados/transições e implementação continuam pendentes. |
 | 2.4 | 05/12/2026 | Registro da ESP-M3-ATR-001 v0.1, aprovada como especificação técnica inicial de atributos por família; DOC-020 referenciado e MAP-FLUXO-ESTOQUE-001 v1.45 registra tratamento parcial da pendência. Domínios, obrigatoriedade definitiva, combinações identificadoras e classificações especializadas permanecem pendentes; PEN-010/PEN-011 e autorização de implementação não são alteradas. |
 | 2.6 | 05/12/2026 | Atualização do acompanhamento após o fechamento documental do domínio funcional M3 — Catálogo: referência ao registro de fechamento e ao adendo do Roadmap Mestre; distinção expressa em relação ao MARCO M3 — Loja Funcional; preservação de PEN-010, PEN-011, pendências operacionais de estoque, Gate F1 e bloqueio de passagem para F2. |
+| 2.8 | 24/12/2026 | Atualização de F1.3 e da PEN-001 após formalização do procedimento institucional no REG-F0-001 v1.7; sem implementação, ativação ou homologação e sem alteração dos demais bloqueios. |
 
 
 ## 16. Autorização de início e limites vigentes
 
 A F1 está autorizada para início por decisão expressa do proprietário, formalizada na [DEC-F0-003](../especificacao/DEC-F0-003_AUTORIZACAO_EXCEPCIONAL_DE_ABERTURA_DA_F1.md) e registrada no REG-F0-001 v1.3.
 
-A autorização dispensa a avaliação retrospectiva de evidências de implementação anterior, mas não declara o encerramento operacional integral dos controles F0. Os fundamentos G0 permanecem obrigatórios desde a fundação. Pendências como Break-Glass, matriz definitiva de perfis/permissões e definições de autoridade continuam bloqueando as decisões e componentes que delas dependam.
+A autorização dispensa a avaliação retrospectiva de evidências de implementação anterior, mas não declara o encerramento operacional integral dos controles F0. Os fundamentos G0 permanecem obrigatórios desde a fundação. A definição institucional do procedimento Break-Glass está formalizada; a sua especificação técnica e ativação, a matriz definitiva de perfis/permissões e as demais definições de autoridade continuam condicionando as decisões e componentes que delas dependam.
 
 A homologação formal da F1 pelo proprietário permanece obrigatória antes da passagem para F2.
 

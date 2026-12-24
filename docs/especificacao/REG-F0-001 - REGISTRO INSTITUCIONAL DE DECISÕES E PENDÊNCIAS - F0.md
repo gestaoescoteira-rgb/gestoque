@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.6  
-**Status:** Aprovado pelo proprietário e publicado — versão 1.5  
+**Versão:** 1.7  
+**Status:** Aprovado pelo proprietário e publicado — versão 1.7  
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -136,11 +136,11 @@ Nenhum desses fundamentos poderá ser alterado por conveniência de implementaç
 
 ## 6. Registro de pendências institucionais
 
-As pendências abaixo permanecem abertas. Sua inclusão neste registro não representa decisão antecipada nem autorização para implementação.
+As pendências abaixo permanecem abertas, salvo disposição expressa de encerramento no próprio registro. Sua inclusão neste registro não representa decisão antecipada nem autorização para implementação.
 
 | Identificador | Pendência | Impacto principal |
 |---|---|---|
-| PEN-F0-001 | Definição operacional do mecanismo Break-Glass | Segurança e governança |
+| PEN-F0-001 | Definição operacional do mecanismo Break-Glass — encerrada no âmbito institucional (PEN-001, seção 18); implementação e ativação pendentes | Segurança e governança |
 | PEN-F0-002 | Definição definitiva de perfis | Autorização |
 | PEN-F0-003 | Matriz de permissões | Segurança e controle |
 | PEN-F0-004 | Matriz de escopos de acesso | Isolamento e operação |
@@ -236,6 +236,7 @@ A regra geral de passagem para a F1 dependerá de avaliação das evidências e 
 | 1.4 | Registro da DEC-F1-002: aprovação de vínculos autorizados de uma mesma identidade com múltiplos Tenants, preservando contexto explícito, autorização independente e rastreabilidade | Aprovada e publicada em 2026-12-04 |
 | 1.5 | Registro da DEC-F1-003: formalização do contrato institucional de vínculo, validação do contexto Tenant, autorização no processamento efetivo e negação por falha ou ambiguidade | Aprovada e publicada em 2026-12-04 |
 | 1.6 | Registro da aprovação do proprietário ao CDF1-M1-002 v0.1 já publicado, sem alteração do conteúdo do caderno e sem encerramento das pendências da matriz definitiva | Aprovada e publicada em 2026-12-04 |
+| 1.7 | Formalização institucional da PEN-001 (PEN-F0-001): procedimento de Break-Glass, matriz de autoridade, DEL-BG-07 a DEL-BG-20, parâmetros e condições finais de ativação; sem implementação funcional | Aprovada e publicada em 2026-12-24 |
 
 ---
 
@@ -315,3 +316,71 @@ A aprovação incide sobre o conteúdo da versão 0.1 existente nos três format
 **Limites preservados:** a aprovação do detalhamento não congela a MAT-036 definitiva, não encerra PEN-009 (catálogo definitivo de perfis), PEN-010 (matriz definitiva de permissões) ou PEN-011 (atribuição definitiva de escopos), não resolve as demais decisões técnicas pendentes e não autoriza, isoladamente, a implementação de autorização real ou simulada. Permanecem aplicáveis as decisões, dependências e critérios de aceite do Roadmap Mestre, da Matriz Operacional e do Backlog Controlado da F1.
 
 Os arquivos PDF, DOCX e RTF do CDF1-M1-002 permanecem preservados, sem alteração de conteúdo ou histórico. Esta revisão atualiza exclusivamente o registro institucional de decisões e o índice documental.
+
+---
+
+## 18. Formalização institucional do procedimento Break-Glass — PEN-001
+
+**Autoridade e aprovação:** em 2026-12-24, o proprietário do GESTOQUE aprovou a matriz de autoridade, as deliberações DEL-BG-07 a DEL-BG-20, os parâmetros consolidados e as três definições finais de autoridade, custódia e formalização institucional. Autorizou expressamente a publicação nos instrumentos oficiais existentes no GitHub, sem documentação paralela, alteração de código ou antecipação de implementação funcional.
+
+**Fundamento e abrangência:** PEN-F0-001 deste registro, PEN-001 e seção 6.1 do BACKLOG-F1-001, Documento Mestre de Requisitos (RN-002 e RN-005), Matriz Operacional de Implementação, Matriz de Perfis, DOC-003 (seção 5), DOC-016, DOC-017, DOC-033, DOC-034, DOC-042, DEC-F0-003 (abertura excepcional da F1), DEC-F1-003 (identidade, vínculo e contexto Tenant) e DEC-F1-004 (catálogo ordinário de perfis). O procedimento complementa esses instrumentos, sem substituir os PDFs oficiais, alterar códigos PER ou estabelecer equivalência entre proprietário e Root. A referência à dupla autorização aplica-se especificamente ao Break-Glass e não encerra a PEN-002.
+
+### 18.1. Procedimento institucional aprovado
+
+| Requisito do BACKLOG-F1-001, §6.1 | Definição aprovada |
+|---|---|
+| Condições de acionamento | Incidente crítico comprovado que exija diagnóstico, contenção ou recuperação excepcional da plataforma ou de Tenant, quando os procedimentos ordinários forem insuficientes. Não se destina à administração cotidiana, à recuperação ordinária de senha ou à substituição do Root. |
+| Autoridade e autorização | Dupla autorização prévia, independente e expressa: proprietário ou delegado formal como primeiro aprovador e segunda autoridade independente expressamente designada. Separação por identidade real, conta de emergência distinta de Root e dos usuários/perfis ordinários, custódia controlada e identificação individual do executor. Ausência de autoridade, designação ou autorização aplicável implica negação. |
+| Justificativa e evidências | Identificação do incidente, justificativa de excepcionalidade e insuficiência dos meios ordinários, evidências vinculadas ao incidente, à operação e aos atores reais; delimitação das operações, recursos e contexto/Tenant envolvidos. |
+| Duração e limites de escopo | Máximo de 30 minutos de acesso excepcional; eventual renovação depende de nova dupla aprovação prévia e expressa. Menor privilégio e escopo estritamente delimitado. E4 somente mediante autorização excepcional específica; não pressupõe acesso global nem gera concessões ordinárias ou permanentes. |
+| Encerramento e revogação | Encerramento por conclusão, expiração ou revogação; revogação imediata pela autoridade competente e bloqueio de novas operações. A autorização encerrada não pode ser reutilizada; preservar integridade transacional e consistência dos efeitos já produzidos. |
+| Auditoria e revisão posterior | Registro obrigatório do incidente, justificativa, evidências, aprovações, identidades reais, custódia/liberação, contexto, recursos, ações, resultados, início, encerramento e revogação, conforme aplicável. Revisão posterior independente em até 24 horas após o encerramento. Proteção e retenção das evidências subordinadas à política da PEN-003. |
+
+### 18.2. Matriz de autoridade aprovada
+
+| Responsabilidade | Autoridade e condição |
+|---|---|
+| Solicitar | Pessoa autenticada e institucionalmente habilitada, identificada individualmente. |
+| Primeira aprovação | Proprietário do GESTOQUE ou autoridade formalmente delegada para o propósito. |
+| Segunda aprovação | Outra autoridade expressamente designada, independente da primeira e do executor; não há autoaprovação. |
+| Custodiar e liberar a conta de emergência | Custodiante formalmente designado; liberação controlada somente após as duas aprovações válidas, preservando a identificação do operador real. |
+| Executar | Pessoa individualmente autorizada para as operações, recursos, contexto e prazo aprovados; jamais se confunde a conta de emergência com a identidade real do executor. |
+| Revogar | Proprietário ou autoridade de segurança formalmente designada, com efeito imediato. |
+| Revisar posteriormente | Revisor independente, não responsável pela aprovação nem pela execução. |
+
+A primeira e a segunda aprovação são distintas, prévias e não substituíveis pela posse ou custódia de credencial. As designações institucionais individuais, inclusive a do custodiante, poderão ser formalizadas antes de eventual ativação; nenhuma pessoa é designada, habilitada ou investida de autoridade por este registro. Na falta de designações válidas, dupla autorização, identificação ou demais requisitos, o acesso é negado por padrão.
+
+### 18.3. Deliberações expressamente aprovadas
+
+| Identificador | Deliberação |
+|---|---|
+| DEL-BG-07 | Proibir autoaprovação, preservando segregação por identidade real. |
+| DEL-BG-08 | Negar o acesso quando ausente autoridade competente. |
+| DEL-BG-09 | Preservar integralmente os fundamentos G0. |
+| DEL-BG-10 | Proibir contorno de bloqueios institucionais, financeiros ou operacionais. |
+| DEL-BG-11 | Exigir autorização excepcional específica para E4. |
+| DEL-BG-12 | Proibir concessões permanentes decorrentes do regime excepcional. |
+| DEL-BG-13 | Exigir incidente crítico comprovado e insuficiência dos procedimentos ordinários. |
+| DEL-BG-14 | Identificar incidente, justificativa, evidências, contexto, recursos e operações autorizados. |
+| DEL-BG-15 | Manter conta de emergência separada de Root, sob custódia controlada e com identificação individual do operador. |
+| DEL-BG-16 | Exigir dupla autorização prévia e independente. |
+| DEL-BG-17 | Limitar a atuação ao diagnóstico, contenção e recuperação expressamente autorizados. |
+| DEL-BG-18 | Impedir contorno de permissões, segregações, bloqueios e fundamentos G0. |
+| DEL-BG-19 | Bloquear imediatamente novas operações após expiração ou revogação, preservando a integridade transacional. |
+| DEL-BG-20 | Proteger as evidências e a auditoria, observada a política de retenção e proteção a definir na PEN-003. |
+
+### 18.4. Estado institucional, limites e dependências preservadas
+
+**PEN-001 (PEN-F0-001): encerrada exclusivamente quanto à definição institucional do procedimento operacional.** Os seis requisitos da seção 6.1 do BACKLOG-F1-001 estão definidos. As três definições finais (autoridades de aprovação independentes, custódia/liberação controlada e registro institucional) estão formalizadas neste instrumento existente.
+
+**F1.3 — Break-Glass:** não implementado, não ativado e não homologado. A especificação técnica, os controles efetivos, as designações individuais aplicáveis à ativação, a autorização e as evidências de implementação e homologação deverão ser tratados nas etapas correspondentes, sem presunção de acesso. A formalização não cria conta, credencial, sessão, autoridade Root, permissão, vínculo, delegação ou acesso excepcional. O proprietário não se torna Root por esta decisão.
+
+PEN-002, PEN-003, PEN-010 e PEN-011 permanecem abertas. Preservam-se a fonte institucional da identidade Root, a definição da autoridade operacional Root e da relação proprietário/Root, as dependências F2/F4, o bloqueio PER-005 → M5-D12 e CT11 operacional, CT12 não iniciado, F1-AUTH-04 — Etapa 02 aberta e Gate F1 não homologado. Não se autoriza contornar qualquer bloqueio existente, nem antecipar implementação funcional.
+
+### 18.5. Rastreabilidade da formalização
+
+- Identificador: PEN-001 / PEN-F0-001; aprovação expressa do proprietário e autorização de publicação em 2026-12-24.
+- Natureza: decisão institucional de governança e segurança, classificação de risco crítico pelo tema e G0; execução desta rodada restrita à atualização documental.
+- Base técnica preservada: branch `f1/auth-profiles-permissions`, commit `015c370ac8026ca75611f41edf0722fe6340b0b5`, CI #274 previamente aprovada.
+- Instrumentos existentes atualizados: REG-F0-001 v1.7, BACKLOG-F1-001 v2.8, índice documental e espelho do roadmap. A rastreabilidade da revisão é mantida no commit documental da branch, sem nova documentação paralela.
+- Validação desta formalização: conferência do conteúdo aprovado, correspondência entre registro, backlog, índice e roadmap e delimitação do diff a esses instrumentos. Sem mudança funcional, teste operacional ou homologação; os PDFs mestres e especificações-base permanecem preservados.

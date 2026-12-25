@@ -3,7 +3,7 @@ import type { Client } from "pg";
 export interface InstitutionalIdentityRecord {
   readonly identityId: string;
   readonly authProvider: "supabase";
-  readonly status: "pre_registered";
+  readonly status: "pre_registered" | "active";
   readonly originTenantId: string;
   readonly origin: "administrative";
   readonly createdByIdentityId: string;
@@ -43,7 +43,10 @@ export function institutionalIdentityParameters(
 }
 
 const columns = `identity_id::text AS "identityId",
-    auth_provider AS "authProvider", status, origin_tenant_id AS "originTenantId",
+    auth_provider AS "authProvider", CASE WHEN EXISTS (
+      SELECT FROM gestoque_stock.invited_activation_events a
+      WHERE a.subject_id=$3 AND a.tenant_id=$2 AND a.operation='M1-004' AND a.result='success'
+    ) THEN 'active' ELSE status END AS status, origin_tenant_id AS "originTenantId",
     origin, created_by_identity_id::text AS "createdByIdentityId",
     created_at::text AS "createdAt"`;
 
@@ -64,7 +67,7 @@ async function execute(
     !record ||
     record.identityId !== values[2] ||
     record.originTenantId !== values[1] ||
-    record.status !== "pre_registered" ||
+    (record.status !== "pre_registered" && record.status !== "active") ||
     record.authProvider !== "supabase" ||
     record.origin !== "administrative" ||
     (operation === "register_institutional_identity" && record.createdByIdentityId !== values[0])

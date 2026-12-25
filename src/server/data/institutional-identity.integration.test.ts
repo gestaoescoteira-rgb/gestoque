@@ -5,6 +5,8 @@ import {
   associateInvitedIdentityInTransaction as associate,
   checkInvitedOnboardingInTransaction as onboarding,
   type AssociationSource,
+  type ActivationSource,
+  recordInvitedActivationInTransaction as transition,
 } from "./invited-membership.server";
 import {
   recordInvitationInTransaction as processInvitation,
@@ -202,6 +204,90 @@ it("requires an independent PER-031 decision after acceptance and keeps onboardi
         [i.subjectIdentityId],
       );
       expect(links.rows).toEqual([{ status: "inactive", profile: null }]);
+      await c.query("SAVEPOINT lifecycle");
+      const enableLink =
+        "UPDATE gestoque_stock.tenant_memberships SET status='active' WHERE identity_id=$1";
+      await expect(c.query(enableLink, [i.subjectIdentityId])).rejects.toMatchObject({
+        code: "23514",
+      });
+      await c.query("ROLLBACK TO lifecycle");
+      const authorization = await decision.lockDecision(c, i);
+      if (!authorization) throw new Error("Missing test administrator");
+      const requirementsId = randomUUID(),
+        proofId = randomUUID();
+      const authority = await c.query(
+        `INSERT INTO gestoque_stock.operation_grants
+      (membership_profile_id,operation_code,organizational_scope,data_scope,granted_by_identity_id)
+      SELECT membership_profile_id,'PER-030','E3','S2',granted_by_identity_id
+      FROM gestoque_stock.operation_grants WHERE id=$1 RETURNING id`,
+        [grant.id],
+      );
+      const grantId = authority.rows[0].id;
+      const requirements = {
+        ...r,
+        identityVerified: true,
+        proofId: requirementsId,
+        proofUntil: authorization.proofUntil,
+        requirementsSatisfied: true,
+        intentCurrent: true,
+        unblocked: true,
+      };
+      const evidence: ActivationSource = {
+        async lockRequirements() {
+          return requirements;
+        },
+        async lockAuthorization() {
+          return {
+            ...authorization,
+            action: "M1-004",
+            operation: "PER-030",
+            grantId,
+            requirementsId,
+            proofId,
+            reason: "fixture",
+          };
+        },
+      };
+      const activate = () => transition(c, "M1-004", i, admin, evidence);
+      const first = () => transition(c, "first_access_check", r, user, evidence);
+      expect(await activate()).toEqual(denied);
+      expect(await transition(c, "onboarding", r, user)).toEqual(denied);
+      requirements.requirementsSatisfied = false;
+      expect(await transition(c, "onboarding", r, user, evidence)).toEqual(denied);
+      requirements.requirementsSatisfied = true;
+      expect(await transition(c, "onboarding", r, user, evidence)).toEqual(recorded);
+      expect(await transition(c, "M1-004", r, user, evidence)).toEqual(denied);
+      expect(await transition(c, "M1-004", { ...i, tenantId: "foreign" }, admin, evidence)).toEqual(
+        denied,
+      );
+      expect(await activate()).toEqual(recorded);
+      expect(await activate()).toEqual(denied);
+      expect(await consultInstitutionalIdentityInTransaction(c, i)).toMatchObject({
+        status: "active",
+      });
+      expect(await first()).toEqual(denied);
+      await c.query(enableLink, [i.subjectIdentityId]);
+      expect(await first()).toEqual(recorded);
+      requirements.proofUntil = new Date(0);
+      expect(await first()).toEqual(denied);
+      requirements.proofUntil = authorization.proofUntil;
+      await c.query(
+        "UPDATE gestoque_stock.operation_grants SET revoked_at=clock_timestamp() WHERE id=$1",
+        [grantId],
+      );
+      expect(await first()).toEqual(denied);
+      const audit = await c.query(
+        "SELECT result,count(*)::int AS total FROM gestoque_stock.invited_activation_events WHERE invitation_id=$1 AND NOT access_granted GROUP BY result ORDER BY result",
+        [i.invitationId],
+      );
+      expect(audit.rows).toEqual([
+        { result: "denied", total: 9 },
+        { result: "success", total: 3 },
+      ]);
+      await c.query("ROLLBACK TO lifecycle");
+      expect(await consultInstitutionalIdentityInTransaction(c, i)).toMatchObject({
+        status: "pre_registered",
+      });
       await c.query(
         "UPDATE gestoque_stock.tenant_memberships SET granted_by_identity_id=$1 WHERE identity_id=$2 AND tenant_id=$3",
         [randomUUID(), i.subjectIdentityId, i.tenantId],

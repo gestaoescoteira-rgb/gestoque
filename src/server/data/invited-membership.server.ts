@@ -44,7 +44,7 @@ async function prepare(
   c: Client,
   input: Invitation,
   auth: InvitationAuthentication,
-  operation: "M1-008" | "onboarding_check",
+  operation: "M1-008" | "onboarding_check" | ActivationStep,
 ) {
   const [claimed, tenant, subject] = institutionalIdentityParameters(input);
   const invitation = input.invitationId.toLowerCase(),
@@ -67,12 +67,17 @@ async function prepare(
     invitationId: invitation,
     intentId: intent,
   });
-  async function deny() {
+  async function deny(reason = "invalid_context") {
+    const lifecycle = operation !== "M1-008" && operation !== "onboarding_check";
     const audit = await c.query(
-      `INSERT INTO gestoque_stock.invited_membership_events
+      lifecycle
+        ? `INSERT INTO gestoque_stock.invited_activation_events
+ (actor_id,tenant_id,subject_id,invitation_id,intent_id,operation,result,reason)
+ SELECT $1,$2,$3,$4,$5,$7,'denied',$8 WHERE pg_current_xact_id()::text=$6`
+        : `INSERT INTO gestoque_stock.invited_membership_events
  (actor_id,tenant_id,subject_id,invitation_id,intent_id,operation,result)
  SELECT $1,$2,$3,$4,$5,$7,'denied' WHERE pg_current_xact_id()::text=$6`,
-      [...values, operation],
+      lifecycle ? [...values, operation, reason] : [...values, operation],
     );
     if (audit.rowCount !== 1) throw new Error("Membership transaction required");
     return Object.freeze({ recorded: false, accessGranted: false });
@@ -188,4 +193,150 @@ export async function checkInvitedOnboardingInTransaction(
     values,
   );
   return rowCount === 1 ? Object.freeze({ recorded: true, accessGranted: false }) : deny();
+}
+
+type ActivationStep = "onboarding" | "M1-004" | "first_access_check";
+type ActivationDecision = VerifiedOperationEvidence & {
+  action: "M1-004";
+  subjectId: string;
+  invitationId: string;
+  intentId: string;
+  requirementsId: string;
+  proofId: string;
+  grantId: string;
+  proofUntil: Date;
+  principalAdministrator: boolean;
+  reason: string;
+};
+
+// Only a trusted server adapter can attest the official requirements and
+// re-lock the individual decision (including revocation) on first access.
+export interface ActivationSource {
+  lockRequirements(
+    c: Client,
+    target: Invitation,
+  ): Promise<
+    | (Invitation & {
+        proofId: string;
+        proofUntil: Date;
+        identityVerified: boolean;
+        requirementsSatisfied: boolean;
+        intentCurrent: boolean;
+        unblocked: boolean;
+      })
+    | null
+  >;
+  lockAuthorization(
+    c: Client,
+    target: Invitation,
+    requirementsId: string,
+  ): Promise<ActivationDecision | null>;
+}
+
+export async function recordInvitedActivationInTransaction(
+  c: Client,
+  step: ActivationStep,
+  input: Invitation,
+  auth: InvitationAuthentication,
+  source?: ActivationSource,
+) {
+  const { target, values, deny, actor, subject, claimed, tenant, invitation, intent } =
+    await prepare(c, input, auth, step);
+  const activation = step === "M1-004",
+    first = step === "first_access_check";
+  if (!source || actor !== claimed || (activation ? actor === subject : actor !== subject))
+    return deny();
+  const req = await source.lockRequirements(c, target);
+  if (
+    !req ||
+    req.subjectIdentityId !== subject ||
+    req.tenantId !== tenant ||
+    req.invitationId !== invitation ||
+    req.intentId !== intent ||
+    req.actorIdentityId !== subject ||
+    req.identityVerified !== true ||
+    req.requirementsSatisfied !== true ||
+    req.intentCurrent !== true ||
+    req.unblocked !== true ||
+    !req.proofId ||
+    !Number.isFinite(req.proofUntil?.getTime())
+  )
+    return deny("requirements_missing");
+  const d = step === "onboarding" ? null : await source.lockAuthorization(c, target, req.proofId);
+  if (
+    step !== "onboarding" &&
+    (!d ||
+      d.action !== "M1-004" ||
+      d.principalAdministrator !== false ||
+      d.subjectId !== subject ||
+      d.invitationId !== invitation ||
+      d.intentId !== intent ||
+      d.tenantId !== tenant ||
+      d.actorIdentityId === subject ||
+      (activation && d.actorIdentityId !== actor) ||
+      d.requirementsId !== req.proofId ||
+      !d.proofId ||
+      !d.grantId ||
+      !d.reason?.trim() ||
+      !Number.isFinite(d.proofUntil?.getTime()) ||
+      !evaluateOperationPolicy({ ...policy, operation: "PER-030" }, d))
+  )
+    return deny("authorization_missing");
+  const result = await c.query(
+    `
+ WITH authority AS MATERIALIZED (
+ SELECT m.valid_from AS starts,m.valid_until AS ends,p.created_at,g.valid_from,g.valid_until
+ FROM gestoque_stock.tenant_memberships m
+ JOIN gestoque_stock.membership_profiles p ON p.membership_id=m.id
+ JOIN gestoque_stock.operation_grants g ON g.membership_profile_id=p.id
+ WHERE m.identity_id=$10 AND m.tenant_id=$2 AND m.status='active'
+ AND p.profile_code='administrador_tenant' AND p.revoked_at IS NULL
+ AND g.id=$11 AND g.operation_code='PER-030' AND g.organizational_scope='E3'
+ AND g.data_scope='S2' AND g.revoked_at IS NULL FOR SHARE OF m,p,g
+ ), locked AS MATERIALIZED (
+ SELECT e.id, greatest(m.valid_from,a.starts,a.created_at,a.valid_from) AS starts,
+ least(m.valid_until,a.ends,a.valid_until,$9::timestamptz,$13::timestamptz,
+ o.valid_until,v.valid_until) AS ends
+ FROM gestoque_stock.invited_membership_events e
+ JOIN gestoque_stock.tenant_memberships m ON m.id=e.membership_id
+ JOIN gestoque_stock.institutional_identities s ON s.identity_id=m.identity_id
+ LEFT JOIN authority a ON true
+ LEFT JOIN gestoque_stock.invited_activation_events o ON o.association_id=e.id
+ AND o.operation='onboarding' AND o.requirements_id=$8 AND o.result='success'
+ LEFT JOIN gestoque_stock.invited_activation_events v ON v.association_id=e.id
+ AND v.operation='M1-004' AND v.result='success'
+ WHERE e.operation='M1-008' AND e.result='success' AND e.tenant_id=$2
+ AND e.subject_id=$3 AND e.invitation_id=$4 AND e.intent_id=$5
+ AND s.origin_tenant_id=$2 AND m.identity_id=$3 AND m.tenant_id=$2
+ AND m.granted_by_identity_id=e.actor_id AND m.valid_from IS NOT DISTINCT FROM e.valid_from
+ AND m.valid_until IS NOT DISTINCT FROM e.valid_until
+ AND (($7='first_access_check' AND m.status='active' AND v.actor_id=$10
+       AND v.grant_id=$11 AND v.decision_id=$12 AND v.requirements_id=$8)
+ OR ($7<>'first_access_check' AND m.status='inactive' AND m.updated_at=m.created_at AND v.id IS NULL))
+ AND ($7='onboarding' OR (a.created_at IS NOT NULL AND o.id IS NOT NULL
+ AND $12<>e.proof_id AND $12<>$8 AND NOT EXISTS (
+ SELECT FROM gestoque_stock.institutional_invitation_events WHERE proof_id=$12)))
+ FOR SHARE OF m
+ ), checked AS MATERIALIZED (SELECT locked.*,clock_timestamp() AS at FROM locked)
+ INSERT INTO gestoque_stock.invited_activation_events
+ (actor_id,tenant_id,subject_id,invitation_id,intent_id,operation,result,reason,occurred_at,
+ association_id,requirements_id,decision_id,grant_id,valid_until)
+ SELECT $1,$2,$3,$4,$5,$7,'success',$14,at,id,$8,$12,$11,ends FROM checked
+ WHERE pg_current_xact_id()::text=$6 AND (starts IS NULL OR starts<=at) AND at<ends
+ ON CONFLICT DO NOTHING`,
+    [
+      ...values,
+      step,
+      req.proofId,
+      req.proofUntil,
+      d?.actorIdentityId,
+      d?.grantId,
+      d?.proofId,
+      d?.proofUntil,
+      activation ? d?.reason : first ? "prerequisites_verified" : "requirements_verified",
+    ],
+  );
+  return result.rowCount === 1
+    ? Object.freeze({ recorded: true, accessGranted: false })
+    : deny("invalid_transition_or_evidence");
 }

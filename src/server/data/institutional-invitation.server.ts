@@ -27,19 +27,13 @@ type Evidence = Invitation & {
 
 // Trusted ports only. Lock authority, target, account, immutable intention,
 // current profile, permissions and scopes through commit, including required
-// dual approvals. No production issuer, quota or delivery channel is installed.
+// dual approvals. No production issuer or delivery channel is installed.
 export interface InvitationSource {
   lockCurrent(
     client: Client,
     operation: Operation,
     input: Readonly<Invitation>,
   ): Promise<Evidence | null>;
-  // Must reserve against approved limits in this transaction, never from caller parameters.
-  reserveQuota?(
-    client: Client,
-    operation: "M1-022" | "M1-023",
-    input: Readonly<Invitation>,
-  ): Promise<boolean>;
   // Protected transactional staging only. No email or external effects before commit.
   stageDelivery?(
     client: Client,
@@ -142,16 +136,8 @@ export async function recordInvitationInTransaction(
     until = e.expiresAt?.toISOString() ?? null,
     proofUntil = e.proofUntil.toISOString();
   const mechanism = issue ? randomBytes(32).toString("hex") : null;
-  // Reservation and the append are one atomic unit. A refused append rolls
-  // back any quota change before writing the denial.
+  // The successful append consumes quota atomically with staged delivery.
   if (issue) await client.query("SAVEPOINT invitation_delivery");
-  if (rotate) {
-    if ((await source.reserveQuota?.(client, operation, key)) !== true) {
-      await client.query("ROLLBACK TO SAVEPOINT invitation_delivery");
-      await client.query("RELEASE SAVEPOINT invitation_delivery");
-      return deny();
-    }
-  }
   const {
     rows: [event],
   } = await client.query<{

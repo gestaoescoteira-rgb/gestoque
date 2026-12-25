@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
-import { Client } from "pg";
+import { Client, type QueryResult } from "pg";
 import {
   associateInvitedIdentityInTransaction as associate,
   checkInvitedOnboardingInTransaction as onboarding,
@@ -223,7 +223,7 @@ it("requires an independent PER-031 decision after acceptance and keeps onboardi
   });
 });
 
-it("limits invitation views and rotates a single-use mechanism only after a quota reservation", async () => {
+it("limits invitation views and rotates a single-use mechanism on renewal", async () => {
   const {
     invitation: i,
     recipient: r,
@@ -260,21 +260,11 @@ it("limits invitation views and rotates a single-use mechanism only after a quot
       for (const op of ["M1-022", "M1-023"] as const)
         expect(await record(c, op, i, source)).toEqual(denied);
       expect(deliveries).toHaveLength(1);
-      // Disposable policy double. No operational thresholds.
-      const controlled: InvitationSource = {
-        ...source,
-        async reserveQuota() {
-          return true;
-        },
-      };
-      expect(await record(c, "M1-022", i, controlled)).toEqual(recorded);
-      expect(await record(c, "M1-021", r, source)).toEqual({ ...recorded, invitation: view });
-      expect(await record(c, "M1-025", r, source, deliveries[0])).toEqual(denied);
       expiresAt.setTime(expiresAt.getTime() + 60000);
-      expect(await record(c, "M1-023", i, controlled)).toEqual(recorded);
-      expect(new Set(deliveries).size).toBe(3);
-      expect(await record(c, "M1-025", r, source, deliveries[1])).toEqual(denied);
-      expect(await record(c, "M1-025", r, source, deliveries[2], "refuse")).toEqual(recorded);
+      expect(await record(c, "M1-023", i, source)).toEqual(recorded);
+      expect(new Set(deliveries).size).toBe(2);
+      expect(await record(c, "M1-025", r, source, deliveries[0])).toEqual(denied);
+      expect(await record(c, "M1-025", r, source, deliveries[1], "refuse")).toEqual(recorded);
       expect(await record(c, "M1-025", r, source)).toEqual(denied);
       expect(await record(c, "M1-024", i, source)).toEqual(denied);
       expect(await record(c, "M1-021", i, source)).toEqual({
@@ -290,6 +280,98 @@ it("limits invitation views and rotates a single-use mechanism only after a quot
     } finally {
       await c.query("ROLLBACK");
     }
+  });
+});
+
+it("shares resend and renewal limits across issuers without consuming quota on rollback", async () => {
+  const { invitation: i, source, record, expiresAt, deliveries } = invitationFixture();
+  const other = { ...i, actorIdentityId: randomUUID() };
+  await withClient(async (c) => {
+    await c.query("BEGIN");
+    await registerInstitutionalIdentityInTransaction(c, i);
+    // Historical deliveries exercise the interval without changing the database clock.
+    let previous: string | null = null;
+    for (const [index, op] of ["M1-020", "M1-022", "M1-022", "M1-023", "M1-022"].entries()) {
+      if (index === 4) await c.query("SAVEPOINT third_send");
+      const event: QueryResult<{ id: string }> = await c.query(
+        `INSERT INTO gestoque_stock.institutional_invitation_events
+        (operation,invitation_id,tenant_id,actor_id,recipient_id,intent_id,occurred_at,
+         result,proof_id,purpose,valid_until,previous_id,mechanism_hash)
+        VALUES ($1,$2,$3,$4,$5,$6,clock_timestamp()-$7::interval,'success',gen_random_uuid(),
+          'fixture',$8,$9,sha256(gen_random_uuid()::text::bytea)) RETURNING id`,
+        [
+          op,
+          i.invitationId,
+          i.tenantId,
+          i.actorIdentityId,
+          i.subjectIdentityId,
+          i.intentId,
+          `${5 - index} hours`,
+          index < 3 ? new Date(expiresAt.getTime() - 30000) : expiresAt,
+          previous,
+        ],
+      );
+      expect(event.rowCount).toBe(1);
+      previous = event.rows[0]?.id ?? null;
+    }
+    expect(await record(c, "M1-022", other, source)).toEqual(denied);
+    expiresAt.setTime(expiresAt.getTime() + 60000);
+    expect(await record(c, "M1-023", other, source)).toEqual(denied);
+    expect(deliveries).toHaveLength(0);
+    await c.query("ROLLBACK TO SAVEPOINT third_send");
+    expiresAt.setTime(expiresAt.getTime() - 60000);
+    await c.query("COMMIT");
+    await c.query("BEGIN");
+    expect(await record(c, "M1-022", other, source)).toEqual(recorded);
+    await withClient(async (contender) => {
+      await contender.query("BEGIN");
+      const pid = (await contender.query("SELECT pg_backend_pid() AS id")).rows[0].id;
+      const pending = record(contender, "M1-022", i, source);
+      let blocked = false;
+      for (let attempt = 0; attempt < 100 && !blocked; attempt++) {
+        blocked = (
+          await c.query(
+            "SELECT pg_backend_pid()=ANY(pg_blocking_pids($1)) AS waiting FROM pg_sleep(0.01)",
+            [pid],
+          )
+        ).rows[0].waiting;
+      }
+      await c.query("COMMIT");
+      expect(await pending).toEqual(denied);
+      expect(blocked).toBe(true);
+      expect(deliveries).toHaveLength(1);
+      await contender.query("ROLLBACK");
+    });
+  });
+});
+
+it("serializes competing renewals and allows retry after failed delivery staging", async () => {
+  const { invitation: i, record, source, expiresAt, deliveries } = invitationFixture();
+  await withClient(async (c) => {
+    await c.query("BEGIN");
+    await registerInstitutionalIdentityInTransaction(c, i);
+    expect(await record(c, "M1-020", i, source)).toEqual(recorded);
+    await c.query("COMMIT");
+    await c.query("BEGIN");
+    expiresAt.setTime(expiresAt.getTime() + 60000);
+    await expect(
+      record(c, "M1-023", i, {
+        ...source,
+        async stageDelivery() {
+          throw new Error("staging failed");
+        },
+      }),
+    ).rejects.toThrow("staging failed");
+    expect(await record(c, "M1-023", i, source)).toEqual(recorded);
+    await withClient(async (other) => {
+      await other.query("BEGIN");
+      expiresAt.setTime(expiresAt.getTime() + 60000);
+      const pending = record(other, "M1-023", { ...i, actorIdentityId: randomUUID() }, source);
+      await c.query("COMMIT");
+      expect(await pending).toEqual(denied);
+      expect(deliveries).toHaveLength(2);
+      await other.query("ROLLBACK");
+    });
   });
 });
 

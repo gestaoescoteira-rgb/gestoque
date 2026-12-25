@@ -23,15 +23,11 @@ beforeAll(async () => {
   const c = new Client({ connectionString: database() });
   await c.connect();
   try {
-    // A read-only projection, exclusively in the disposable cluster. Never
+    // A provider double, exclusively in the disposable cluster. Never
     // replace an existing Auth schema or provision any provider account.
     await c.query(`BEGIN;
  CREATE SCHEMA auth;
- CREATE VIEW auth.users AS SELECT identity_id AS id,
- identity_id::text || '@example.invalid' AS email,
- CASE WHEN origin_tenant_id LIKE 'confirmed-%' THEN created_at END AS email_confirmed_at,
- NULL::timestamptz AS deleted_at,false AS is_anonymous
- FROM gestoque_stock.institutional_identities;
+ CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,email_confirmed_at timestamptz,deleted_at timestamptz,is_anonymous boolean DEFAULT false);
  COMMIT;`);
   } finally {
     await c.end();
@@ -40,7 +36,7 @@ beforeAll(async () => {
     const db = new Client({ connectionString: database() });
     await db.connect();
     try {
-      await db.query("BEGIN; DROP VIEW auth.users; DROP SCHEMA auth; COMMIT;");
+      await db.query("BEGIN; DROP TABLE auth.users; DROP SCHEMA auth; COMMIT;");
     } finally {
       await db.end();
     }
@@ -55,6 +51,11 @@ async function fixture(verified = true) {
   await c.connect();
   try {
     await c.query("BEGIN");
+    await c.query("INSERT INTO auth.users(id,email,email_confirmed_at) VALUES ($1,$2,$3)", [
+      identityId,
+      email,
+      verified ? new Date() : null,
+    ]);
     await registerInstitutionalIdentityInTransaction(c, {
       actorIdentityId: randomUUID(),
       tenantId: (verified ? "confirmed-" : "pending-") + randomUUID(),
@@ -353,3 +354,242 @@ it("runs the Worker credential boundary with isolated PostgreSQL and a controlle
     vi.unstubAllGlobals();
   }
 });
+
+it("executes only locked institutional acts and releases invitation material after commit", async () => {
+  const db = new Client({ connectionString: database() });
+  await db.connect();
+  const backend = new Client({
+    connectionString: database().replace(
+      "ci_user:ci_only_password",
+      "ci_identity:ci_identity_only",
+    ),
+  });
+  await backend.connect();
+  try {
+    await expect(backend.query("SELECT * FROM gestoque_stock.identity_acts")).rejects.toMatchObject(
+      { code: "42501" },
+    );
+    expect((await backend.query("SELECT * FROM gestoque_stock.tenant_memberships")).rowCount).toBe(
+      0,
+    );
+    const admin = randomUUID(),
+      user = randomUUID(),
+      tenant = randomUUID(),
+      issuer = randomUUID(),
+      inv = randomUUID(),
+      intent = randomUUID();
+    const email = user + "@example.invalid";
+    await db.query("INSERT INTO auth.users(id,email,email_confirmed_at) VALUES ($1,$2,now())", [
+      user,
+      email,
+    ]);
+    const roles = await db.query(
+      `WITH m AS (INSERT INTO gestoque_stock.tenant_memberships(identity_id,tenant_id,status,granted_by_identity_id)
+ VALUES ($1,$2,'active',$3) RETURNING id), p AS (INSERT INTO gestoque_stock.membership_profiles(membership_id,profile_code,granted_by_identity_id)
+ SELECT id,'administrador_tenant',$3 FROM m RETURNING id)
+ INSERT INTO gestoque_stock.operation_grants(membership_profile_id,operation_code,organizational_scope,data_scope,granted_by_identity_id)
+ SELECT p.id,code,'E3','S2',$3 FROM p,unnest(ARRAY['PER-030','PER-031']) code RETURNING *`,
+      [admin, tenant, issuer],
+    );
+    const profile = roles.rows[0].membership_profile_id;
+    const grant = (code: string) => roles.rows.find((r) => r.operation_code === code).id;
+    const adminToken = "Bearer " + sessionFixture(admin),
+      userToken = "Bearer " + sessionFixture(user);
+    vi.stubGlobal("fetch", async (_url: string, init: RequestInit) =>
+      Response.json({
+        id: new Headers(init.headers).get("authorization") === adminToken ? admin : user,
+        is_anonymous: false,
+      }),
+    );
+    let secret = "",
+      delivered = false;
+    const env = {
+      SUPABASE_URL: "https://example.supabase.co",
+      SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+      IDENTITY_HYPERDRIVE: {
+        connectionString: database().replace(
+          "ci_user:ci_only_password",
+          "ci_identity:ci_identity_only",
+        ),
+      },
+      CREDENTIAL_ORIGIN_LIMIT: {
+        async limit() {
+          return { success: true };
+        },
+      },
+      INVITATION_DELIVERY: {
+        async fetch(request: Request) {
+          const data = (await request.json()) as { secret: string; address: string };
+          secret = data.secret;
+          delivered =
+            data.address === email &&
+            (
+              await db.query(
+                "SELECT id FROM gestoque_stock.institutional_invitation_events WHERE issued_id=$1",
+                [inv],
+              )
+            ).rowCount === 1;
+          return new Response(null, { status: 204 });
+        },
+      },
+    };
+    const send = (
+      action: string,
+      reference: string,
+      authorization = adminToken,
+      extra: object = {},
+    ) =>
+      worker.fetch(
+        new Request("https://gestoque.test/api/identity", {
+          method: "POST",
+          headers: {
+            origin: "https://gestoque.test",
+            "content-type": "application/json",
+            "CF-Connecting-IP": "192.0.2.4",
+            authorization,
+          },
+          body: JSON.stringify({ action, reference, ...extra }),
+        }),
+        env,
+        {},
+      );
+    let requirement: string | null = null,
+      activation: string | null = null,
+      membership: string | null = null,
+      previous: string | null = null;
+    async function issue(action: string, recipient = false) {
+      const invite = action.startsWith("M1-02"),
+        life = ["suspend", "inactivate", "reactivate"].includes(action);
+      const key = !life && !["M1-001", "M1-002"].includes(action);
+      const result = await db.query(
+        `INSERT INTO gestoque_stock.identity_acts
+ (basis,issuer_id,actor_id,subject_id,tenant_id,action,reason,target_kind,profile_id,grant_id,invitation_id,intent_id,
+ requirements_id,activation_id,membership_id,previous_id,resolution_id,valid_until)
+ VALUES(gen_random_uuid(),$1,$2,$3,$4,$5,'fixture','ordinary',$6,$7,$8,$9,$10,$11,$12,$13,$14,clock_timestamp()+interval '1 hour') RETURNING id`,
+        [
+          issuer,
+          recipient ? user : admin,
+          user,
+          tenant,
+          action,
+          recipient ? null : profile,
+          recipient || invite ? null : grant(action === "M1-008" ? "PER-031" : "PER-030"),
+          key ? inv : null,
+          key ? intent : null,
+          key ? requirement : null,
+          action === "first_access_check" ? activation : null,
+          life ? membership : null,
+          previous,
+          action === "reactivate" ? randomUUID() : null,
+        ],
+      );
+      return result.rows[0].id;
+    }
+    const create = await issue("M1-002");
+    expect((await send("M1-002", create, userToken)).status).toBe(403);
+    expect((await send("M1-002", create, adminToken, { tenantId: "foreign" })).status).toBe(400);
+    const attempts = await Promise.all([send("M1-002", create), send("M1-002", create)]);
+    expect(attempts.map((r) => r.status).sort()).toEqual([200, 403]);
+    const revoked = await issue("M1-001");
+    await db.query("UPDATE gestoque_stock.identity_acts SET revoked_at=now() WHERE id=$1", [
+      revoked,
+    ]);
+    expect((await send("M1-001", revoked)).status).toBe(403);
+    const invitation = await issue("M1-020");
+    const response = await send("M1-020", invitation);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      recorded: true,
+      accessGranted: false,
+      deliveryConfirmed: true,
+    });
+    expect(delivered).toBe(true);
+    expect(secret).toMatch(/^[a-f0-9]{64}$/);
+    const stale = secret;
+    const deliver = env.INVITATION_DELIVERY.fetch;
+    env.INVITATION_DELIVERY.fetch = async (req) => {
+      await deliver(req);
+      throw new Error("response lost");
+    };
+    const renewal = await issue("M1-023");
+    expect(await (await send("M1-023", renewal)).json()).toEqual({
+      recorded: true,
+      accessGranted: false,
+      deliveryConfirmed: false,
+    });
+    expect((await send("M1-023", renewal)).status).toBe(403);
+    const history = await db.query(
+      "SELECT * FROM gestoque_stock.identity_attempts WHERE reference_id=$1",
+      [renewal],
+    );
+    expect(history.rows.some((r) => r.result === "delivery_unconfirmed")).toBe(true);
+    expect(JSON.stringify(history.rows)).not.toContain(secret);
+    const reply = await issue("M1-025", true);
+    expect(
+      (await send("M1-025", reply, userToken, { decision: "accept", secret: stale })).status,
+    ).toBe(403);
+    expect((await send("M1-025", reply, userToken, { decision: "accept", secret })).status).toBe(
+      200,
+    );
+    expect((await send("M1-008", await issue("M1-008"))).status).toBe(200);
+    await db.query(
+      "INSERT INTO gestoque_stock.onboarding_manifests(tenant_id,revision,basis,required_items) VALUES ($1,'fixture',gen_random_uuid(),ARRAY['test'])",
+      [tenant],
+    );
+    const attest = async (items: string[]) =>
+      (
+        await db.query(
+          `INSERT INTO gestoque_stock.onboarding_attestations
+ (tenant_id,subject_id,invitation_id,intent_id,issuer_id,basis,revision,confirmed_items,valid_until)
+ VALUES ($1,$2,$3,$4,$5,gen_random_uuid(),'fixture',$6,now()+interval '1 hour') RETURNING id`,
+          [tenant, user, inv, intent, issuer, items],
+        )
+      ).rows[0].id;
+    requirement = await attest([]);
+    expect((await send("onboarding", await issue("onboarding", true), userToken)).status).toBe(403);
+    requirement = await attest(["test"]);
+    expect((await send("onboarding", await issue("onboarding", true), userToken)).status).toBe(200);
+    activation = await issue("M1-004");
+    expect((await send("M1-004", activation!)).status).toBe(200);
+    membership = (
+      await db.query(
+        "UPDATE gestoque_stock.tenant_memberships SET status='active' WHERE identity_id=$1 AND tenant_id=$2 AND status='inactive' RETURNING id",
+        [user, tenant],
+      )
+    ).rows[0].id;
+    expect(
+      (await send("first_access_check", await issue("first_access_check", true), userToken)).status,
+    ).toBe(200);
+    const context = () =>
+      db.query("SELECT id FROM gestoque_stock.establish_authenticated_tenant_context($1,$2)", [
+        user,
+        tenant,
+      ]);
+    expect((await context()).rowCount).toBe(1);
+    await db.query(
+      "UPDATE gestoque_stock.onboarding_attestations SET revoked_at=now() WHERE id=$1",
+      [requirement],
+    );
+    expect((await context()).rowCount).toBe(0);
+    expect((await send("suspend", await issue("suspend"))).status).toBe(200);
+    previous = (
+      await db.query(
+        "SELECT id FROM gestoque_stock.identity_lifecycle_events WHERE membership_id=$1",
+        [membership],
+      )
+    ).rows[0].id;
+    expect((await send("reactivate", await issue("reactivate"))).status).toBe(200);
+    expect(
+      (
+        await db.query(
+          "SELECT status,identity_measure FROM gestoque_stock.tenant_memberships WHERE id=$1",
+          [membership],
+        )
+      ).rows,
+    ).toEqual([{ status: "inactive", identity_measure: "revalidation_required" }]);
+  } finally {
+    vi.unstubAllGlobals();
+    await backend.end();
+    await db.end();
+  }
+}, 15000);

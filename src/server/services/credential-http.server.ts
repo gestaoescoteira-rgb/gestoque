@@ -23,7 +23,7 @@ function reject(status = 403) {
   return new Response(null, { status, headers });
 }
 
-async function readBody(request: Request) {
+export async function readBody(request: Request) {
   const reader = request.body?.getReader();
   if (!reader) throw new Error();
   const decoder = new TextDecoder("utf-8", { fatal: true });

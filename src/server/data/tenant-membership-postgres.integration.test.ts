@@ -152,6 +152,49 @@ describe("Tenant membership PostgreSQL integration", () => {
     ).rejects.toThrow("No unique active Tenant membership exists");
   });
 
+  it("rejects a membership that expires while the read waits for PostgreSQL", async () => {
+    const blocker = new Client({ connectionString });
+    await blocker.connect();
+    const tenant = randomUUID();
+    try {
+      await blocker.query("BEGIN");
+      await blocker.query("LOCK TABLE gestoque_stock.tenant_memberships IN ACCESS EXCLUSIVE MODE");
+      await blocker.query(
+        `INSERT INTO gestoque_stock.tenant_memberships
+         (identity_id,tenant_id,status,valid_until,granted_by_identity_id)
+         VALUES ($1,$2,'active',clock_timestamp()+interval '1 second',$3)`,
+        [identityA, tenant, grantor],
+      );
+      const pending = findActiveTenantMembership(databaseEnv, identityA, tenant).then(
+        () => "accepted",
+        (error: Error) => error.message,
+      );
+      let waiting = false;
+      while (!waiting) {
+        const {
+          rows: [state],
+        } = await blocker.query(
+          `SELECT valid_until > clock_timestamp() AS current,
+             EXISTS(SELECT FROM pg_locks WHERE relation='gestoque_stock.tenant_memberships'::regclass
+               AND mode='AccessShareLock' AND NOT granted AND pg_backend_pid()=ANY(pg_blocking_pids(pid))) AS waiting
+           FROM gestoque_stock.tenant_memberships WHERE tenant_id=$1`,
+          [tenant],
+        );
+        expect(state.current).toBe(true);
+        waiting = state.waiting;
+        if (!waiting) await blocker.query("SELECT pg_sleep(0.01)");
+      }
+      await blocker.query(
+        "SELECT pg_sleep_until(valid_until + interval '10 milliseconds') FROM gestoque_stock.tenant_memberships WHERE tenant_id=$1",
+        [tenant],
+      );
+      await blocker.query("COMMIT");
+      expect(await pending).toBe("No unique active Tenant membership exists for this identity");
+    } finally {
+      await blocker.end();
+    }
+  });
+
   it("does not allow an identity to use another identity's Tenant membership", async () => {
     await expect(
       findActiveTenantMembership(databaseEnv, randomUUID(), tenantA, now),

@@ -63,7 +63,8 @@ export async function findActiveTenantMembership(
              AND tenant_id = $2
              AND status = 'active'
              AND (valid_from IS NULL OR valid_from <= $3::timestamptz)
-             AND (valid_until IS NULL OR valid_until >= $3::timestamptz)
+             -- Both the supplied reference and transaction time can predate a lock wait.
+             AND (valid_until IS NULL OR valid_until >= GREATEST($3::timestamptz, clock_timestamp()))
            LIMIT 2`,
           [identityId, tenantId, now.toISOString()],
         );

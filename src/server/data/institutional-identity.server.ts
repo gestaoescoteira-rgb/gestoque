@@ -18,7 +18,9 @@ export interface InstitutionalIdentityContext {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function parameters(context: InstitutionalIdentityContext): [string, string, string] {
+export function institutionalIdentityParameters(
+  context: InstitutionalIdentityContext,
+): [string, string, string] {
   if (
     typeof context.actorIdentityId !== "string" ||
     context.actorIdentityId.length !== 36 ||
@@ -50,7 +52,7 @@ async function execute(
   operation: "register_institutional_identity" | "consult_institutional_identity",
   context: InstitutionalIdentityContext,
 ): Promise<InstitutionalIdentityRecord | null> {
-  const values = parameters(context);
+  const values = institutionalIdentityParameters(context);
   const result = await client.query<InstitutionalIdentityRecord>(
     `SELECT ${columns} FROM gestoque_stock.${operation}($1::uuid, $2, $3::uuid)`,
     values,

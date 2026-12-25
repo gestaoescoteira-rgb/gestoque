@@ -2,6 +2,10 @@ import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Client } from "pg";
 import {
+  recordInvitationInTransaction as record,
+  type InvitationSource,
+} from "./institutional-invitation.server";
+import {
   consultInstitutionalIdentityInTransaction,
   registerInstitutionalIdentityInTransaction,
 } from "./institutional-identity.server";
@@ -29,6 +33,160 @@ function newContext() {
     subjectIdentityId: randomUUID(),
   };
 }
+
+// Structural fixture only. No provider identity, session or authority is issued.
+function invitationFixture() {
+  const invitation = { ...newContext(), invitationId: randomUUID(), intentId: randomUUID() };
+  const recipient = { ...invitation, actorIdentityId: invitation.subjectIdentityId };
+  const expiresAt = new Date(Date.now() + 60000);
+  const proofUntil = new Date(expiresAt);
+  const source: InvitationSource = {
+    async lockCurrent(_c, operation, input) {
+      const proof = {
+        ...input,
+        proofId: randomUUID(),
+        purpose: "fixture",
+        expiresAt,
+        proofUntil,
+        accountEligible: true,
+        intentCurrent: true,
+        cancelled: false,
+      } as const;
+      return operation === "M1-020"
+        ? { ...proof, operation, role: "AT", organization: "E3", data: "S2" }
+        : { ...proof, operation, role: "recipient", organization: "E0", data: "S0" };
+    },
+  };
+  return { invitation, recipient, source, proofUntil, expiresAt };
+}
+
+const recorded = { recorded: true, accessGranted: false };
+const denied = { recorded: false, accessGranted: false };
+const history =
+  "SELECT operation,result,access_granted FROM gestoque_stock.institutional_invitation_events WHERE invitation_id=$1";
+
+it("binds invitations to the verified subject, origin, intent and deadline without activation", async () => {
+  const { invitation: i, recipient: r, source, expiresAt, proofUntil } = invitationFixture();
+  await withClient(async (c) => {
+    await c.query("BEGIN");
+    try {
+      expect(await record(c, "M1-020", i, source)).toEqual(denied);
+      await registerInstitutionalIdentityInTransaction(c, i);
+      expect(await record(c, "M1-020", i)).toEqual(denied);
+      expect(await record(c, "M1-020", { ...i, tenantId: "other" }, source)).toEqual(denied);
+      expect(await record(c, "M1-025", r, source)).toEqual(denied);
+      expect(await record(c, "M1-020", i, source)).toEqual(recorded);
+      expect(await record(c, "M1-020", i, source)).toEqual(denied);
+      for (const input of [i, { ...r, tenantId: "other" }, { ...r, intentId: randomUUID() }]) {
+        expect(await record(c, "M1-025", input, source)).toEqual(denied);
+      }
+      const end = expiresAt.getTime();
+      expiresAt.setTime(end + 1);
+      expect(await record(c, "M1-025", r, source)).toEqual(denied);
+      expiresAt.setTime(end);
+      proofUntil.setTime(0);
+      expect(await record(c, "M1-025", r, source)).toEqual(denied);
+      proofUntil.setTime(end);
+      expect(await record(c, "M1-025", r, source)).toEqual(recorded);
+      expect(await record(c, "M1-025", r, source)).toEqual(denied);
+      const events = await c.query(history, [i.invitationId]);
+      expect(events.rows.filter((row) => row.result === "success")).toHaveLength(2);
+      expect(events.rows.filter((row) => row.result === "denied")).toHaveLength(11);
+      expect(events.rows.every((row) => row.access_granted === false)).toBe(true);
+      expect((await consultInstitutionalIdentityInTransaction(c, i))?.status).toBe(
+        "pre_registered",
+      );
+      expect(
+        (
+          await c.query("SELECT FROM gestoque_stock.tenant_memberships WHERE identity_id=$1", [
+            i.subjectIdentityId,
+          ])
+        ).rowCount,
+      ).toBe(0);
+    } finally {
+      await c.query("ROLLBACK");
+    }
+    expect((await c.query(history, [i.invitationId])).rowCount).toBe(0);
+  });
+});
+
+it("denies cancelled, superseded and expired invitations after a concurrent lock wait", async () => {
+  const { invitation: i, recipient: r, source, expiresAt } = invitationFixture();
+  await withClient(async (blocker) => {
+    await blocker.query("BEGIN");
+    await registerInstitutionalIdentityInTransaction(blocker, i);
+    const {
+      rows: [clock],
+    } = await blocker.query("SELECT clock_timestamp()+interval '1 second' AS deadline");
+    expiresAt.setTime(clock.deadline.getTime());
+    expect(await record(blocker, "M1-020", i, source)).toEqual(recorded);
+    for (const change of [
+      { cancelled: true },
+      { intentCurrent: false },
+      { accountEligible: false },
+      { tenantId: "foreign" },
+    ]) {
+      const stale: InvitationSource = {
+        async lockCurrent(c, op, key) {
+          const proof = await source.lockCurrent(c, op, key);
+          return proof && { ...proof, ...change };
+        },
+      };
+      expect(await record(blocker, "M1-025", r, stale)).toEqual(denied);
+    }
+    await withClient(async (reader) => {
+      await reader.query("BEGIN");
+      const {
+        rows: [session],
+      } = await reader.query("SELECT pg_backend_pid() AS pid");
+      const pending = record(reader, "M1-025", r, source);
+      for (;;) {
+        const {
+          rows: [state],
+        } = await blocker.query(
+          "SELECT pg_backend_pid()=ANY(pg_blocking_pids($1)) AS waiting,clock_timestamp()<$2 AS current",
+          [session.pid, expiresAt],
+        );
+        expect(state.current).toBe(true);
+        if (state.waiting) break;
+        await blocker.query("SELECT pg_sleep(0.01)");
+      }
+      await blocker.query("SELECT pg_sleep_until($1)", [expiresAt]);
+      await blocker.query("COMMIT");
+      expect(await pending).toEqual(denied);
+      await reader.query("COMMIT");
+    });
+    const events = await blocker.query(history, [i.invitationId]);
+    expect(events.rows.filter((e) => e.result === "denied")).toHaveLength(5);
+  });
+});
+
+it("serializes competing acceptances and preserves a single immutable receipt", async () => {
+  const { invitation: i, recipient: r, source } = invitationFixture();
+  await withClient(async (c) => {
+    await c.query("BEGIN");
+    await registerInstitutionalIdentityInTransaction(c, i);
+    expect(await record(c, "M1-020", i, source)).toEqual(recorded);
+    await c.query("COMMIT");
+    const accept = () =>
+      withClient(async (other) => {
+        await other.query("BEGIN");
+        const result = await record(other, "M1-025", r, source);
+        await other.query("COMMIT");
+        return result;
+      });
+    const attempts = await Promise.all([accept(), accept()]);
+    expect(attempts).toEqual(expect.arrayContaining([denied, recorded]));
+    expect((await c.query(history, [i.invitationId])).rowCount).toBe(3);
+    await expect(
+      c.query("DELETE FROM gestoque_stock.institutional_invitation_events WHERE invitation_id=$1", [
+        i.invitationId,
+      ]),
+    ).rejects.toMatchObject({ code: "55000" });
+    await c.query("SET ROLE gestoque_app");
+    await expect(c.query(history, [i.invitationId])).rejects.toMatchObject({ code: "42501" });
+  });
+});
 
 describe("Institutional identity PostgreSQL structural integration", () => {
   beforeAll(() => {

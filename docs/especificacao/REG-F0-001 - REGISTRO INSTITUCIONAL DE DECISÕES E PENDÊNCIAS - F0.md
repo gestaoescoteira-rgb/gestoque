@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.15<br>
-**Status:** Aprovado pelo proprietário e publicado — versão 1.15<br>
+**Versão:** 1.16<br>
+**Status:** Aprovado pelo proprietário e publicado — versão 1.16<br>
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -474,4 +474,13 @@ Em 2026-12-25, o proprietário aprovou CONV-01 a CONV-08 para M1-020 a M1-025, p
 7. **CONV-07 — Alteração da intenção.** Alterações de perfil, autorização ou escopo invalidam a intenção anterior e exigem nova manifestação do destinatário.
 8. **CONV-08 — Confirmação e entrega.** Usar Supabase Auth para confirmar a identidade e mecanismo individual de aceite de uso único, sem credenciais compartilhadas ou concessões automáticas.
 
-Submeter os limites quantitativos de reenvio e renovação ao proprietário antes da disponibilização operacional dessas funções. Permanecem a segregação de competências, as exigências de autorização, escopo, histórico e auditoria, e os bloqueios dos Gates. Nenhum convite cria automaticamente vínculo, perfil, permissão ou escopo.
+Permanecem a segregação de competências, as exigências de autorização, escopo, histórico e auditoria, e os bloqueios dos Gates. Nenhum convite cria automaticamente vínculo, perfil, permissão ou escopo.
+
+### 20.1. Limites de reenvio e renovação
+
+Em 2026-12-25, o proprietário aprovou os limites quantitativos anteriormente pendentes do §20.
+
+- **CONV-09 — Reenvio (M1-022).** No máximo três reenvios por convite, com intervalo mínimo de 30 minutos entre envios. Preservar o vencimento vigente.
+- **CONV-10 — Renovação (M1-023).** No máximo uma renovação por convite, com nova validade de até 72 horas a partir da renovação. A renovação não reinicia a contagem de reenvios.
+
+Preservam-se CONV-01 a CONV-08, os requisitos de autorização e a separação entre convite, vínculo e ativação.

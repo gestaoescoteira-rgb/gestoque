@@ -176,6 +176,7 @@ export async function checkInvitedOnboardingInTransaction(
  WHERE e.operation='M1-008' AND e.result='success' AND e.tenant_id=$2
  AND e.subject_id=$3 AND e.invitation_id=$4 AND e.intent_id=$5
  AND m.tenant_id=$2 AND m.identity_id=$1 AND m.status='inactive'
+ AND m.granted_by_identity_id=e.actor_id
  AND s.status='pre_registered' AND m.updated_at=m.created_at
  AND m.valid_from IS NOT DISTINCT FROM e.valid_from AND m.valid_until IS NOT DISTINCT FROM e.valid_until
  FOR SHARE OF m)

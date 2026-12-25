@@ -202,6 +202,11 @@ it("requires an independent PER-031 decision after acceptance and keeps onboardi
         [i.subjectIdentityId],
       );
       expect(links.rows).toEqual([{ status: "inactive", profile: null }]);
+      await c.query(
+        "UPDATE gestoque_stock.tenant_memberships SET granted_by_identity_id=$1 WHERE identity_id=$2 AND tenant_id=$3",
+        [randomUUID(), i.subjectIdentityId, i.tenantId],
+      );
+      expect(await onboarding(c, r, user)).toEqual(denied);
       expect(
         (
           await c.query(

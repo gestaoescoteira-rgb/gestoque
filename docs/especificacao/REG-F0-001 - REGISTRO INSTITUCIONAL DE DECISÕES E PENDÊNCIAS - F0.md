@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.13<br>
-**Status:** Aprovado pelo proprietário e publicado — versão 1.13<br>
+**Versão:** 1.14<br>
+**Status:** Aprovado pelo proprietário e publicado — versão 1.14<br>
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -446,3 +446,17 @@ A preparação independe de contas e credenciais reais. Contratação, provision
 Em 2026-12-24, o proprietário determinou que a decisão sobre ativação operacional do Break-Glass seja tomada na F10. A chegada à F10 não autoriza ativação automática. Preservam-se as deliberações dos §§18.1–18.10, a infraestrutura técnica e a negação por padrão. Não contratar serviços, provisionar infraestrutura externa ou antecipar credenciais ou designações reais.
 
 Continuam pendentes as comprovações operacionais, a validação da infraestrutura definitiva e a homologação. A postergação não dispensa, transfere ou satisfaz critérios de Gate. A F1 prossegue com as parcelas elegíveis da F1.4 (IMPL-008), sem encerrar F1.3 ou o Gate F1.
+
+## 19. Deliberação F1.4 — cadastro institucional de identidades (IMPL-008)
+
+Em 2026-12-25, o proprietário aprovou expressamente as cinco definições e autorizou a implementação controlada de M1-001 (consultar identidade) e M1-002 (criar identidade) na branch `f1/auth-profiles-permissions`, com testes e CI, sem alteração da main ou produção.
+
+1. **Competência de criação.** Root poderá administrar identidades institucionais conforme sua autoridade. Administradores de Tenant somente poderão solicitar ou realizar cadastros nos limites de autorização expressamente concedidos. Preserva-se o ator deliberado do próprio Tenant na RECONCILIACAO-PEN-010-M1 v0.2, §3.1, incluindo a dupla autorização para criação ou alteração da identidade do administrador principal. Não se confere autoridade técnica a Root nem a perfil ordinário pela presente decisão.
+2. **Supabase Auth.** Mantém-se como mecanismo técnico de autenticação. O cadastro institucional conserva identidade e histórico próprios, vinculados inequivocamente à identidade autenticada; credencial e endereço de contato não substituem a identidade institucional.
+3. **Estado inicial.** Identidade criada permanece sem acesso operacional até a satisfação dos requisitos de ativação, vínculo e autorização.
+4. **Associação ao Tenant.** Exige vínculo explícito, autorizado e vigente. Criar identidade não estabelece automaticamente vínculo.
+5. **Separação de competências.** Criar identidade, conceder vínculo, atribuir perfil, conceder permissões e ampliar escopos são operações distintas, com controles e auditoria próprios.
+
+O primeiro incremento admite persistência e consulta internas do cadastro, histórico e negação por padrão, sem cadastrar contas reais no provedor, ativar usuários, conceder vínculos, perfis, permissões ou escopos. A atribuição dos atores e o enquadramento PER-030/E3/S2 já deliberados não constituem concessão técnica de acesso; condições, escopos efetivos, alçadas e matriz definitiva continuam subordinados à PEN-002, PEN-010 e PEN-011. A implementação interna não autoriza rota pública ou credencial privilegiada de execução. Preserve-se a separação de Root, a decisão de ativação do Break-Glass na F10 (§18.11), PEN-003 e demais bloqueios vigentes. Não há homologação operacional, encerramento da F1.4 ou do Gate F1.
+
+Referências: documentos mestres 000_1 (seções 75–76), 000_2 (F1.4), 000_3 (IMPL-008) e 000_4 (Administrador do Tenant, PER-030); DOC-033 §§3, 8–12, 41 e 50; DOC-034 §§11–12, 16 e 49; DEC-F1-003; CDF1-M1-001; RECONCILIACAO-PEN-010-M1 v0.2; PEN-011 M1 v1.0; BACKLOG-F1-001 §5.5. A referência histórica à decisão de 2026-12-24 permanece inalterada.

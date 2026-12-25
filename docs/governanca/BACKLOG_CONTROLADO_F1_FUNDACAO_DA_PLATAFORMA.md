@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.14<br>
+**Versão:** 2.15<br>
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -175,6 +175,8 @@ Os identificadores, classificações, prioridades, dependências e gates abaixo 
 6. Convites e recuperação seguem regras aprovadas, sem presumir fornecedor ou mecanismo técnico.
 
 DOC-033 e DOC-034 permanecem conceituais/em validação; seus princípios orientam o detalhamento, mas não autorizam decisões técnicas não aprovadas.
+
+**Deliberação de 2026-12-25 — cadastro institucional.** REG-F0-001 v1.14, §19, formaliza as cinco definições aprovadas e autoriza a implementação controlada de M1-001/M1-002. O recorte inicial é estrutural e interno: cadastro e consulta rastreáveis, sem acesso operacional, ativação, vínculo ou concessão automática. Preservar PER-030/E3/S2 candidato, atores e salvaguardas da reconciliação M1 v0.2, sem transformar o perfil em permissão. Convites, ativação, gestão de vínculos, credenciais, sessões, regras de duplicidade por pessoa e demais condições de autorização permanecem pendentes. Sem alteração de main, produção ou Gate F1.
 
 ### 5.6 IMPL-009 — Perfis
 

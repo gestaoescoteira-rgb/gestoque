@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.13<br>
+**Versão:** 2.14<br>
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -242,7 +242,7 @@ A Matriz de Perfis identifica o conceito Break-Glass como estrutura excepcional 
 - encerramento e revogação: revogação imediata, bloqueio de novas operações, não reutilização e integridade transacional;
 - auditoria e revisão posterior: obrigatórias, revisão independente em até 24 horas após o término e proteção/retenção conforme PEN-003.
 
-**Estado de F1.3.** Os cinco primeiros incrementos têm evidência técnica nas CIs #276 a #280. O sexto (CI #282) segue DEL-01 a DEL-03 do REG-F0-001 v1.8, §18.6. Exige atos verificáveis, competência designante expressa, associação institucional independente de Root e negação por ausência de prova. O sétimo implementa exclusivamente a infraestrutura de custódia externa, temporária e intermediada com negação, compensação e reconciliação conforme REG-F0-001 v1.9, §18.7 (DEL-04 a DEL-06). O oitavo limita-se à fronteira interna de diagnóstico PostgreSQL conforme DEL-07 (REG-F0-001 v1.10, §18.8), preservando a sondagem ordinária e a negação de acesso excepcional. O nono incremento limita-se à verificação de atos assinados, à comprovação independente de incidentes e à avaliação isolada do OpenBao conforme REG-F0-001 v1.11, §18.9 (DEL-08 a DEL-11). A preparação dos adaptadores de S3, KMS e Grafana e dos ensaios em Oracle Cloud Always Free segue as DEL-12 a DEL-15 do REG-F0-001 v1.12, §18.10. A adoção do OpenBao depende da validação da infraestrutura definitiva e da homologação. Designações individuais, custódia efetiva, ativação e homologação permanecem pendentes. Preservam-se G0 e PEN-002, PEN-003, PEN-010 e PEN-011.
+**Estado de F1.3.** O proprietário postergou para a F10 a decisão de ativação operacional (REG-F0-001 v1.13, §18.11). Preservar os controles implementados e a negação por padrão. Prosseguir na F1.4, sem dispensar critérios dos Gates. Os cinco primeiros incrementos têm evidência técnica nas CIs #276 a #280. O sexto (CI #282) segue DEL-01 a DEL-03 do REG-F0-001 v1.8, §18.6. Exige atos verificáveis, competência designante expressa, associação institucional independente de Root e negação por ausência de prova. O sétimo implementa exclusivamente a infraestrutura de custódia externa, temporária e intermediada com negação, compensação e reconciliação conforme REG-F0-001 v1.9, §18.7 (DEL-04 a DEL-06). O oitavo limita-se à fronteira interna de diagnóstico PostgreSQL conforme DEL-07 (REG-F0-001 v1.10, §18.8), preservando a sondagem ordinária e a negação de acesso excepcional. O nono incremento limita-se à verificação de atos assinados, à comprovação independente de incidentes e à avaliação isolada do OpenBao conforme REG-F0-001 v1.11, §18.9 (DEL-08 a DEL-11). A preparação dos adaptadores de S3, KMS e Grafana e dos ensaios em Oracle Cloud Always Free segue as DEL-12 a DEL-15 do REG-F0-001 v1.12, §18.10. A adoção do OpenBao depende da validação da infraestrutura definitiva e da homologação. Designações individuais, custódia efetiva, ativação e homologação permanecem pendentes. Preservam-se G0 e PEN-002, PEN-003, PEN-010 e PEN-011.
 
 O Break-Glass não substitui Root, recuperação de senha, login administrativo comum ou fluxo ordinário. Não se cria identificador IMPL neste backlog porque a Matriz Operacional não apresenta um identificador próprio para essa entrega.
 
@@ -290,7 +290,7 @@ Os identificadores e estados abaixo preservam o Registro de Pendências publicad
 
 | Pendência | Tema | Situação registrada | Tratamento no backlog F1 |
 |---|---|---|---|
-| PEN-001 | Procedimento operacional Break-Glass | Encerrada institucionalmente — REG-F0-001 v1.7, §18 | Especificação técnica própria pendente; F1.3 em implementação estrutural, sem ativação ou homologação. Sem liberação funcional por esta formalização |
+| PEN-001 | Procedimento operacional Break-Glass | Encerrada institucionalmente — REG-F0-001 v1.7, §18 | Estrutura preservada, sem ativação ou homologação. Decisão de ativação na F10. Sem liberação funcional por esta formalização |
 | PEN-002 | Dupla autorização para ações críticas | Pendente | Definir operações, autoridades e evidências antes de implementar os fluxos que dependam dela |
 | PEN-003 | Retenção e proteção da auditoria | Pendente | Formalizar política; requisitos de auditoria devem ser considerados desde a fundação |
 | PEN-004 | Congelamento e descongelamento | Pendente — F0 | Permanece no Gate F0; não transferir para F1 |
@@ -377,7 +377,7 @@ A tabela abaixo é uma avaliação de planejamento deste backlog, não uma alter
 |---|---|---|
 | F1.1 — Multi-tenancy | Fundamentos confirmados | DEC-F0-003 e especificação técnica controlada; preservar isolamento G0 desde o primeiro incremento |
 | F1.2 — Root | Fundamentos confirmados | Preservar identidade, contexto e autoridade; esclarecer relação institucional quando aplicável |
-| F1.3 — Break-Glass | Regra operacional formalizada (PEN-001) | Integrar estruturalmente a fonte das designações conforme §6.1, sem ativação |
+| F1.3 — Break-Glass | Regra operacional formalizada (PEN-001) | Preservar a estrutura do §6.1 e as pendências operacionais. Decisão de ativação na F10 |
 | F1.4 — Usuários | Arquitetura conceitual disponível | Validar DOC-033/DOC-034; considerar múltiplos vínculos conforme DEC-F1-002 e aplicar o contrato institucional DEC-F1-003; manter pendentes os mecanismos técnicos |
 | F1.5 — Perfis e permissões | Validação parcial | PEN-009 resolvida; deliberações funcionais M1, M2, M3, M4, M7 e M8 registradas; domínio M3 — Catálogo documentalmente fechado, sem encerrar PEN-010/PEN-011; resolver matriz definitiva e escopos |
 | F1.6 — Auditoria | Núcleo conceitual confirmado | Formalizar proteção e retenção conforme PEN-003 |
@@ -402,7 +402,7 @@ Este documento consolida o planejamento controlado da F1. A autorização para i
 - F1: autorizada pelo proprietário conforme DEC-F0-003;
 - implementação: autorizada, sujeita aos limites, pendências e controles deste backlog;
 - homologação da F1: não realizada;
-- PEN-001: encerrada no âmbito institucional conforme REG-F0-001 v1.7, §18; F1.3 não implementada, não ativada e não homologada.
+- PEN-001: encerrada no âmbito institucional conforme REG-F0-001 v1.7, §18; F1.3 com estrutura implementada, sem ativação ou homologação. Decisão de ativação na F10.
 - domínio funcional M3 — Catálogo: fechamento documental concluído em 2026-12-05; não confundir com o MARCO M3 — Loja Funcional do Roadmap Mestre;
 - MARCO M2 — Base Operacional e MARCO M3 — Loja Funcional: não declarados concluídos;
 - Gate F1: não declarado aprovado; F2: não liberada;
@@ -435,6 +435,7 @@ Este documento consolida o planejamento controlado da F1. A autorização para i
 | 2.11 | 24/12/2026 | DEL-07, integração estrutural do diagnóstico PostgreSQL conforme REG-F0-001 v1.10, §18.8. |
 | 2.12 | 24/12/2026 | Preparação do nono incremento conforme REG-F0-001 v1.11, §18.9. |
 | 2.13 | 24/12/2026 | Infraestrutura preparatória conforme REG-F0-001 v1.12, §18.10. |
+| 2.14 | 24/12/2026 | Decisão de ativação na F10 e continuidade da F1.4 conforme REG-F0-001 v1.13, §18.11. |
 
 
 ## 16. Autorização de início e limites vigentes

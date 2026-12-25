@@ -70,7 +70,7 @@ Este acompanhamento registra a situação da branch de desenvolvimento `f1/auth-
 ### Estado das demais entregas e incrementos independentes
 - **F1.1** — IMPL-004 e IMPL-005 permitem ampliar a comprovação de contexto e isolamento nos caminhos existentes, conforme DEC-F1-003. O recorte executável usa a identidade validada e os vínculos já persistidos.
 - **F1.2 Root** — sem implementação funcional comprovada. IMPL-006/007 definem identidade e contexto próprios. Fluxos que dependam de poderes ou da relação entre proprietário e Root aguardam a definição aplicável.
-- **F1.3 Break-Glass** — PEN-001 formalizada. Designações, custódia e diagnóstico PostgreSQL em âmbito estrutural conforme REG-F0-001 v1.12, §§18.6–18.10, e BACKLOG-F1-001 v2.13, §6.1. Sem ativação ou homologação.
+- **F1.3 Break-Glass** — PEN-001 formalizada. Designações, custódia e diagnóstico PostgreSQL em âmbito estrutural conforme REG-F0-001 v1.13, §§18.6–18.11, e BACKLOG-F1-001 v2.14, §6.1. Decisão de ativação postergada para F10. Manter negação por padrão e todas as pendências operacionais, sem dispensa de critérios dos Gates. Prosseguir com F1.4.
 - **F1.4 Usuários** — IMPL-008 e DEC-F1-003 permitem validar a composição do token e do vínculo já implementados. Os demais fluxos dependem das especificações e autorizações aplicáveis ao ciclo de acesso.
 - **F1.5 Perfis e permissões** — a validação interna do catálogo, dos vínculos e das concessões já implementados pode prosseguir. A integração operacional segue condicionada às definições por operação em PEN-010/PEN-011 e à segregação aplicável.
 - **F1.6 Auditoria** — IMPL-012 exige autoria, Tenant, entidade, ação, resultado e histórico. Eventos técnicos de estoque já existem. A entrega funcional de auditoria G0 permanece pendente, incluindo a proteção e a retenção sujeitas à PEN-003.
@@ -106,7 +106,7 @@ Este acompanhamento registra a situação da branch de desenvolvimento `f1/auth-
 
 Dependem de decisão do responsável do projeto; não resolver por hipótese.
 
-- F1.3 Break-Glass: procedimento institucional formalizado (PEN-001); controles estruturais em desenvolvimento, designações individuais e homologação pendentes, sem liberação funcional.
+- F1.3 Break-Glass: procedimento institucional formalizado (PEN-001); controles estruturais preservados, designações individuais e homologação pendentes. Decisão de ativação na F10.
 - F1.5 Perfis e permissões: matriz definitiva precisa ser validada antes da liberação ampla
 - F6.1 Autorização de pagamento posterior: alçada, responsável, validade, limite, revogação, uso
 - F6.5 Baixa de estoque: momento formal da baixa

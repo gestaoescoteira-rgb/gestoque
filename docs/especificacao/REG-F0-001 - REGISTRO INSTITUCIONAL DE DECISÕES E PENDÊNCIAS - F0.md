@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.12<br>
-**Status:** Aprovado pelo proprietário e publicado — versão 1.12<br>
+**Versão:** 1.13<br>
+**Status:** Aprovado pelo proprietário e publicado — versão 1.13<br>
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -242,6 +242,7 @@ A regra geral de passagem para a F1 dependerá de avaliação das evidências e 
 | 1.10 | Diagnóstico de conectividade PostgreSQL, DEL-07 (§18.8) | Aprovada em 2026-12-24 |
 | 1.11 | Fontes independentes, avaliação de custódia e conta técnica, DEL-08 a DEL-11 (§18.9) | Aprovada em 2026-12-24 |
 | 1.12 | Infraestrutura preparatória do Break-Glass, DEL-12 a DEL-15 (§18.10) | Aprovada em 2026-12-24 |
+| 1.13 | Decisão de ativação do Break-Glass postergada para F10 (§18.11) | Aprovada em 2026-12-24 |
 
 ---
 
@@ -439,3 +440,9 @@ Em 2026-12-24, o proprietário aprovou a adoção do OpenBao condicionada à val
 - **DEL-15 — Grafana Cloud Free.** Utilizar monitoramento externo independente. Exigir a correlação da observação com o recurso e a declaração formal prevista na DEL-09.
 
 A preparação independe de contas e credenciais reais. Contratação, provisionamento faturável, criação de credenciais reais e ativação exigem autorização específica.
+
+### 18.11. Momento da decisão de ativação operacional
+
+Em 2026-12-24, o proprietário determinou que a decisão sobre ativação operacional do Break-Glass seja tomada na F10. A chegada à F10 não autoriza ativação automática. Preservam-se as deliberações dos §§18.1–18.10, a infraestrutura técnica e a negação por padrão. Não contratar serviços, provisionar infraestrutura externa ou antecipar credenciais ou designações reais.
+
+Continuam pendentes as comprovações operacionais, a validação da infraestrutura definitiva e a homologação. A postergação não dispensa, transfere ou satisfaz critérios de Gate. A F1 prossegue com as parcelas elegíveis da F1.4 (IMPL-008), sem encerrar F1.3 ou o Gate F1.

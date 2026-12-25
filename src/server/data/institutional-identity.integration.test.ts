@@ -2,6 +2,10 @@ import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Client, type QueryResult } from "pg";
 import {
+  changeIdentityLifecycleInTransaction as change,
+  type LifecycleSource,
+} from "./identity-lifecycle.server";
+import {
   associateInvitedIdentityInTransaction as associate,
   checkInvitedOnboardingInTransaction as onboarding,
   type AssociationSource,
@@ -753,3 +757,125 @@ describe("Institutional identity PostgreSQL structural integration", () => {
     });
   });
 });
+
+it.each(["suspend", "inactivate"] as const)(
+  "isolates %s, rechecks pending contexts and never restores privileges",
+  async (action) => {
+    const i = newContext(),
+      other = "other-" + i.tenantId;
+    const admin = auth(i.actorIdentityId);
+    await withClient(async (c) => {
+      await c.query("BEGIN");
+      await registerInstitutionalIdentityInTransaction(c, i);
+      const seeded = await c.query(
+        `WITH links AS (
+ INSERT INTO gestoque_stock.tenant_memberships(identity_id,tenant_id,status,granted_by_identity_id)
+ VALUES ($1,$2,'active',$4),($3,$2,'active',$4),($3,$5,'active',$4) RETURNING *
+ ), profiles AS (
+ INSERT INTO gestoque_stock.membership_profiles(membership_id,profile_code,granted_by_identity_id)
+ SELECT id,'administrador_tenant',$4 FROM links RETURNING *
+ ), grants AS (
+ INSERT INTO gestoque_stock.operation_grants(membership_profile_id,operation_code,organizational_scope,data_scope,granted_by_identity_id)
+ SELECT id,'PER-030','E3','S2',$4 FROM profiles RETURNING *
+ ) SELECT g.id FROM grants g JOIN profiles p ON p.id=g.membership_profile_id JOIN links m ON m.id=p.membership_id WHERE m.identity_id=$1`,
+        [i.actorIdentityId, i.tenantId, i.subjectIdentityId, randomUUID(), other],
+      );
+      const grantId = seeded.rows[0].id;
+      let causeResolved = false;
+      let deadline = new Date(0);
+      const source: LifecycleSource = {
+        async lockDecision(_c, target) {
+          return {
+            ...target,
+            proofId: randomUUID(),
+            grantId,
+            validFrom: new Date(0),
+            validUntil: deadline,
+            reason: "fixture",
+            principalAdministrator: false,
+            causeResolved,
+            operation: "PER-030",
+            resourceTenantId: i.tenantId,
+            profiles: ["administrador_tenant"],
+            permissionGranted: true,
+            organizationalScope: "E3",
+            dataScope: "S2",
+            organizationalScopeVerified: true,
+            dataScopeVerified: true,
+            stateVerified: true,
+            authorityVerified: true,
+            segregationVerified: true,
+            auditReady: true,
+            incompatibleIdentityIds: [],
+          };
+        },
+      };
+      const resolve = "SELECT id FROM gestoque_stock.establish_authenticated_tenant_context($1,$2)";
+      const args = [i.subjectIdentityId, i.tenantId];
+      expect(await change(c, i, action, admin)).toEqual(denied);
+      expect(await change(c, i, action, admin, source)).toEqual(denied);
+      deadline = new Date(Date.now() + 60000);
+      expect(await change(c, i, action, auth(i.subjectIdentityId), source)).toEqual(denied);
+      await c.query("SAVEPOINT revoked_admin");
+      await c.query(
+        "UPDATE gestoque_stock.operation_grants SET revoked_at=clock_timestamp() WHERE id=$1",
+        [grantId],
+      );
+      expect(await change(c, i, action, admin, source)).toEqual(denied);
+      await c.query("ROLLBACK TO revoked_admin");
+      await c.query("COMMIT");
+      await c.query("BEGIN");
+      expect(await change(c, i, action, admin, source)).toEqual(recorded);
+      expect(await consultInstitutionalIdentityInTransaction(c, i)).toMatchObject({
+        status: action === "suspend" ? "suspended" : "inactivated",
+      });
+      await withClient(async (pending) => {
+        const pid = (await pending.query("SELECT pg_backend_pid() AS id")).rows[0].id;
+        const result = pending.query(resolve, args);
+        let blocked = false;
+        for (let n = 0; n < 100 && !blocked; n++)
+          blocked = (
+            await c.query(
+              "SELECT pg_backend_pid()=ANY(pg_blocking_pids($1)) AS waiting FROM pg_sleep(0.01)",
+              [pid],
+            )
+          ).rows[0].waiting;
+        await c.query("COMMIT");
+        expect((await result).rowCount).toBe(0);
+        expect(blocked).toBe(true);
+      });
+      await c.query("BEGIN");
+      expect((await c.query(resolve, [i.subjectIdentityId, other])).rowCount).toBe(1);
+      expect(await change(c, i, "reactivate", admin, source)).toEqual(denied);
+      causeResolved = true;
+      expect(await change(c, i, "reactivate", admin, source)).toEqual(recorded);
+      expect((await c.query(resolve, args)).rowCount).toBe(0);
+      expect(
+        (
+          await c.query(
+            `SELECT m.identity_measure,m.status,p.revoked_at IS NOT NULL AS revoked,
+ m.sessions_invalidated_at IS NOT NULL AS invalidated FROM gestoque_stock.tenant_memberships m
+ JOIN gestoque_stock.membership_profiles p ON p.membership_id=m.id WHERE identity_id=$1 AND tenant_id=$2`,
+            args,
+          )
+        ).rows,
+      ).toEqual([
+        {
+          identity_measure: "revalidation_required",
+          status: "inactive",
+          revoked: true,
+          invalidated: true,
+        },
+      ]);
+      await c.query("ROLLBACK");
+      expect(
+        (
+          await c.query(
+            "SELECT action FROM gestoque_stock.identity_lifecycle_events WHERE subject_id=$1 AND result='success'",
+            [i.subjectIdentityId],
+          )
+        ).rows,
+      ).toEqual([{ action }]);
+    });
+  },
+);

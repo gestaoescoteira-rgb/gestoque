@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.16<br>
-**Status:** Aprovado pelo proprietário e publicado — versão 1.16<br>
+**Versão:** 1.17<br>
+**Status:** Aprovado pelo proprietário e publicado — versão 1.17<br>
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -484,3 +484,17 @@ Em 2026-12-25, o proprietário aprovou os limites quantitativos anteriormente pe
 - **CONV-10 — Renovação (M1-023).** No máximo uma renovação por convite, com nova validade de até 72 horas a partir da renovação. A renovação não reinicia a contagem de reenvios.
 
 Preservam-se CONV-01 a CONV-08, os requisitos de autorização e a separação entre convite, vínculo e ativação.
+
+## 21. F1.4 — Onboarding, ativação e primeiro acesso (M1-004)
+
+Em 2026-12-25, o proprietário aprovou as seguintes condições para a continuidade da F1.4.
+
+1. O onboarding exige identidade autenticada e verificada, cadastro institucional, aceite válido do convite e associação institucional comprovada ao Tenant.
+2. Exigir somente os dados, confirmações e termos obrigatórios definidos nos documentos oficiais.
+3. Manter o vínculo inativo até comprovar a conclusão do onboarding.
+4. A ativação exige autorização administrativa expressa, individual, vigente e rastreável.
+5. A ativação é independente da atribuição de perfis, permissões e escopos.
+6. Impedir o primeiro acesso operacional se qualquer requisito obrigatório estiver ausente, inválido, expirado ou revogado.
+7. Registrar as transições, decisões e recusas em histórico auditável.
+
+Preservam-se as competências e salvaguardas da reconciliação PEN-010 M1 v0.2, os escopos PEN-011 M1 v1.0 e os §§19–20.1. A decisão não encerra a F1.4 ou o Gate F1.

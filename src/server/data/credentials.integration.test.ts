@@ -1,7 +1,8 @@
 import { sessionFixture } from "./session.fixture";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
-import { it, expect, beforeAll } from "vitest";
+import { it, expect, beforeAll, vi } from "vitest";
+import worker from "../../server";
 import {
   changeCredentials,
   endCredentialSession,
@@ -69,7 +70,12 @@ async function fixture(verified = true) {
     env: {
       SUPABASE_URL: "https://example.supabase.co",
       SUPABASE_PUBLISHABLE_KEY: "sb_publishable_fixture",
-      HYPERDRIVE: { connectionString },
+      HYPERDRIVE: {
+        connectionString: connectionString.replace(
+          "ci_user:ci_only_password",
+          "ci_credentials:ci_credentials_only",
+        ),
+      },
     },
     recoveryExpirySeconds: 1800,
     async allowOrigin() {
@@ -247,4 +253,103 @@ it("refuses identity mismatch and never reports completion after uncertain revoc
       "SELECT id FROM gestoque_stock.credential_events WHERE identity_id=$1 AND operation='M1-028' AND outcome='confirmed'",
     ),
   ).toHaveLength(0);
+});
+
+it("restricts the credential login to bounded functions", async () => {
+  const { s } = await fixture();
+  const c = new Client(s.env.HYPERDRIVE!);
+  await c.connect();
+  try {
+    for (const table of [
+      "auth.users",
+      "gestoque_stock.institutional_identities",
+      "gestoque_stock.credential_events",
+      "gestoque_stock.tenant_memberships",
+    ]) {
+      await expect(c.query("SELECT * FROM " + table)).rejects.toMatchObject({ code: "42501" });
+    }
+    await expect(
+      c.query("SELECT gestoque_stock.audit_credential(NULL,'M1-026','reserved',NULL)"),
+    ).rejects.toThrow();
+    expect(
+      (
+        await c.query(
+          "SELECT has_function_privilege('gestoque_app','gestoque_stock.credential_recipient(text)','EXECUTE') AS allowed",
+        )
+      ).rows,
+    ).toEqual([{ allowed: false }]);
+  } finally {
+    await c.end();
+  }
+});
+
+it("runs the Worker credential boundary with isolated PostgreSQL and a controlled provider", async () => {
+  const { s, change, email, recover, access, paths } = await fixture();
+  const pending: Promise<unknown>[] = [];
+  const limit = vi.fn(async (_input: { key: string }) => ({ success: true }));
+  const env = {
+    ...s.env,
+    HYPERDRIVE: undefined,
+    CREDENTIAL_HYPERDRIVE: s.env.HYPERDRIVE,
+    RECOVERY_EXPIRY_SECONDS: "1800",
+    CREDENTIAL_ORIGIN_LIMIT: { limit },
+  };
+  const origin = "https://gestoque.test";
+  const send = (body: object, extra: Record<string, string> = {}) =>
+    worker.fetch(
+      new Request(origin + "/api/credentials", {
+        method: "POST",
+        headers: {
+          origin,
+          "content-type": "application/json",
+          "CF-Connecting-IP": "192.0.2.1",
+          authorization: "Bearer " + access,
+          ...extra,
+        },
+        body: JSON.stringify(body),
+      }),
+      env,
+      {
+        waitUntil(task: Promise<unknown>) {
+          pending.push(task);
+        },
+      },
+    );
+  vi.stubGlobal("fetch", s.request);
+  try {
+    const captcha = recover.captcha,
+      password = recover.password;
+    const start = { action: "recover", email, captcha };
+    expect((await send(start, { origin: "https://foreign.invalid" })).status).toBe(403);
+    expect(
+      (await send(start, { "CF-Connecting-IP": "", "X-Forwarded-For": "192.0.2.1" })).status,
+    ).toBe(403);
+    expect(limit).not.toHaveBeenCalled();
+    limit.mockResolvedValueOnce({ success: false });
+    expect((await send(start)).status).toBe(429);
+    expect((await send({ ...start, identityId: randomUUID() })).status).toBe(400);
+    expect(paths).toEqual([]);
+    const response = await send(start, { "X-Forwarded-For": "192.0.2.2" });
+    expect(limit).toHaveBeenLastCalledWith({ key: "192.0.2.1" });
+    expect(response.status).toBe(202);
+    expect(await response.json()).toEqual({ received: true });
+    await Promise.all(pending);
+    expect(paths).toEqual(["recover"]);
+    expect(
+      (await send({ action: "reset", email, captcha, password, otp: recover.otp })).status,
+    ).toBe(200);
+    const changed = await send({
+      action: "change",
+      email,
+      captcha,
+      password,
+      currentPassword: change.currentPassword,
+    });
+    expect(changed.status).toBe(200);
+    expect(changed.headers.get("cache-control")).toBe("no-store");
+    expect((await send({ action: "refresh", refreshToken: "initial-fixture" })).status).toBe(200);
+    expect((await send({ action: "logout", scope: "local" })).status).toBe(204);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

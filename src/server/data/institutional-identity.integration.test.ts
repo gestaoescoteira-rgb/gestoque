@@ -272,21 +272,32 @@ it("requires an independent PER-031 decision after acceptance and keeps onboardi
       });
       expect(await first()).toEqual(denied);
       await c.query(enableLink, [i.subjectIdentityId]);
+      const context = () =>
+        c.query("SELECT id FROM gestoque_stock.establish_authenticated_tenant_context($1,$2)", [
+          i.subjectIdentityId,
+          i.tenantId,
+        ]);
+      expect((await context()).rowCount).toBe(0);
       expect(await first()).toEqual(recorded);
+      expect((await context()).rowCount).toBe(1);
+      await c.query("SAVEPOINT expired_requirements");
       requirements.proofUntil = new Date(0);
       expect(await first()).toEqual(denied);
+      expect((await context()).rowCount).toBe(0);
+      await c.query("ROLLBACK TO expired_requirements");
       requirements.proofUntil = authorization.proofUntil;
       await c.query(
         "UPDATE gestoque_stock.operation_grants SET revoked_at=clock_timestamp() WHERE id=$1",
         [grantId],
       );
+      expect((await context()).rowCount).toBe(0);
       expect(await first()).toEqual(denied);
       const audit = await c.query(
         "SELECT result,count(*)::int AS total FROM gestoque_stock.invited_activation_events WHERE invitation_id=$1 AND NOT access_granted GROUP BY result ORDER BY result",
         [i.invitationId],
       );
       expect(audit.rows).toEqual([
-        { result: "denied", total: 9 },
+        { result: "denied", total: 8 },
         { result: "success", total: 3 },
       ]);
       await c.query("ROLLBACK TO lifecycle");

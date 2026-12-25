@@ -3,6 +3,7 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { handleTenantContextRequest } from "./server/services/tenant-context-http.server";
+import { handleCredentialRequest } from "./server/services/credential-http.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -51,6 +52,9 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      if (new URL(request.url).pathname === "/api/credentials") {
+        return handleCredentialRequest(request, env, ctx);
+      }
       if (new URL(request.url).pathname === "/api/tenant-context") {
         const bindings = (env ?? {}) as Parameters<typeof handleTenantContextRequest>[1];
         return await handleTenantContextRequest(request, bindings);

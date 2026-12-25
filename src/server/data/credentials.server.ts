@@ -48,11 +48,12 @@ async function audit(
   parent: string | null = null,
 ) {
   return withPostgresTransaction(s.env, async (c) => {
-    const result = await c.query(
-      `INSERT INTO gestoque_stock.credential_events(identity_id,operation,outcome,parent_id)
- VALUES ($1,$2,$3,$4) RETURNING id`,
-      [id, op, outcome, parent],
-    );
+    const result = await c.query("SELECT gestoque_stock.audit_credential($1,$2,$3,$4) AS id", [
+      id,
+      op,
+      outcome,
+      parent,
+    ]);
     return result.rows[0].id as string;
   });
 }
@@ -65,24 +66,12 @@ async function reserve(
 ) {
   return withPostgresTransaction(s.env, async (c) => {
     await c.query("SET TRANSACTION ISOLATION LEVEL READ COMMITTED");
-    await c.query("SELECT pg_advisory_xact_lock(hashtextextended('credentials:'||$1,0))", [id]);
-    const result = await c.query(
-      `WITH instant AS MATERIALIZED(SELECT clock_timestamp() AS at),
- recent AS MATERIALIZED (
- SELECT e.id,e.occurred_at FROM gestoque_stock.credential_events e,instant
- WHERE e.identity_id=$1 AND e.operation='M1-026' AND e.outcome='reserved'
- AND e.occurred_at>at-interval '1 hour')
- INSERT INTO gestoque_stock.credential_events(identity_id,operation,outcome,occurred_at,parent_id)
- SELECT $1,$2,'reserved',at,$3 FROM instant
- WHERE EXISTS(SELECT FROM gestoque_stock.institutional_identities WHERE identity_id=$1)
- AND ($2='M1-028' OR ($2='M1-026' AND (SELECT count(*) FROM recent)<3
- AND NOT EXISTS(SELECT FROM recent WHERE occurred_at>at-interval '5 minutes'))
- OR ($2='M1-027' AND $3=(SELECT id FROM recent ORDER BY occurred_at DESC LIMIT 1)
- AND EXISTS(SELECT FROM recent WHERE id=$3 AND occurred_at>at-interval '30 minutes')))
- ON CONFLICT DO NOTHING RETURNING id`,
-      [id, op, expected ?? null],
-    );
-    return result.rows[0]?.id as string | undefined;
+    const result = await c.query("SELECT gestoque_stock.reserve_credential($1,$2,$3) AS id", [
+      id,
+      op,
+      expected ?? null,
+    ]);
+    return result.rows[0]?.id ?? undefined;
   });
 }
 
@@ -97,14 +86,9 @@ async function recipient(s: CredentialServices, email: string) {
   // This connection must be internal. No Auth table privileges are assigned
   // to the application or audit writer. Ambiguous addresses fail closed.
   return withPostgresTransaction(s.env, async (c) => {
-    const result = await c.query<Account>(
-      `
-      SELECT u.id AS "identityId", u.email FROM auth.users u
-      JOIN gestoque_stock.institutional_identities i ON i.identity_id=u.id
-      WHERE lower(u.email)=lower($1) AND u.email_confirmed_at IS NOT NULL
-        AND u.deleted_at IS NULL AND u.is_anonymous=false LIMIT 2`,
-      [email],
-    );
+    const result = await c.query<Account>("SELECT * FROM gestoque_stock.credential_recipient($1)", [
+      email,
+    ]);
     return result.rowCount === 1 ? result.rows[0] : null;
   });
 }
@@ -247,18 +231,7 @@ export async function changeCredentials(
       const parent = await withPostgresTransaction(
         s.env,
         async (c) =>
-          (
-            await c.query(
-              `
- SELECT e.id FROM gestoque_stock.credential_events e
- WHERE e.identity_id=$1 AND e.operation='M1-026' AND e.outcome='reserved'
- AND e.occurred_at>clock_timestamp()-interval '30 minutes'
- AND EXISTS(SELECT FROM gestoque_stock.credential_events a WHERE a.parent_id=e.id AND a.outcome='confirmed' AND a.operation='M1-026')
- AND NOT EXISTS(SELECT FROM gestoque_stock.credential_events u WHERE u.parent_id=e.id AND u.operation='M1-027')
- ORDER BY e.occurred_at DESC LIMIT 1`,
-              [id],
-            )
-          ).rows[0]?.id,
+          (await c.query("SELECT gestoque_stock.pending_recovery($1) AS id", [id])).rows[0]?.id,
       );
       if (!parent || !input.otp) throw new Error();
       session = await verifySession(

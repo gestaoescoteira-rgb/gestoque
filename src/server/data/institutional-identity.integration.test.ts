@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Client } from "pg";
 import {
-  recordInvitationInTransaction as record,
+  recordInvitationInTransaction as processInvitation,
   type InvitationSource,
 } from "./institutional-invitation.server";
 import {
@@ -35,12 +35,26 @@ function newContext() {
 }
 
 // Structural fixture only. No provider identity, session or authority is issued.
+function auth(id: string) {
+  return {
+    env: {
+      SUPABASE_URL: "https://example.supabase.co",
+      SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+    },
+    authorization: "Bearer abc.def.ghi",
+    request: async () => Response.json({ id, is_anonymous: false }),
+  };
+}
 function invitationFixture() {
   const invitation = { ...newContext(), invitationId: randomUUID(), intentId: randomUUID() };
   const recipient = { ...invitation, actorIdentityId: invitation.subjectIdentityId };
   const expiresAt = new Date(Date.now() + 60000);
   const proofUntil = new Date(expiresAt);
+  const deliveries: string[] = [];
   const source: InvitationSource = {
+    async stageDelivery(_client, _input, secret) {
+      deliveries.push(secret);
+    },
     async lockCurrent(_c, operation, input) {
       const proof = {
         ...input,
@@ -52,21 +66,141 @@ function invitationFixture() {
         intentCurrent: true,
         cancelled: false,
       } as const;
-      return operation === "M1-020"
+      return operation !== "M1-025" &&
+        !(operation === "M1-021" && input.actorIdentityId === input.subjectIdentityId)
         ? { ...proof, operation, role: "AT", organization: "E3", data: "S2" }
         : { ...proof, operation, role: "recipient", organization: "E0", data: "S0" };
     },
   };
-  return { invitation, recipient, source, proofUntil, expiresAt };
+  const record = (
+    c: Client,
+    op: Parameters<typeof processInvitation>[1],
+    key: typeof invitation,
+    port?: InvitationSource,
+    secret = deliveries.at(-1) ?? "",
+    decision: "accept" | "refuse" = "accept",
+  ) => processInvitation(c, op, key, auth(key.actorIdentityId), port, { decision, secret });
+  return { invitation, recipient, source, proofUntil, expiresAt, deliveries, record };
 }
 
 const recorded = { recorded: true, accessGranted: false };
 const denied = { recorded: false, accessGranted: false };
+
+it("limits invitation views and rotates a single-use mechanism only after a quota reservation", async () => {
+  const {
+    invitation: i,
+    recipient: r,
+    record,
+    source,
+    deliveries,
+    expiresAt,
+  } = invitationFixture();
+  await withClient(async (c) => {
+    await c.query("BEGIN");
+    try {
+      await registerInstitutionalIdentityInTransaction(c, i);
+      await expect(
+        record(c, "M1-020", i, {
+          ...source,
+          async stageDelivery() {
+            throw new Error("staging failed");
+          },
+        }),
+      ).rejects.toThrow("staging failed");
+      expect((await c.query(history, [i.invitationId])).rowCount).toBe(0);
+      expect(await record(c, "M1-020", i, source)).toEqual(recorded);
+      const view = {
+        invitationId: i.invitationId,
+        tenantId: i.tenantId,
+        purpose: "fixture",
+        status: "pending",
+        validUntil: expiresAt.toISOString(),
+      };
+      for (const key of [i, r])
+        expect(await record(c, "M1-021", key, source)).toEqual({ ...recorded, invitation: view });
+      expect(await processInvitation(c, "M1-021", r, auth(randomUUID()), source)).toEqual(denied);
+      expect(await record(c, "M1-021", { ...i, tenantId: "other" }, source)).toEqual(denied);
+      for (const op of ["M1-022", "M1-023"] as const)
+        expect(await record(c, op, i, source)).toEqual(denied);
+      expect(deliveries).toHaveLength(1);
+      // Disposable policy double. No operational thresholds.
+      const controlled: InvitationSource = {
+        ...source,
+        async reserveQuota() {
+          return true;
+        },
+      };
+      expect(await record(c, "M1-022", i, controlled)).toEqual(recorded);
+      expect(await record(c, "M1-021", r, source)).toEqual({ ...recorded, invitation: view });
+      expect(await record(c, "M1-025", r, source, deliveries[0])).toEqual(denied);
+      expiresAt.setTime(expiresAt.getTime() + 60000);
+      expect(await record(c, "M1-023", i, controlled)).toEqual(recorded);
+      expect(new Set(deliveries).size).toBe(3);
+      expect(await record(c, "M1-025", r, source, deliveries[1])).toEqual(denied);
+      expect(await record(c, "M1-025", r, source, deliveries[2], "refuse")).toEqual(recorded);
+      expect(await record(c, "M1-025", r, source)).toEqual(denied);
+      expect(await record(c, "M1-024", i, source)).toEqual(denied);
+      expect(await record(c, "M1-021", i, source)).toEqual({
+        ...recorded,
+        invitation: { ...view, status: "refused", validUntil: expiresAt.toISOString() },
+      });
+      const events = await c.query(
+        "SELECT * FROM gestoque_stock.institutional_invitation_events WHERE invitation_id=$1",
+        [i.invitationId],
+      );
+      for (const secret of deliveries) expect(JSON.stringify(events.rows)).not.toContain(secret);
+      expect(events.rows.every((row) => row.accepted_id === null)).toBe(true);
+    } finally {
+      await c.query("ROLLBACK");
+    }
+  });
+});
+
+it("applies the 72-hour invitation default and serializes cancellation against acceptance", async () => {
+  const { invitation: i, recipient: r, record, source } = invitationFixture();
+  const standard: InvitationSource = {
+    ...source,
+    async lockCurrent(c, op, key) {
+      const proof = await source.lockCurrent(c, op, key);
+      return proof && { ...proof, expiresAt: null };
+    },
+  };
+  await withClient(async (c) => {
+    await c.query("BEGIN");
+    await registerInstitutionalIdentityInTransaction(c, i);
+    expect(await record(c, "M1-020", i, standard)).toEqual(recorded);
+    const time = await c.query(
+      "SELECT valid_until=date_trunc('milliseconds',occurred_at)+interval '72 hours' AS correct FROM gestoque_stock.institutional_invitation_events WHERE issued_id=$1",
+      [i.invitationId],
+    );
+    expect(time.rows).toEqual([{ correct: true }]);
+    await c.query("COMMIT");
+    await c.query("BEGIN");
+    expect(await record(c, "M1-024", i, standard)).toEqual(recorded);
+    await withClient(async (other) => {
+      await other.query("BEGIN");
+      const pending = record(other, "M1-025", r, standard);
+      await c.query("COMMIT");
+      expect(await pending).toEqual(denied);
+      expect(await record(other, "M1-021", r, standard)).toMatchObject({
+        invitation: { status: "cancelled" },
+      });
+      await other.query("ROLLBACK");
+    });
+  });
+});
 const history =
   "SELECT operation,result,access_granted FROM gestoque_stock.institutional_invitation_events WHERE invitation_id=$1";
 
 it("binds invitations to the verified subject, origin, intent and deadline without activation", async () => {
-  const { invitation: i, recipient: r, source, expiresAt, proofUntil } = invitationFixture();
+  const {
+    invitation: i,
+    recipient: r,
+    source,
+    expiresAt,
+    proofUntil,
+    record,
+  } = invitationFixture();
   await withClient(async (c) => {
     await c.query("BEGIN");
     try {
@@ -111,7 +245,7 @@ it("binds invitations to the verified subject, origin, intent and deadline witho
 });
 
 it("denies cancelled, superseded and expired invitations after a concurrent lock wait", async () => {
-  const { invitation: i, recipient: r, source, expiresAt } = invitationFixture();
+  const { invitation: i, recipient: r, source, expiresAt, record } = invitationFixture();
   await withClient(async (blocker) => {
     await blocker.query("BEGIN");
     await registerInstitutionalIdentityInTransaction(blocker, i);
@@ -158,11 +292,16 @@ it("denies cancelled, superseded and expired invitations after a concurrent lock
     });
     const events = await blocker.query(history, [i.invitationId]);
     expect(events.rows.filter((e) => e.result === "denied")).toHaveLength(5);
+    await blocker.query("BEGIN");
+    expect(await record(blocker, "M1-021", i, source)).toMatchObject({
+      invitation: { status: "expired" },
+    });
+    await blocker.query("ROLLBACK");
   });
 });
 
 it("serializes competing acceptances and preserves a single immutable receipt", async () => {
-  const { invitation: i, recipient: r, source } = invitationFixture();
+  const { invitation: i, recipient: r, source, record } = invitationFixture();
   await withClient(async (c) => {
     await c.query("BEGIN");
     await registerInstitutionalIdentityInTransaction(c, i);

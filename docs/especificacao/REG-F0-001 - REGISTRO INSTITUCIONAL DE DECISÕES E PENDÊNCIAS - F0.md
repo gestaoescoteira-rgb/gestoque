@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.17<br>
-**Status:** Aprovado pelo proprietário e publicado — versão 1.17<br>
+**Versão:** 1.18<br>
+**Status:** Aprovado pelo proprietário e publicado — versão 1.18<br>
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -498,3 +498,18 @@ Em 2026-12-25, o proprietário aprovou as seguintes condições para a continuid
 7. Registrar as transições, decisões e recusas em histórico auditável.
 
 Preservam-se as competências e salvaguardas da reconciliação PEN-010 M1 v0.2, os escopos PEN-011 M1 v1.0 e os §§19–20.1. A decisão não encerra a F1.4 ou o Gate F1.
+
+## 22. F1.4 — Suspensão, inativação e reativação (M1-005 e M1-006)
+
+Em 2026-12-25, o proprietário aprovou as oito deliberações seguintes.
+
+1. **CICLO-01 — Suspensão.** Bloqueio temporário com motivo obrigatório e preservação do histórico.
+2. **CICLO-02 — Inativação.** Bloqueio por prazo indeterminado, preservando identidade e histórico.
+3. **CICLO-03 — Competência.** Exigir AT expressamente autorizado, PER-030/E3/S2, no próprio Tenant. Preservar segregação e exigências superiores.
+4. **CICLO-04 — Sessões.** Impedir imediatamente novas operações protegidas e invalidar as sessões abrangidas pela medida.
+5. **CICLO-05 — Operações pendentes.** Revalidar a elegibilidade antes da efetivação, impedindo operações incompatíveis com o novo estado e preservando o histórico.
+6. **CICLO-06 — Reativação.** Exigir decisão administrativa individual, expressa, vigente e rastreável após resolução da causa do bloqueio.
+7. **CICLO-07 — Atribuições anteriores.** Impedir restauração automática de privilégios. Exigir revalidação dos vínculos, perfis, concessões e escopos aplicáveis.
+8. **CICLO-08 — Isolamento.** Restringir a medida ao Tenant competente, sem bloquear automaticamente vínculos independentes em outros Tenants.
+
+Preservam-se as condições dos §§19–21, os Gates e a decisão sobre ativação do Break-Glass na F10.

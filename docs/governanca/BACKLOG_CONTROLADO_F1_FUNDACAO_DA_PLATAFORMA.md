@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.18<br>
+**Versão:** 2.19<br>
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -181,6 +181,8 @@ DOC-033 e DOC-034 permanecem conceituais/em validação; seus princípios orient
 **Convites institucionais — 2026-12-25.** Aplicar CONV-01 a CONV-10 do REG-F0-001 v1.16, §§20–20.1, em M1-020 a M1-025. Limitar a três reenvios por convite com intervalo mínimo de 30 minutos e uma renovação de até 72 horas, sem reiniciar a contagem. Aceite não ativa identidade nem concede vínculo.
 
 **Onboarding e ativação — 2026-12-25.** Aplicar o REG-F0-001 v1.17, §21, em M1-004. Comprovar os requisitos do onboarding, a autorização administrativa individual e a validade das evidências no primeiro acesso. Auditar decisões, recusas e transições sem atribuir privilégios automáticos.
+
+**Ciclo de acesso — 2026-12-25.** Aplicar CICLO-01 a CICLO-08 do REG-F0-001 v1.18, §22, em M1-005/M1-006. Isolar o bloqueio e a invalidação de sessões por Tenant, revalidar operações pendentes e impedir a restauração automática de privilégios.
 
 ### 5.6 IMPL-009 — Perfis
 

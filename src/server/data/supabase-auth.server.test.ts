@@ -1,3 +1,4 @@
+import { sessionFixture } from "./session.fixture";
 import { describe, expect, it, vi } from "vitest";
 import { ORDINARY_USER } from "@/domain/access/root-identity";
 import { authenticateSupabase } from "./supabase-auth.server";
@@ -6,8 +7,10 @@ const env = {
   SUPABASE_URL: "https://example.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
 };
-const token = "Bearer abc.def.ghi";
+
 const userId = "12345678-1234-1234-1234-123456789abc";
+
+const token = "Bearer " + sessionFixture(userId);
 
 describe("Supabase identity verification", () => {
   it("returns only the verified identity", async () => {
@@ -45,6 +48,15 @@ describe("Supabase identity verification", () => {
     await expect(authenticateSupabase(env, token, request)).rejects.toThrow();
   });
 
+  it("rejects sessionless and mismatched subjects even after a provider response", async () => {
+    for (const raw of [sessionFixture(userId, null), sessionFixture("other")]) {
+      await expect(
+        authenticateSupabase(env, "Bearer " + raw, async () =>
+          Response.json({ id: userId, is_anonymous: false }),
+        ),
+      ).rejects.toThrow();
+    }
+  });
   it("rejects anonymous identities", async () => {
     const request = vi
       .fn<typeof fetch>()

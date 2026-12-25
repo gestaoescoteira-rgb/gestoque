@@ -1,3 +1,4 @@
+import { sessionFixture } from "../data/session.fixture";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -30,8 +31,8 @@ const switchTenant = prefix + "-switch";
 const otherTenant = prefix + "-other";
 const inactiveTenant = prefix + "-inactive";
 const expiredTenant = prefix + "-expired";
-const actorToken = "Bearer fixture.actor.token";
-const otherToken = "Bearer fixture.other.token";
+const actorToken = "Bearer " + sessionFixture(actorId);
+const otherToken = "Bearer " + sessionFixture(otherIdentityId);
 const unknownIdentityToken = "Bearer fixture.unidentified.token";
 
 async function adminQuery(statement: string, parameters: unknown[]) {

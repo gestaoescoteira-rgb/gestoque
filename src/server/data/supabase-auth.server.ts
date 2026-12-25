@@ -13,30 +13,22 @@ export async function authenticateSupabase(
   authorization: string | null,
   request: typeof fetch = fetch,
 ): Promise<AuthenticatedIdentity> {
+  return (await authenticateSession(env, authorization, request)).identity;
+}
+
+export async function authenticateSession(
+  env: SupabaseAuthEnvironment,
+  authorization: string | null,
+  request: typeof fetch = fetch,
+) {
   let stage = "AUTH-INPUT";
   try {
     const token = authorization?.match(
       /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i,
     )?.[1];
-    const key = env.SUPABASE_PUBLISHABLE_KEY;
     if (!token) throw new Error("Authentication unavailable or invalid");
     stage = "AUTH-CONFIG";
-    if (!key?.startsWith("sb_publishable_") || !env.SUPABASE_URL) {
-      throw new Error("Authentication unavailable or invalid");
-    }
-    const url = new URL(env.SUPABASE_URL);
-    if (
-      url.protocol !== "https:" ||
-      !/^[a-z0-9]+\.supabase\.co$/.test(url.hostname) ||
-      url.username ||
-      url.password ||
-      url.port ||
-      url.pathname !== "/" ||
-      url.search ||
-      url.hash
-    ) {
-      throw new Error("Invalid authentication configuration");
-    }
+    const { key, url } = supabaseEndpoint(env);
     stage = "AUTH-FETCH";
     const response = await request(new URL("/auth/v1/user", url), {
       headers: { apikey: key, Authorization: `Bearer ${token}` },
@@ -62,13 +54,50 @@ export async function authenticateSupabase(
     ) {
       throw new Error("Authentication rejected");
     }
+    // Only inspect the same bearer after Supabase has validated it. GoTrue
+    // checks session existence on /user when a session_id is present.
+    const payload = token.split(".")[1]!;
+    const claims = JSON.parse(atob(payload.replaceAll("-", "+").replaceAll("_", "/"))) as {
+      sub?: string;
+      session_id?: string;
+    };
+    if (
+      typeof claims.session_id !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(claims.session_id) ||
+      claims.session_id === "00000000-0000-0000-0000-000000000000" ||
+      claims.sub?.toLowerCase() !== user.id.toLowerCase()
+    )
+      throw new Error("Authentication rejected");
     // PostgreSQL returns UUIDs in lowercase, including in membership and audit records.
-    return Object.freeze<AuthenticatedIdentity>({
+    const identity = Object.freeze<AuthenticatedIdentity>({
       kind: ORDINARY_USER,
       userId: user.id.toLowerCase(),
     });
+    return Object.freeze({ identity, sessionId: claims.session_id.toLowerCase() });
   } catch (error) {
     console.warn("GESTOQUE_F1 " + stage);
     throw error;
   }
+}
+
+export function supabaseEndpoint(env: SupabaseAuthEnvironment) {
+  const key = env.SUPABASE_PUBLISHABLE_KEY;
+
+  if (!key?.startsWith("sb_publishable_") || !env.SUPABASE_URL) {
+    throw new Error("Authentication unavailable or invalid");
+  }
+  const url = new URL(env.SUPABASE_URL);
+  if (
+    url.protocol !== "https:" ||
+    !/^[a-z0-9]+\.supabase\.co$/.test(url.hostname) ||
+    url.username ||
+    url.password ||
+    url.port ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash
+  ) {
+    throw new Error("Invalid authentication configuration");
+  }
+  return { key, url };
 }

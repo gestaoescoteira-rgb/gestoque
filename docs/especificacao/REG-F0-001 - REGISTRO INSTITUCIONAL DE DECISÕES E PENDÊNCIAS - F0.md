@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.18<br>
-**Status:** Aprovado pelo proprietário e publicado — versão 1.18<br>
+**Versão:** 1.19<br>
+**Status:** Aprovado pelo proprietário e publicado — versão 1.19<br>
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -513,3 +513,19 @@ Em 2026-12-25, o proprietário aprovou as oito deliberações seguintes.
 8. **CICLO-08 — Isolamento.** Restringir a medida ao Tenant competente, sem bloquear automaticamente vínculos independentes em outros Tenants.
 
 Preservam-se as condições dos §§19–21, os Gates e a decisão sobre ativação do Break-Glass na F10.
+
+## 23. F1.4 — Recuperação e gestão de credenciais (M1-026 a M1-028)
+
+Em 2026-12-25, o proprietário aprovou as decisões seguintes, condicionadas à compatibilidade técnica com o Supabase Auth.
+
+1. **CRED-01 — Provedor.** Utilizar exclusivamente Supabase Auth para recuperar e alterar credenciais.
+2. **CRED-02 — Canal.** Utilizar o endereço eletrônico verificado da identidade autenticada.
+3. **CRED-03 — Validade.** Exigir mecanismo individual de uso único com validade máxima de 30 minutos.
+4. **CRED-04 — Limites.** Admitir no máximo três solicitações por identidade por hora, com intervalo mínimo de cinco minutos e proteção adicional contra abuso por origem.
+5. **CRED-05 — Confidencialidade.** Uniformizar as respostas externas sem revelar existência do cadastro, credenciais ou segredos.
+6. **CRED-06 — Alteração voluntária.** Exigir autenticação válida e comprovação recente da identidade antes da alteração.
+7. **CRED-07 — Sessões.** Invalidar as sessões anteriores da identidade após recuperação. Após alteração voluntária, invalidar as demais sessões e exigir renovação segura da sessão atual.
+8. **CRED-08 — Preservação institucional.** Recuperar ou alterar credenciais não elimina suspensão, inativação ou restrições e não restaura vínculos, perfis, permissões ou escopos.
+9. **CRED-09 — Auditoria.** Registrar solicitações, decisões, recusas, conclusão e invalidação de sessões sem armazenar senhas ou mecanismos de recuperação.
+
+Preservar a competência do titular e os limites E0/S0 da PEN-011 M1 v1.0, a reconciliação PEN-010 M1 v0.2 e os bloqueios dos §§19–22.

@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.19<br>
+**Versão:** 2.20<br>
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -183,6 +183,8 @@ DOC-033 e DOC-034 permanecem conceituais/em validação; seus princípios orient
 **Onboarding e ativação — 2026-12-25.** Aplicar o REG-F0-001 v1.17, §21, em M1-004. Comprovar os requisitos do onboarding, a autorização administrativa individual e a validade das evidências no primeiro acesso. Auditar decisões, recusas e transições sem atribuir privilégios automáticos.
 
 **Ciclo de acesso — 2026-12-25.** Aplicar CICLO-01 a CICLO-08 do REG-F0-001 v1.18, §22, em M1-005/M1-006. Isolar o bloqueio e a invalidação de sessões por Tenant, revalidar operações pendentes e impedir a restauração automática de privilégios.
+
+**Credenciais — 2026-12-25.** Aplicar CRED-01 a CRED-09 do REG-F0-001 v1.19, §23, em M1-026 a M1-028. Verificar compatibilidade com Supabase Auth, uso único, limites, sessões e auditoria sem segredos.
 
 ### 5.6 IMPL-009 — Perfis
 

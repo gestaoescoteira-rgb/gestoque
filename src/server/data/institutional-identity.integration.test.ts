@@ -1,3 +1,4 @@
+import { sessionFixture } from "./session.fixture";
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Client, type QueryResult } from "pg";
@@ -52,7 +53,7 @@ function auth(id: string) {
       SUPABASE_URL: "https://example.supabase.co",
       SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
     },
-    authorization: "Bearer abc.def.ghi",
+    authorization: "Bearer " + sessionFixture(id),
     request: async () => Response.json({ id, is_anonymous: false }),
   };
 }

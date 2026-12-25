@@ -1,0 +1,95 @@
+import type { Client } from "pg";
+
+export interface InstitutionalIdentityRecord {
+  readonly identityId: string;
+  readonly authProvider: "supabase";
+  readonly status: "pre_registered";
+  readonly originTenantId: string;
+  readonly origin: "administrative";
+  readonly createdByIdentityId: string;
+  readonly createdAt: string;
+}
+
+export interface InstitutionalIdentityContext {
+  readonly actorIdentityId: string;
+  readonly tenantId: string;
+  readonly subjectIdentityId: string;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function parameters(context: InstitutionalIdentityContext): [string, string, string] {
+  if (
+    typeof context.actorIdentityId !== "string" ||
+    context.actorIdentityId.length !== 36 ||
+    !UUID.test(context.actorIdentityId) ||
+    typeof context.subjectIdentityId !== "string" ||
+    context.subjectIdentityId.length !== 36 ||
+    !UUID.test(context.subjectIdentityId) ||
+    typeof context.tenantId !== "string" ||
+    context.tenantId.trim() === "" ||
+    /\p{Surrogate}/u.test(context.tenantId) ||
+    context.tenantId.includes("\0")
+  ) {
+    throw new Error("Invalid institutional identity context");
+  }
+  return [
+    context.actorIdentityId.toLowerCase(),
+    context.tenantId,
+    context.subjectIdentityId.toLowerCase(),
+  ];
+}
+
+const columns = `identity_id::text AS "identityId",
+    auth_provider AS "authProvider", status, origin_tenant_id AS "originTenantId",
+    origin, created_by_identity_id::text AS "createdByIdentityId",
+    created_at::text AS "createdAt"`;
+
+async function execute(
+  client: Client,
+  operation: "register_institutional_identity" | "consult_institutional_identity",
+  context: InstitutionalIdentityContext,
+): Promise<InstitutionalIdentityRecord | null> {
+  const values = parameters(context);
+  const result = await client.query<InstitutionalIdentityRecord>(
+    `SELECT ${columns} FROM gestoque_stock.${operation}($1::uuid, $2, $3::uuid)`,
+    values,
+  );
+  if (result.rows.length === 0) return null;
+  const record = result.rows[0];
+  if (
+    result.rows.length !== 1 ||
+    !record ||
+    record.identityId !== values[2] ||
+    record.originTenantId !== values[1] ||
+    record.status !== "pre_registered" ||
+    record.authProvider !== "supabase" ||
+    record.origin !== "administrative" ||
+    (operation === "register_institutional_identity" && record.createdByIdentityId !== values[0])
+  ) {
+    throw new Error("Invalid institutional identity result");
+  }
+  return Object.freeze(record);
+}
+
+/**
+ * Internal transaction primitive for the structural M1-002 increment.
+ * Input must come from trusted verification of the actor, target Supabase
+ * subject and originating context; this adapter does not verify authority.
+ * The ordinary application role has no permission to execute it.
+ * A null result is a denial; commit the audit event before reporting it.
+ */
+export function registerInstitutionalIdentityInTransaction(
+  client: Client,
+  context: InstitutionalIdentityContext,
+): Promise<InstitutionalIdentityRecord | null> {
+  return execute(client, "register_institutional_identity", context);
+}
+
+/** Internal M1-001 primitive. Neither origin nor successful read grants access. */
+export function consultInstitutionalIdentityInTransaction(
+  client: Client,
+  context: InstitutionalIdentityContext,
+): Promise<InstitutionalIdentityRecord | null> {
+  return execute(client, "consult_institutional_identity", context);
+}

@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.14<br>
-**Status:** Aprovado pelo proprietário e publicado — versão 1.14<br>
+**Versão:** 1.15<br>
+**Status:** Aprovado pelo proprietário e publicado — versão 1.15<br>
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -460,3 +460,18 @@ Em 2026-12-25, o proprietário aprovou expressamente as cinco definições e aut
 O primeiro incremento admite persistência e consulta internas do cadastro, histórico e negação por padrão, sem cadastrar contas reais no provedor, ativar usuários, conceder vínculos, perfis, permissões ou escopos. A atribuição dos atores e o enquadramento PER-030/E3/S2 já deliberados não constituem concessão técnica de acesso; condições, escopos efetivos, alçadas e matriz definitiva continuam subordinados à PEN-002, PEN-010 e PEN-011. A implementação interna não autoriza rota pública ou credencial privilegiada de execução. Preserve-se a separação de Root, a decisão de ativação do Break-Glass na F10 (§18.11), PEN-003 e demais bloqueios vigentes. Não há homologação operacional, encerramento da F1.4 ou do Gate F1.
 
 Referências: documentos mestres 000_1 (seções 75–76), 000_2 (F1.4), 000_3 (IMPL-008) e 000_4 (Administrador do Tenant, PER-030); DOC-033 §§3, 8–12, 41 e 50; DOC-034 §§11–12, 16 e 49; DEC-F1-003; CDF1-M1-001; RECONCILIACAO-PEN-010-M1 v0.2; PEN-011 M1 v1.0; BACKLOG-F1-001 §5.5. A referência histórica à decisão de 2026-12-24 permanece inalterada.
+
+## 20. Deliberação F1.4 — convites institucionais (IMPL-008)
+
+Em 2026-12-25, o proprietário aprovou CONV-01 a CONV-08 para M1-020 a M1-025, preservando os §§18.11 e 19.
+
+1. **CONV-01 — Destinatário.** Vincular o convite à identidade institucional verificável. O e-mail é canal de contato. Preservar a identidade única.
+2. **CONV-02 — Vigência.** Validade padrão de 72 horas, expiração automática e utilização única.
+3. **CONV-03 — Estados.** Pendente, aceito, recusado, expirado e cancelado. O aceite permanece separado da ativação.
+4. **CONV-04 — Consulta.** AT com autorização efetiva consulta convites do próprio Tenant. O destinatário consulta exclusivamente o próprio convite. Não expor segredos.
+5. **CONV-05 — Reenvio e renovação.** Reenvio mantém o vencimento original e invalida o mecanismo anterior. Renovação exige nova validação institucional e registro rastreável.
+6. **CONV-06 — Cancelamento.** Admitir cancelamento de convite pendente. Após aceite, aplicar o fluxo próprio de gestão de acesso.
+7. **CONV-07 — Alteração da intenção.** Alterações de perfil, autorização ou escopo invalidam a intenção anterior e exigem nova manifestação do destinatário.
+8. **CONV-08 — Confirmação e entrega.** Usar Supabase Auth para confirmar a identidade e mecanismo individual de aceite de uso único, sem credenciais compartilhadas ou concessões automáticas.
+
+Submeter os limites quantitativos de reenvio e renovação ao proprietário antes da disponibilização operacional dessas funções. Permanecem a segregação de competências, as exigências de autorização, escopo, histórico e auditoria, e os bloqueios dos Gates. Nenhum convite cria automaticamente vínculo, perfil, permissão ou escopo.

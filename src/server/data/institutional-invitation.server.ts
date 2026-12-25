@@ -6,7 +6,7 @@ import {
   type InstitutionalIdentityContext,
 } from "./institutional-identity.server";
 
-interface Invitation extends InstitutionalIdentityContext {
+export interface Invitation extends InstitutionalIdentityContext {
   readonly invitationId: string;
   // Immutable, independently verified reference to proposed profile, permissions and scopes.
   readonly intentId: string;

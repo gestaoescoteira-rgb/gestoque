@@ -2,6 +2,11 @@ import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Client } from "pg";
 import {
+  associateInvitedIdentityInTransaction as associate,
+  checkInvitedOnboardingInTransaction as onboarding,
+  type AssociationSource,
+} from "./invited-membership.server";
+import {
   recordInvitationInTransaction as processInvitation,
   type InvitationSource,
 } from "./institutional-invitation.server";
@@ -85,6 +90,138 @@ function invitationFixture() {
 
 const recorded = { recorded: true, accessGranted: false };
 const denied = { recorded: false, accessGranted: false };
+
+it("requires an independent PER-031 decision after acceptance and keeps onboarding inactive", async () => {
+  const { invitation: i, recipient: r, source, record } = invitationFixture();
+  await withClient(async (c) => {
+    await c.query("BEGIN");
+    try {
+      await registerInstitutionalIdentityInTransaction(c, i);
+      const {
+        rows: [grant],
+      } = await c.query(
+        `WITH admin AS (
+ INSERT INTO gestoque_stock.tenant_memberships (identity_id,tenant_id,status,granted_by_identity_id)
+ VALUES ($1,$2,'active',$3) RETURNING id), profile AS (
+ INSERT INTO gestoque_stock.membership_profiles(membership_id,profile_code,granted_by_identity_id)
+ SELECT id,'administrador_tenant',$3 FROM admin RETURNING id)
+ INSERT INTO gestoque_stock.operation_grants (membership_profile_id,operation_code,organizational_scope,data_scope,granted_by_identity_id)
+ SELECT id,'PER-031','E3','S2',$3 FROM profile RETURNING id`,
+        [i.actorIdentityId, i.tenantId, randomUUID()],
+      );
+      const decision: AssociationSource = {
+        async lockDecision() {
+          return {
+            action: "M1-008",
+            subjectId: i.subjectIdentityId,
+            invitationId: i.invitationId,
+            intentId: i.intentId,
+            proofId: randomUUID(),
+            grantId: grant.id,
+            proofUntil: new Date(Date.now() + 60000),
+            status: "inactive",
+            validFrom: null,
+            validUntil: null,
+            principalAdministrator: false,
+            tenantExists: true,
+            intentCurrent: true,
+            operation: "PER-031",
+            actorIdentityId: i.actorIdentityId,
+            tenantId: i.tenantId,
+            resourceTenantId: i.tenantId,
+            profiles: ["administrador_tenant"],
+            permissionGranted: true,
+            organizationalScope: "E3",
+            dataScope: "S2",
+            organizationalScopeVerified: true,
+            dataScopeVerified: true,
+            stateVerified: true,
+            authorityVerified: true,
+            segregationVerified: true,
+            auditReady: true,
+            incompatibleIdentityIds: [],
+          };
+        },
+      };
+      const admin = auth(i.actorIdentityId),
+        user = auth(i.subjectIdentityId);
+      expect(await record(c, "M1-020", i, source)).toEqual(recorded);
+      expect(await associate(c, i, admin, decision)).toEqual(denied);
+      expect(await record(c, "M1-025", r, source)).toEqual(recorded);
+      expect(await associate(c, i, admin)).toEqual(denied);
+      expect(await associate(c, { ...i, tenantId: "foreign" }, admin, decision)).toEqual(denied);
+      expect(await associate(c, i, user, decision)).toEqual(denied);
+      expect(await onboarding(c, r, user)).toEqual(denied);
+      await c.query("SAVEPOINT revoke_grant");
+      await c.query(
+        "UPDATE gestoque_stock.operation_grants SET revoked_at=clock_timestamp() WHERE id=$1",
+        [grant.id],
+      );
+      expect(await associate(c, i, admin, decision)).toEqual(denied);
+      await c.query("ROLLBACK TO SAVEPOINT revoke_grant");
+      await withClient(async (blocker) => {
+        await blocker.query("BEGIN");
+        await blocker.query(
+          `INSERT INTO gestoque_stock.tenant_memberships
+          (identity_id,tenant_id,status,granted_by_identity_id)
+          VALUES($1,$2,'inactive',$3)`,
+          [i.subjectIdentityId, i.tenantId, i.actorIdentityId],
+        );
+        const {
+          rows: [session],
+        } = await c.query(
+          "SELECT pg_backend_pid() AS pid, clock_timestamp()+interval '1 second' AS deadline",
+        );
+        const pending = associate(c, i, admin, {
+          async lockDecision(client, target) {
+            const proof = await decision.lockDecision(client, target);
+            return proof && { ...proof, proofUntil: session.deadline };
+          },
+        });
+        for (;;) {
+          const {
+            rows: [state],
+          } = await blocker.query(
+            "SELECT pg_backend_pid()=ANY(pg_blocking_pids($1)) AS waiting,clock_timestamp()<$2 AS current",
+            [session.pid, session.deadline],
+          );
+          expect(state.current).toBe(true);
+          if (state.waiting) break;
+          await blocker.query("SELECT pg_sleep(0.01)");
+        }
+        await blocker.query("SELECT pg_sleep_until($1)", [session.deadline]);
+        await blocker.query("ROLLBACK");
+        expect(await pending).toEqual(denied);
+      });
+      expect(await associate(c, i, admin, decision)).toEqual(recorded);
+      expect(await associate(c, i, admin, decision)).toEqual(denied);
+      expect(await onboarding(c, r, admin)).toEqual(denied);
+      expect(await onboarding(c, r, user)).toEqual(recorded);
+      const links = await c.query(
+        `SELECT m.status,p.id AS profile FROM gestoque_stock.tenant_memberships m LEFT JOIN gestoque_stock.membership_profiles p ON p.membership_id=m.id WHERE m.identity_id=$1`,
+        [i.subjectIdentityId],
+      );
+      expect(links.rows).toEqual([{ status: "inactive", profile: null }]);
+      expect(
+        (
+          await c.query(
+            "SELECT FROM gestoque_stock.invited_membership_events WHERE invitation_id=$1 AND result='success' AND NOT access_granted",
+            [i.invitationId],
+          )
+        ).rowCount,
+      ).toBe(2);
+    } finally {
+      await c.query("ROLLBACK");
+    }
+    expect(
+      (
+        await c.query("SELECT FROM gestoque_stock.tenant_memberships WHERE identity_id=$1", [
+          i.subjectIdentityId,
+        ])
+      ).rowCount,
+    ).toBe(0);
+  });
+});
 
 it("limits invitation views and rotates a single-use mechanism only after a quota reservation", async () => {
   const {

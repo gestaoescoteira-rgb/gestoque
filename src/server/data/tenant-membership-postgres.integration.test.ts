@@ -79,6 +79,35 @@ describe("Tenant membership PostgreSQL integration", () => {
     }
   });
 
+  it("hides expired memberships from direct application reads inside an open transaction", async () => {
+    const client = new Client({ connectionString: appUrl });
+    await client.connect();
+    const tenant = randomUUID();
+    try {
+      await client.query("BEGIN READ ONLY");
+      await client.query(
+        "SELECT set_config('gestoque.identity_id', $1, true), set_config('gestoque.tenant_id', $2, true)",
+        [identityA, tenant],
+      );
+      await execute(
+        `INSERT INTO gestoque_stock.tenant_memberships
+         (identity_id, tenant_id, status, granted_by_identity_id)
+         VALUES ($1, $2, 'active', $3)`,
+        [identityA, tenant, grantor],
+      );
+      const read = () => client.query("SELECT id FROM gestoque_stock.tenant_memberships");
+      expect((await read()).rowCount).toBe(1);
+      // Another connection ends the validity window after this transaction began.
+      await execute(
+        "UPDATE gestoque_stock.tenant_memberships SET valid_until = clock_timestamp() WHERE tenant_id = $1",
+        [tenant],
+      );
+      expect((await read()).rowCount).toBe(0);
+    } finally {
+      await client.end();
+    }
+  });
+
   it("isolates active Tenants and clears context after commit", async () => {
     const client = new Client({ connectionString: appUrl });
     await client.connect();

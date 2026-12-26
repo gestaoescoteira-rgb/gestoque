@@ -1,6 +1,6 @@
 import { requireOrdinaryUser, type RootIdentity } from "@/domain/access/root-identity";
 import {
-  authenticateSupabase,
+  authenticateSession,
   type AuthenticatedIdentity,
   type SupabaseAuthEnvironment,
 } from "../data/supabase-auth.server";
@@ -58,15 +58,16 @@ export async function resolveAuthenticatedTenantContext(
   authorization: string | null,
   requestedTenantId: string,
 ): Promise<TenantActingContext> {
-  const authenticated = await authenticateSupabase(env, authorization).catch((error: unknown) => {
+  const authenticated = await authenticateSession(env, authorization).catch((error: unknown) => {
     console.warn("GESTOQUE_F1 AUTH-01");
     throw error;
   });
-  const identity = requireOrdinaryUser(authenticated);
+  const identity = requireOrdinaryUser(authenticated.identity);
   const membership = await establishAuditedTenantMembership(
     env,
     identity.userId,
     requestedTenantId,
+    authenticated.sessionId,
   );
 
   const context = Object.freeze<TenantActingContext>({

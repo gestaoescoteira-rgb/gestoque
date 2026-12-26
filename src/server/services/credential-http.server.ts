@@ -1,6 +1,7 @@
 ﻿import { isIP } from "node:net";
 import {
   changeCredentials,
+  loginSession,
   endCredentialSession,
   renewCredentialSession,
   requestRecovery,
@@ -85,6 +86,11 @@ export async function handleCredentialRequest(request: Request, bindings: unknow
     const email = String(data["email"] ?? ""),
       captcha = String(data["captcha"] ?? "");
     switch (data["action"]) {
+      case "login": {
+        if (!exact("email", "password", "captcha")) return reject(400);
+        const session = await loginSession(s, email, String(data["password"]), captcha);
+        return session ? Response.json(session, { headers }) : reject();
+      }
       case "recover": {
         if (!exact("email", "captcha")) return reject(400);
         const context = ctx as { waitUntil?: (task: Promise<unknown>) => void };

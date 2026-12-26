@@ -10,7 +10,7 @@ import {
   recordInvitedActivationInTransaction,
 } from "./invited-membership.server";
 import { changeIdentityLifecycleInTransaction } from "./identity-lifecycle.server";
-import { authenticateSupabase } from "./supabase-auth.server";
+import { authenticateSession } from "./supabase-auth.server";
 import { withPostgresTransaction } from "./postgres-transaction.server";
 import type { PostgresEnvironment } from "./postgres.server";
 
@@ -221,18 +221,33 @@ export async function executeIdentityCommand(
   command: Command,
   channel?: DeliveryBinding,
 ) {
-  const actor = await authenticateSupabase(auth.env, auth.authorization, auth.request);
+  const { identity: actor, sessionId } = await authenticateSession(
+    auth.env,
+    auth.authorization,
+    auth.request,
+  );
   const queue: Delivery[] = [];
   const result = await withPostgresTransaction(db, async (c) => {
     await c.query("SET TRANSACTION ISOLATION LEVEL READ COMMITTED");
+    if (command.action === "M1-009") {
+      const link = await c.query("SELECT gestoque_stock.activate_invited_link($1,$2,$3) AS ok", [
+        actor.userId,
+        command.reference,
+        sessionId,
+      ]);
+      return { recorded: link.rows[0].ok === true, accessGranted: false };
+    }
     const opened = await c.query<{ act: Act | null }>(
       "SELECT gestoque_stock.begin_identity_action($1,$2) AS act",
       [actor.userId, command.reference],
     );
     const a = opened.rows[0]?.act;
     if (!a) return { recorded: false, accessGranted: false };
+    const current = await c.query("SELECT gestoque_stock.identity_session_current($1) AS ok", [
+      sessionId,
+    ]);
     const outcome =
-      a.action === command.action
+      current.rows[0].ok === true && a.action === command.action
         ? await apply(
             c,
             a,

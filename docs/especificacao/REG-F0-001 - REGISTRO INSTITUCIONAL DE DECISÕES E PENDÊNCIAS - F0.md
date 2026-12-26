@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.19<br>
-**Status:** Aprovado pelo proprietário e publicado — versão 1.19<br>
+**Versão:** 1.20<br>
+**Status:** Aprovado pelo proprietário e publicado — versão 1.20<br>
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -529,3 +529,16 @@ Em 2026-12-25, o proprietário aprovou as decisões seguintes, condicionadas à 
 9. **CRED-09 — Auditoria.** Registrar solicitações, decisões, recusas, conclusão e invalidação de sessões sem armazenar senhas ou mecanismos de recuperação.
 
 Preservar a competência do titular e os limites E0/S0 da PEN-011 M1 v1.0, a reconciliação PEN-010 M1 v0.2 e os bloqueios dos §§19–22.
+
+## 24. F1.4 — Ativação e revalidação institucional do vínculo (M1-009)
+
+Em 2026-12-25, o proprietário aprovou as seis deliberações seguintes.
+
+1. **VINC-01.** Permitir a passagem do vínculo inativo para ativo mediante decisão administrativa individual, expressa e vigente.
+2. **VINC-02.** Exigir onboarding comprovado, identidade ativa e vínculo válido no próprio Tenant.
+3. **VINC-03.** Exigir AT efetivamente autorizado mediante PER-031/E3/S2, preservando segregação e exigências superiores.
+4. **VINC-04.** Permitir revalidação do vínculo após reativação da identidade, sem restaurar automaticamente perfis, permissões ou escopos.
+5. **VINC-05.** Preservar identidade, Tenant e histórico. Registrar situação anterior, situação posterior, responsável, motivo e evidências.
+6. **VINC-06.** Impedir ativação diante de suspensão, inativação, revogação, expiração ou evidência incompatível.
+
+Preservam-se os §§19–23, a separação de competências, a dupla autorização aplicável e os critérios dos Gates. A decisão de ativação do Break-Glass permanece reservada à F10.

@@ -6,12 +6,12 @@ import {
 } from "./authenticated-tenant-context-service";
 
 const mocks = vi.hoisted(() => ({
-  authenticateSupabase: vi.fn(),
+  authenticateSession: vi.fn(),
   establishAuditedTenantMembership: vi.fn(),
 }));
 
 vi.mock("../data/supabase-auth.server", () => ({
-  authenticateSupabase: mocks.authenticateSupabase,
+  authenticateSession: mocks.authenticateSession,
 }));
 vi.mock("../data/tenant-membership-postgres.server", () => ({
   establishAuditedTenantMembership: mocks.establishAuditedTenantMembership,
@@ -31,7 +31,7 @@ const membership = {
 };
 
 beforeEach(() => {
-  mocks.authenticateSupabase.mockReset();
+  mocks.authenticateSession.mockReset();
   mocks.establishAuditedTenantMembership.mockReset();
 });
 
@@ -43,7 +43,7 @@ describe("authenticated Tenant context", () => {
     ["serialized user", JSON.parse(JSON.stringify(identity))],
     ["client discriminator", { kind: "ordinary-user", userId: identity.userId }],
   ])("rejects a %s before membership resolution and audit", async (_, candidate) => {
-    mocks.authenticateSupabase.mockResolvedValue(candidate);
+    mocks.authenticateSession.mockResolvedValue({ identity: candidate, sessionId: "session" });
     await expect(
       resolveAuthenticatedTenantContext({}, "Bearer valid.token.value", membership.tenantId),
     ).rejects.toThrow("Ordinary user identity required");
@@ -51,7 +51,7 @@ describe("authenticated Tenant context", () => {
   });
 
   it("resolves the requested Tenant only after Supabase authenticates the identity", async () => {
-    mocks.authenticateSupabase.mockResolvedValue(identity);
+    mocks.authenticateSession.mockResolvedValue({ identity, sessionId: "session" });
     mocks.establishAuditedTenantMembership.mockResolvedValue(membership);
 
     await expect(
@@ -69,6 +69,7 @@ describe("authenticated Tenant context", () => {
       expect.any(Object),
       identity.userId,
       "tenant-001",
+      "session",
     );
   });
 
@@ -77,7 +78,7 @@ describe("authenticated Tenant context", () => {
     expect(() => requireTenantContext({ kind: "root-global", identity: root }, tenant)).toThrow(
       "Authenticated Tenant context required",
     );
-    mocks.authenticateSupabase.mockResolvedValue(identity);
+    mocks.authenticateSession.mockResolvedValue({ identity, sessionId: "session" });
     mocks.establishAuditedTenantMembership.mockResolvedValue(membership);
     const context = await resolveAuthenticatedTenantContext({}, "Bearer valid.token.value", tenant);
     expect(() => requireTenantContext(JSON.parse(JSON.stringify(context)), tenant)).toThrow(
@@ -88,7 +89,7 @@ describe("authenticated Tenant context", () => {
   it.each([{ identityId: membership.grantedByIdentityId }, { tenantId: "tenant-002" }])(
     "rejects membership inconsistent with the authenticated actor or selection %o",
     async (change) => {
-      mocks.authenticateSupabase.mockResolvedValue(identity);
+      mocks.authenticateSession.mockResolvedValue({ identity, sessionId: "session" });
       mocks.establishAuditedTenantMembership.mockResolvedValue({ ...membership, ...change });
       await expect(
         resolveAuthenticatedTenantContext({}, "Bearer valid.token.value", membership.tenantId),
@@ -97,7 +98,7 @@ describe("authenticated Tenant context", () => {
   );
 
   it("does not query Tenant membership when Supabase rejects the identity", async () => {
-    mocks.authenticateSupabase.mockRejectedValue(new Error("Authentication rejected"));
+    mocks.authenticateSession.mockRejectedValue(new Error("Authentication rejected"));
 
     await expect(
       resolveAuthenticatedTenantContext({}, "Bearer invalid.token.value", "tenant-001"),
@@ -107,7 +108,7 @@ describe("authenticated Tenant context", () => {
   });
 
   it("does not establish context when no active membership exists", async () => {
-    mocks.authenticateSupabase.mockResolvedValue(identity);
+    mocks.authenticateSession.mockResolvedValue({ identity, sessionId: "session" });
     mocks.establishAuditedTenantMembership.mockRejectedValue(
       new Error("No unique active Tenant membership exists for this identity"),
     );

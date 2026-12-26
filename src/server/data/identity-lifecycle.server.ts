@@ -151,7 +151,8 @@ export async function changeIdentityLifecycleInTransaction(
  FROM event e WHERE p.membership_id=e.membership_id AND p.revoked_at IS NULL
  )
  UPDATE gestoque_stock.tenant_memberships m SET status='inactive',identity_measure=$13,
- sessions_invalidated_at=e.occurred_at,updated_at=e.occurred_at
+ sessions_invalidated_at=CASE WHEN $4='reactivate' THEN m.sessions_invalidated_at ELSE e.occurred_at END,
+ updated_at=e.occurred_at
  FROM event e WHERE m.id=e.membership_id`,
     [
       ...values,

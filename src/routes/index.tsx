@@ -1,10 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { DemoWorkspace } from "@/components/demo-workspace";
+import { AccessPanel } from "@/components/access-panel";
 import { getDefaultDemoTenantFn, listDemoTenantsFn } from "@/domain/tenant/tenant.functions";
 
 export const Route = createFileRoute("/")({
-  loader: async () => {
+  validateSearch: (query: Record<string, unknown>): { acesso?: "institucional" } =>
+    query["acesso"] === "institucional" ? { acesso: "institucional" } : {},
+  loaderDeps: ({ search }) => ({ access: search.acesso === "institucional" }),
+  loader: async ({ deps }) => {
+    if (deps.access) return null;
     const [defaultTenant, tenants] = await Promise.all([
       getDefaultDemoTenantFn(),
       listDemoTenantsFn(),
@@ -32,6 +37,8 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { defaultTenant, tenants } = Route.useLoaderData();
+  const demo = Route.useLoaderData();
+  if (!demo) return <AccessPanel />;
+  const { defaultTenant, tenants } = demo;
   return <DemoWorkspace defaultTenant={defaultTenant} tenants={tenants} />;
 }

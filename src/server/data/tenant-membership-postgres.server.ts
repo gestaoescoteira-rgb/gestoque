@@ -93,6 +93,7 @@ export async function establishAuditedTenantMembership(
   env: PostgresEnvironment,
   identityId: string,
   tenantId: string,
+  sessionId?: string,
 ): Promise<TenantMembershipRecord> {
   if (!validMembershipKey(identityId, tenantId)) {
     throw new Error("Tenant membership context is invalid");
@@ -106,8 +107,8 @@ export async function establishAuditedTenantMembership(
     async (client) => {
       const result = await client.query<TenantMembershipRecord>(
         `SELECT ${membershipColumns}
-       FROM gestoque_stock.establish_authenticated_tenant_context($1::uuid, $2)`,
-        [identityId, tenantId],
+       FROM gestoque_stock.establish_authenticated_tenant_context($1::uuid, $2${sessionId ? ", $3::uuid" : ""})`,
+        sessionId ? [identityId, tenantId, sessionId] : [identityId, tenantId],
       );
       // Commit the denial event before propagating the rejection to HTTP.
       if (result.rows.length === 0) return null;

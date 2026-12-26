@@ -40,6 +40,42 @@ async function call(s: CredentialServices, path: string, body?: object, bearer?:
   if (!response.ok) throw new Error("Credential operation unavailable");
   return response;
 }
+export async function loginSession(
+  s: CredentialServices,
+  email: string,
+  password: string,
+  captcha: string,
+): Promise<Session | null> {
+  const record = (id: string | null) =>
+    withPostgresTransaction(s.env, (c) =>
+      c.query("SELECT gestoque_stock.audit_session_login($1)", [id]),
+    );
+  let bearer: string | undefined;
+  try {
+    if (!captcha || !email || !password || !(await s.allowOrigin())) throw new Error();
+    const response = await call(s, "token?grant_type=password", {
+      email,
+      password,
+      gotrue_meta_security: { captcha_token: captcha },
+    });
+    const data: Partial<Session> = await response.json();
+    if (
+      typeof data.access_token !== "string" ||
+      typeof data.refresh_token !== "string" ||
+      !data.refresh_token
+    )
+      throw new Error();
+    bearer = "Bearer " + data.access_token;
+    const { identity } = await authenticateSession(s.env, bearer, s.request);
+    await record(identity.userId);
+    return { access_token: data.access_token, refresh_token: data.refresh_token };
+  } catch {
+    if (bearer) await call(s, "logout?scope=local", undefined, bearer).catch(() => undefined);
+    await record(null);
+    return null;
+  }
+}
+
 async function audit(
   s: CredentialServices,
   id: string | null,

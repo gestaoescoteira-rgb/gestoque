@@ -61,6 +61,15 @@ export function DemoWorkspace({ defaultTenant, tenants }: DemoWorkspaceProps) {
           className="border-t border-sidebar-foreground/15 px-3 py-2.5 sm:px-5 lg:mx-4 lg:px-0 lg:py-5"
         >
           <ul className="flex flex-wrap gap-1 lg:flex-col">
+            <li>
+              <a
+                href="/?acesso=institucional"
+                className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold hover:bg-sidebar-accent"
+              >
+                <UserRound className="size-4" aria-hidden="true" />
+                Acesso institucional
+              </a>
+            </li>
             {navigation.map(({ href, label, icon: Icon }) => (
               <li key={href}>
                 <a

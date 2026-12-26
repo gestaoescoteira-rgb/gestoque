@@ -43,7 +43,7 @@ jobs:
           PGPORT: "5432"
           PGCONNECT_TIMEOUT: "8"
           PGSSLMODE: verify-full
-          PGSSLROOTCERT: /etc/ssl/certs/ca-certificates.crt
+          MONITOR_CA: ${{ secrets.MONITOR_PGSSLROOTCERT }}
           PGGSSENCMODE: disable
         run: |
           set -euo pipefail
@@ -53,15 +53,28 @@ jobs:
             exit 1
           }
           command -v psql >/dev/null || fail "Cliente PostgreSQL indisponível."
-          [[ -s "$PGSSLROOTCERT" ]] || fail "Cadeia de confiança TLS indisponível."
           [[ "$PGHOST" =~ ^[a-z0-9-]+\.pooler\.supabase\.com$ &&
              "$PGUSER" =~ ^gestoque_monitor_${TARGET}\.[a-z0-9]{20}$ &&
              -n "$PGPASSWORD" ]] || fail "Confira os secrets deste ambiente."
 
           # Keep diagnostics private. Only fixed categories may reach the log.
           export LC_ALL=C
-          err=$(mktemp)
-          trap 'rm -f "$err"' EXIT
+          umask 077
+          private=$(mktemp -d)
+          trap 'rm -rf -- "$private"' EXIT
+          trap 'exit 1' HUP INT TERM
+          export PGSSLROOTCERT="$private/root.crt"
+          err="$private/error"
+          # Pin the single CA downloaded from both project dashboards.
+          expected=807025ad50d4ed219d2c9c7d299c004f824eb00cf7f65afef607d07b72e6cafa
+          printf '%s\n' "$MONITOR_CA" | openssl x509 -inform PEM -outform PEM \
+            -out "$PGSSLROOTCERT" 2>/dev/null || fail "CA ausente ou formato PEM inválido."
+          unset MONITOR_CA
+          digest=$(openssl x509 -in "$PGSSLROOTCERT" -outform DER 2>/dev/null | sha256sum) ||
+            fail "Não foi possível verificar a CA."
+          [[ "${digest%% *}" == "$expected" ]] || fail "CA diferente da esperada."
+          openssl verify -check_ss_sig -CAfile "$PGSSLROOTCERT" "$PGSSLROOTCERT" \
+            >/dev/null 2>&1 || fail "Assinatura ou vigência da CA inválida."
           for attempt in 1 2; do
             if result=$(timeout 20s psql -X -w -qAt -v ON_ERROR_STOP=1 \
               -c 'SELECT 1 AS ready;' 2>"$err"); then

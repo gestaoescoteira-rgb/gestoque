@@ -58,15 +58,34 @@ jobs:
              "$PGUSER" =~ ^gestoque_monitor_${TARGET}\.[a-z0-9]{20}$ &&
              -n "$PGPASSWORD" ]] || fail "Confira os secrets deste ambiente."
 
-          # Suppress libpq diagnostics: they can contain host, project and role.
+          # Keep diagnostics private. Only fixed categories may reach the log.
+          export LC_ALL=C
+          err=$(mktemp)
+          trap 'rm -f "$err"' EXIT
           for attempt in 1 2; do
             if result=$(timeout 20s psql -X -w -qAt -v ON_ERROR_STOP=1 \
-              -c 'BEGIN READ ONLY; SELECT 1 AS ready; ROLLBACK;' 2>/dev/null) &&
-              [[ "$result" == 1 ]]; then
-              echo "Supabase ($TARGET) — conexão confirmada."
-              echo "✅ Supabase ($TARGET) — conexão confirmada." >> "$GITHUB_STEP_SUMMARY"
-              exit 0
+              -c 'SELECT 1 AS ready;' 2>"$err"); then
+              if [[ "$result" == 1 ]]; then
+                echo "Supabase ($TARGET) — conexão confirmada."
+                echo "✅ Supabase ($TARGET) — conexão confirmada." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              reason="consulta SQL (resultado inesperado)"
+            else
+              status=$?
+              detail=$(<"$err")
+              case "$status:${detail,,}" in
+                124:*|*"timeout expired"*|*"timed out"*) reason="tempo limite" ;;
+                *"could not translate host"*|*"name resolution"*|*"getaddrinfo"*) reason="DNS" ;;
+                *"certificate verify failed"*|*"certificate verification failed"*) reason="TLS (cadeia de confiança)" ;;
+                *certificate*|*"ssl error"*|*"ssl connection"*|*"tls handshake"*) reason="TLS ou certificado" ;;
+                *"tenant or user not found"*|*"tenant not found"*|*supavisor*|*"pooler error"*) reason="pooler ou identificação do projeto" ;;
+                *"authentication failed"*|*"password"*|*"sasl"*|*"no pg_hba.conf"*) reason="autenticação PostgreSQL" ;;
+                *"connection refused"*|*"unreachable"*|*"no route"*|*"connection reset"*) reason="rede ou porta" ;;
+                1:*error*|3:*) reason="consulta SQL" ;;
+                *) reason="falha não classificada" ;;
+              esac
             fi
             if [[ "$attempt" == 1 ]]; then sleep 5; fi
           done
-          fail "Conexão não confirmada após duas tentativas. Verifique disponibilidade, rede, TLS e autenticação."
+          fail "Duas tentativas sem confirmação. Categoria — $reason."

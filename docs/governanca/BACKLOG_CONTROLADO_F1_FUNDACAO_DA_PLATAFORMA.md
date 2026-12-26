@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.23<br>
+**Versão:** 2.24<br>
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -232,6 +232,10 @@ O encerramento do desenvolvimento nesse recorte não comprova a configuração d
 4. E0–E4 e S0–S4 não são tratados como escalas equivalentes.
 
 **F1.5 — v2.23.** Aplicar PERF-01 a PERF-04 do REG-F0-001 v1.21, §25, a M1-012–019. As competências são específicas e a dupla autorização incide nos casos deliberados. Permanecem abertos os recortes pendentes de PEN-002, PEN-010 e PEN-011.
+
+**Consolidação F1.5 — v2.24.** IMPL-009 preserva o catálogo ordinário e o histórico de atribuições. IMPL-010 e IMPL-011 integram M1-012 a M1-019 mediante instrumentos independentes (migration 052). Na leitura de perfis e concessões, exigir coerência entre identidade, vínculo e Tenant. Para PER-030 e PER-031, a avaliação interna e a leitura da concessão exigem AT no próprio Tenant e E3/S2, sem presumir autorização de execução. Não estender esses pares a outras operações. A matriz de M1 não implementa por si só transições de negócio ausentes.
+
+A homologação requer configuração dos publicadores e atos reais. A liberação ampla depende das decisões residuais de dupla autorização, da matriz definitiva e dos pares por operação. A Etapa 02 permanece aberta. IMPL-012 pode prosseguir no núcleo existente, preservando PEN-003 e os Gates.
 
 ### 5.9 IMPL-012 — Auditoria
 

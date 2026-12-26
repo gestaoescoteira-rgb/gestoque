@@ -40,6 +40,27 @@ describe("operation policy evaluation", () => {
     expect(evaluateOperationPolicy(undefined, evidence)).toBe(false);
   });
 
+  it("rejects matching evidence outside the M1 administrative matrix", () => {
+    for (const operation of ["PER-030", "PER-031"]) {
+      const admin = {
+        ...policy,
+        operation,
+        profile: "administrador_tenant" as const,
+        organizationalScope: "E3",
+      };
+      const check = (candidate: OperationPolicy) =>
+        evaluateOperationPolicy(candidate, {
+          ...evidence,
+          ...candidate,
+          profiles: [candidate.profile],
+        });
+      expect(check(admin)).toBe(true);
+      expect(check({ ...admin, organizationalScope: "E4" })).toBe(false);
+      expect(check({ ...admin, dataScope: "S3" })).toBe(false);
+      expect(check({ ...admin, profile: "administracao_grupo" })).toBe(false);
+    }
+  });
+
   const failures: Partial<VerifiedOperationEvidence>[] = [
     { operation: "PER-030" },
     { resourceTenantId: "tenant-b" },

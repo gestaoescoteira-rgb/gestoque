@@ -72,6 +72,13 @@ describe("Membership profile PostgreSQL integration", () => {
     expect(
       await listMembershipProfiles(env, {
         identity: actor,
+        membership: { ...membership, identityId: randomUUID() },
+        tenantId: tenants[0]!,
+      }),
+    ).toEqual([]);
+    expect(
+      await listMembershipProfiles(env, {
+        identity: actor,
         membership,
         tenantId: tenants[1]!,
       }),

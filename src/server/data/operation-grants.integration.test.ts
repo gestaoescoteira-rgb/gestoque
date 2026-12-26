@@ -77,6 +77,34 @@ describe("Explicit operation grants in PostgreSQL", () => {
     );
   });
 
+  it("rejects an exact stored grant outside the M1 matrix and inconsistent membership context", async () => {
+    const membership = await findActiveTenantMembership(env, identity, tenantId);
+    const context = { identity: actor, membership, tenantId };
+    const invalid = randomUUID();
+    await query(
+      `INSERT INTO gestoque_stock.operation_grants
+      (id,membership_profile_id,operation_code,organizational_scope,data_scope,granted_by_identity_id)
+      VALUES ($1,$2,'PER-031','E2','S1',$3)`,
+      [invalid, profileId, identity],
+    );
+    try {
+      expect
+        .soft(await hasCurrentOperationGrant(env, context, { ...policy, operation: "PER-031" }))
+        .toBe(false);
+      expect
+        .soft(
+          await hasCurrentOperationGrant(
+            env,
+            { ...context, membership: { ...membership, tenantId: "other" } },
+            policy,
+          ),
+        )
+        .toBe(false);
+    } finally {
+      await query("DELETE FROM gestoque_stock.operation_grants WHERE id=$1", [invalid]);
+    }
+  });
+
   it("never combines E and S from different grants of the same profile", async () => {
     const membership = await findActiveTenantMembership(env, identity, tenantId);
     const context = { identity: actor, membership, tenantId };

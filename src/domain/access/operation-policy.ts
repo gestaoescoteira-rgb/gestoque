@@ -7,6 +7,17 @@ export interface OperationPolicy {
   readonly dataScope: string;
 }
 
+/** Restrict the M1 grants shared by the identity and membership flows.
+ * This guard never proves that a grant exists or authorizes an operation. */
+export function matchesAdministrativeScope(policy: OperationPolicy): boolean {
+  if (policy.operation !== "PER-030" && policy.operation !== "PER-031") return true;
+  return (
+    policy.profile === "administrador_tenant" &&
+    policy.organizationalScope === "E3" &&
+    policy.dataScope === "S2"
+  );
+}
+
 export interface VerifiedOperationEvidence {
   readonly operation: string;
   readonly actorIdentityId: string;
@@ -36,6 +47,7 @@ export function evaluateOperationPolicy(
 ): boolean {
   return (
     policy !== undefined &&
+    matchesAdministrativeScope(policy) &&
     policy.operation === evidence.operation &&
     evidence.actorIdentityId.trim() !== "" &&
     evidence.tenantId.trim() !== "" &&

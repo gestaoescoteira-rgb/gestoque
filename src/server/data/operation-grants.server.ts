@@ -1,6 +1,9 @@
 import type { Client } from "pg";
-import type { OperationPolicy } from "@/domain/access/operation-policy";
-import type { AuthenticatedTenantContext } from "../services/authenticated-tenant-context-service";
+import { matchesAdministrativeScope, type OperationPolicy } from "@/domain/access/operation-policy";
+import {
+  matchesAuthenticatedMembership,
+  type AuthenticatedTenantContext,
+} from "../services/authenticated-tenant-context-service";
 import { withPostgres, type PostgresEnvironment } from "./postgres.server";
 
 /** Reads explicit grants only; does not authorize resource access or mutation. */
@@ -28,6 +31,7 @@ export async function hasCurrentOperationGrantInTransaction(
   context: AuthenticatedTenantContext,
   policy: OperationPolicy,
 ): Promise<boolean> {
+  if (!matchesAuthenticatedMembership(context) || !matchesAdministrativeScope(policy)) return false;
   await setOperationGrantContext(client, context);
   // Fixed snapshots can conceal committed revocations. Require a fresh statement
   // snapshot and check expiry against the database clock, not BEGIN.

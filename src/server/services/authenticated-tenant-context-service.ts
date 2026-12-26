@@ -18,6 +18,14 @@ export interface AuthenticatedTenantContext {
 
 const TENANT = Symbol("tenant-context");
 
+export function matchesAuthenticatedMembership(context: AuthenticatedTenantContext): boolean {
+  return (
+    context.membership.status === "active" &&
+    context.membership.tenantId === context.tenantId &&
+    context.membership.identityId === requireOrdinaryUser(context.identity).userId
+  );
+}
+
 export interface TenantActingContext extends AuthenticatedTenantContext {
   readonly kind: typeof TENANT;
 }
@@ -39,9 +47,7 @@ export function requireTenantContext(
   if (
     context.kind !== TENANT ||
     context.tenantId !== requestedTenantId ||
-    context.membership.tenantId !== requestedTenantId ||
-    context.membership.status !== "active" ||
-    context.membership.identityId !== requireOrdinaryUser(context.identity).userId
+    !matchesAuthenticatedMembership(context)
   ) {
     throw new Error("Authenticated Tenant context required");
   }

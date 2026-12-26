@@ -1,5 +1,8 @@
 import { isOrdinaryProfile, type OrdinaryProfile } from "@/domain/access/ordinary-profiles";
-import type { AuthenticatedTenantContext } from "../services/authenticated-tenant-context-service";
+import {
+  matchesAuthenticatedMembership,
+  type AuthenticatedTenantContext,
+} from "../services/authenticated-tenant-context-service";
 import { withPostgres, type PostgresEnvironment } from "./postgres.server";
 
 /** Internal server-only read; context must originate from authenticated resolver. */
@@ -7,6 +10,7 @@ export async function listMembershipProfiles(
   env: PostgresEnvironment,
   context: AuthenticatedTenantContext,
 ): Promise<readonly OrdinaryProfile[]> {
+  if (!matchesAuthenticatedMembership(context)) return Object.freeze([]);
   return withPostgres(env, async (client) => {
     await client.query("BEGIN READ ONLY");
     try {

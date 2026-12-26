@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.26<br>
+**Versão:** 2.27<br>
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -390,6 +390,33 @@ A matriz de testes deverá vincular cada caso a:
 
 Os critérios de aceite deste backlog são uma estrutura de operacionalização e rastreabilidade. Não substituem requisitos, regras, estados ou critérios específicos dos documentos de origem.
 
+### 10.1 Matriz de prontidão para o Gate F1 — 26/12/2026
+
+Versão técnica candidata [0d80c7211314f7795c7a70cbc93902d47459df7e](https://github.com/gestaoescoteira-rgb/gestoque/commit/0d80c7211314f7795c7a70cbc93902d47459df7e), branch `f1/auth-profiles-permissions`. Evidência comum aos nove grupos: [CI #321](https://github.com/gestaoescoteira-rgb/gestoque/actions/runs/51959188474), GitHub Actions, 322 testes aprovados em 42 arquivos, PostgreSQL 17 descartável e provedor controlado. As referências anteriores identificam os incrementos aprovados. A coluna de resultado descreve exclusivamente o recorte automatizado. A execução operacional, as ressalvas e a decisão do proprietário cabem no [registro de homologação](MODELO_REGISTRO_DE_HOMOLOGACAO.md), §§2–7.
+
+| Grupo e requisito | Implementação e evidência reproduzível | Resultado técnico e condição externa |
+|---|---|---|
+| 1. Isolamento (§§5.1–5.2, IMPL-004/005, DEC-F1-003 §6) | F1.1, Worker e PostgreSQL, `tenant-context-worker.integration.test.ts`, #265 e #272 | Contextos válidos separados e vínculo inválido recusado. Homologar com dois Tenants, vínculo duplo e revogação isolada. |
+| 2. Root (§5.3, IMPL-006, DEC-F0-003) | F1.2, `root-identity.ts` e fronteira HTTP, #273 | Identidade ordinária admitida pelo caminho ordinário e elevação declarada recusada. Faltam fonte e poderes globais ou tratamento formal desse limite. |
+| 3. Contexto Root/Tenant (§5.4, IMPL-007, DEC-F1-003) | F1.2, `authenticated-tenant-context-service.test.ts`, #274 | Contexto ordinário válido aceito, global ou serializado recusado. Atuação positiva de Root em Tenant e auditoria dessa atuação permanecem sem comprovação. |
+| 4. Auditoria (§5.9, IMPL-012, PEN-003) | F1.6, migrations 023–025, 027, 029, 032 e 053, #270 e #320 | Autoria e resultados correlacionados, rollback sem evento de sucesso persistente e leitura indevida recusada. Confirmar privilégios, proteção e política institucional. |
+| 5. Usuários (§5.5, IMPL-008, REG-F0-001 §§19–24) | F1.4, `credentials.integration.test.ts`, #315, #316 e #321 | Convite, vínculo e sessão válidos exercitados. Recusas por expiração, revogação e reutilização. Requer Auth, entrega protegida, publicadores e configuração da 054. |
+| 6. Permissões (§§5.6–5.7, IMPL-009/010, DEC-F1-004 e PERF-01–03) | F1.5, `access-management.integration.test.ts`, #317 e #318 | Concessão expressa exercitada, autoelevação e aprovação incompatível recusadas. Exige competências reais e tratamento de PEN-002/010. |
+| 7. Escopos (§5.8, IMPL-011, PERF-04) | F1.5, `operation-policy.test.ts` e `operation-grants.integration.test.ts`, #319 | AT/E3/S2 aceito com evidência para PER-030/031. Pares divergentes recusados. Homologar limites desse recorte e tratar PEN-011 antes de ampliar. |
+| 8. Acesso indevido (§6.2, IMPL-076) | F1.7, Worker, painel e funções públicas, #266, #267 e #321 | Demonstração restrita, requisições administrativas válidas testadas, navegação direta e parâmetros indevidos recusados. Confirmar origem, Turnstile, limitação e sessões no ambiente autorizado. |
+| 9. Acesso cruzado (§§5.2 e 6.2, IMPL-005/076, DEC-F1-003) | F1.1/F1.7, contexto e decisões PostgreSQL, #272, #318 e #321 | Troca explícita revalidada. Identidade ou referência de outro Tenant recusada. Homologar com atores reais e conferir ausência de efeitos e trilha da recusa. |
+
+Evidências anteriores no GitHub: [#265 (9320428)](https://github.com/gestaoescoteira-rgb/gestoque/actions/runs/51478359131), [#266 (0f1c757)](https://github.com/gestaoescoteira-rgb/gestoque/actions/runs/51479293029), [#267 (d79aa9b)](https://github.com/gestaoescoteira-rgb/gestoque/actions/runs/51480225371), [#270 (e20d438)](https://github.com/gestaoescoteira-rgb/gestoque/actions/runs/51483434810), [#272 (8f1d3e2)](https://github.com/gestaoescoteira-rgb/gestoque/actions/runs/51484894298), [#273 (a7affb7)](https://github.com/gestaoescoteira-rgb/gestoque/actions/runs/51620439055), [#274 (015c370)](https://github.com/gestaoescoteira-rgb/gestoque/actions/runs/51621470832), [#315 (9e7ff06)](https://github.com/gestaoescoteira-rgb/gestoque/actions/runs/51875649778), [#316 (e795202)](https://github.com/gestaoescoteira-rgb/gestoque/actions/runs/51876450482), [#317 (db769a4)](https://github.com/gestaoescoteira-rgb/gestoque/actions/runs/51877063579), [#318 (636da57)](https://github.com/gestaoescoteira-rgb/gestoque/actions/runs/51878088868), [#319 (c5e298e)](https://github.com/gestaoescoteira-rgb/gestoque/actions/runs/51878717026), [#320 (5de0cee)](https://github.com/gestaoescoteira-rgb/gestoque/actions/runs/51879637140).
+
+**Condição transversal da F1.3 (§6.1).** A CI #321 inclui avaliação isolada da custódia. Preservar a negação por padrão, a decisão de ativação na F10 e os critérios do Gate. Não exigir ativação antecipada nem registrar homologação real por simulação.
+
+### 10.2 Preparação do ambiente autorizado
+
+1. Identificar projeto e banco de desenvolvimento, versão aplicada e histórico de execução. Conferir a sequência 001–054 em `.github/workflows/ci.yml` e aplicar somente as migrations ausentes em ordem, após autorização do ambiente. Não executar `db/tests`, criar papéis de CI ou substituir o esquema Auth gerenciado.
+2. Conferir em `auth.sessions` as colunas UUID `id`, `user_id` e temporais `created_at`, `not_after`. Validar sob o proprietário da função a consulta com `FOR SHARE`, inclusive restrições de linha e concorrência, sem conceder acesso direto aos papéis da aplicação. A CI utilizou `db/tests/auth_session_fixture.sql`. A compatibilidade no serviço real continua pendente.
+3. Conferir os bindings efetivos de `gestoque-dev` por função. Em `wrangler.jsonc`, o bloco de desenvolvimento declara `AUDIT_HYPERDRIVE` e variáveis vazias. Verificar os canais de identidade e credenciais, a configuração Auth, Turnstile, controle por origem e entrega privada. Não utilizar o publicador como credencial do Worker.
+4. Registrar a versão efetivamente implantada, evidência sem segredos e resultado de cada caso. Tratar as pendências do §11 antes de submeter o Gate. F2/F4, R-11 e a cadeia PER-005 → M5-D12 permanecem dependências de efetivação, com CT11 operacional bloqueado, CT12 não iniciado e Etapa 02 aberta. Não presumir dispensa dos critérios aplicáveis à F1.
+
 ## 11. Critérios de encerramento e passagem do Gate F1
 
 A F1 somente poderá ser submetida à homologação quando:
@@ -470,6 +497,7 @@ Este documento consolida o planejamento controlado da F1. A autorização para i
 | 2.12 | 24/12/2026 | Preparação do nono incremento conforme REG-F0-001 v1.11, §18.9. |
 | 2.13 | 24/12/2026 | Infraestrutura preparatória conforme REG-F0-001 v1.12, §18.10. |
 | 2.14 | 24/12/2026 | Decisão de ativação na F10 e continuidade da F1.4 conforme REG-F0-001 v1.13, §18.11. |
+| 2.27 | 26/12/2026 | Consolidação de evidências nos §§10.1–10.2 conforme Roadmap Mestre e §§10–11. Sem mudança de requisitos, classificações, pendências, matriz de permissões ou decisão de Gate. |
 
 
 ## 16. Autorização de início e limites vigentes

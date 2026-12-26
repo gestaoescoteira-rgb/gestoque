@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.25<br>
+**Versão:** 2.26<br>
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -290,6 +290,12 @@ A validação deve cobrir:
 - tentativas de acesso cruzado entre Tenants.
 
 Os testes de segurança são relacionados ao IMPL-076 e devem verificar os componentes e fluxos da F1.
+
+**IMPL-076 — v2.26, 26/12/2026.** A migration 054 revalida a sessão informada pelo Worker no PostgreSQL após a espera por vínculo ou decisão. Confere titular, criação, limite de validade e invalidação do vínculo. A sessão fica protegida contra remoção ou alteração até o fim da transação. Preserva-se o contrato interno anterior de consulta de contexto sem sessão apenas para vínculo sem marco de invalidação.
+
+Em PostgreSQL descartável, aplicar as migrations e depois `db/tests/auth_session_fixture.sql` exclusivamente no banco de CI. Executar os testes integrados de access-management, credentials e tenant-context-worker com provedor controlado. Verificar recusa auditada sem consumo da decisão, concorrência, isolamento, rollback e rejeição de navegação direta e parâmetros de URL nos endpoints administrativos. A homologação deve confirmar a compatibilidade e os privilégios da função em auth.sessions no ambiente autorizado. Não se concede leitura direta à aplicação.
+
+O Gate F1 permanece aberto conforme §§10–11. Preservam-se PEN-002, PEN-003, PEN-010, PEN-011, R-11 e a decisão de ativação do Break-Glass na F10.
 
 ## 7. Componentes transversais da Matriz Operacional
 

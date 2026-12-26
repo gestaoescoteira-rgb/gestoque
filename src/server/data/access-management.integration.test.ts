@@ -77,14 +77,16 @@ it("enforces independent mandates and approvals across M1-012..019 without impli
       return competence_id;
     };
     vi.stubGlobal("fetch", async () => Response.json({ id: admin.actor_id, is_anonymous: false }));
-    const token = "Bearer " + sessionFixture(admin.actor_id);
+    let sid = randomUUID();
+    await db.query("INSERT INTO auth.sessions(id,user_id) VALUES ($1,$2)", [sid, admin.actor_id]);
+
     const send = async (action: string, reference: string) =>
       worker.fetch(
         new Request("https://gestoque.test/api/identity", {
           method: "POST",
           headers: {
             origin: "https://gestoque.test",
-            authorization: token,
+            authorization: "Bearer " + sessionFixture(admin.actor_id, sid),
             "CF-Connecting-IP": "192.0.2.4",
             "content-type": "application/json",
           },
@@ -112,6 +114,78 @@ it("enforces independent mandates and approvals across M1-012..019 without impli
     expect(
       (await execute("M1-013", { target: admin.membership, profile_code: "solicitante" })).status,
     ).toBe(403);
+    // Hold the target until Supabase authentication has completed. Revoke
+    // the session on an independent connection before the decision can run.
+    const waitForBlockedRequest = () =>
+      vi.waitFor(
+        async () =>
+          expect(
+            (
+              await db.query(
+                "SELECT FROM pg_locks WHERE NOT granted AND pg_backend_pid()=ANY(pg_blocking_pids(pid))",
+              )
+            ).rowCount,
+          ).toBe(1),
+        { timeout: 3000 },
+      );
+    const pendingRead = await decision("M1-012");
+    await db.query("BEGIN");
+    let result: Promise<Response>;
+    try {
+      await db.query("SELECT id FROM gestoque_stock.tenant_memberships WHERE id=$1 FOR UPDATE", [
+        target,
+      ]);
+      result = send("M1-012", pendingRead);
+      await waitForBlockedRequest();
+      await db.query("DELETE FROM auth.sessions WHERE id=$1", [sid]);
+      await db.query("COMMIT");
+    } catch (e) {
+      await db.query("ROLLBACK");
+      throw e;
+    }
+    expect((await result).status).toBe(403);
+    expect(
+      (
+        await db.query("SELECT result FROM gestoque_stock.audit_history WHERE reference_id=$1", [
+          pendingRead,
+        ])
+      ).rows,
+    ).toEqual([{ result: "denied" }]);
+    sid = randomUUID();
+    await db.query("INSERT INTO auth.sessions(id,user_id) VALUES ($1,$2)", [sid, admin.actor_id]);
+    const pendingWrite = await decision("M1-013", { profile_code: "solicitante" });
+    await db.query("BEGIN");
+    try {
+      await db.query("UPDATE auth.sessions SET not_after=clock_timestamp() WHERE id=$1", [sid]);
+      result = send("M1-013", pendingWrite);
+      await waitForBlockedRequest();
+      await db.query("COMMIT");
+    } catch (e) {
+      await db.query("ROLLBACK");
+      throw e;
+    }
+    expect((await result).status).toBe(403);
+    expect(
+      (
+        await db.query(
+          "SELECT actor_identity_id,tenant_id,result FROM gestoque_stock.audit_history WHERE reference_id=$1",
+          [pendingWrite],
+        )
+      ).rows,
+    ).toEqual([{ actor_identity_id: admin.actor_id, tenant_id: tenant, result: "denied" }]);
+    expect(
+      (
+        await db.query("SELECT FROM gestoque_stock.membership_profiles WHERE membership_id=$1", [
+          target,
+        ])
+      ).rowCount,
+    ).toBe(0);
+    sid = randomUUID();
+    await db.query("INSERT INTO auth.sessions(id,user_id) VALUES ($1,$2)", [sid, other.actor_id]);
+    expect((await send("M1-012", pendingRead)).status).toBe(403);
+    sid = randomUUID();
+    await db.query("INSERT INTO auth.sessions(id,user_id) VALUES ($1,$2)", [sid, admin.actor_id]);
+    expect((await send("M1-012", pendingRead)).status).toBe(200);
     const at = { profile_code: "administrador_tenant" };
     const ref = await decision("M1-013", at);
     await approve(ref, admin);
@@ -141,9 +215,19 @@ it("enforces independent mandates and approvals across M1-012..019 without impli
       await db.query("SET LOCAL ROLE gestoque_identity_backend");
       const trial = await db.query(
         "SELECT gestoque_stock.manage_access($1,$2,'M1-013',$3) AS result",
-        [admin.actor_id, randomUUID(), valid],
+        [admin.actor_id, sid, valid],
       );
       expect(trial.rows[0].result).toMatchObject({ recorded: true, accessGranted: false });
+      // A concurrent invalidation must serialize behind the validated write.
+      const observer = new Client({ connectionString: url });
+      await observer.connect();
+      try {
+        await expect(
+          observer.query("SELECT id FROM auth.sessions WHERE id=$1 FOR UPDATE NOWAIT", [sid]),
+        ).rejects.toMatchObject({ code: "55P03" });
+      } finally {
+        await observer.end();
+      }
       await db.query("RESET ROLE");
       expect(
         (await db.query("SELECT FROM gestoque_stock.audit_history WHERE reference_id=$1", [valid]))

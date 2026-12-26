@@ -2,7 +2,7 @@ import { publishIdentity } from "../../../scripts/publish-identity";
 import { sessionFixture } from "./session.fixture";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
-import { it, expect, beforeAll, vi } from "vitest";
+import { it, expect, vi } from "vitest";
 import worker from "../../server";
 import {
   changeCredentials,
@@ -19,31 +19,6 @@ function database() {
     throw new Error("Disposable DB required");
   return connectionString;
 }
-
-beforeAll(async () => {
-  const c = new Client({ connectionString: database() });
-  await c.connect();
-  try {
-    // A provider double, exclusively in the disposable cluster. Never
-    // replace an existing Auth schema or provision any provider account.
-    await c.query(`BEGIN;
- CREATE SCHEMA auth;
- CREATE TABLE auth.sessions(id uuid PRIMARY KEY,user_id uuid,created_at timestamptz DEFAULT clock_timestamp(),not_after timestamptz);
- CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,email_confirmed_at timestamptz,deleted_at timestamptz,is_anonymous boolean DEFAULT false);
- COMMIT;`);
-  } finally {
-    await c.end();
-  }
-  return async () => {
-    const db = new Client({ connectionString: database() });
-    await db.connect();
-    try {
-      await db.query("BEGIN; DROP TABLE auth.sessions,auth.users; DROP SCHEMA auth; COMMIT;");
-    } finally {
-      await db.end();
-    }
-  };
-});
 
 async function fixture(verified = true) {
   const connectionString = database();
@@ -296,6 +271,28 @@ it("restricts the credential login to bounded functions", async () => {
   }
 });
 
+it("rejects navigation and URL parameters on both private POST handlers before authentication", async () => {
+  const origin = "https://gestoque.test";
+  for (const path of ["/api/identity", "/api/credentials"]) {
+    for (const [request, status] of [
+      [new Request(origin + path), 405],
+      [
+        new Request(origin + path + "?tenantId=other", {
+          method: "POST",
+          headers: { origin, "content-type": "application/json", "CF-Connecting-IP": "192.0.2.4" },
+          body: "{}",
+        }),
+        403,
+      ],
+    ] as const) {
+      const response = await worker.fetch(request, {}, {});
+      expect(response.status).toBe(status);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(await response.text()).toBe("");
+    }
+  }
+});
+
 it("runs the Worker credential boundary with isolated PostgreSQL and a controlled provider", async () => {
   const { s, change, email, recover, access, paths, query } = await fixture();
   const pending: Promise<unknown>[] = [];
@@ -428,7 +425,9 @@ it("executes only locked institutional acts and releases invitation material aft
     const oldId = randomUUID(),
       freshId = randomUUID();
     await db.query("INSERT INTO auth.sessions(id,user_id) VALUES ($1,$2)", [oldId, user]);
-    const adminToken = "Bearer " + sessionFixture(admin),
+    const adminSid = randomUUID();
+    await db.query("INSERT INTO auth.sessions(id,user_id) VALUES ($1,$2)", [adminSid, admin]);
+    const adminToken = "Bearer " + sessionFixture(admin, adminSid),
       userToken = "Bearer " + sessionFixture(user, oldId);
     vi.stubGlobal("fetch", async (_url: string, init: RequestInit) =>
       Response.json({
@@ -647,7 +646,7 @@ it("executes only locked institutional acts and releases invitation material aft
       );
       const attempt = await db.query(
         "SELECT gestoque_stock.activate_invited_link($1,$2,$3) AS ok",
-        [admin, initial, randomUUID()],
+        [admin, initial, adminSid],
       );
       expect(attempt.rows[0].ok).toBe(false);
       const history = await db.query(

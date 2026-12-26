@@ -31,8 +31,10 @@ const switchTenant = prefix + "-switch";
 const otherTenant = prefix + "-other";
 const inactiveTenant = prefix + "-inactive";
 const expiredTenant = prefix + "-expired";
-const actorToken = "Bearer " + sessionFixture(actorId);
-const otherToken = "Bearer " + sessionFixture(otherIdentityId);
+const sid = randomUUID(),
+  otherSid = randomUUID();
+const actorToken = "Bearer " + sessionFixture(actorId, sid);
+const otherToken = "Bearer " + sessionFixture(otherIdentityId, otherSid);
 const unknownIdentityToken = "Bearer fixture.unidentified.token";
 
 async function adminQuery(statement: string, parameters: unknown[]) {
@@ -91,6 +93,12 @@ async function expectContext(response: Response, tenantId: string) {
 
 describe("Worker tenant context with PostgreSQL", () => {
   beforeAll(async () => {
+    await adminQuery("INSERT INTO auth.sessions(id,user_id) VALUES ($1,$2),($3,$4)", [
+      sid,
+      actorId,
+      otherSid,
+      otherIdentityId,
+    ]);
     await adminQuery(
       `INSERT INTO gestoque_stock.tenant_memberships
          (identity_id, tenant_id, status, valid_from, valid_until, granted_by_identity_id)
@@ -106,6 +114,7 @@ describe("Worker tenant context with PostgreSQL", () => {
 
   afterAll(async () => {
     if (process.env["TEST_DATABASE_URL"] !== adminUrl) return;
+    await adminQuery("DELETE FROM auth.sessions WHERE id IN ($1,$2)", [sid, otherSid]);
     await adminQuery(
       "DELETE FROM gestoque_stock.audit_events WHERE actor_identity_id = ANY($1::uuid[])",
       [[actorId, otherIdentityId]],

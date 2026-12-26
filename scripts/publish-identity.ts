@@ -8,11 +8,19 @@ export async function publishIdentity(
   category: string,
   document: Record<string, unknown>,
 ) {
-  const action = category === "link" ? "M1-009" : category === "act" ? document["action"] : null;
+  const management = ["management", "competence", "approval", "entitlement"].includes(category);
+  const action =
+    category === "link"
+      ? "M1-009"
+      : category === "act" || (category === "management" && !("revoke" in document))
+        ? document["action"]
+        : null;
   if (action !== null && (typeof action !== "string" || !/^[A-Za-z0-9_-]+$/.test(action)))
     throw new Error();
   const { rows } = await client.query<{ id: string }>(
-    "SELECT gestoque_stock.publish_identity_evidence($1,$2) AS id",
+    management
+      ? "SELECT gestoque_stock.publish_access_instrument($1,$2) AS id"
+      : "SELECT gestoque_stock.publish_identity_evidence($1,$2) AS id",
     [category, document],
   );
   const id = rows[0]?.id;

@@ -4,6 +4,19 @@ import { Compass, KeyRound, Users, ShieldCheck, Building2, LogOut } from "lucide
 type Session = { access_token: string; refresh_token: string };
 const groups = [
   [
+    "Perfis e escopos",
+    [
+      ["M1-012", "Consultar perfis"],
+      ["M1-013", "Conceder perfil"],
+      ["M1-014", "Alterar perfil"],
+      ["M1-015", "Revogar perfil"],
+      ["M1-016", "Consultar escopos"],
+      ["M1-017", "Conceder escopo"],
+      ["M1-018", "Alterar escopo"],
+      ["M1-019", "Revogar escopo"],
+    ],
+  ],
+  [
     "Identidade",
     [
       ["M1-001", "Consultar cadastro"],
@@ -233,6 +246,26 @@ export function AccessPanel() {
         }
         notice = "Encerramento confirmado.";
       } else if (mode === "context") notice = "Vínculo confirmado para o Tenant solicitado.";
+      else if (
+        mode === "identity" &&
+        ["M1-012", "M1-016"].includes(operation) &&
+        Array.isArray(result.assignments)
+      )
+        notice =
+          result.assignments
+            .map((item: Record<string, string | null>) =>
+              [
+                item["profile"],
+                item["operation"],
+                item["organization"],
+                item["data"],
+                item["until"],
+                item["id"],
+              ]
+                .filter(Boolean)
+                .join(" · "),
+            )
+            .join("\n") || "Nenhuma atribuição vigente.";
       else if (result.deliveryConfirmed === false)
         notice =
           "Convite registrado. Entrega não confirmada. Verifique o histórico antes de solicitar novo envio.";
@@ -431,7 +464,7 @@ export function AccessPanel() {
               </fieldset>
             </form>
             <p role="status" className="mt-4 text-sm">
-              {message}
+              <span className="whitespace-pre-line break-all">{message}</span>
             </p>
           </section>
         </div>

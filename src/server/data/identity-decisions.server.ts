@@ -229,6 +229,17 @@ export async function executeIdentityCommand(
   const queue: Delivery[] = [];
   const result = await withPostgresTransaction(db, async (c) => {
     await c.query("SET TRANSACTION ISOLATION LEVEL READ COMMITTED");
+    if (/^M1-01[2-9]$/.test(command.action)) {
+      const { rows } = await c.query<{
+        result: { recorded: boolean; accessGranted: false; assignments?: unknown[] };
+      }>("SELECT gestoque_stock.manage_access($1,$2,$3,$4) AS result", [
+        actor.userId,
+        sessionId,
+        command.action,
+        command.reference,
+      ]);
+      return rows[0]!.result;
+    }
     if (command.action === "M1-009") {
       const link = await c.query("SELECT gestoque_stock.activate_invited_link($1,$2,$3) AS ok", [
         actor.userId,

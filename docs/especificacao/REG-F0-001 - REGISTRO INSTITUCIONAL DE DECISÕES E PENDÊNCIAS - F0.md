@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.20<br>
-**Status:** Aprovado pelo proprietário e publicado — versão 1.20<br>
+**Versão:** 1.21<br>
+**Status:** Aprovado pelo proprietário e publicado — versão 1.21<br>
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -542,3 +542,14 @@ Em 2026-12-25, o proprietário aprovou as seis deliberações seguintes.
 6. **VINC-06.** Impedir ativação diante de suspensão, inativação, revogação, expiração ou evidência incompatível.
 
 Preservam-se os §§19–23, a separação de competências, a dupla autorização aplicável e os critérios dos Gates. A decisão de ativação do Break-Glass permanece reservada à F10.
+
+## 25. F1.5 — Gestão institucional de perfis e escopos
+
+Deliberações aprovadas pelo proprietário em 2026-12-25, complementares à reconciliação PEN-010 M1 e à PEN-011 M1.
+
+1. **PERF-01.** M1-012 a M1-015 exigem competência funcional específica de gestão de perfis, independente de PER-030.
+2. **PERF-02.** M1-016 a M1-019 exigem competência específica de gestão de escopos, independente de PER-031. O escopo não cria permissão.
+3. **PERF-03.** Nos casos de dupla autorização, incluindo concessão ou alteração do perfil de Administrador do Tenant, exigir duas identidades reais distintas, expressamente competentes, sem autoautorização e com evidências vinculadas à mesma decisão.
+4. **PERF-04.** Utilizar exclusivamente pares de escopos expressamente aprovados. Negar por padrão na ausência de competência, autorização ou evidência válida.
+
+Preservam-se o próprio Tenant, a vedação à autoelevação e à alteração da própria autoridade, os demais recortes de PEN-002, PEN-010 e PEN-011 e as dependências F2/F4. Não se criam códigos PER, designações individuais ou autoridade por inferência.

@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.22<br>
+**Versão:** 2.23<br>
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -230,6 +230,8 @@ O encerramento do desenvolvimento nesse recorte não comprova a configuração d
 2. Escopo não cria permissão inexistente.
 3. Consultas, URLs e exportações respeitam o escopo.
 4. E0–E4 e S0–S4 não são tratados como escalas equivalentes.
+
+**F1.5 — v2.23.** Aplicar PERF-01 a PERF-04 do REG-F0-001 v1.21, §25, a M1-012–019. As competências são específicas e a dupla autorização incide nos casos deliberados. Permanecem abertos os recortes pendentes de PEN-002, PEN-010 e PEN-011.
 
 ### 5.9 IMPL-012 — Auditoria
 

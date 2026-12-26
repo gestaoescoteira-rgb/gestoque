@@ -101,6 +101,7 @@ jobs:
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/050_session_login_audit.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/051_link_activation_authority.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/052_access_management.sql
+          docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/053_identity_audit_history.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 -c "CREATE ROLE ci_issuer LOGIN NOSUPERUSER NOBYPASSRLS INHERIT PASSWORD 'ci_issuer_only' IN ROLE gestoque_identity_publisher;"
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 -c "CREATE ROLE ci_identity LOGIN NOSUPERUSER NOBYPASSRLS INHERIT PASSWORD 'ci_identity_only' IN ROLE gestoque_identity_backend;"
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 -c "CREATE ROLE ci_credentials LOGIN NOSUPERUSER NOBYPASSRLS INHERIT PASSWORD 'ci_credentials_only' IN ROLE gestoque_credentials;"

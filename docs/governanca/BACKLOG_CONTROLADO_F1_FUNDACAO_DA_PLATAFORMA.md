@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.24<br>
+**Versão:** 2.25<br>
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -251,6 +251,10 @@ A homologação requer configuração dos publicadores e atos reais. A liberaç�
 5. A proteção e retenção observam a política que vier a ser formalizada.
 
 A política de retenção e proteção permanece pendente em PEN-003.
+
+**Consolidação técnica F1.6 — v2.25.** A migration 053 reúne o núcleo de contexto e Break-Glass e os históricos da F1.4/F1.5 em `gestoque_stock.audit_history`. A chave é o par origem e identificador do evento. A visão usa os privilégios do consultante e não concede leitura à aplicação. Publicação institucional, decisão, execução e confirmação externa são fatos distintos. A recuperação sem identidade comprovada não atribui autoria ao titular. Os eventos globais não recebem Tenant presumido.
+
+A correlação de novas admissões usa a transação de origem. Não se reescrevem registros anteriores nem se presume correspondência retrospectiva. Permanecem pendentes a política da PEN-003, a configuração externa e a homologação. A validação transversal da F1.7 pode prosseguir nas superfícies existentes.
 
 ## 6. Entregas sem identificador IMPL próprio
 

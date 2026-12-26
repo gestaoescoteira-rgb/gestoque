@@ -144,6 +144,11 @@ it("enforces independent mandates and approvals across M1-012..019 without impli
         [admin.actor_id, randomUUID(), valid],
       );
       expect(trial.rows[0].result).toMatchObject({ recorded: true, accessGranted: false });
+      await db.query("RESET ROLE");
+      expect(
+        (await db.query("SELECT FROM gestoque_stock.audit_history WHERE reference_id=$1", [valid]))
+          .rowCount,
+      ).toBe(1);
     } finally {
       await db.query("ROLLBACK");
     }
@@ -163,6 +168,33 @@ it("enforces independent mandates and approvals across M1-012..019 without impli
         .map((r) => r.status)
         .sort(),
     ).toEqual([200, 403]);
+    const audit = await db.query(
+      "SELECT actor_identity_id,tenant_id,action,result FROM gestoque_stock.audit_history WHERE reference_id=$1 ORDER BY result",
+      [valid],
+    );
+    expect(audit.rows).toEqual(
+      ["denied", "success"].map((result) => ({
+        actor_identity_id: admin.actor_id,
+        tenant_id: tenant,
+        action: "M1-013",
+        result,
+      })),
+    );
+    await expect(
+      publisher.query("SELECT * FROM gestoque_stock.audit_history"),
+    ).rejects.toMatchObject({ code: "42501" });
+    const exposed = await db.query(`SELECT rolname FROM pg_roles WHERE rolname IN
+      ('anon','authenticated','gestoque_app','gestoque_audit_writer','gestoque_identity_backend','gestoque_identity_publisher','gestoque_credentials')
+      AND has_table_privilege(rolname,'gestoque_stock.audit_history','SELECT,INSERT,UPDATE,DELETE,TRUNCATE')`);
+    expect(exposed.rows).toEqual([]);
+    await expect(
+      db.query("DELETE FROM gestoque_stock.audit_history WHERE reference_id=$1", [valid]),
+    ).rejects.toMatchObject({ code: "55000" });
+    await expect(
+      db.query("UPDATE gestoque_stock.access_history SET success=false WHERE reference_id=$1", [
+        valid,
+      ]),
+    ).rejects.toThrow();
     const list = async (action: string) =>
       ((await (await execute(action)).json()) as { assignments: { id: string }[] }).assignments;
     const target_profile = (await list("M1-012"))[0]!.id;
@@ -206,6 +238,14 @@ it("enforces independent mandates and approvals across M1-012..019 without impli
     const evidence = await publish("entitlement", "M1-017", { decision_id: again, permission });
     expect((await send("M1-017", again)).status).toBe(200);
     await publish("entitlement", "M1-017", { revoke: evidence });
+    expect(
+      (
+        await db.query(
+          "SELECT actor_identity_id FROM gestoque_stock.audit_history WHERE entity_id=$1 AND tenant_id=$2 AND action='revoke'",
+          [evidence, tenant],
+        )
+      ).rows,
+    ).toEqual([{ actor_identity_id: issuer }]);
     expect(await current()).toBe(false);
     const replace = await decision("M1-014", { target_profile, profile_code: "solicitante" });
     expect((await send("M1-014", replace)).status).toBe(403);

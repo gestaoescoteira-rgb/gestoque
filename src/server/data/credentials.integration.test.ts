@@ -140,6 +140,15 @@ it("commits one recovery reservation across clients and consumes one verified re
   expect(await changeCredentials(s, recover)).toEqual({ completed: false });
   expect(paths).toEqual(["recover", "verify", "user", "user", "logout?scope=global"]);
   const rows = await query("SELECT * FROM gestoque_stock.credential_events WHERE identity_id=$1");
+  const central = await query(
+    "SELECT * FROM gestoque_stock.audit_history WHERE entity_type='credential' AND entity_id=$1",
+  );
+  expect(central).toHaveLength(rows.length);
+  expect(
+    central
+      .filter((r) => r.action === "M1-026")
+      .every((r) => r.actor_identity_id === null && r.tenant_id === null),
+  ).toBe(true);
   for (const secret of [
     email,
     recover.password,
@@ -148,7 +157,7 @@ it("commits one recovery reservation across clients and consumes one verified re
     access,
     "rotated-fixture",
   ])
-    expect(JSON.stringify(rows)).not.toContain(secret);
+    expect(JSON.stringify([rows, central])).not.toContain(secret);
   expect(rows.filter((r) => r.operation === "M1-027" && r.outcome === "confirmed")).toHaveLength(1);
 });
 
@@ -267,6 +276,7 @@ it("restricts the credential login to bounded functions", async () => {
       "auth.users",
       "gestoque_stock.institutional_identities",
       "gestoque_stock.credential_events",
+      "gestoque_stock.audit_history",
       "gestoque_stock.tenant_memberships",
     ]) {
       await expect(c.query("SELECT * FROM " + table)).rejects.toMatchObject({ code: "42501" });
@@ -287,7 +297,7 @@ it("restricts the credential login to bounded functions", async () => {
 });
 
 it("runs the Worker credential boundary with isolated PostgreSQL and a controlled provider", async () => {
-  const { s, change, email, recover, access, paths } = await fixture();
+  const { s, change, email, recover, access, paths, query } = await fixture();
   const pending: Promise<unknown>[] = [];
   const limit = vi.fn(async (_input: { key: string }) => ({ success: true }));
   const env = {
@@ -356,6 +366,18 @@ it("runs the Worker credential boundary with isolated PostgreSQL and a controlle
     expect(changed.headers.get("cache-control")).toBe("no-store");
     expect((await send({ action: "refresh", refreshToken: "initial-fixture" })).status).toBe(200);
     expect((await send({ action: "logout", scope: "local" })).status).toBe(204);
+    const sessionHistory = await query(
+      `SELECT e.action,e.tenant_id,parent.action AS origin FROM gestoque_stock.audit_history e
+       LEFT JOIN gestoque_stock.audit_history parent ON parent.source=e.source AND parent.event_id=e.reference_id
+       WHERE e.actor_identity_id=$1 AND e.action IN ('login','refresh','logout_local') AND e.result='confirmed'
+       ORDER BY e.action,parent.action`,
+    );
+    expect(sessionHistory).toEqual([
+      { action: "login", tenant_id: null, origin: null },
+      { action: "logout_local", tenant_id: null, origin: "logout_local" },
+      { action: "refresh", tenant_id: null, origin: "M1-028" },
+      { action: "refresh", tenant_id: null, origin: "refresh" },
+    ]);
   } finally {
     vi.unstubAllGlobals();
   }
@@ -554,6 +576,19 @@ it("executes only locked institutional acts and releases invitation material aft
     );
     expect(history.rows.some((r) => r.result === "delivery_unconfirmed")).toBe(true);
     expect(JSON.stringify(history.rows)).not.toContain(secret);
+    const renewalAudit = await db.query(
+      "SELECT source,actor_identity_id,tenant_id,action,result FROM gestoque_stock.audit_history WHERE reference_id=$1 ORDER BY result",
+      [renewal],
+    );
+    expect(renewalAudit.rows).toEqual(
+      ["delivery_unconfirmed", "denied", "success"].map((result) => ({
+        source: result === "success" ? "institutional_invitation_events" : "identity_attempts",
+        actor_identity_id: admin,
+        tenant_id: tenant,
+        action: "M1-023",
+        result,
+      })),
+    );
     const reply = await issue("M1-025", true);
     expect(
       (await send("M1-025", reply, userToken, { decision: "accept", secret: stale })).status,
@@ -561,6 +596,14 @@ it("executes only locked institutional acts and releases invitation material aft
     expect((await send("M1-025", reply, userToken, { decision: "accept", secret })).status).toBe(
       200,
     );
+    expect(
+      (
+        await db.query(
+          "SELECT result FROM gestoque_stock.audit_history WHERE reference_id=$1 AND actor_identity_id=$2 AND tenant_id=$3 ORDER BY result",
+          [reply, user, tenant],
+        )
+      ).rows,
+    ).toEqual([{ result: "denied" }, { result: "success" }]);
     expect((await send("M1-008", await issue("M1-008"))).status).toBe(200);
     await publish("manifest", { revision: "fixture", required_items: ["test"] });
     const attest = (items: string[]) =>
@@ -702,6 +745,20 @@ it("executes only locked institutional acts and releases invitation material aft
     expect((await context()).rowCount).toBe(0);
     expect((await getContext(userToken)).status).toBe(403);
     expect((await getContext(freshToken)).status).toBe(200);
+    const events = await db.query(
+      "SELECT source,action,result FROM gestoque_stock.audit_history WHERE tenant_id=$1 AND actor_identity_id=$2",
+      [tenant, admin],
+    );
+    for (const source of [
+      "institutional_identity_events",
+      "invited_membership_events",
+      "invited_activation_events",
+      "identity_lifecycle_events",
+      "link_events",
+    ])
+      expect(events.rows.some((row) => row.source === source && row.result === "success")).toBe(
+        true,
+      );
     await db.query("DELETE FROM auth.sessions WHERE id=$1", [freshId]);
     expect((await getContext(freshToken)).status).toBe(403);
   } finally {

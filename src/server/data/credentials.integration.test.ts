@@ -595,6 +595,26 @@ it("executes only locked institutional acts and releases invitation material aft
       });
     expect((await send("M1-009", await linkDecision(null, "PER-030"))).status).toBe(403);
     const initial = await linkDecision(null);
+    // The PER-031 link decision must not outlive the authority behind M1-004.
+    await db.query("BEGIN");
+    try {
+      await db.query(
+        "UPDATE gestoque_stock.operation_grants SET revoked_at=clock_timestamp() WHERE id=$1",
+        [grant("PER-030")],
+      );
+      const attempt = await db.query(
+        "SELECT gestoque_stock.activate_invited_link($1,$2,$3) AS ok",
+        [admin, initial, randomUUID()],
+      );
+      expect(attempt.rows[0].ok).toBe(false);
+      const history = await db.query(
+        "SELECT m.status,e.result FROM gestoque_stock.link_events e JOIN gestoque_stock.tenant_memberships m ON m.id=e.membership_id WHERE e.decision_id=$1 AND e.actor_id=$2",
+        [initial, admin],
+      );
+      expect(history.rows).toEqual([{ status: "inactive", result: "denied" }]);
+    } finally {
+      await db.query("ROLLBACK");
+    }
     expect((await send("M1-009", initial, userToken)).status).toBe(403);
     expect(
       (await Promise.all([send("M1-009", initial), send("M1-009", initial)]))

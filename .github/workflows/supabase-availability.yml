@@ -1,0 +1,72 @@
+name: Supabase availability
+
+on:
+  schedule:
+    - cron: "17 0,8,16 * * *"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Ambiente a verificar
+        type: choice
+        required: true
+        default: dev
+        options: [dev, prod, both]
+
+permissions: {}
+
+jobs:
+  probe:
+    name: PostgreSQL (${{ matrix.target }})
+    if: github.repository == 'gestaoescoteira-rgb/gestoque' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(github.event_name == 'schedule' && '["dev","prod"]' || inputs.target == 'both' && '["dev","prod"]' || inputs.target == 'prod' && '["prod"]' || '["dev"]') }}
+    environment:
+      name: supabase-monitor-${{ matrix.target }}
+      deployment: false
+    concurrency:
+      group: supabase-availability-${{ matrix.target }}
+      cancel-in-progress: false
+    steps:
+      # No checkout, application credentials, build, migrations or CI fixtures.
+      - name: Check the session pooler over verified TLS
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          PGHOST: ${{ secrets.MONITOR_PGHOST }}
+          PGUSER: ${{ secrets.MONITOR_PGUSER }}
+          PGPASSWORD: ${{ secrets.MONITOR_PGPASSWORD }}
+          PGDATABASE: postgres
+          PGPORT: "5432"
+          PGCONNECT_TIMEOUT: "8"
+          PGSSLMODE: verify-full
+          PGSSLROOTCERT: /etc/ssl/certs/ca-certificates.crt
+          PGGSSENCMODE: disable
+        run: |
+          set -euo pipefail
+          fail() {
+            echo "::error::Supabase ($TARGET) — $1"
+            echo "❌ Supabase ($TARGET) — $1" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+          command -v psql >/dev/null || fail "Cliente PostgreSQL indisponível."
+          [[ -s "$PGSSLROOTCERT" ]] || fail "Cadeia de confiança TLS indisponível."
+          [[ "$PGHOST" =~ ^[a-z0-9-]+\.pooler\.supabase\.com$ &&
+             "$PGUSER" =~ ^gestoque_monitor_${TARGET}\.[a-z0-9]{20}$ &&
+             -n "$PGPASSWORD" ]] || fail "Confira os secrets deste ambiente."
+
+          # Suppress libpq diagnostics: they can contain host, project and role.
+          for attempt in 1 2; do
+            if result=$(timeout 20s psql -X -w -qAt -v ON_ERROR_STOP=1 \
+              -c 'BEGIN READ ONLY; SELECT 1 AS ready; ROLLBACK;' 2>/dev/null) &&
+              [[ "$result" == 1 ]]; then
+              echo "Supabase ($TARGET) — conexão confirmada."
+              echo "✅ Supabase ($TARGET) — conexão confirmada." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [[ "$attempt" == 1 ]]; then sleep 5; fi
+          done
+          fail "Conexão não confirmada após duas tentativas. Verifique disponibilidade, rede, TLS e autenticação."

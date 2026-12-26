@@ -1,3 +1,4 @@
+import { publishIdentity } from "../../../scripts/publish-identity";
 import { sessionFixture } from "./session.fixture";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
@@ -469,18 +470,17 @@ it("executes only locked institutional acts and releases invitation material aft
       activation: string | null = null,
       membership: string | null = null,
       previous: string | null = null;
-    const publish = async (category: string, data: object) =>
-      (
-        await publisher.query("SELECT gestoque_stock.publish_identity_evidence($1,$2) AS id", [
-          category,
-          {
-            tenant_id: tenant,
-            basis: randomUUID(),
-            valid_until: new Date(Date.now() + 3600000),
-            ...data,
-          },
-        ])
-      ).rows[0].id as string;
+    const publish = async (category: string, data: object) => {
+      const receipt = await publishIdentity(publisher, category, {
+        tenant_id: tenant,
+        basis: randomUUID(),
+        valid_until: new Date(Date.now() + 3600000),
+        ...data,
+      });
+      if (category === "link")
+        expect(receipt.path).toBe("/?acesso=institucional#decision=M1-009:" + receipt.id);
+      return receipt.id;
+    };
     await db.query(
       "INSERT INTO gestoque_stock.identity_publishers(principal,tenant_id,issuer_id,kind,basis,valid_until) SELECT 'ci_issuer',$1,$2,k,gen_random_uuid(),now()+interval '1 day' FROM unnest(ARRAY['act','link','manifest','attestation']) k",
       [tenant, issuer],

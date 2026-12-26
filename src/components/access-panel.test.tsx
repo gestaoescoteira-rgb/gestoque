@@ -39,21 +39,22 @@ it("uses an in-memory session and submits only the independent M1-009 reference"
     .mockResolvedValueOnce(Response.json({ recorded: true, accessGranted: false }))
     .mockResolvedValueOnce(new Response(null, { status: 204 }));
   vi.stubGlobal("fetch", request);
+  const reference = "00000000-0000-4000-8000-000000000009";
+  window.history.replaceState(null, "", "/?acesso=institucional#decision=M1-009:" + reference);
   render(<AccessPanel />);
   fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "user@example.invalid" } });
   fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "fixture" } });
   fireEvent.click(screen.getByText("Entrar", { selector: "fieldset button" }));
-  fireEvent.change(await screen.findByLabelText("Operação"), { target: { value: "M1-009" } });
-  fireEvent.change(screen.getByLabelText("Referência da decisão"), {
-    target: { value: "reference" },
-  });
+  expect((await screen.findByDisplayValue(reference)).getAttribute("name")).toBe("reference");
+  expect(window.location.hash).toBe("");
+  expect(request).toHaveBeenCalledTimes(1);
   fireEvent.click(screen.getByRole("button", { name: "Executar decisão" }));
   await screen.findByText("Operação registrada.");
   expect(request).toHaveBeenNthCalledWith(
     2,
     "/api/identity",
     expect.objectContaining({
-      body: JSON.stringify({ action: "M1-009", reference: "reference" }),
+      body: JSON.stringify({ action: "M1-009", reference }),
       headers: expect.objectContaining({ authorization: "Bearer test-access" }),
     }),
   );

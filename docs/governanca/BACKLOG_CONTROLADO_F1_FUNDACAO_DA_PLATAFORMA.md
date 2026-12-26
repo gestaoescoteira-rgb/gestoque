@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.21<br>
+**Versão:** 2.22<br>
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -187,6 +187,12 @@ DOC-033 e DOC-034 permanecem conceituais/em validação; seus princípios orient
 **Credenciais — 2026-12-25.** Aplicar CRED-01 a CRED-09 do REG-F0-001 v1.19, §23, em M1-026 a M1-028. Verificar compatibilidade com Supabase Auth, uso único, limites, sessões e auditoria sem segredos.
 
 **Vínculo — 2026-12-25.** Aplicar VINC-01 a VINC-06 do REG-F0-001 v1.20, §24, em M1-009. Exigir decisão independente PER-031/E3/S2 e revalidar as evidências sem restaurar privilégios.
+
+**Consolidação técnica da F1.4 — v2.22.** O painel institucional integra os fluxos acima, mantendo User separado das demais entidades, a autorização independente da autenticação e a invalidação de sessões por Tenant. Suspensão e inativação preservam o histórico. A reativação não restaura perfis. A CI #315 cobre a base até a migration 050.
+
+O publicador independente executa `node --experimental-strip-types scripts/publish-identity.ts` com conexão PostgreSQL TLS em `IDENTITY_PUBLISHER_DATABASE_URL` e entrada JSON com `category` e `document` pelo canal de entrada padrão. Para atos e decisões de vínculo, encaminha o caminho relativo do recibo ao ator pelo canal institucional. O painel exige confirmação explícita e o servidor verifica a referência. A credencial do publicador permanece fora do Worker.
+
+O encerramento do desenvolvimento nesse recorte não comprova a configuração dos serviços, a entrega real de convites, a homologação das transições, sessões e auditoria ou o cumprimento do Gate F1.
 
 ### 5.6 IMPL-009 — Perfis
 

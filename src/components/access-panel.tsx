@@ -119,6 +119,24 @@ function readSession(value: unknown): Session {
 }
 
 export function AccessPanel() {
+  const [receipt, setReceipt] = useState<{ action: string; reference: string } | null>(null);
+  useEffect(() => {
+    const match = /^#decision=([a-zA-Z0-9_-]+):([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/.exec(
+      window.location.hash,
+    );
+    if (
+      !match?.[1] ||
+      !match[2] ||
+      !groups.some(([, items]) => items.some(([code]) => code === match[1]))
+    )
+      return;
+    window.history.replaceState(
+      window.history.state,
+      "",
+      window.location.pathname + window.location.search,
+    );
+    setReceipt({ action: match[1], reference: match[2] });
+  }, []);
   const [session, setSession] = useState<Session | null>(null);
   const [mode, setMode] = useState("login"),
     [operation, setOperation] = useState("M1-001");
@@ -195,6 +213,7 @@ export function AccessPanel() {
       if (mode === "login" || mode === "refresh" || mode === "change") {
         setSession(readSession(mode === "change" ? result.session : result));
         go("identity");
+        if (mode === "login" && receipt) setOperation(receipt.action);
         notice =
           mode === "login"
             ? "Identidade autenticada. Cada operação exige autorização própria."
@@ -227,6 +246,7 @@ export function AccessPanel() {
         notice = "Identidade: " + (statusNames[result.status] ?? "consultada") + ".";
       else if (result.deliveryConfirmed === true)
         notice = "Convite registrado e entrega confirmada.";
+      if (mode === "identity" || mode === "logout") setReceipt(null);
       setMessage(notice);
     } catch {
       if (mode === "logout" && scope !== "others") {
@@ -354,6 +374,7 @@ export function AccessPanel() {
                         key={operation}
                         className={input}
                         name="reference"
+                        defaultValue={receipt?.action === operation ? receipt.reference : ""}
                         autoComplete="off"
                         required
                       />

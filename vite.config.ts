@@ -14,6 +14,7 @@ export default defineConfig({
           // Wrangler reads keep_vars from the root of the generated config.
           return { keep_vars: true };
         }
+        return undefined;
       },
     }),
     tanstackStart({

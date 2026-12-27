@@ -23,15 +23,33 @@
   "env": {
     "development": {
       "name": "gestoque-dev",
+      "previews": {},
       "services": [
         { "binding": "INVITATION_DELIVERY", "service": "gestoque-invitation-delivery-dev" }
       ],
       "workers_dev": true,
-      "vars": {},
+      "vars": {
+        "RECOVERY_EXPIRY_SECONDS": "1800"
+      },
+      "ratelimits": [
+        {
+          "name": "CREDENTIAL_ORIGIN_LIMIT",
+          "namespace_id": "45001",
+          "simple": { "limit": 30, "period": 60 }
+        }
+      ],
       "hyperdrive": [
         {
           "binding": "AUDIT_HYPERDRIVE",
           "id": "38f0f31bf26a498b814a70ba6c8fd525"
+        },
+        {
+          "binding": "CREDENTIAL_HYPERDRIVE",
+          "id": "0fc9ed17ca7f4301afe9c4d89dfe0d48"
+        },
+        {
+          "binding": "IDENTITY_HYPERDRIVE",
+          "id": "77851e66b5b148c68b54b58005d480bd"
         }
       ]
     }

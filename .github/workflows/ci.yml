@@ -104,6 +104,13 @@ jobs:
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/053_identity_audit_history.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/054_session_revalidation.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/tests/auth_session_fixture.sql
+          docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/055_root_identity.sql
+          docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/056_root_context.sql
+          docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/057_audit_integrity.sql
+          docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/migrations/058_session_boundary.sql
+          docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/tests/root_context.sql
+          docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/tests/audit_integrity.sql
+          docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 < db/tests/session_boundary.sql
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 -c "CREATE ROLE ci_issuer LOGIN NOSUPERUSER NOBYPASSRLS INHERIT PASSWORD 'ci_issuer_only' IN ROLE gestoque_identity_publisher;"
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 -c "CREATE ROLE ci_identity LOGIN NOSUPERUSER NOBYPASSRLS INHERIT PASSWORD 'ci_identity_only' IN ROLE gestoque_identity_backend;"
           docker exec -i "${{ job.services.postgres.id }}" psql -U ci_user -d gestoque_ci -v ON_ERROR_STOP=1 -c "CREATE ROLE ci_credentials LOGIN NOSUPERUSER NOBYPASSRLS INHERIT PASSWORD 'ci_credentials_only' IN ROLE gestoque_credentials;"

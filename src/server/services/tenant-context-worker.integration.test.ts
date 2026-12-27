@@ -115,10 +115,7 @@ describe("Worker tenant context with PostgreSQL", () => {
   afterAll(async () => {
     if (process.env["TEST_DATABASE_URL"] !== adminUrl) return;
     await adminQuery("DELETE FROM auth.sessions WHERE id IN ($1,$2)", [sid, otherSid]);
-    await adminQuery(
-      "DELETE FROM gestoque_stock.audit_events WHERE actor_identity_id = ANY($1::uuid[])",
-      [[actorId, otherIdentityId]],
-    );
+    // Audit history lives until the disposable database is discarded.
     await adminQuery(
       "DELETE FROM gestoque_stock.tenant_memberships WHERE identity_id = ANY($1::uuid[])",
       [[actorId, otherIdentityId]],
@@ -552,8 +549,8 @@ describe("Worker tenant context with PostgreSQL", () => {
       await writer.query("BEGIN");
       for (const id of [actorId, otherIdentityId]) {
         const decision = await writer.query(
-          "SELECT id FROM gestoque_stock.establish_authenticated_tenant_context($1,$2)",
-          [id, tenantId],
+          "SELECT id FROM gestoque_stock.establish_authenticated_tenant_context($1,$2,$3)",
+          [id, tenantId, id === actorId ? sid : otherSid],
         );
         expect(decision.rows).toEqual(id === actorId ? membership.rows : []);
       }

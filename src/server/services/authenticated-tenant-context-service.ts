@@ -30,9 +30,10 @@ export interface TenantActingContext extends AuthenticatedTenantContext {
   readonly kind: typeof TENANT;
 }
 
-// Structural only. No issuer or authority is available for global Root.
+// Both Root contexts must be rejected at the ordinary membership boundary.
 export type ActingContext =
   | TenantActingContext
+  | { readonly kind: "root-tenant"; readonly identity: RootIdentity; readonly tenantId: string }
   | {
       readonly kind: "root-global";
       readonly identity: RootIdentity;

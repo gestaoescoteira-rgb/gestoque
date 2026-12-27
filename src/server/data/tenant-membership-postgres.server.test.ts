@@ -73,11 +73,12 @@ describe("persistent Tenant membership lookup", () => {
         { AUDIT_HYPERDRIVE: auditBinding },
         identityId,
         "tenant-001",
+        membership.id,
       ),
     ).rejects.toThrow("Audit write failed");
     expect(mocks.query).toHaveBeenCalledWith(
       expect.stringContaining("gestoque_stock.establish_authenticated_tenant_context"),
-      [identityId, "tenant-001"],
+      [identityId, "tenant-001", membership.id],
     );
     expect(mocks.query).toHaveBeenLastCalledWith("ROLLBACK");
     expect(mocks.query).not.toHaveBeenCalledWith("COMMIT");

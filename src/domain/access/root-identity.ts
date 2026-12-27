@@ -1,6 +1,6 @@
 /**
- * Provisional platform identity boundary (IMPL-006). No Root issuer, powers
- * or Tenant membership are defined here. Retain the actual actor identifier.
+ * Actor recorded by a verified Root decision. Never an authorization token
+ * or an ordinary Tenant membership.
  */
 export interface RootIdentity {
   readonly kind: "root";

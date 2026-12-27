@@ -21,6 +21,17 @@ export async function authenticateSession(
   authorization: string | null,
   request: typeof fetch = fetch,
 ) {
+  const { subject, sessionId } = await authenticateSubject(env, authorization, request);
+  const identity = Object.freeze<AuthenticatedIdentity>({ kind: ORDINARY_USER, userId: subject });
+  return Object.freeze({ identity, sessionId });
+}
+
+/** Verify the account and session before choosing an institutional authority path. */
+export async function authenticateSubject(
+  env: SupabaseAuthEnvironment,
+  authorization: string | null,
+  request: typeof fetch = fetch,
+) {
   let stage = "AUTH-INPUT";
   try {
     const token = authorization?.match(
@@ -69,11 +80,10 @@ export async function authenticateSession(
     )
       throw new Error("Authentication rejected");
     // PostgreSQL returns UUIDs in lowercase, including in membership and audit records.
-    const identity = Object.freeze<AuthenticatedIdentity>({
-      kind: ORDINARY_USER,
-      userId: user.id.toLowerCase(),
+    return Object.freeze({
+      subject: user.id.toLowerCase(),
+      sessionId: claims.session_id.toLowerCase(),
     });
-    return Object.freeze({ identity, sessionId: claims.session_id.toLowerCase() });
   } catch (error) {
     console.warn("GESTOQUE_F1 " + stage);
     throw error;

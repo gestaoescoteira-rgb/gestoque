@@ -1,7 +1,7 @@
 # GESTOQUE — Backlog Controlado da F1: Fundação da Plataforma
 
 **Identificador:** BACKLOG-F1-001  
-**Versão:** 2.27<br>
+**Versão:** 2.28<br>
 **Status:** Publicado — artefato de planejamento subordinado aos documentos mestres  
 **Fase relacionada:** F1 — Fundação da Plataforma  
 **Natureza:** Consolidação de escopo, dependências, critérios de aceite, testes e rastreabilidade  
@@ -357,7 +357,7 @@ As classificações possuem contextos documentais distintos. Não equiparar nív
 
 ### 9.3 Proprietário e Root
 
-A autoridade institucional do proprietário e a autoridade operacional do Root não devem ser presumidas como equivalentes. A relação formal entre ambas permanece sujeita à definição documental pertinente. Este backlog não cria delegação ou equivalência de autoridade.
+Conforme DEC-F0-003 §4.1 e REG-F0-001 §26, aprovados em 27/12/2026, não há equivalência automática entre proprietário e Root. IMPL-006 exige ato institucional único vigente, verificável e revogável, vinculado ao UUID autenticado. IMPL-007 limita o ingresso auditado aos Tenants expressamente autorizados. A verificação da própria autoridade global e o ingresso não concedem poderes operacionais implícitos. Não há designação individual ou provisionamento decorrente desta decisão.
 
 ### 9.4 Princípios técnicos não são escolhas de tecnologia
 
@@ -397,7 +397,7 @@ Versão técnica candidata [0d80c7211314f7795c7a70cbc93902d47459df7e](https://gi
 | Grupo e requisito | Implementação e evidência reproduzível | Resultado técnico e condição externa |
 |---|---|---|
 | 1. Isolamento (§§5.1–5.2, IMPL-004/005, DEC-F1-003 §6) | F1.1, Worker e PostgreSQL, `tenant-context-worker.integration.test.ts`, #265 e #272 | Contextos válidos separados e vínculo inválido recusado. Homologar com dois Tenants, vínculo duplo e revogação isolada. |
-| 2. Root (§5.3, IMPL-006, DEC-F0-003) | F1.2, `root-identity.ts` e fronteira HTTP, #273 | Identidade ordinária admitida pelo caminho ordinário e elevação declarada recusada. Faltam fonte e poderes globais ou tratamento formal desse limite. |
+| 2. Root (§5.3, IMPL-006, DEC-F0-003) | F1.2, `root-identity.ts` e fronteira HTTP, #273 | Identidade ordinária admitida pelo caminho ordinário e elevação declarada recusada. Definição G0 formalizada no §9.3. Ver HOM-2026-001 para os limites da comprovação técnica. |
 | 3. Contexto Root/Tenant (§5.4, IMPL-007, DEC-F1-003) | F1.2, `authenticated-tenant-context-service.test.ts`, #274 | Contexto ordinário válido aceito, global ou serializado recusado. Atuação positiva de Root em Tenant e auditoria dessa atuação permanecem sem comprovação. |
 | 4. Auditoria (§5.9, IMPL-012, PEN-003) | F1.6, migrations 023–025, 027, 029, 032 e 053, #270 e #320 | Autoria e resultados correlacionados, rollback sem evento de sucesso persistente e leitura indevida recusada. Confirmar privilégios, proteção e política institucional. |
 | 5. Usuários (§5.5, IMPL-008, REG-F0-001 §§19–24) | F1.4, `credentials.integration.test.ts`, #315, #316 e #321 | Convite, vínculo e sessão válidos exercitados. Recusas por expiração, revogação e reutilização. Requer Auth, entrega protegida, publicadores e configuração da 054. |
@@ -498,6 +498,7 @@ Este documento consolida o planejamento controlado da F1. A autorização para i
 | 2.13 | 24/12/2026 | Infraestrutura preparatória conforme REG-F0-001 v1.12, §18.10. |
 | 2.14 | 24/12/2026 | Decisão de ativação na F10 e continuidade da F1.4 conforme REG-F0-001 v1.13, §18.11. |
 | 2.27 | 26/12/2026 | Consolidação de evidências nos §§10.1–10.2 conforme Roadmap Mestre e §§10–11. Sem mudança de requisitos, classificações, pendências, matriz de permissões ou decisão de Gate. |
+| 2.28 | 27/12/2026 | Definição G0 de Root no §9.3, conforme DEC-F0-003 §4.1 e REG-F0-001 §26. Sem habilitação ou passagem de fase. |
 
 
 ## 16. Autorização de início e limites vigentes

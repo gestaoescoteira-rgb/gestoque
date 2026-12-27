@@ -1,8 +1,8 @@
 # GESTOQUE
 # REG-F0-001 — REGISTRO INSTITUCIONAL DE DECISÕES E PENDÊNCIAS — F0
 
-**Versão:** 1.21<br>
-**Status:** Aprovado pelo proprietário e publicado — versão 1.21<br>
+**Versão:** 1.22<br>
+**Status:** Aprovado pelo proprietário e publicado — versão 1.22<br>
 **Fase:** F0 — Governança e Preparação  
 **Classificação:** Documento institucional de governança  
 **Localização:** `docs/especificacao/`
@@ -553,3 +553,9 @@ Deliberações aprovadas pelo proprietário em 2026-12-25, complementares à rec
 4. **PERF-04.** Utilizar exclusivamente pares de escopos expressamente aprovados. Negar por padrão na ausência de competência, autorização ou evidência válida.
 
 Preservam-se o próprio Tenant, a vedação à autoelevação e à alteração da própria autoridade, os demais recortes de PEN-002, PEN-010 e PEN-011 e as dependências F2/F4. Não se criam códigos PER, designações individuais ou autoridade por inferência.
+
+## 26. Definição G0 de Root na F1 — 27/12/2026
+
+Por manifestação expressa do proprietário na Etapa 1 do encerramento operacional controlado do Gate F1, fica definida a relação proprietário/Root no recorte de [DEC-F0-003, §4.1](DEC-F0-003_AUTORIZACAO_EXCEPCIONAL_DE_ABERTURA_DA_F1.md). Exige-se ato único vigente, verificável e revogável, associado ao UUID autenticado, sem equivalência automática com o proprietário. O escopo limita-se à verificação da própria autoridade global e ao ingresso auditado em Tenant expressamente autorizado. Não há poderes operacionais implícitos.
+
+Esta decisão resolve a definição antes pendente nesse recorte. Não constitui designação individual, provisionamento, concessão de acesso, aprovação do Gate ou alteração da PEN-003. Break-Glass permanece desativado, com decisão reservada à F10.

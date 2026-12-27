@@ -1,8 +1,8 @@
 # DEC-F0-003 — AUTORIZAÇÃO EXCEPCIONAL DE ABERTURA DA F1
 
 **Projeto:** GESTOQUE  
-**Versão:** 1.0  
-**Data:** 2026-12-03  
+**Versão:** 1.1<br>
+**Data de abertura:** 2026-12-03 · **Complemento G0:** 2026-12-27<br>
 **Status:** Aprovada pelo proprietário e publicada  
 **Natureza:** Decisão institucional excepcional e específica para a nova implementação  
 **Autoridade:** Proprietário do GESTOQUE  
@@ -59,10 +59,22 @@ A autorização não libera implementação de fases posteriores nem resolve pen
 Em particular:
 - o mecanismo Break-Glass não poderá ser inventado antes da formalização de sua regra;
 - a matriz definitiva de perfis, permissões e atribuições de escopo não poderá ser presumida a partir da matriz conceitual;
-- decisões pendentes sobre a relação entre a autoridade institucional do proprietário e a autoridade operacional do Root deverão ser resolvidas antes de implementar fluxos que dependam dessa definição;
+- a relação entre proprietário e Root observa o §4.1. Fluxos que excedam essa definição dependem de decisão institucional própria;
 - autenticação, credenciais e mecanismos de acesso deverão respeitar as especificações aplicáveis e as pendências registradas.
 
 É permitido preparar estruturas técnicas que não antecipem decisões pendentes, desde que sua finalidade, limites e caráter provisório sejam explícitos e que não concedam acesso ou autoridade real por padrão.
+
+### 4.1. Definição G0 de Root na F1 — 27/12/2026
+
+O proprietário aprovou a seguinte definição para IMPL-006 e IMPL-007.
+
+1. A autoridade Root deriva exclusivamente de ato institucional único vigente, verificável e revogável, vinculado ao UUID autenticado. Conservar a evidência de origem e de revogação.
+2. A condição de proprietário não confere automaticamente autoridade Root. A identidade Root também não comprova a condição de proprietário.
+3. No contexto global, admite-se a verificação da própria autoridade.
+4. O ingresso em contexto de Tenant exige autorização expressa para aquele Tenant e auditoria que preserve a identidade real, o contexto, a ação, o resultado e a referência da autorização aplicável.
+5. A verificação e o ingresso não conferem vínculo, perfil, permissão ou poder operacional implícito.
+
+Esta definição não designa pessoa, não provisiona autoridade, não concede acesso e não aprova o Gate F1. Permanecem preservadas a PEN-003 e a decisão de ativação do Break-Glass na F10.
 
 ## 5. Regras obrigatórias para a nova implementação
 
@@ -106,6 +118,7 @@ O Roadmap Mestre e os demais documentos mestres permanecem preservados em suas v
 | Versão | Data | Descrição | Status |
 |---|---|---|---|
 | 1.0 | 2026-12-03 | Registro da autorização excepcional de abertura da F1 para a nova implementação do zero, com dispensa de avaliação retrospectiva de evidências anteriores | Aprovada e publicada |
+| 1.1 | 2026-12-27 | Complemento G0 do §4.1, aprovado pelo proprietário na Etapa 1 do encerramento operacional controlado do Gate F1 | Aprovada |
 
-**Aprovação:** manifestação expressa do proprietário em 2026-12-03.  
+**Aprovação da abertura:** manifestação expressa do proprietário em 2026-12-03.<br>
 **Estado resultante:** F1 autorizada para início; Gate F0 dispensado excepcionalmente como condição prévia, sem declaração de encerramento operacional integral.  

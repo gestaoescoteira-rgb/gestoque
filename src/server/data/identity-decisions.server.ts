@@ -1,4 +1,5 @@
 ﻿import type { Client } from "pg";
+import { deliveryRequest, validKey } from "../delivery/protocol";
 import type { VerifiedOperationEvidence } from "@/domain/access/operation-policy";
 import {
   recordInvitationInTransaction,
@@ -49,7 +50,7 @@ type Act = {
   reason: string;
   address: string | null;
 };
-type Delivery = {
+export type Delivery = {
   address: string;
   invitationId: string;
   secret: string;
@@ -220,6 +221,7 @@ export async function executeIdentityCommand(
   auth: InvitationAuthentication,
   command: Command,
   channel?: DeliveryBinding,
+  deliveryKey?: string,
 ) {
   const { identity: actor, sessionId } = await authenticateSession(
     auth.env,
@@ -264,7 +266,7 @@ export async function executeIdentityCommand(
             a,
             auth,
             command,
-            channel && a.address
+            channel && validKey(deliveryKey) && a.address
               ? async (_c, key, secret, deadline) => {
                   queue.push({
                     address: a.address!,
@@ -283,7 +285,7 @@ export async function executeIdentityCommand(
   // No provider call until COMMIT. Never return the mechanism or destination
   // to the issuer. Ambiguous delivery requires an authorized rotation.
   const delivery = queue[0];
-  if (!result.recorded || !delivery || !channel) return result;
+  if (!result.recorded || !delivery || !channel || !deliveryKey) return result;
   return withPostgresTransaction(db, async (c) => {
     const locked = await c.query("SELECT gestoque_stock.lock_invitation_delivery($1) AS address", [
       delivery.eventId,
@@ -291,16 +293,8 @@ export async function executeIdentityCommand(
     let confirmed = false;
     try {
       if (locked.rows[0].address !== delivery.address) throw new Error("Delivery superseded");
-      const res = await channel.fetch(
-        new Request("https://delivery.internal/invitation", {
-          method: "POST",
-          redirect: "error",
-          headers: { "content-type": "application/json", "idempotency-key": delivery.eventId },
-          body: JSON.stringify(delivery),
-          signal: AbortSignal.timeout(5000),
-        }),
-      );
-      confirmed = res.ok;
+      const res = await channel.fetch(deliveryRequest(delivery, deliveryKey));
+      confirmed = res.status === 204;
     } catch {
       confirmed = false;
     }

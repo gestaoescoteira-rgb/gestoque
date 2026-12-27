@@ -6,6 +6,7 @@ import { readBody } from "./credential-http.server";
 type Bindings = SupabaseAuthEnvironment & {
   IDENTITY_HYPERDRIVE?: { connectionString: string };
   INVITATION_DELIVERY?: DeliveryBinding;
+  INVITATION_DELIVERY_KEY?: string;
   CREDENTIAL_ORIGIN_LIMIT?: { limit(input: { key: string }): Promise<{ success: boolean }> };
 };
 
@@ -50,6 +51,7 @@ export async function handleIdentityRequest(request: Request, bindings: unknown)
       { env, authorization: request.headers.get("authorization") },
       { reference, action, ...(response ? { response } : {}) },
       env.INVITATION_DELIVERY,
+      env.INVITATION_DELIVERY_KEY,
     );
     return result.recorded ? Response.json(result, { headers }) : reject();
   } catch {

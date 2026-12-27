@@ -23,6 +23,9 @@
   "env": {
     "development": {
       "name": "gestoque-dev",
+      "services": [
+        { "binding": "INVITATION_DELIVERY", "service": "gestoque-invitation-delivery-dev" }
+      ],
       "workers_dev": true,
       "vars": {},
       "hyperdrive": [

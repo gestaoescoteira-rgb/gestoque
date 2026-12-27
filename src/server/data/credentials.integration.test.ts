@@ -451,6 +451,7 @@ it("executes only locked institutional acts and releases invitation material aft
           return { success: true };
         },
       },
+      INVITATION_DELIVERY_KEY: randomUUID().replaceAll("-", "").repeat(2),
       INVITATION_DELIVERY: {
         async fetch(request: Request) {
           const data = (await request.json()) as { secret: string; address: string };

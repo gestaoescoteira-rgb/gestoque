@@ -175,7 +175,15 @@ CREATE FUNCTION gestoque_stock.guard_inaugural_use() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,gestoque_stock,pg_temp AS $$
 BEGIN
   IF TG_TABLE_NAME='credential_events' THEN
-    IF NOT inaugural_valid(NEW.identity_id) THEN RETURN NULL; END IF;
+    -- Termination must remain available and auditable after revocation.
+    IF NEW.operation IN ('logout_global','logout_local','logout_others') THEN RETURN NEW; END IF;
+    IF NOT inaugural_valid(NEW.identity_id) THEN
+      -- The refresh caller requires an audit reservation before contacting Auth.
+      IF NEW.operation='refresh' THEN
+        RAISE EXCEPTION 'Revoked identity' USING ERRCODE='42501';
+      END IF;
+      RETURN NULL;
+    END IF;
   ELSIF TG_TABLE_NAME='identity_attempts' THEN
     IF NOT inaugural_valid(NEW.actor_id) OR NOT inaugural_valid(
       (SELECT subject_id FROM identity_acts WHERE id=NEW.act_id)) THEN

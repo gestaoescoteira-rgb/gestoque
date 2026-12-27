@@ -199,6 +199,13 @@ try {
   assert.equal(await apply(other, first, randomUUID()), false);
   assert.equal(await apply(b, first, randomUUID()), true);
   assert.equal((await c.query(recipient, [email])).rowCount, 0);
+  const audit = "SELECT gestoque_stock.audit_credential($1,$2,$3,$4) AS id";
+  await assert.rejects(c.query(audit, [user, "refresh", "reserved", null]), { code: "42501" });
+  for (const op of ["logout_global", "logout_local", "logout_others"]) {
+    const reservation = await one(c, audit, [user, op, "reserved", null]);
+    assert.ok(reservation.id);
+    assert.ok((await one(c, audit, [user, op, "confirmed", reservation.id])).id);
+  }
   await c.query("RESET ROLE");
   assert.deepEqual(await check(), { eligible: false, session_ok: false });
   assert.equal(

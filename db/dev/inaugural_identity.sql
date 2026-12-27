@@ -3,16 +3,38 @@
 BEGIN;
 SET LOCAL search_path = pg_catalog, gestoque_stock, pg_temp;
 
--- The database owner must independently bind this dedicated database to DEV.
--- SET/SET LOCAL, a tenant supplied by a caller or an empty roster cannot opt in.
+-- A separate project administrator attests the DEV target outside this
+-- installer. Only its owner can stamp the private schema. Logical restores
+-- must not inherit a usable attestation by copying the schema name alone.
 CREATE FUNCTION gestoque_stock.inaugural_dev_bound() RETURNS boolean
 LANGUAGE sql STABLE SET search_path = pg_catalog AS $$
-  SELECT (current_database()='postgres' OR
-         (current_database()='gestoque_484_ci' AND current_user='ci_user')) AND EXISTS (
-    SELECT FROM pg_db_role_setting s JOIN pg_database d ON d.oid=s.setdatabase
-    WHERE d.datname=current_database() AND s.setrole=0
-      AND 'gestoque.inaugural_project=emrvuqswyutubfridwwz'=ANY(s.setconfig)
-  )
+  SELECT EXISTS (
+    SELECT FROM pg_catalog.pg_database d
+    JOIN pg_catalog.pg_namespace n ON n.nspname='gestoque_dev_emrvuqswyutubfridwwz'
+    JOIN pg_catalog.pg_roles owner_role ON owner_role.oid=n.nspowner
+    WHERE d.datname=current_database() AND NOT pg_is_in_recovery()
+      AND owner_role.rolname=current_user
+      AND ((d.datname='postgres' AND owner_role.rolname='postgres' AND NOT owner_role.rolsuper)
+        OR (d.datname='gestoque_484_ci' AND owner_role.rolname='ci_user'))
+      AND obj_description(n.oid,'pg_namespace') =
+          format('gestoque:48.4:emrvuqswyutubfridwwz:%s:%s',d.oid,n.oid)
+      AND NOT EXISTS (
+        SELECT FROM aclexplode(coalesce(n.nspacl,acldefault('n',n.nspowner))) acl
+        WHERE acl.grantee<>n.nspowner
+      )
+      AND (d.datname='gestoque_484_ci' OR (
+        SELECT count(*) FROM (VALUES
+          ('gestoque_audit_login','gestoque_audit_writer'),
+          ('gestoque_credentials_login','gestoque_credentials'),
+          ('gestoque_identity_backend_login','gestoque_identity_backend')
+        ) expected(login_name,group_name)
+        JOIN pg_roles l ON l.rolname=expected.login_name
+        JOIN pg_roles g ON g.rolname=expected.group_name
+        WHERE l.rolcanlogin AND NOT l.rolsuper AND NOT l.rolbypassrls
+          AND pg_has_role(l.oid,g.oid,'MEMBER')
+      )=3)
+  ) AND EXISTS (SELECT FROM gestoque_stock.tenant_memberships
+                WHERE tenant_id='gestoque-dev-audit-hml-001')
 $$;
 REVOKE ALL ON FUNCTION inaugural_dev_bound() FROM PUBLIC;
 DO $$ BEGIN

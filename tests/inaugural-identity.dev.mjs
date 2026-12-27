@@ -36,19 +36,7 @@ try {
   const c = await connect(db);
   sessions.push(c);
   const one = async (client, sql, params) => (await client.query(sql, params)).rows[0];
-  await c.query("SET gestoque.inaugural_project='emrvuqswyutubfridwwz'");
-  await assert.rejects(c.query(installation), /Unbound DEV database/);
-  await c.query("ROLLBACK");
-  await admin.query(
-    "ALTER DATABASE " + db + " SET gestoque.inaugural_project='emrvuqswyutubfridwwz'",
-  );
-  await c.query(installation);
   await c.query("SET search_path=gestoque_stock,pg_catalog");
-  for (const role of [checker, outsider]) {
-    await c.query("CREATE ROLE " + role + " LOGIN NOSUPERUSER NOBYPASSRLS");
-    await c.query("GRANT USAGE ON SCHEMA gestoque_stock TO " + role);
-    await c.query("GRANT EXECUTE ON FUNCTION apply_inaugural_identity(uuid,uuid) TO " + role);
-  }
   const actor = randomUUID();
   const legacy = randomUUID();
   await c.query(
@@ -65,6 +53,41 @@ try {
     );
     return basis;
   };
+  // A session value, a matching tenant and a copied schema name cannot
+  // substitute for an administrator's database-specific attestation.
+  const rejectUnbound = async () => {
+    await assert.rejects(c.query(installation), /Unbound DEV database/);
+    await c.query("ROLLBACK");
+    assert.equal(
+      (await one(c, "SELECT to_regprocedure('inaugural_dev_bound()') IS NULL ok")).ok,
+      true,
+    );
+  };
+  await c.query("SET gestoque.inaugural_project='emrvuqswyutubfridwwz'");
+  await rejectUnbound();
+  await c.query("CREATE SCHEMA gestoque_dev_emrvuqswyutubfridwwz");
+  await c.query(
+    "COMMENT ON SCHEMA gestoque_dev_emrvuqswyutubfridwwz IS 'gestoque:48.4:emrvuqswyutubfridwwz:0:0'",
+  );
+  await rejectUnbound();
+  const stamp = `DO $stamp$
+DECLARE d oid; n oid;
+BEGIN
+  SELECT oid INTO STRICT d FROM pg_catalog.pg_database WHERE datname=current_database();
+  SELECT oid INTO STRICT n FROM pg_catalog.pg_namespace WHERE nspname='gestoque_dev_emrvuqswyutubfridwwz';
+  EXECUTE format('COMMENT ON SCHEMA gestoque_dev_emrvuqswyutubfridwwz IS %L',
+    format('gestoque:48.4:emrvuqswyutubfridwwz:%s:%s',d,n));
+END $stamp$;`;
+  await c.query(stamp);
+  await c.query("GRANT USAGE ON SCHEMA gestoque_dev_emrvuqswyutubfridwwz TO PUBLIC");
+  await rejectUnbound();
+  await c.query("REVOKE USAGE ON SCHEMA gestoque_dev_emrvuqswyutubfridwwz FROM PUBLIC");
+  await c.query(installation);
+  for (const role of [checker, outsider]) {
+    await c.query("CREATE ROLE " + role + " LOGIN NOSUPERUSER NOBYPASSRLS");
+    await c.query("GRANT USAGE ON SCHEMA gestoque_stock TO " + role);
+    await c.query("GRANT EXECUTE ON FUNCTION apply_inaugural_identity(uuid,uuid) TO " + role);
+  }
   const login = async (role) => {
     const client = await connect(db);
     sessions.push(client);
@@ -94,6 +117,11 @@ try {
   await assert.rejects(instrument(user, user), { code: "23514" });
   const first = await instrument(user),
     rival = await instrument(second);
+  await assert.rejects(a.query(stamp), { code: "42501" });
+  await c.query("COMMENT ON SCHEMA gestoque_dev_emrvuqswyutubfridwwz IS NULL");
+  await a.query("SET gestoque.inaugural_project='emrvuqswyutubfridwwz'");
+  await assert.rejects(apply(a, first), { code: "42501" });
+  await c.query(stamp);
   await c.query("UPDATE auth.users SET email_confirmed_at=NULL WHERE id=$1", [user]);
   assert.equal(await apply(a, first), false);
   await c.query("UPDATE auth.users SET email_confirmed_at=now() WHERE id=$1", [user]);
